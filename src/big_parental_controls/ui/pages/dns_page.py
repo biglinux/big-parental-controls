@@ -31,26 +31,18 @@ def _is_ipv4(addr: str) -> bool:
 
 _ = setup_i18n()
 
-# Descriptions of the shipped providers (dns-providers.json); other
-# providers added in /etc show their levels instead.
+# Descriptions of the shipped providers (dns-providers.json), true for all
+# their levels: what each level blocks is shown on the level row. Providers
+# added in /etc show their levels instead.
 _DESCRIPTIONS = {
-    "cleanbrowsing": _(
-        "Blocks adult content, gambling, and phishing websites. "
-        "One of the most widely used free family filters."
-    ),
-    "dns4eu": _(
-        "Public DNS backed by the European Union. The child protection "
-        "level blocks adult and harmful content."
-    ),
-    "adguard": _("Family protection blocks adult content and enforces safe search."),
+    "cleanbrowsing": _("One of the most widely used free family filters, with three levels."),
+    "dns4eu": _("Public DNS backed by the European Union, with a child protection level."),
+    "adguard": _("Free public DNS; its family level also enforces safe search."),
     "opendns": _(
         "By Cisco. Automatically blocks adult content on all devices. "
         "No account or configuration needed."
     ),
-    "cloudflare": _(
-        "By Cloudflare (1.1.1.3). Blocks malware and adult content. "
-        "Very fast and privacy-focused."
-    ),
+    "cloudflare": _("By Cloudflare. Very fast and privacy-focused."),
 }
 
 
