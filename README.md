@@ -171,8 +171,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | Service | Purpose |
 | --- | --- |
 | `big-parental-daemon.service` | Rust D-Bus daemon |
-| `big-parental-dns-restore.service` | Restore nftables DNS rules at boot |
-| `big-parental-time-check.timer` | Periodic screen time enforcement |
+| `big-age-signal.service` (user unit) | `br.com.biglinux.AgeSignal` on the session bus (`/usr/bin/big-age-signal`, a link to the daemon) |
 
 ## User Detail Page Layout
 
@@ -220,9 +219,8 @@ The project targets systemd distributions (BigLinux, Manjaro, Arch). Without sys
 
 | Feature | Needs |
 | --- | --- |
-| Screen time quota (usage tracking, warnings, ending the session) | `big-parental-daemon.service`, `big-parental-time-check.timer`, `loginctl` (logind) |
+| Screen time quota (usage tracking, warnings, ending the session) | `big-parental-daemon.service`, `loginctl` (logind) |
 | Allowed hours | PAM `pam_time` (works without systemd), but ending an open session needs logind |
-| DNS filtering restored at boot | `big-parental-dns-restore.service` |
 | Age signal over D-Bus | `big-parental-daemon.service` |
 | Activity (login sessions) | `wtmp` and `loginctl` |
 | App blocking (ACL), creating users | no systemd dependency |
