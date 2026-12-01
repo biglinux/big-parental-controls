@@ -6,6 +6,8 @@ set -e
 GROUP="supervised"
 STATE_DIR="/var/lib/big-parental-controls"
 ACL_STATE="$STATE_DIR/acl-blocks.json"
+# A state file with no bytes, left by a truncated write, holds no entries and
+# reads as "{}"; one that does not parse stops the command that reads it.
 
 # Ensure state directory exists
 mkdir -p "$STATE_DIR"
@@ -24,6 +26,19 @@ validate_path() {
 # Get user home directory from passwd
 get_home() {
     getent passwd "$1" | cut -d: -f6
+}
+
+# write_state FILE COMMAND...: replace FILE with the output of COMMAND,
+# readable by the app. The file is swapped in whole, so a failed COMMAND or an
+# interrupted write leaves the previous content.
+write_state() {
+    local tmp
+    tmp=$(mktemp "$1.XXXXXX") || return 1
+    if "${@:2}" > "$tmp" && chmod 644 "$tmp" && mv -fT -- "$tmp" "$1"; then
+        return 0
+    fi
+    rm -f -- "$tmp"
+    return 1
 }
 
 # valid_time_field FIELD: one pam_time time field, which is day codes and
@@ -221,19 +236,18 @@ case "$1" in
         done
 
         # Save ACL state
-        if [[ -f "$ACL_STATE" ]]; then
+        if [[ -s "$ACL_STATE" ]]; then
             CURRENT=$(cat "$ACL_STATE")
         else
             CURRENT="{}"
         fi
-        BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        write_state "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
-' > "$ACL_STATE" 2>/dev/null || true
-        chmod 644 "$ACL_STATE"
+' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
 
         HOME_DIR=$(get_home "$USERNAME")
 
@@ -302,19 +316,18 @@ SEOF
         done
 
         # Save ACL state
-        if [[ -f "$ACL_STATE" ]]; then
+        if [[ -s "$ACL_STATE" ]]; then
             CURRENT=$(cat "$ACL_STATE")
         else
             CURRENT="{}"
         fi
-        BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        write_state "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
-' > "$ACL_STATE" 2>/dev/null || true
-        chmod 644 "$ACL_STATE"
+' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
 
         HOME_DIR=$(get_home "$USERNAME")
 
@@ -366,12 +379,11 @@ SEOF
         [[ -z "$2" ]] && exit 1
         # Validate it's valid JSON before writing
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        echo "$2" > "$ACL_STATE"
-        chmod 644 "$ACL_STATE"
+        write_state "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
         # Re-apply all ACLs from state file (used by pacman hook)
-        [[ -f "$ACL_STATE" ]] || exit 0
+        [[ -s "$ACL_STATE" ]] || exit 0
         BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
 
@@ -516,8 +528,7 @@ EOF
         # Usage: time-limit-save JSON_DATA
         [[ -z "$2" ]] && exit 1
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        echo "$2" > "$STATE_DIR/time-limits.json"
-        chmod 644 "$STATE_DIR/time-limits.json"
+        write_state "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
         ;;
     time-timer-enable)
         # Time enforcement is handled by big-parental-daemon (always running).
@@ -536,21 +547,18 @@ EOF
         HOME_DIR=$(get_home "$USERNAME")
 
         # 1. Remove all ACLs from state
-        if [[ -f "$ACL_STATE" ]]; then
-            BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+        if [[ -s "$ACL_STATE" ]]; then
+            write_state "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
 with open(acl_file) as f:
     state = json.load(f)
-if username in state:
-    for path in state[username]:
-        if os.path.exists(path):
-            subprocess.run(["setfacl", "-x", f"u:{username}", path], check=False)
-    del state[username]
-    with open(acl_file, "w") as f:
-        json.dump(state, f, indent=2)
-' 2>/dev/null || true
+for path in state.pop(username, []):
+    if os.path.exists(path):
+        subprocess.run(["setfacl", "-x", f"u:{username}", path], check=False, stdout=subprocess.DEVNULL)
+print(json.dumps(state, indent=2))
+' || echo "Warning: could not remove the blocked apps of $USERNAME" >&2
         fi
 
         # 2. Remove time schedule
@@ -558,17 +566,16 @@ if username in state:
 
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
-        if [[ -f "$LIMITS_FILE" ]]; then
-            BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
+        if [[ -s "$LIMITS_FILE" ]]; then
+            write_state "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
 import json, os
 limits_file = os.environ["BPC_LIMITS_FILE"]
 username = os.environ["BPC_USER"]
 with open(limits_file) as f:
     data = json.load(f)
 data.pop(username, None)
-with open(limits_file, "w") as f:
-    json.dump(data, f, indent=2)
-' 2>/dev/null || true
+print(json.dumps(data, indent=2))
+' || echo "Warning: could not remove the time limits of $USERNAME" >&2
         fi
 
         # 4. Remove from supervised group
@@ -661,19 +668,31 @@ with open(limits_file, "w") as f:
         UNHIDE_LAUNCHERS=()
 
         # Load current ACL state
-        if [[ -f "$ACL_STATE" ]]; then
+        if [[ -s "$ACL_STATE" ]]; then
             CURRENT_STATE=$(cat "$ACL_STATE")
         else
             CURRENT_STATE="{}"
         fi
-
-        # Parse current user blocks from state
-        EXISTING_BLOCKS=$(BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" python3 -c '
+        # Saved before any permission changes: a state that cannot be read or
+        # saved stops the command, and the app reports the failure.
+        write_state "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
+            BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
-for p in state.get(os.environ["BPC_USER"], []):
-    print(p)
-' 2>/dev/null || true)
+username = os.environ["BPC_USER"]
+current = set(state.get(username, []))
+block_csv = os.environ.get("BPC_BLOCK", "")
+unblock_csv = os.environ.get("BPC_UNBLOCK", "")
+if block_csv:
+    for p in block_csv.split(","):
+        if os.path.exists(p):
+            current.add(p)
+if unblock_csv:
+    for p in unblock_csv.split(","):
+        current.discard(p)
+state[username] = sorted(current)
+print(json.dumps(state, indent=2))
+'
 
         # Process blocks
         if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
@@ -706,26 +725,6 @@ for p in state.get(os.environ["BPC_USER"], []):
             done
         fi
 
-        # Update ACL state JSON
-        BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
-import json, os
-state = json.loads(os.environ["BPC_STATE"])
-username = os.environ["BPC_USER"]
-current = set(state.get(username, []))
-block_csv = os.environ.get("BPC_BLOCK", "")
-unblock_csv = os.environ.get("BPC_UNBLOCK", "")
-if block_csv:
-    for p in block_csv.split(","):
-        if os.path.exists(p):
-            current.add(p)
-if unblock_csv:
-    for p in unblock_csv.split(","):
-        current.discard(p)
-state[username] = sorted(current)
-print(json.dumps(state, indent=2))
-' > "$ACL_STATE" 2>/dev/null || true
-        chmod 644 "$ACL_STATE"
-
         # Menu entries of blocked and unblocked binaries
         for name in "${HIDE_LAUNCHERS[@]}"; do
             hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
@@ -745,8 +744,7 @@ print(json.dumps(state, indent=2))
         mkdir -p "$DNS_DIR"
         # Validate JSON and extract dns1
         DNS1=$(echo "$3" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['dns1'])" 2>/dev/null) || { echo "Invalid JSON" >&2; exit 1; }
-        echo "$3" > "$DNS_DIR/$2.json"
-        chmod 644 "$DNS_DIR/$2.json"
+        write_state "$DNS_DIR/$2.json" printf '%s\n' "$3"
         # Remove existing nftables rules for this UID
         NFT_TABLE="big_parental"
         NFT_CHAIN="dns_redirect"
@@ -852,18 +850,16 @@ print(json.dumps(state, indent=2))
             *) echo "Invalid age range: $AGE_RANGE" >&2; exit 1 ;;
         esac
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
-        python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
-import json, sys, os
-profiles_file, username, age_range = sys.argv[1], sys.argv[2], sys.argv[3]
+        write_state "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
+import json, sys
+profiles_file, username, age_range = sys.argv[1:4]
 try:
     with open(profiles_file) as f:
-        profiles = json.load(f)
-except (FileNotFoundError, json.JSONDecodeError):
+        profiles = json.loads(f.read() or "{}")
+except FileNotFoundError:
     profiles = {}
 profiles.setdefault(username, {})["age_range"] = age_range
-with open(profiles_file, "w") as f:
-    json.dump(profiles, f, indent=2)
-os.chmod(profiles_file, 0o644)
+print(json.dumps(profiles, indent=2))
 PYEOF
         ;;
     *)
