@@ -572,10 +572,19 @@ fn terminate_session(username: &str, session_id: &str, reason: &str) {
         .output();
 }
 
+// The unit's bounding set lacks CAP_SETUID; the user's own service manager
+// runs the command, on their session bus.
 fn notify_user(username: &str, summary: &str, body: &str) {
-    let _ = Command::new("sudo")
-        .args(["-u", username, "notify-send", "--urgency=critical", summary, body])
-        .output();
+    let machine = format!("{username}@.host");
+    let result = Command::new("systemd-run")
+        .args(["--machine", &machine, "--user", "--quiet", "--collect"])
+        .args(["notify-send", "--urgency=critical", summary, body])
+        .status();
+    match result {
+        Ok(status) if status.success() => {}
+        Ok(status) => eprintln!("Failed to notify {username}: {status}"),
+        Err(e) => eprintln!("Failed to notify {username}: {e}"),
+    }
 }
 
 fn day_code_applies(code: &str, current_wday: u8) -> bool {
