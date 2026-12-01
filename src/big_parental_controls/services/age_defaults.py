@@ -122,13 +122,14 @@ def would_loosen(
     recommended: dict,
     daily_minutes: int,
     schedule: dict | None,
-    dns_provider: str | None,
+    dns_filter: tuple[str, str] | None,
 ) -> bool:
     """True when applying *recommended* would relax a setting the parent made.
 
     *daily_minutes* (0: no limit), *schedule* (time_service.get_schedule) and
-    *dns_provider* are the child's current settings. A filter the parent
-    chose is kept as stricter: providers cannot be ranked.
+    *dns_filter* (filter_key of the child's DNS config) are the current
+    settings. A filter the parent chose is kept as stricter: providers and
+    levels cannot be ranked across providers.
     """
     if "daily_minutes" in recommended and 0 < daily_minutes < recommended["daily_minutes"]:
         return True
@@ -144,7 +145,23 @@ def would_loosen(
         )
         if not wanted <= _minutes_of_day(schedule.get("ranges", [])):
             return True
-    return bool("dns" in recommended and dns_provider and dns_provider != recommended["dns"])
+    return bool(
+        "dns" in recommended and dns_filter and dns_filter != filter_key(recommended["dns"])
+    )
+
+
+def filter_key(config: dict, identified: tuple[str, str] | None = None) -> tuple[str, str]:
+    """(provider, level) of a DNS config, ("custom", address) for other servers.
+
+    *config* is a resolved "dns" entry or a stored user config; *identified*
+    is dns_providers.identify(config) for a stored one (None: use the config's
+    own provider and level, as a resolved entry has them).
+    """
+    if identified:
+        return identified
+    if config.get("provider") not in (None, "custom") and config.get("level"):
+        return config["provider"], config["level"]
+    return "custom", str(config.get("dns1", ""))
 
 
 def apply(username: str, uid: int, entry: dict) -> list[str]:
@@ -223,6 +240,17 @@ def from_current(username: str, uid: int) -> tuple[dict, list[str]]:
     clean = to_spec(_clean_entry(entry, providers))
     skipped += [key for key in entry if key not in clean]
     return clean, skipped
+
+
+def merge_recommendation(current: dict, recommendation: dict) -> tuple[dict, list[str]]:
+    """The child's settings over the range's recommendation (both specs).
+
+    Saving replaces the whole range, so a setting the child does not have
+    keeps the recommended value instead of disappearing for every future
+    child of that age. Returns (merged, keys kept from *recommendation*).
+    """
+    kept = [key for key in recommendation if key not in current]
+    return {**recommendation, **current}, kept
 
 
 def to_spec(resolved: dict) -> dict:

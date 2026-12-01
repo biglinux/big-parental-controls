@@ -1315,3 +1315,86 @@ msgstr "Configurações recomendadas aplicadas."
 
 msgid "Some recommended settings could not be applied."
 msgstr "Algumas configurações recomendadas não puderam ser aplicadas."
+
+msgid "Adult content blocked"
+msgstr "Conteúdo adulto bloqueado"
+
+msgid "Allowed hours are not included: they differ between days or have several ranges."
+msgstr "O horário permitido não está incluído: ele varia entre os dias ou tem vários intervalos."
+
+msgid "Blocks adult content; most other sites stay open."
+msgstr "Bloqueia conteúdo adulto; a maioria dos outros sites continua acessível."
+
+msgid "Blocks malware and phishing only."
+msgstr "Bloqueia apenas malware e phishing."
+
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Da Cloudflare. Muito rápido e focado em privacidade."
+
+msgid "Could not save the recommended settings."
+msgstr "Não foi possível salvar as configurações recomendadas."
+
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "DNS personalizado (%s)"
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "Filtering level"
+msgstr "Nível de filtragem"
+
+msgid "For young children: adult content, and more where the provider offers it."
+msgstr "Para crianças pequenas: conteúdo adulto e mais, quando o provedor oferece."
+
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr "DNS público gratuito; seu nível familiar também ativa a pesquisa segura."
+
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "Mantido da recomendação atual: %s."
+
+msgid "Offer this user's daily limit, allowed hours and web filter for new accounts and age changes in the same age group."
+msgstr "Oferecer o limite diário, o horário permitido e o filtro web deste usuário para novas contas e mudanças de idade na mesma faixa etária."
+
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "Um dos filtros familiares gratuitos mais usados, com três níveis."
+
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "DNS público apoiado pela União Europeia, com um nível de proteção infantil."
+
+msgid "Recommended settings saved."
+msgstr "Configurações recomendadas salvas."
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Security only"
+msgstr "Apenas segurança"
+
+msgid "Strict"
+msgstr "Estrito"
+
+msgid "The age group could not be saved."
+msgstr "Não foi possível salvar a faixa etária."
+
+msgid "The web filter is not included: its server address cannot be used as a recommendation."
+msgstr "O filtro web não está incluído: o endereço do servidor não pode ser usado como recomendação."
+
+msgid "This user has no limit or filter to recommend."
+msgstr "Este usuário não tem limite nem filtro para recomendar."
+
+msgid "Use as recommended settings"
+msgstr "Usar como configurações recomendadas"
+
+msgid "Use as recommended settings?"
+msgstr "Usar como configurações recomendadas?"
+
+msgid "allowed hours"
+msgstr "horário permitido"
+
+msgid "daily limit"
+msgstr "limite diário"
+
+msgid "web filter"
+msgstr "filtro web"

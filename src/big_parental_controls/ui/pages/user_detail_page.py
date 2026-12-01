@@ -9,7 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
 from big_parental_controls.daemon_client.client import DaemonClient
-from big_parental_controls.services import age_defaults, age_profile
+from big_parental_controls.services import age_defaults, age_profile, dns_providers
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.ui.compliance import (
     confirm_delete_data,
@@ -353,30 +353,48 @@ class UserDetailPage(Gtk.Box):
         from big_parental_controls.services.dns_service import DnsService
 
         try:
-            dns = DnsService().get_dns_for_user(self._uid) or {}
+            config = DnsService().get_dns_for_user(self._uid)
         except (OSError, ValueError):
-            dns = {}
+            config = None
+        current = None
+        if isinstance(config, dict) and config.get("dns1"):
+            identified = dns_providers.identify(config, dns_providers.load())
+            current = age_defaults.filter_key(config, identified)
         return age_defaults.would_loosen(
             recommended,
             time_service.get_daily_limit(self._username),
             time_service.get_schedule(self._username),
-            dns.get("provider") if isinstance(dns, dict) else None,
+            current,
         )
 
     def _on_use_as_recommended(self, _row: Adw.ActionRow) -> None:
         age_range = age_profile.read_age_range(self._username)
-        entry, skipped = age_defaults.from_current(self._username, self._uid)
-        lines = age_defaults.describe(age_defaults.resolve_entry(entry))
-        if not lines:
+        current, skipped = age_defaults.from_current(self._username, self._uid)
+        if not age_defaults.describe(age_defaults.resolve_entry(current)):
             self._window.show_toast(_("This user has no limit or filter to recommend."))
             return
+        # Saving replaces the whole range: what this user does not have keeps
+        # the current recommendation instead of disappearing.
+        entry, kept = age_defaults.merge_recommendation(
+            current, age_defaults.to_spec(age_defaults.load()[age_range])
+        )
+        lines = age_defaults.describe(age_defaults.resolve_entry(entry))
         body = _("Recommended for this age group:") + "\n\n" + "\n".join(lines)
-        if "schedule" in skipped:
+        if kept:
+            names = {
+                "daily_minutes": _("daily limit"),
+                "schedule": _("allowed hours"),
+                "dns": _("web filter"),
+            }
+            body += "\n\n" + _("Kept from the current recommendation: %s.") % ", ".join(
+                names[key] for key in kept if key in names
+            )
+        if "schedule" in skipped and "schedule" not in kept:  # else said above
             body += "\n\n" + _(
                 "Allowed hours are not included: they differ between days or "
                 "have several ranges."
             )
-        if "dns" in skipped:
+        if "dns" in skipped and "dns" not in kept:  # else said above
             body += "\n\n" + _(
                 "The web filter is not included: its server address cannot be used "
                 "as a recommendation."

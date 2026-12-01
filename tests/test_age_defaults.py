@@ -166,7 +166,8 @@ def test_apply_reports_failures(services) -> None:
 REC = {
     "daily_minutes": 90,
     "schedule": {"start": "08:00", "end": "20:00"},
-    "dns": "cleanbrowsing",
+    # as load() returns it: resolved
+    "dns": {"provider": "cleanbrowsing", "level": "strict", "dns1": "185.228.168.168"},
 }
 
 
@@ -182,19 +183,60 @@ def _ranges(*spans: tuple[int, int]) -> dict:
         (0, None, None, False),  # nothing set yet: Apply is the default
         (120, None, None, False),  # 90 min is stricter than 120
         (30, None, None, True),  # 30 min would become 90
-        (90, _ranges((8, 20)), "cleanbrowsing", False),  # already the same
+        (90, _ranges((8, 20)), ("cleanbrowsing", "strict"), False),  # already the same
         (0, _ranges((7, 21)), None, False),  # wider window: 08-20 is stricter
         (0, _ranges((9, 18)), None, True),  # 09-18 would widen to 08-20
         (0, _ranges((8, 12), (14, 20)), None, True),  # the 12-14 gap would open
         (0, {**_ranges((7, 21)), "days": ["saturday", "sunday"]}, None, True),
         (0, {**_ranges((7, 21)), "days": list(time_service.DAY_CODES)}, None, False),
-        (0, None, "cloudflare", True),  # a filter the parent chose
+        (0, None, ("cleanbrowsing", "adult"), True),  # another level the parent chose
+        (0, None, ("cloudflare", "adult"), True),  # a filter the parent chose
+        (0, None, ("custom", "9.9.9.9"), True),  # custom servers
     ],
 )
-def test_would_loosen(daily: int, schedule: dict | None, dns: str | None, loosen: bool) -> None:
+def test_would_loosen(
+    daily: int, schedule: dict | None, dns: tuple[str, str] | None, loosen: bool
+) -> None:
     """Enter ("Apply") must not relax what the parent already set."""
     assert age_defaults.would_loosen(REC, daily, schedule, dns) is loosen
 
 
 def test_would_loosen_ignores_settings_not_recommended() -> None:
-    assert age_defaults.would_loosen({}, 30, _ranges((9, 10)), "cloudflare") is False
+    assert age_defaults.would_loosen({}, 30, _ranges((9, 10)), ("cloudflare", "adult")) is False
+
+
+def test_filter_key() -> None:
+    """A stored config is compared on what it really applies (identify)."""
+    resolved = {"provider": "dns4eu", "level": "strict", "dns1": "86.54.11.12"}
+    assert age_defaults.filter_key(resolved) == ("dns4eu", "strict")
+    typed = {"provider": "custom", "dns1": "86.54.11.12"}
+    assert age_defaults.filter_key(typed, ("dns4eu", "strict")) == ("dns4eu", "strict")
+    assert age_defaults.filter_key(typed) == ("custom", "86.54.11.12")
+    assert age_defaults.filter_key({"provider": "custom", "dns1": "9.9.9.9"}) == (
+        "custom",
+        "9.9.9.9",
+    )
+
+
+def test_shipped_minors_get_the_strict_family_filter() -> None:
+    """Under "adult", DoH by name (mozilla.cloudflare-dns.com) still resolved
+    blocked sites in review; "strict" blocks it."""
+    loaded = age_defaults.load(SHIPPED, Path("/nonexistent"), PROVIDERS)
+    for age_range in ("0-12", "13-15"):
+        assert loaded[age_range]["dns"]["level"] == "strict", age_range
+
+
+def test_merge_recommendation_keeps_what_the_child_lacks() -> None:
+    """A child with only a daily limit must not erase the recommended
+    hours and filter for every future child of that age."""
+    shipped = {
+        "daily_minutes": 90,
+        "schedule": {"start": "08:00", "end": "20:00"},
+        "dns": "cleanbrowsing:strict",
+    }
+    merged, kept = age_defaults.merge_recommendation({"daily_minutes": 60}, shipped)
+    assert merged == {**shipped, "daily_minutes": 60}
+    assert kept == ["schedule", "dns"]
+    merged, kept = age_defaults.merge_recommendation(shipped, {})
+    assert merged == shipped
+    assert kept == []
