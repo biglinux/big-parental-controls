@@ -20,9 +20,13 @@ class DnsService:
 
     @staticmethod
     def _validate_ip(addr: str) -> bool:
-        """Validate that addr is a valid IPv4 or IPv6 address."""
+        """Validate that addr is an IPv4 address.
+
+        The per-user redirect is an IPv4 DNAT (group-helper dns-set refuses
+        anything else), so an IPv6 server could not be applied.
+        """
         try:
-            ipaddress.ip_address(addr)
+            ipaddress.IPv4Address(addr)
             return True
         except ValueError:
             return False
@@ -47,12 +51,14 @@ class DnsService:
 
         if provider is None:
             if self._use_privileged_helper():
-                subprocess.run(
+                # A cancelled password dialog (pkexec 126) removed nothing
+                result = subprocess.run(
                     ["pkexec", GROUP_HELPER, "dns-remove", str(uid)],
                     check=False,
                     capture_output=True,
                     timeout=30,
                 )
+                return result.returncode == 0
             else:
                 if os.path.isfile(config_file):
                     os.remove(config_file)
