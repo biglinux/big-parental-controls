@@ -90,21 +90,24 @@ dns_rules_present() {
         [[ $(nft list chain inet "$GUARD_TABLE" "$GUARD_CHAIN" 2>/dev/null | grep -cF "$tag") -eq 4 ]]
 }
 
-# dns_apply UID DNS1 — redirect the user's DNS to DNS1 and block bypasses
+# dns_apply UID DNS1 — redirect the user's DNS to DNS1 and block bypasses.
+# Fails as soon as nft does (nftables missing, rule refused): the filter
+# would not be enforced, and the caller must not report it as active.
+# "add table/chain" succeed when they already exist.
 dns_apply() {
     local uid="$1" dns1="$2" tag="bpc-uid-$1" proto
     valid_ipv4 "$dns1" || { echo "Invalid IPv4 DNS server for UID $uid: $dns1" >&2; return 1; }
-    nft add table ip "$NFT_TABLE" 2>/dev/null || true
-    nft add chain ip "$NFT_TABLE" "$NFT_CHAIN" '{ type nat hook output priority -100 ; }' 2>/dev/null || true
+    nft add table ip "$NFT_TABLE" || return 1
+    nft add chain ip "$NFT_TABLE" "$NFT_CHAIN" '{ type nat hook output priority -100 ; }' || return 1
     nft_delete_tagged ip "$NFT_TABLE" "$NFT_CHAIN" "$tag"
     for proto in udp tcp; do
         nft add rule ip "$NFT_TABLE" "$NFT_CHAIN" \
             meta skuid "$uid" "$proto" dport 53 dnat to "$dns1" \
-            comment "\"$tag\"" 2>/dev/null || true
+            comment "\"$tag\"" || return 1
     done
     dns_guard_ensure
     nft_delete_tagged inet "$GUARD_TABLE" "$GUARD_CHAIN" "$tag"
-    nft -f - <<EOF || echo "Warning: could not add bypass rules for UID $uid" >&2
+    nft -f - <<EOF || { echo "Could not add the bypass rules for UID $uid" >&2; return 1; }
 add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid meta l4proto { tcp, udp } th dport 853 reject comment "$tag"
 add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid ip daddr @doh4 meta l4proto { tcp, udp } th dport != 53 reject comment "$tag"
 add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid ip6 daddr @doh6 meta l4proto { tcp, udp } th dport != 53 reject comment "$tag"
@@ -739,9 +742,18 @@ print(json.dumps(state, indent=2))
         # Validate JSON and extract dns1
         DNS1=$(echo "$3" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['dns1'])" 2>/dev/null) || { echo "Invalid JSON" >&2; exit 1; }
         valid_ipv4 "$DNS1" || { echo "Invalid IPv4 DNS server: $DNS1" >&2; exit 1; }
+        # Rules first, config only once they are loaded: a failure leaves
+        # the previous filter in place (or none), never a config that the
+        # page would report as active while nothing is filtered.
+        if ! dns_apply "$2" "$DNS1"; then
+            dns_unapply "$2"
+            OLD=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['dns1'])" \
+                "$DNS_DIR/$2.json" 2>/dev/null) && dns_apply "$2" "$OLD" || true
+            echo "Could not load the nftables rules for UID $2" >&2
+            exit 1
+        fi
         echo "$3" > "$DNS_DIR/$2.json"
         chmod 644 "$DNS_DIR/$2.json"
-        dns_apply "$2" "$DNS1"
         ;;
     dns-remove)
         # Usage: dns-remove UID
@@ -775,11 +787,16 @@ print(json.dumps(state, indent=2))
             # and forget the config so that a later account reusing the UID
             # does not inherit it. getent exits 2 only when the account does
             # not exist; any other failure (directory service down) only
-            # skips the user for now and keeps the config.
+            # skips the user for now and keeps the config. Same when the
+            # account is found but not its groups: not proof it left the group.
             rc=0
             pw=$(getent passwd "$uid") || rc=$?
             user=${pw%%:*}
-            if (( rc == 2 )) || { [[ -n "$user" ]] && ! id -nG "$user" 2>/dev/null | tr ' ' '\n' | grep -qx "$GROUP"; }; then
+            groups=""
+            if [[ -n "$user" ]] && ! groups=$(id -nG "$user" 2>/dev/null); then
+                continue
+            fi
+            if (( rc == 2 )) || { [[ -n "$user" ]] && ! tr ' ' '\n' <<<"$groups" | grep -qx "$GROUP"; }; then
                 rm -f "$cfg" "/etc/profile.d/big-dns-$uid.sh"
                 dns_unapply "$uid"
                 continue

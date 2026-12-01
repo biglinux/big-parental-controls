@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -197,3 +198,54 @@ def test_valid_ipv4(addr: str, valid: bool) -> None:
     script = 'eval "$(sed -n \'/^valid_ipv4()/,/^}/p\' "$1")"; valid_ipv4 "$2"'
     result = subprocess.run(["bash", "-c", script, "bash", str(HELPER), addr], check=False)
     assert (result.returncode == 0) is valid
+
+
+def test_dns_set_writes_the_config_only_once_the_rules_are_loaded() -> None:
+    """Write the config only after the rules load.
+
+    Otherwise the page reports the filter as active while nothing is
+    filtered (nftables missing, rule refused).
+    """
+    body = _helper_case("dns-set")
+    applied = body.index('if ! dns_apply "$2" "$DNS1"; then')
+    assert applied < body.index('echo "$3" > "$DNS_DIR/$2.json"')
+    failure = body[applied : body.index("fi", applied)]
+    assert 'dns_unapply "$2"' in failure  # no half-loaded rules
+    assert 'dns_apply "$2" "$OLD"' in failure  # the previous filter stays
+    assert "exit 1" in failure
+
+
+def test_restore_keeps_a_child_whose_groups_cannot_be_read() -> None:
+    """A failed group lookup is not proof the account left the group."""
+    body = _helper_case("dns-restore")
+    skip = body.index('! groups=$(id -nG "$user" 2>/dev/null)')
+    assert skip < body.index('rm -f "$cfg" "/etc/profile.d/big-dns-$uid.sh"')
+
+
+@LINUX_BASH
+@pytest.mark.parametrize(("nft_status", "expected"), [(0, 0), (1, 1)])
+def test_dns_apply_fails_when_nft_fails(nft_status: int, expected: int) -> None:
+    """dns_apply returns nft's failure instead of hiding it."""
+    script = (
+        f"nft() {{ cat >/dev/null; return {nft_status}; }}; "
+        "nft_delete_tagged() { :; }; dns_guard_ensure() { :; }; "
+        'eval "$(sed -n \'/^valid_ipv4()/,/^}/p;/^dns_apply()/,/^}/p\' "$1")"; '
+        "dns_apply 1001 1.2.3.4 </dev/null"
+    )
+    result = subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER)], check=False, capture_output=True
+    )
+    assert (result.returncode != 0) == bool(expected)
+
+
+def test_cancelled_password_does_not_report_the_filter_off() -> None:
+    """A cancelled password dialog (pkexec exits 126) removed nothing."""
+    sys.path.insert(0, str(REPO / "src"))
+    from big_parental_controls.services import dns_service
+
+    cancelled = subprocess.CompletedProcess([], 126, stdout=b"", stderr=b"")
+    with (
+        patch.object(dns_service.DnsService, "_use_privileged_helper", return_value=True),
+        patch.object(dns_service.subprocess, "run", return_value=cancelled),
+    ):
+        assert dns_service.DnsService().set_dns_for_user(1001, provider=None) is False

@@ -17,13 +17,11 @@ depends=(
     'polkit'
     'gettext'
     'acl'
+    'nftables'
 )
 makedepends=(
     'rust'
     'cargo'
-)
-optdepends=(
-    'nftables: DNS redirect enforcement per supervised user (recommended)'
 )
 source=("git+https://github.com/biglinux/$pkgname.git")
 md5sums=(SKIP)

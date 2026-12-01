@@ -171,7 +171,8 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | Service | Purpose |
 | --- | --- |
 | `big-parental-daemon.service` | Rust D-Bus daemon; restores the nftables DNS rules before starting (`ExecStartPre`) |
-| `big-parental-time-check.timer` | Periodic screen time enforcement |
+| `big-parental-dns-check.timer` | Runs `big-parental-dns-check.service` every 5 minutes |
+| `big-parental-dns-check.service` | Recreates the DNS rules a firewall restart removed (`group-helper dns-restore --missing`) |
 
 ## User Detail Page Layout
 

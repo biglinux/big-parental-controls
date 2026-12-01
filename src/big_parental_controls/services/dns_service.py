@@ -51,12 +51,14 @@ class DnsService:
 
         if provider is None:
             if self._use_privileged_helper():
-                subprocess.run(
+                # A cancelled password dialog (pkexec 126) removed nothing
+                result = subprocess.run(
                     ["pkexec", GROUP_HELPER, "dns-remove", str(uid)],
                     check=False,
                     capture_output=True,
                     timeout=30,
                 )
+                return result.returncode == 0
             else:
                 if os.path.isfile(config_file):
                     os.remove(config_file)
