@@ -1029,3 +1029,19 @@ msgstr "Menu principal"
 #: src/big_parental_controls/data/window.ui:270
 msgid "About"
 msgstr "À propos"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Age ratings in app stores not applied"
+msgstr "Classification par âge des logithèques non appliquée"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This needs the malcontent service, which is not installed. Time limits, the web filter and app blocking work without it."
+msgstr "Il faut pour cela le service malcontent, qui n'est pas installé. Les limites de temps, le filtre web et le blocage des applications fonctionnent sans lui."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the age group."
+msgstr "Impossible d'enregistrer la tranche d'âge."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Age group saved, but the app store age ratings could not be applied."
+msgstr "Tranche d'âge enregistrée, mais la classification par âge des logithèques n'a pas pu être appliquée."

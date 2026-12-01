@@ -239,7 +239,14 @@ class UsersPage(Gtk.Box):
                 raise RuntimeError(_("Failed to create user."))
 
             if self._malcontent and age_profile.malcontent_available():
-                age_profile.apply_oars_preset(self._malcontent, user.get_uid(), age_range)
+                # A new account: a fresh filter, installation forbidden
+                try:
+                    self._malcontent.set_app_filter(
+                        user.get_uid(),
+                        oars_values=age_profile.oars_values(age_range),
+                    )
+                except Exception:  # noqa: BLE001 — malcontent D-Bus is optional
+                    pass
             age_profile.write_age_range(user.get_user_name(), age_range)
             return username
 

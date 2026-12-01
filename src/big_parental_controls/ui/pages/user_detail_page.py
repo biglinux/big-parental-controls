@@ -141,10 +141,10 @@ class UserDetailPage(Gtk.Box):
             oars_row = Adw.ActionRow()
             oars_row.set_title(_("Age ratings in app stores not applied"))
             oars_row.set_subtitle(
-                _((
+                _(
                     "This needs the malcontent service, which is not installed. "
                     "Time limits, the web filter and app blocking work without it."
-                ))
+                )
             )
             oars_row.add_prefix(Gtk.Image(icon_name="dialog-information-symbolic"))
             group.add(oars_row)
@@ -304,18 +304,28 @@ class UserDetailPage(Gtk.Box):
         age_range = age_profile.ECA_RANGES[row.get_selected()]
         row.set_sensitive(False)
 
-        def task() -> bool:
+        def task() -> tuple[bool, bool]:
+            """(age saved, store ratings applied or not needed)."""
             saved = age_profile.write_age_range(self._username, age_range)
-            if saved and age_profile.malcontent_available():
-                from big_parental_controls.services.malcontent_service import (
-                    MalcontentService,
-                )
+            if not (saved and age_profile.malcontent_available()):
+                return saved, True
+            from big_parental_controls.services.malcontent_service import (
+                MalcontentService,
+            )
 
-                age_profile.apply_oars_preset(MalcontentService(), self._uid, age_range)
-            return saved
+            try:
+                malcontent = MalcontentService()
+            except Exception:  # noqa: BLE001 — GLib.Error: no system bus
+                return saved, False
+            return saved, age_profile.apply_oars_preset(malcontent, self._uid, age_range)
 
-        def done(saved: bool) -> None:
+        def done(result: tuple[bool, bool]) -> None:
+            saved, rated = result
             row.set_sensitive(True)
+            if saved and not rated:
+                self._window.show_toast(
+                    _("Age group saved, but the app store age ratings could not be applied.")
+                )
             if not saved:
                 # Show the stored value again (e.g. password dialog cancelled).
                 stored = age_profile.read_age_range(self._username)
@@ -323,7 +333,7 @@ class UserDetailPage(Gtk.Box):
                     row.set_selected(age_profile.ECA_RANGES.index(stored))
                 self._window.show_toast(_("Could not save the age group."))
 
-        run_async(task, done, lambda _exc: done(False))
+        run_async(task, done, lambda _exc: done((False, True)))
 
     def _build_app_filter_block(self) -> Adw.PreferencesGroup:
         """App access control — link to full editor."""

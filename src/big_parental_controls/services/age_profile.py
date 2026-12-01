@@ -16,12 +16,13 @@ ECA_RANGES = ("0-12", "13-15", "16-17", "18+")
 DEFAULT_RANGE = "18+"
 
 # ECA range -> key of malcontent_service.OARS_PRESETS (None: no content limit).
-# The presets are tuned for "child" ~7, "preteen" 10-12, "teen" 13-15 and
-# "young-adult" 16-17, so each range gets the preset of its own ages.
+# Each minor range gets the most protective preset that fits it: defaults
+# stay at the highest protection (Lei 15.211/2025) and a parent can still
+# relax them. Adults get no preset.
 ECA_TO_OARS: dict[str, str | None] = {
-    "0-12": "preteen",
-    "13-15": "teen",
-    "16-17": "young-adult",
+    "0-12": "child",
+    "13-15": "preteen",
+    "16-17": "teen",
     "18+": None,
 }
 
@@ -62,17 +63,22 @@ def malcontent_available(interface_file: Path = MALCONTENT_INTERFACE) -> bool:
     return interface_file.is_file()
 
 
-def apply_oars_preset(malcontent: object, uid: int, age_range: str) -> bool:
-    """Set the OARS app filter matching *age_range*. Blocking.
-
-    Installation stays forbidden, as when the account was created; only the
-    content ratings change. Returns False when malcontent refused or failed.
-    """
+def oars_values(age_range: str) -> dict:
+    """OARS ratings of the preset matching *age_range* (empty: no limit)."""
     from big_parental_controls.services.malcontent_service import OARS_PRESETS
 
     preset = ECA_TO_OARS.get(age_range)
+    return OARS_PRESETS[preset] if preset else {}
+
+
+def apply_oars_preset(malcontent: object, uid: int, age_range: str) -> bool:
+    """Set the OARS ratings matching *age_range* on an existing account. Blocking.
+
+    Only the ratings change: apps blocked in malcontent and installation
+    rights are kept. Returns False when malcontent refused or failed.
+    """
     try:
-        malcontent.set_app_filter(uid, oars_values=OARS_PRESETS[preset] if preset else {})
+        malcontent.set_oars_values(uid, oars_values(age_range))
     except Exception:  # noqa: BLE001 — GLib.Error and D-Bus failures
         return False
     return True

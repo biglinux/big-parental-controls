@@ -1266,3 +1266,19 @@ msgstr "Menu Principal"
 #: src/big_parental_controls/data/window.ui:270
 msgid "About"
 msgstr "Sobre"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Age ratings in app stores not applied"
+msgstr "Classificação etária nas lojas de aplicativos não aplicada"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This needs the malcontent service, which is not installed. Time limits, the web filter and app blocking work without it."
+msgstr "Isso requer o serviço malcontent, que não está instalado. Os limites de tempo, o filtro web e o bloqueio de aplicativos funcionam sem ele."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the age group."
+msgstr "Não foi possível salvar a faixa etária."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Age group saved, but the app store age ratings could not be applied."
+msgstr "Faixa etária salva, mas a classificação etária das lojas de aplicativos não pôde ser aplicada."

@@ -127,6 +127,37 @@ OARS_PRESETS: dict[str, dict[str, Malcontent.AppFilterOarsValue]] = {
 }
 
 
+_OARS_NICKS = {
+    _V.NONE: "none",
+    _V.MILD: "mild",
+    _V.MODERATE: "moderate",
+    _V.INTENSE: "intense",
+}
+
+
+def with_oars(
+    serialized: GLib.Variant,
+    oars_values: dict[str, Malcontent.AppFilterOarsValue],
+) -> GLib.Variant:
+    """Copy of a serialized app filter (``a{sv}``) with new OARS ratings.
+
+    libmalcontent 0.14 has no getter for the blocked apps, so a filter is
+    changed through its serialized form, where the ratings are the
+    ``OarsFilter`` entry: ``(version, {section: value})``.
+    """
+    entries = {
+        serialized.get_child_value(i).get_child_value(0).get_string(): (
+            serialized.get_child_value(i).get_child_value(1).get_variant()
+        )
+        for i in range(serialized.n_children())
+    }
+    old = entries.get("OarsFilter")
+    version = old.get_child_value(0).get_string() if old is not None else "oars-1.1"
+    ratings = {section: _OARS_NICKS[value] for section, value in oars_values.items()}
+    entries["OarsFilter"] = GLib.Variant("(sa{ss})", (version, ratings))
+    return GLib.Variant("a{sv}", entries)
+
+
 class MalcontentService:
     """Service for managing parental controls via libmalcontent."""
 
@@ -175,6 +206,25 @@ class MalcontentService:
                 builder.set_oars_value(section, value)
 
         app_filter = builder.end()
+        self._manager.set_app_filter(
+            uid,
+            app_filter,
+            Malcontent.ManagerSetValueFlags.INTERACTIVE,
+            None,
+        )
+
+    def set_oars_values(
+        self,
+        uid: int,
+        oars_values: dict[str, Malcontent.AppFilterOarsValue],
+    ) -> None:
+        """Replace only the OARS ratings of the user's app filter.
+
+        Blocked apps and installation rights are kept (set_app_filter builds a
+        new filter and would drop them).
+        """
+        current = self.get_app_filter(uid).serialize()
+        app_filter = Malcontent.AppFilter.deserialize(with_oars(current, oars_values), uid)
         self._manager.set_app_filter(
             uid,
             app_filter,

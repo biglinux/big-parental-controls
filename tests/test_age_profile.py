@@ -86,18 +86,27 @@ def presets():
         yield fake.OARS_PRESETS
 
 
-@pytest.mark.parametrize(
-    ("age_range", "preset"),
-    [("0-12", "preteen"), ("13-15", "teen"), ("16-17", "young-adult"), ("18+", None)],
-)
-def test_apply_oars_preset(presets, age_range: str, preset: str | None) -> None:
+# Minors keep main's mapping: the most protective preset that fits each range.
+MAPPING = [("0-12", "child"), ("13-15", "preteen"), ("16-17", "teen"), ("18+", None)]
+
+
+@pytest.mark.parametrize(("age_range", "preset"), MAPPING)
+def test_oars_values(presets, age_range: str, preset: str | None) -> None:
+    assert age_profile.oars_values(age_range) == (presets[preset] if preset else {})
+
+
+@pytest.mark.parametrize(("age_range", "preset"), MAPPING)
+def test_apply_oars_preset_keeps_the_rest_of_the_filter(
+    presets, age_range: str, preset: str | None
+) -> None:
+    """An age change sets only the ratings, never a fresh filter."""
     malcontent = MagicMock()
     assert age_profile.apply_oars_preset(malcontent, 1001, age_range) is True
-    expected = presets[preset] if preset else {}
-    malcontent.set_app_filter.assert_called_once_with(1001, oars_values=expected)
+    malcontent.set_oars_values.assert_called_once_with(1001, presets[preset] if preset else {})
+    malcontent.set_app_filter.assert_not_called()
 
 
 def test_apply_oars_preset_failure(presets) -> None:
     malcontent = MagicMock()
-    malcontent.set_app_filter.side_effect = RuntimeError("AccountsService")
+    malcontent.set_oars_values.side_effect = RuntimeError("AccountsService")
     assert age_profile.apply_oars_preset(malcontent, 1001, "0-12") is False
