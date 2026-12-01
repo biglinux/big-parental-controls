@@ -15,13 +15,16 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
-use chrono::{DateTime, Datelike, Local, Timelike};
+use chrono::Local;
 use nix::sys::signal::{kill, Signal};
 use nix::unistd::{Group, Pid, Uid, User};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 use tokio::time::{interval, Duration};
 use zbus::{fdo, interface, message::Header, Connection, Result};
+
+mod allowed_hours;
+use allowed_hours::Schedule;
 
 const SUPERVISED_GROUP: &str = "supervised";
 const VERSION: &str = "1.0";
@@ -659,127 +662,6 @@ fn notify_user(username: &str, summary: &str, body: &str) {
     }
 }
 
-fn day_code_applies(code: &str, current_wday: u8) -> bool {
-    if code.is_empty() || code.contains("Al") {
-        return true;
-    }
-    if code.contains("Wk") && current_wday < 5 {
-        return true;
-    }
-    if code.contains("Wd") && current_wday >= 5 {
-        return true;
-    }
-    const NAMED: &[(&str, u8)] = &[
-        ("Mo", 0), ("Tu", 1), ("We", 2), ("Th", 3), ("Fr", 4), ("Sa", 5), ("Su", 6),
-    ];
-    for (name, day) in NAMED {
-        if code.contains(name) && *day == current_wday {
-            return true;
-        }
-    }
-    false
-}
-
-/// Where the current time falls in a user's allowed hours (their pam_time rule).
-enum Schedule {
-    /// No rule for this user.
-    Unrestricted,
-    /// Inside the allowed hours; minutes left until they end, counting a
-    /// period that runs past midnight into the next day.
-    Inside(u32),
-    Outside,
-}
-
-/// End of the period containing minute `end`, through ranges that touch or overlap it.
-fn period_end(ranges: &[(u32, u32)], mut end: u32) -> u32 {
-    while let Some(later) = ranges
-        .iter()
-        .filter(|&&(start, range_end)| start <= end && range_end > end)
-        .map(|&(_, range_end)| range_end)
-        .max()
-    {
-        end = later;
-    }
-    end
-}
-
-fn schedule_state(username: &str, now: DateTime<Local>) -> Schedule {
-    let conf = Path::new(TIME_CONF_FILE);
-    if !conf.exists() {
-        return Schedule::Unrestricted;
-    }
-    let Ok(content) = fs::read_to_string(conf) else {
-        return Schedule::Unrestricted;
-    };
-
-    let wday = now.weekday().num_days_from_monday() as u8;
-    let now_min = now.hour() * 60 + now.minute();
-
-    let rule: Option<String> = content
-        .lines()
-        .filter(|l| !l.trim_start().starts_with('#') && !l.trim().is_empty())
-        .filter_map(|l| {
-            let mut parts = l.splitn(4, ';');
-            let _ = parts.next()?;
-            let _ = parts.next()?;
-            let users = parts.next()?;
-            let times = parts.next()?.trim().to_string();
-            if users == username { Some(times) } else { None }
-        })
-        .next_back();
-
-    let rule = match rule {
-        Some(r) => r,
-        None => return Schedule::Unrestricted,
-    };
-
-    // Allowed ranges of today and tomorrow in minutes; each segment is
-    // DAYSPEC + HHMM-HHMM (time part is always last 9 chars).
-    let mut today = Vec::new();
-    let mut tomorrow = Vec::new();
-    for seg in rule.split('|') {
-        let seg = seg.trim();
-        if seg.len() < 9 {
-            continue;
-        }
-        let time_part = &seg[seg.len() - 9..];
-        // Validate: 8 digits and a '-' at position 4
-        if time_part.len() == 9
-            && time_part.as_bytes()[4] == b'-'
-            && time_part[..4].chars().all(|c| c.is_ascii_digit())
-            && time_part[5..].chars().all(|c| c.is_ascii_digit())
-        {
-            let start_min = time_part[..2].parse::<u32>().unwrap_or(0) * 60
-                + time_part[2..4].parse::<u32>().unwrap_or(0);
-            let end_min = time_part[5..7].parse::<u32>().unwrap_or(0) * 60
-                + time_part[7..9].parse::<u32>().unwrap_or(0);
-            let day_code = &seg[..seg.len() - 9];
-            if day_code_applies(day_code, wday) {
-                today.push((start_min, end_min));
-            }
-            if day_code_applies(day_code, (wday + 1) % 7) {
-                tomorrow.push((start_min, end_min));
-            }
-        }
-    }
-
-    let Some(end) = today
-        .iter()
-        .filter(|&&(start, end)| now_min >= start && now_min < end)
-        .map(|&(_, end)| end)
-        .max()
-    else {
-        return Schedule::Outside;
-    };
-    let end = period_end(&today, end);
-    let after_midnight = if end >= 24 * 60 {
-        period_end(&tomorrow, 0)
-    } else {
-        0
-    };
-    Schedule::Inside(end - now_min + after_midnight)
-}
-
 fn load_time_limits() -> HashMap<String, serde_json::Value> {
     let Ok(data) = fs::read_to_string(TIME_LIMITS_FILE) else {
         return HashMap::new();
@@ -876,13 +758,15 @@ fn enforce_time_limits() {
     // Schedule enforcement. A notice at the end could not reach the user:
     // outside the allowed hours pam_time refuses the session bridge that
     // notify_user opens, so the warnings come before the end.
+    // Read as bytes, as pam_time reads it: one invalid byte in a comment must
+    // not drop every rule.
+    let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
     for username in get_supervised_users() {
-        match schedule_state(&username, now) {
-            Schedule::Unrestricted => {}
-            Schedule::Inside(minutes_left) => {
-                if (minutes_left == 5 || minutes_left == 1)
-                    && get_active_graphical_session(&username).is_some()
-                {
+        match allowed_hours::schedule_at(&time_conf, &username, now) {
+            Schedule::Inside {
+                ends_within: Some(minutes_left @ (5 | 1)),
+            } => {
+                if get_active_graphical_session(&username).is_some() {
                     notify_user(
                         &username,
                         &format!("Aviso — horário termina em {minutes_left} min"),
@@ -895,6 +779,7 @@ fn enforce_time_limits() {
                     terminate_session(&username, &session_id, "outside allowed schedule");
                 }
             }
+            Schedule::Unrestricted | Schedule::Inside { .. } => {}
         }
     }
 

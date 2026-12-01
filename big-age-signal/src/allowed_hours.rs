@@ -1,0 +1,457 @@
+//! Allowed hours from /etc/security/time.conf, read the way pam_time reads them
+//! (Linux-PAM `modules/pam_time/pam_time.c`): every rule naming the user must
+//! pass, a field is a left-to-right `&`/`|`/`!` expression, repeated day codes
+//! toggle (`MoWk` is Tuesday to Friday), and a range whose start is not before
+//! its end runs past midnight. A rule pam_time would reject is ignored, as
+//! pam_time does. Only rules whose service and terminal fields are `*` count:
+//! the daemon cannot tell which PAM service started a session; a netgroup
+//! (`@group`) user field is not resolved either.
+
+use chrono::{DateTime, Datelike, NaiveDateTime, TimeDelta, TimeZone, Timelike};
+
+/// pam_time reads a field into a buffer of this size and drops one that does
+/// not end within it (PAM_TIME_BUFLEN).
+const MAX_FIELD_BYTES: usize = 1000;
+
+/// Where a moment falls in a user's allowed hours.
+#[derive(Debug, PartialEq)]
+pub enum Schedule {
+    /// No rule for this user.
+    Unrestricted,
+    /// Inside the allowed hours; `ends_within` is the number of minutes left
+    /// when the hours end within the next five minutes.
+    Inside {
+        ends_within: Option<u32>,
+    },
+    Outside,
+}
+
+/// Schedule of `username` at `at` under `content`, the bytes of time.conf.
+/// Minutes ahead are counted on the clock, so a daylight-saving jump is seen
+/// as pam_time will see it.
+pub fn schedule_at<Tz: TimeZone>(content: &[u8], username: &str, at: DateTime<Tz>) -> Schedule {
+    match allowed(content, username, at.naive_local()) {
+        None => Schedule::Unrestricted,
+        Some(false) => Schedule::Outside,
+        Some(true) => Schedule::Inside {
+            ends_within: (1..=5u32).find(|&minutes| {
+                let later = at.clone() + TimeDelta::minutes(i64::from(minutes));
+                allowed(content, username, later.naive_local()) == Some(false)
+            }),
+        },
+    }
+}
+
+/// Whether `username` may be logged in at `at`; `None` when no rule applies.
+fn allowed(content: &[u8], username: &str, at: NaiveDateTime) -> Option<bool> {
+    let today = 1u8 << at.weekday().num_days_from_sunday();
+    let now = at.hour() * 100 + at.minute();
+    let mut applies = false;
+    let mut allowed = true;
+    for [service, terminal, users, times] in rules(content) {
+        if service != "*" || terminal != "*" || users.starts_with('@') {
+            continue;
+        }
+        if logic_field(&users, |pattern| Some(user_matches(username, pattern))) != Some(true) {
+            continue;
+        }
+        let Some(inside) = logic_field(&times, |term| time_term(term, today, now)) else {
+            continue;
+        };
+        applies = true;
+        allowed &= inside;
+    }
+    applies.then_some(allowed)
+}
+
+/// How a field read by [`Fields`] ended.
+#[derive(Clone, Copy, PartialEq)]
+enum FieldEnd {
+    Separator,
+    Newline,
+    /// End of input inside a comment, or a field that did not fit.
+    Comment,
+}
+
+/// pam_time's `read_field`: fields end at `;` or a newline, spaces and tabs
+/// collapse, `#` starts a comment that runs to the newline, `\` before a
+/// newline joins two lines, and a field that does not end within its window of
+/// [`MAX_FIELD_BYTES`] reads as empty, the last line without a newline
+/// included. A NUL byte ends the window; pam_time ends its whole buffer
+/// there, so with a NUL in a file over one window the two can differ.
+struct Fields<'a> {
+    bytes: &'a [u8],
+    at: usize,
+    in_comment: bool,
+}
+
+impl Fields<'_> {
+    fn next_field(&mut self) -> Option<(String, FieldEnd)> {
+        if self.at >= self.bytes.len() {
+            return None;
+        }
+        let start = self.at;
+        let mut field = Vec::new();
+        let mut on_space = true;
+        while self.at < self.bytes.len() && self.at - start < MAX_FIELD_BYTES {
+            let c = self.bytes[self.at];
+            self.at += 1;
+            if c == 0 {
+                self.at = (start + MAX_FIELD_BYTES).min(self.bytes.len());
+                break;
+            }
+            if self.in_comment && c != b'\n' {
+                continue;
+            }
+            match c {
+                b'\n' => {
+                    self.in_comment = false;
+                    return Some((text(&field), FieldEnd::Newline));
+                }
+                b';' => return Some((text(&field), FieldEnd::Separator)),
+                b'#' => self.in_comment = true,
+                b' ' | b'\t' => {
+                    if !on_space {
+                        on_space = true;
+                        field.push(b' ');
+                    }
+                }
+                b'!' => {
+                    on_space = true;
+                    field.push(b'!');
+                }
+                b'\\'
+                    if self.at - start < MAX_FIELD_BYTES
+                        && self.bytes.get(self.at) == Some(&b'\n') =>
+                {
+                    self.at += 1
+                }
+                _ => {
+                    on_space = false;
+                    field.push(c);
+                }
+            }
+        }
+        if self.in_comment {
+            Some((text(&field), FieldEnd::Comment))
+        } else {
+            self.in_comment = true;
+            Some((String::new(), FieldEnd::Comment))
+        }
+    }
+}
+
+fn text(field: &[u8]) -> String {
+    String::from_utf8_lossy(field).trim_matches(' ').to_string()
+}
+
+/// Rules as pam_time's `check_account` reads them: an empty first field is
+/// skipped, three fields must end at `;`, and a fourth that does too makes
+/// the rule poorly terminated; reading then carries on with the next field.
+fn rules(content: &[u8]) -> Vec<[String; 4]> {
+    let mut fields = Fields {
+        bytes: content,
+        at: 0,
+        in_comment: false,
+    };
+    let mut rules = Vec::new();
+    while let Some((service, end)) = fields.next_field() {
+        if service.is_empty() || end != FieldEnd::Separator {
+            continue;
+        }
+        let Some((terminal, FieldEnd::Separator)) = fields.next_field() else {
+            continue;
+        };
+        let Some((users, FieldEnd::Separator)) = fields.next_field() else {
+            continue;
+        };
+        let Some((times, end)) = fields.next_field() else {
+            continue;
+        };
+        if end != FieldEnd::Separator {
+            rules.push([service, terminal, users, times]);
+        }
+    }
+    rules
+}
+
+fn is_name_byte(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, b'*' | b'_' | b'-' | b'.' | b'/' | b':')
+}
+
+/// Evaluates a field left to right with no precedence; `None` for garbled syntax
+/// or a term `agrees` rejects.
+fn logic_field(field: &str, agrees: impl Fn(&str) -> Option<bool>) -> Option<bool> {
+    let bytes = field.as_bytes();
+    let (mut left, mut and, mut not, mut expect_value) = (false, false, false, true);
+    let mut i = 0;
+    while i < bytes.len() {
+        let start = i;
+        let c = bytes[i];
+        if is_name_byte(c) {
+            while i < bytes.len() && is_name_byte(bytes[i]) {
+                i += 1;
+            }
+        } else {
+            i += 1;
+            if !matches!(c, b'&' | b'|' | b'!') {
+                continue;
+            }
+        }
+        let token = &field[start..i];
+        if expect_value {
+            if token == "!" {
+                not = !not;
+                continue;
+            }
+            if !is_name_byte(c) {
+                return None;
+            }
+            let right = agrees(token)? ^ not;
+            left = if and { left & right } else { left | right };
+            expect_value = false;
+        } else {
+            match token {
+                "&" => and = true,
+                "|" => and = false,
+                _ => return None,
+            }
+            expect_value = true;
+            not = false;
+        }
+    }
+    if expect_value {
+        None
+    } else {
+        Some(left)
+    }
+}
+
+/// pam_time's user match: `*` stands for any text, after which the rest of the
+/// pattern must end the name.
+fn user_matches(user: &str, pattern: &str) -> bool {
+    match pattern.split_once('*') {
+        None => user == pattern,
+        Some((prefix, suffix)) => user.starts_with(prefix) && user.ends_with(suffix),
+    }
+}
+
+/// One `DAYS HHMM-HHMM` term at weekday bit `today` and time `now` (HHMM).
+fn time_term(term: &str, today: u8, now: u32) -> Option<bool> {
+    let bytes = term.as_bytes();
+    let mut marked = 0u8;
+    let mut j = 0;
+    while bytes.len() - j > 1 && bytes[j].is_ascii_alphabetic() {
+        marked ^= match term[j..j + 2].to_ascii_lowercase().as_str() {
+            "su" => 0o1,
+            "mo" => 0o2,
+            "tu" => 0o4,
+            "we" => 0o10,
+            "th" => 0o20,
+            "fr" => 0o40,
+            "sa" => 0o100,
+            "wk" => 0o76,
+            "wd" => 0o101,
+            "al" => 0o177,
+            _ => return None,
+        };
+        j += 2;
+    }
+    if marked == 0 {
+        return None;
+    }
+    let number = |from: usize| {
+        let digits = bytes[from..]
+            .iter()
+            .take(4)
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+        let value = term[from..from + digits].parse::<u32>().unwrap_or(0);
+        (value, digits)
+    };
+    let (start, start_digits) = number(j);
+    j += start_digits;
+    if bytes.get(j) != Some(&b'-') {
+        return None;
+    }
+    let (end, end_digits) = number(j + 1);
+    if end_digits != 4 {
+        return None;
+    }
+    let yesterday_marked = ((marked << 1) | (marked >> 6)) & 0o177;
+    Some(if start < end {
+        today & marked != 0 && now >= start && now < end
+    } else {
+        (today & marked != 0 && now >= start) || (today & yesterday_marked != 0 && now <= end)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::{NaiveDate, Utc};
+
+    /// Day of December 2026, hour, minute.
+    type Moment = (u32, u32, u32);
+
+    /// 2026-12-07 is a Monday.
+    fn at(day: u32, hour: u32, minute: u32) -> NaiveDateTime {
+        NaiveDate::from_ymd_opt(2026, 12, day)
+            .and_then(|d| d.and_hms_opt(hour, minute, 0))
+            .expect("valid date")
+    }
+
+    /// Guards: regression: expected values follow pam_time.c's check_time,
+    /// logic_field and is_same, not this module's output.
+    #[test]
+    fn allowed_matches_pam_time() {
+        let cases: &[(&str, Moment, Option<bool>)] = &[
+            ("", (7, 12, 0), None),
+            ("*;*;ana;Al0800-2000", (7, 12, 0), None),
+            ("*;*;kid;Al0800-2000", (7, 7, 59), Some(false)),
+            ("*;*;kid;Al0800-2000", (7, 8, 0), Some(true)),
+            ("*;*;kid;Al0800-2000", (7, 20, 0), Some(false)),
+            ("*;*;kid;al0800-2000", (7, 8, 0), Some(true)),
+            ("*;*;kid;Wk0800-2000", (12, 12, 0), Some(false)),
+            ("*;*;kid;MoWk0800-2000", (7, 12, 0), Some(false)),
+            ("*;*;kid;MoWk0800-2000", (8, 12, 0), Some(true)),
+            ("*;*;kid;MoTu0800-2000", (8, 12, 0), Some(true)),
+            ("*;*;kid;Al2200-0100", (7, 23, 0), Some(true)),
+            ("*;*;kid;Al2200-0100", (8, 1, 0), Some(true)),
+            ("*;*;kid;Al2200-0100", (8, 1, 1), Some(false)),
+            ("*;*;kid;Al2200-0100", (7, 21, 59), Some(false)),
+            ("*;*;kid;Mo2200-0100", (8, 0, 30), Some(true)),
+            ("*;*;kid;Mo2200-0100", (7, 0, 30), Some(false)),
+            ("*;*;kid;!Al2100-0700", (7, 20, 0), Some(true)),
+            ("*;*;kid;!Al2100-0700", (7, 22, 0), Some(false)),
+            ("*;*;kid;Al0800-1200|Al1200-1800", (7, 12, 0), Some(true)),
+            ("*;*;kid;Al0800-2000&!Sa0000-2400", (12, 9, 0), Some(false)),
+            ("*;*;kid|ana;Al0800-2000", (7, 7, 0), Some(false)),
+            ("*;*;!ana;Al0800-2000", (7, 7, 0), Some(false)),
+            ("*;*;k*;Al0800-2000", (7, 7, 0), Some(false)),
+            (
+                "*;*;kid;Al0800-2000\n*;*;kid;Al1000-1200",
+                (7, 9, 0),
+                Some(false),
+            ),
+            ("*;*;kid;Al0800\n", (7, 7, 0), None),
+            ("*;*;kid;Xx0800-2000", (7, 7, 0), None),
+            ("*;*;kid;Al0800-2000|", (7, 7, 0), None),
+            ("*;*;kid;Al0800-200", (7, 7, 0), None),
+            ("login;*;kid;Al0800-2000", (7, 7, 0), None),
+            ("*;*;kid;Al0800-2000;x", (7, 7, 0), None),
+            ("# *;*;kid;Al0800-2000", (7, 7, 0), None),
+            ("*;*;kid;Al0800-\\\n2000 # end", (7, 7, 0), Some(false)),
+            ("# note \\\n*;*;kid;Al0800-2000", (7, 7, 0), Some(false)),
+            ("*;*;@kid;Al0800-2000", (7, 7, 0), None),
+            (";*;*;kid;Al0800-2000", (7, 7, 0), Some(false)),
+            ("a;b;c;d;*;*;kid;Al0800-2000", (7, 7, 0), Some(false)),
+            ("*;*;kid", (7, 7, 0), None),
+            (
+                "*;*;kid;Al0800-2000\n*;*;kid;\u{e9}Al0000-2400",
+                (7, 7, 0),
+                Some(false),
+            ),
+        ];
+        let long_field = format!("*;*;kid;{}Al0800-2000", "!".repeat(1000));
+        let long_case = [(long_field.as_str(), (7, 7, 0), None)];
+        for &(content, (day, hour, minute), expected) in cases.iter().chain(&long_case) {
+            // Each case is a complete file; pam_time drops a last line without a newline.
+            assert_eq!(
+                allowed(
+                    format!("{content}\n").as_bytes(),
+                    "kid",
+                    at(day, hour, minute)
+                ),
+                expected,
+                "{content:?} at day {day} {hour:02}:{minute:02}"
+            );
+        }
+    }
+
+    #[test]
+    fn unterminated_last_line_dropped() {
+        assert_eq!(allowed(b"*;*;kid;Al0800-2000", "kid", at(7, 7, 0)), None);
+        assert_eq!(
+            allowed(b"*;*;kid;Al0800-2000 # note", "kid", at(7, 7, 0)),
+            Some(false)
+        );
+    }
+
+    /// Guards: regression: pam_time ignores these rules or keeps them, as checked
+    /// against pam_time itself.
+    #[test]
+    fn buffer_window_edges() {
+        let nul_in_rule = b"*;*;kid;Al0800-2000\0\n";
+        assert_eq!(allowed(nul_in_rule, "kid", at(7, 7, 0)), None);
+        let nul_in_comment = b"# a\0b\n*;*;kid;Al0800-2000\n";
+        assert_eq!(allowed(nul_in_comment, "kid", at(7, 7, 0)), None);
+        let mut backslash_at_edge = vec![b'x'; 999];
+        backslash_at_edge.extend_from_slice(b"\\\n*;*;kid;Al0800-2000\n");
+        assert_eq!(allowed(&backslash_at_edge, "kid", at(7, 7, 0)), Some(false));
+    }
+
+    #[test]
+    fn warning_minutes_before_the_end() {
+        let cases: &[(&str, Moment, Schedule)] = &[
+            ("", (7, 12, 0), Schedule::Unrestricted),
+            ("*;*;kid;Al0800-2000", (7, 21, 0), Schedule::Outside),
+            (
+                "*;*;kid;Al0800-2000",
+                (7, 19, 54),
+                Schedule::Inside { ends_within: None },
+            ),
+            (
+                "*;*;kid;Al0800-2000",
+                (7, 19, 55),
+                Schedule::Inside {
+                    ends_within: Some(5),
+                },
+            ),
+            (
+                "*;*;kid;Al0800-2000",
+                (7, 19, 59),
+                Schedule::Inside {
+                    ends_within: Some(1),
+                },
+            ),
+            (
+                "*;*;kid;Al0800-1200|Al1200-1800",
+                (7, 11, 59),
+                Schedule::Inside { ends_within: None },
+            ),
+            (
+                "*;*;kid;Mo1800-2400",
+                (7, 23, 55),
+                Schedule::Inside {
+                    ends_within: Some(5),
+                },
+            ),
+            (
+                "*;*;kid;Al0000-2400",
+                (7, 23, 59),
+                Schedule::Inside { ends_within: None },
+            ),
+            (
+                "*;*;kid;Al2200-0100",
+                (7, 23, 59),
+                Schedule::Inside { ends_within: None },
+            ),
+            (
+                "*;*;kid;Al2200-0100",
+                (8, 0, 56),
+                Schedule::Inside {
+                    ends_within: Some(5),
+                },
+            ),
+        ];
+        for (content, (day, hour, minute), expected) in cases {
+            let moment = Utc.from_utc_datetime(&at(*day, *hour, *minute));
+            assert_eq!(
+                &schedule_at(format!("{content}\n").as_bytes(), "kid", moment),
+                expected,
+                "{content:?} at day {day} {hour:02}:{minute:02}"
+            );
+        }
+    }
+}
