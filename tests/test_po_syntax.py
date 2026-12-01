@@ -57,3 +57,9 @@ def test_catalog_compiles_and_matches_shipped_mo(po: Path, tmp_path: Path) -> No
     # The app loads it with Python's gettext, which reads the charset header.
     with shipped.open("rb") as mo:
         gettext.GNUTranslations(mo)
+
+
+def test_no_mo_without_catalog() -> None:
+    """A .mo left from a renamed or dropped catalog keeps shipping old text."""
+    shipped = {mo.parent.parent.name for mo in MO_BASE.glob(f"*/LC_MESSAGES/{DOMAIN}.mo")}
+    assert shipped == {po.stem for po in PO_FILES}

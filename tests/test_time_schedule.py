@@ -4,13 +4,9 @@ Expected rules follow pam_time's syntax (time.conf(5)): day codes run
 together in one term, terms joined by "|".
 """
 
-import sys
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from big_parental_controls.services import time_service
 
