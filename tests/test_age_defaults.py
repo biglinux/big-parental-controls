@@ -14,7 +14,7 @@ for _name in ("bindtextdomain", "textdomain"):
     if not hasattr(locale, _name):
         setattr(locale, _name, lambda *_args: None)
 
-from big_parental_controls.services import age_defaults  # noqa: E402
+from big_parental_controls.services import age_defaults, time_service  # noqa: E402
 from big_parental_controls.services.age_profile import ECA_RANGES  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -68,6 +68,8 @@ def test_broken_local_file_is_ignored(tmp_path: Path) -> None:
         {"schedule": {"start": "8:00", "end": "20:00"}},
         {"schedule": {"start": "08:00"}},
         {"dns": "unknown-provider"},
+        {"dns": ["cleanbrowsing"]},
+        {"dns": {"cleanbrowsing": True}},
         "not a dict",
     ],
 )
@@ -149,3 +151,40 @@ def test_apply_reports_failures(services) -> None:
         "dns": "cloudflare",
     }
     assert age_defaults.apply("lana", 1001, entry) == ["daily_minutes", "dns"]
+
+
+REC = {
+    "daily_minutes": 90,
+    "schedule": {"start": "08:00", "end": "20:00"},
+    "dns": "cleanbrowsing",
+}
+
+
+def _ranges(*spans: tuple[int, int]) -> dict:
+    return {
+        "ranges": [{"start_hour": s, "start_min": 0, "end_hour": e, "end_min": 0} for s, e in spans]
+    }
+
+
+@pytest.mark.parametrize(
+    ("daily", "schedule", "dns", "loosen"),
+    [
+        (0, None, None, False),  # nothing set yet: Apply is the default
+        (120, None, None, False),  # 90 min is stricter than 120
+        (30, None, None, True),  # 30 min would become 90
+        (90, _ranges((8, 20)), "cleanbrowsing", False),  # already the same
+        (0, _ranges((7, 21)), None, False),  # wider window: 08-20 is stricter
+        (0, _ranges((9, 18)), None, True),  # 09-18 would widen to 08-20
+        (0, _ranges((8, 12), (14, 20)), None, True),  # the 12-14 gap would open
+        (0, {**_ranges((7, 21)), "days": ["saturday", "sunday"]}, None, True),
+        (0, {**_ranges((7, 21)), "days": list(time_service.DAY_CODES)}, None, False),
+        (0, None, "cloudflare", True),  # a filter the parent chose
+    ],
+)
+def test_would_loosen(daily: int, schedule: dict | None, dns: str | None, loosen: bool) -> None:
+    """Enter ("Apply") must not relax what the parent already set."""
+    assert age_defaults.would_loosen(REC, daily, schedule, dns) is loosen
+
+
+def test_would_loosen_ignores_settings_not_recommended() -> None:
+    assert age_defaults.would_loosen({}, 30, _ranges((9, 10)), "cloudflare") is False

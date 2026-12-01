@@ -320,7 +320,8 @@ class UserDetailPage(Gtk.Box):
         dialog.add_response("age", _("Change Age Only"))
         dialog.add_response("apply", _("Apply"))
         dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("apply")
+        # Enter must not relax what the parent already set
+        dialog.set_default_response("age" if self._apply_would_loosen(entry) else "apply")
         dialog.set_close_response("cancel")
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
@@ -331,6 +332,22 @@ class UserDetailPage(Gtk.Box):
 
         dialog.connect("response", on_response)
         dialog.present(self.get_root())
+
+    def _apply_would_loosen(self, recommended: dict) -> bool:
+        """Applying *recommended* would relax one of this child's settings."""
+        from big_parental_controls.services import time_service
+        from big_parental_controls.services.dns_service import DnsService
+
+        try:
+            dns = DnsService().get_dns_for_user(self._uid) or {}
+        except (OSError, ValueError):
+            dns = {}
+        return age_defaults.would_loosen(
+            recommended,
+            time_service.get_daily_limit(self._username),
+            time_service.get_schedule(self._username),
+            dns.get("provider") if isinstance(dns, dict) else None,
+        )
 
     def _show_stored_age(self, row: Adw.ComboRow) -> None:
         stored = age_profile.read_age_range(self._username)

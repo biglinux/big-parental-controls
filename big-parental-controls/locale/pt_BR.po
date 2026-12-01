@@ -1282,3 +1282,36 @@ msgstr "Não foi possível salvar a faixa etária."
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Age group saved, but the app store age ratings could not be applied."
 msgstr "Faixa etária salva, mas a classificação etária das lojas de aplicativos não pôde ser aplicada."
+
+msgid "Apply recommended settings"
+msgstr "Aplicar as configurações recomendadas"
+
+msgid "Apply recommended settings?"
+msgstr "Aplicar as configurações recomendadas?"
+
+msgid "Recommended for this age group:"
+msgstr "Recomendado para esta faixa etária:"
+
+msgid "They replace the current settings of this user."
+msgstr "Elas substituem as configurações atuais deste usuário."
+
+msgid "Change Age Only"
+msgstr "Alterar apenas a idade"
+
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Limite diário: %s"
+
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "Horário permitido: das %(start)s às %(end)s"
+
+#, python-format
+msgid "Web filter: %s"
+msgstr "Filtro web: %s"
+
+msgid "Recommended settings applied."
+msgstr "Configurações recomendadas aplicadas."
+
+msgid "Some recommended settings could not be applied."
+msgstr "Algumas configurações recomendadas não puderam ser aplicadas."

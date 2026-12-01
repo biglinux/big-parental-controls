@@ -48,8 +48,9 @@ def _clean_entry(entry: object) -> dict:
         start, end = _parse_time(schedule.get("start")), _parse_time(schedule.get("end"))
         if start and end and start < end:
             clean["schedule"] = {"start": schedule["start"], "end": schedule["end"]}
-    if entry.get("dns") in DNS_PROVIDERS:
-        clean["dns"] = entry["dns"]
+    dns = entry.get("dns")
+    if isinstance(dns, str) and dns in DNS_PROVIDERS:
+        clean["dns"] = dns
     return clean
 
 
@@ -88,6 +89,54 @@ def describe(entry: dict) -> list[str]:
     if "dns" in entry:
         lines.append(_("Web filter: %s") % DNS_PROVIDERS[entry["dns"]]["name"])
     return lines
+
+
+def _minutes_of_day(ranges: list[dict]) -> set[int]:
+    """Minutes of the day allowed by schedule ranges (time_service format)."""
+    allowed: set[int] = set()
+    for r in ranges:
+        start = r.get("start_hour", 0) * 60 + r.get("start_min", 0)
+        end = r.get("end_hour", 0) * 60 + r.get("end_min", 0)
+        allowed.update(range(start, end))
+    return allowed
+
+
+def _some_days_only(days: list[str] | None) -> bool:
+    """A schedule limited to some days of the week (names or pam_time codes)."""
+    from big_parental_controls.services.time_service import DAY_CODES
+
+    if not days:
+        return False
+    return {DAY_CODES.get(d.lower(), d) for d in days} != set(DAY_CODES.values())
+
+
+def would_loosen(
+    recommended: dict,
+    daily_minutes: int,
+    schedule: dict | None,
+    dns_provider: str | None,
+) -> bool:
+    """True when applying *recommended* would relax a setting the parent made.
+
+    *daily_minutes* (0: no limit), *schedule* (time_service.get_schedule) and
+    *dns_provider* are the child's current settings. A filter the parent
+    chose is kept as stricter: providers cannot be ranked.
+    """
+    if "daily_minutes" in recommended and 0 < daily_minutes < recommended["daily_minutes"]:
+        return True
+    if "schedule" in recommended and schedule:
+        if _some_days_only(schedule.get("days")):  # Apply allows every day
+            return True
+        (sh, sm), (eh, em) = (
+            _parse_time(recommended["schedule"]["start"]),
+            _parse_time(recommended["schedule"]["end"]),
+        )
+        wanted = _minutes_of_day(
+            [{"start_hour": sh, "start_min": sm, "end_hour": eh, "end_min": em}]
+        )
+        if not wanted <= _minutes_of_day(schedule.get("ranges", [])):
+            return True
+    return bool("dns" in recommended and dns_provider and dns_provider != recommended["dns"])
 
 
 def apply(username: str, uid: int, entry: dict) -> list[str]:
