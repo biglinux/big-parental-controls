@@ -37,6 +37,32 @@ as_user() {
     timeout --signal=KILL 10 runuser -u "$1" -- "${@:2}"
 }
 
+# own_apps_dir USER: earlier versions created ~/.local/share/applications and
+# its parents as root, where the user cannot write; give the ones root still
+# owns back to the user. Each one is opened without following links and
+# changed through its fd.
+own_apps_dir() {
+    python3 - "$1" << 'PYEOF'
+import os, pwd, sys
+user = pwd.getpwnam(sys.argv[1])
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+try:
+    fd = os.open(user.pw_dir, flags)
+    for name in (".local", "share", "applications"):
+        try:
+            child = os.open(name, flags, dir_fd=fd)
+        except FileNotFoundError:
+            break
+        os.close(fd)
+        fd = child
+        if os.fstat(fd).st_uid == 0:
+            os.fchown(fd, user.pw_uid, user.pw_gid)
+    os.close(fd)
+except OSError as error:
+    print(f"Warning: applications directory of {user.pw_name} left as is: {error}", file=sys.stderr)
+PYEOF
+}
+
 # validate_desktop_id ID: a plain file name inside the applications directory
 validate_desktop_id() {
     [[ "$1" == *.desktop && "$1" != */* ]] || { echo "Invalid desktop id" >&2; exit 1; }
@@ -46,6 +72,7 @@ validate_desktop_id() {
 # The override is renamed over the launcher name, so a FIFO left there is
 # replaced, not opened.
 hide_launcher() {
+    own_apps_dir "$1"
     as_user "$1" sh -c '
         mkdir -p -- "$1" || exit 1
         tmp=$(mktemp "$1/.bpc-override.XXXXXX") || exit 1
@@ -58,19 +85,23 @@ hide_launcher() {
 
 # unhide_launcher USER APPS_DIR DESKTOP_ID
 unhide_launcher() {
+    own_apps_dir "$1"
     as_user "$1" rm -f -- "$2/$3"
 }
 
 # remove_launcher_overrides USER APPS_DIR: ours are at most 3 lines and set NoDisplay=true
 remove_launcher_overrides() {
+    own_apps_dir "$1"
     as_user "$1" bash -c '
+        status=0
         for f in "$1"/*.desktop; do
             [[ -f $f && ! -L $f ]] || continue
             lines=$(wc -l < "$f" 2>/dev/null) || continue
             if (( lines <= 3 )) && grep -q "NoDisplay=true" -- "$f"; then
-                rm -f -- "$f"
+                rm -f -- "$f" || status=1
             fi
-        done' bash "$2"
+        done
+        exit "$status"' bash "$2"
 }
 
 case "$1" in
