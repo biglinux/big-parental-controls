@@ -26,6 +26,53 @@ get_home() {
     getent passwd "$1" | cut -d: -f6
 }
 
+# Launcher overrides live in the supervised user's home, which that user
+# controls: every file operation there runs as the user, so a link planted in
+# it cannot turn a root write, chown or delete onto a system file. The user can
+# also stop or block such a process, so each one is killed after 10 seconds,
+# and callers run it only after their root-side work.
+
+# as_user USER COMMAND...
+as_user() {
+    timeout --signal=KILL 10 runuser -u "$1" -- "${@:2}"
+}
+
+# validate_desktop_id ID: a plain file name inside the applications directory
+validate_desktop_id() {
+    [[ "$1" == *.desktop && "$1" != */* ]] || { echo "Invalid desktop id" >&2; exit 1; }
+}
+
+# hide_launcher USER APPS_DIR DESKTOP_ID
+# The override is renamed over the launcher name, so a FIFO left there is
+# replaced, not opened.
+hide_launcher() {
+    as_user "$1" sh -c '
+        mkdir -p -- "$1" || exit 1
+        tmp=$(mktemp "$1/.bpc-override.XXXXXX") || exit 1
+        if printf "[Desktop Entry]\nNoDisplay=true\n" > "$tmp" && mv -fT -- "$tmp" "$1/$2"; then
+            exit 0
+        fi
+        rm -f -- "$tmp"
+        exit 1' sh "$2" "$3"
+}
+
+# unhide_launcher USER APPS_DIR DESKTOP_ID
+unhide_launcher() {
+    as_user "$1" rm -f -- "$2/$3"
+}
+
+# remove_launcher_overrides USER APPS_DIR: ours are at most 3 lines and set NoDisplay=true
+remove_launcher_overrides() {
+    as_user "$1" bash -c '
+        for f in "$1"/*.desktop; do
+            [[ -f $f && ! -L $f ]] || continue
+            lines=$(wc -l < "$f" 2>/dev/null) || continue
+            if (( lines <= 3 )) && grep -q "NoDisplay=true" -- "$f"; then
+                rm -f -- "$f"
+            fi
+        done' bash "$2"
+}
+
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
@@ -92,26 +139,6 @@ print(json.dumps(state, indent=2))
 
         HOME_DIR=$(get_home "$USERNAME")
 
-        # Hide blocked apps from desktop menu
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            # Find .desktop files that reference this binary
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    DESKTOP_NAME=$(basename "$desktop")
-                    cat > "$APPS_DIR/$DESKTOP_NAME" << DEOF
-[Desktop Entry]
-NoDisplay=true
-DEOF
-                    chown "${USERNAME}:${USERNAME}" "$APPS_DIR/$DESKTOP_NAME"
-                fi
-            done
-        done
-
         # Enable noexec on /tmp and /dev/shm
         mkdir -p /etc/systemd/system/tmp.mount.d
         cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << TEOF
@@ -126,6 +153,21 @@ SEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
         mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+
+        # Hide blocked apps from desktop menu
+        APPS_DIR="$HOME_DIR/.local/share/applications"
+        for path in "${DEFAULT_BLOCKS[@]}"; do
+            [[ -e "$path" ]] || continue
+            BINARY=$(basename "$path")
+            # Find .desktop files that reference this binary
+            for desktop in /usr/share/applications/*.desktop; do
+                [[ -f "$desktop" ]] || continue
+                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
+                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
+                        echo "Warning: could not hide $desktop for $USERNAME" >&2
+                fi
+            done
+        done
         ;;
     remove)
         [[ -z "$2" ]] && exit 1
@@ -178,25 +220,6 @@ print(json.dumps(state, indent=2))
 
         HOME_DIR=$(get_home "$USERNAME")
 
-        # Hide blocked apps from desktop menu
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    DESKTOP_NAME=$(basename "$desktop")
-                    cat > "$APPS_DIR/$DESKTOP_NAME" << DEOF
-[Desktop Entry]
-NoDisplay=true
-DEOF
-                    chown "${USERNAME}:${USERNAME}" "$APPS_DIR/$DESKTOP_NAME"
-                fi
-            done
-        done
-
         # Enable noexec on /tmp and /dev/shm
         mkdir -p /etc/systemd/system/tmp.mount.d
         cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << TEOF
@@ -211,6 +234,20 @@ SEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
         mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+
+        # Hide blocked apps from desktop menu
+        APPS_DIR="$HOME_DIR/.local/share/applications"
+        for path in "${DEFAULT_BLOCKS[@]}"; do
+            [[ -e "$path" ]] || continue
+            BINARY=$(basename "$path")
+            for desktop in /usr/share/applications/*.desktop; do
+                [[ -f "$desktop" ]] || continue
+                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
+                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
+                        echo "Warning: could not hide $desktop for $USERNAME" >&2
+                fi
+            done
+        done
         ;;
     acl-apply)
         # Usage: acl-apply USERNAME PATH
@@ -267,24 +304,19 @@ print(f"Re-applied {count} ACL(s)")
         # Usage: desktop-hide USERNAME DESKTOP_ID
         [[ -z "$2" || -z "$3" ]] && exit 1
         validate_username "$2"
+        validate_desktop_id "$3"
         HOME_DIR=$(get_home "$2")
         [[ -d "$HOME_DIR" ]] || exit 1
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
-        # Write NoDisplay override
-        cat > "$APPS_DIR/$3" << EOF
-[Desktop Entry]
-NoDisplay=true
-EOF
-        chown "$2":"$2" "$APPS_DIR/$3"
+        hide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
         ;;
     desktop-unhide)
         # Usage: desktop-unhide USERNAME DESKTOP_ID
         [[ -z "$2" || -z "$3" ]] && exit 1
         validate_username "$2"
+        validate_desktop_id "$3"
         HOME_DIR=$(get_home "$2")
-        OVERRIDE="$HOME_DIR/.local/share/applications/$3"
-        [[ -f "$OVERRIDE" ]] && rm -f "$OVERRIDE"
+        [[ -d "$HOME_DIR" ]] || exit 1
+        unhide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
         ;;
     desktop-unhide-all)
         # Usage: desktop-unhide-all USERNAME
@@ -292,23 +324,15 @@ EOF
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
         HOME_DIR=$(get_home "$2")
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        [[ -d "$APPS_DIR" ]] || exit 0
-        for f in "$APPS_DIR"/*.desktop; do
-            [[ -f "$f" ]] || continue
-            # Only remove if it's our minimal NoDisplay override (2 lines)
-            lines=$(wc -l < "$f")
-            if [[ "$lines" -le 3 ]] && grep -q "NoDisplay=true" "$f"; then
-                rm -f "$f"
-            fi
-        done
+        [[ -d "$HOME_DIR" ]] || exit 0
+        remove_launcher_overrides "$2" "$HOME_DIR/.local/share/applications"
         ;;
     refresh-menu-cache)
         # Usage: refresh-menu-cache USERNAME
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
         if command -v kbuildsycoca6 &>/dev/null; then
-            su - "$2" -c "kbuildsycoca6 --noincremental" 2>/dev/null || true
+            as_user "$2" kbuildsycoca6 --noincremental 2>/dev/null || true
         fi
         ;;
     noexec-enable)
@@ -432,27 +456,11 @@ if username in state:
 ' 2>/dev/null || true
         fi
 
-        # 2. Remove desktop NoDisplay overrides
-        if [[ -d "$HOME_DIR/.local/share/applications" ]]; then
-            for f in "$HOME_DIR/.local/share/applications"/*.desktop; do
-                [[ -f "$f" ]] || continue
-                lines=$(wc -l < "$f")
-                if [[ "$lines" -le 3 ]] && grep -q "NoDisplay=true" "$f"; then
-                    rm -f "$f"
-                fi
-            done
-        fi
-
-        # 3. Refresh menu cache
-        if command -v kbuildsycoca6 &>/dev/null; then
-            su - "$USERNAME" -c "kbuildsycoca6 --noincremental" 2>/dev/null || true
-        fi
-
-        # 4. Remove time schedule
+        # 2. Remove time schedule
         CONF="/etc/security/time.conf"
         sed -i "/^\\*;\\*;${USERNAME};/d" "$CONF" 2>/dev/null || true
 
-        # 5. Remove time limits from state
+        # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
         if [[ -f "$LIMITS_FILE" ]]; then
             BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
@@ -467,15 +475,15 @@ with open(limits_file, "w") as f:
 ' 2>/dev/null || true
         fi
 
-        # 6. Remove from supervised group
+        # 4. Remove from supervised group
         gpasswd -d "$USERNAME" "$GROUP" 2>/dev/null || true
 
-        # 7. Disable noexec on user home
+        # 5. Disable noexec on user home
         UNIT_NAME="home-${USERNAME}.mount"
         systemctl disable --now "$UNIT_NAME" 2>/dev/null || true
         rm -f "/etc/systemd/system/$UNIT_NAME"
 
-        # 8. Check if any supervised users remain
+        # 6. Check if any supervised users remain
         if getent group "$GROUP" &>/dev/null; then
             MEMBERS=$(getent group "$GROUP" | cut -d: -f4)
         else
@@ -495,6 +503,16 @@ with open(limits_file, "w") as f:
             # (daemon keeps running — it will find no rules and do nothing)
         fi
         systemctl daemon-reload
+
+        # 7. Remove desktop NoDisplay overrides and refresh the menu cache,
+        # last: these run as the user (see as_user)
+        if [[ -d "$HOME_DIR" ]]; then
+            remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
+                echo "Warning: could not remove menu overrides of $USERNAME" >&2
+            if command -v kbuildsycoca6 &>/dev/null; then
+                as_user "$USERNAME" kbuildsycoca6 --noincremental 2>/dev/null || true
+            fi
+        fi
         ;;
     delete-user)
         # Usage: delete-user USERNAME
@@ -543,7 +561,8 @@ with open(limits_file, "w") as f:
         UNBLOCK_CSV="$4"
         HOME_DIR=$(get_home "$USERNAME")
         APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
+        HIDE_LAUNCHERS=()
+        UNHIDE_LAUNCHERS=()
 
         # Load current ACL state
         if [[ -f "$ACL_STATE" ]]; then
@@ -566,17 +585,11 @@ for p in state.get(os.environ["BPC_USER"], []):
             for path in "${BLOCK_PATHS[@]}"; do
                 [[ -e "$path" ]] || continue
                 setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                # Hide from desktop menu
                 BINARY=$(basename "$path")
                 for desktop in /usr/share/applications/*.desktop; do
                     [[ -f "$desktop" ]] || continue
                     if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        DESKTOP_NAME=$(basename "$desktop")
-                        cat > "$APPS_DIR/$DESKTOP_NAME" << DEOF
-[Desktop Entry]
-NoDisplay=true
-DEOF
-                        chown "${USERNAME}:${USERNAME}" "$APPS_DIR/$DESKTOP_NAME"
+                        HIDE_LAUNCHERS+=("$(basename "$desktop")")
                     fi
                 done
             done
@@ -587,13 +600,11 @@ DEOF
             IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
             for path in "${UNBLOCK_PATHS[@]}"; do
                 setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                # Unhide from desktop menu
                 BINARY=$(basename "$path")
                 for desktop in /usr/share/applications/*.desktop; do
                     [[ -f "$desktop" ]] || continue
                     if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        DESKTOP_NAME=$(basename "$desktop")
-                        rm -f "$APPS_DIR/$DESKTOP_NAME"
+                        UNHIDE_LAUNCHERS+=("$(basename "$desktop")")
                     fi
                 done
             done
@@ -618,6 +629,16 @@ state[username] = sorted(current)
 print(json.dumps(state, indent=2))
 ' > "$ACL_STATE" 2>/dev/null || true
         chmod 644 "$ACL_STATE"
+
+        # Menu entries of blocked and unblocked binaries
+        for name in "${HIDE_LAUNCHERS[@]}"; do
+            hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                echo "Warning: could not hide $name for $USERNAME" >&2
+        done
+        for name in "${UNHIDE_LAUNCHERS[@]}"; do
+            unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                echo "Warning: could not unhide $name for $USERNAME" >&2
+        done
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
