@@ -512,7 +512,7 @@ fn atomic_write(path: &Path, content: &[u8]) {
 
 fn prettify_app_name(comm: &str) -> String {
     // Capitalize first letter, common substitutions
-    let mut name = comm.replace('-', " ").replace('_', " ");
+    let mut name = comm.replace(['-', '_'], " ");
     if let Some(first) = name.get_mut(..1) {
         first.make_ascii_uppercase();
     }
@@ -634,7 +634,7 @@ fn is_within_schedule(username: &str) -> bool {
             let times = parts.next()?.trim().to_string();
             if users == username { Some(times) } else { None }
         })
-        .last();
+        .next_back();
 
     let rule = match rule {
         Some(r) => r,
@@ -739,7 +739,7 @@ fn enforce_time_limits() {
                 "Tempo diário esgotado",
                 &format!("Seu tempo de uso diário de {daily_minutes} min foi atingido."),
             );
-            if total >= daily_minutes + 1 {
+            if total > daily_minutes {
                 terminate_session(
                     username,
                     &session_id,
