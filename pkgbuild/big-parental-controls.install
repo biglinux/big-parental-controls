@@ -8,6 +8,10 @@ post_install() {
 
 post_upgrade() {
     post_install
+
+    # A running daemon keeps the replaced executable until it restarts.
+    systemctl daemon-reload 2>/dev/null || true
+    systemctl try-restart big-parental-daemon.service 2>/dev/null || true
 }
 
 pre_remove() {
