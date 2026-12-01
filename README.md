@@ -161,7 +161,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |
-| `dns-restore` | Restore all nftables DNS rules from saved configs (called at boot) |
+| `dns-restore` | Restore all nftables DNS rules from saved configs (manual: nothing runs it automatically yet) |
 | `acl-batch USERNAME BLOCK CSV UNBLOCK CSV` | Apply/remove ACL entries in a single call |
 | `time-limit-save JSON` | Write screen time quota config |
 | `time-schedule-set/remove USERNAME` | Apply/remove PAM time rules |
@@ -171,7 +171,6 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | Service | Purpose |
 | --- | --- |
 | `big-parental-daemon.service` | Rust D-Bus daemon |
-| `big-age-signal.service` (user unit) | `br.com.biglinux.AgeSignal` on the session bus (`/usr/bin/big-age-signal`, a link to the daemon) |
 
 ## User Detail Page Layout
 
