@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
-use chrono::{Local, Datelike, Timelike};
+use chrono::{DateTime, Datelike, Local, Timelike};
 use nix::sys::signal::{kill, Signal};
 use nix::unistd::{Group, Pid, Uid, User};
 use serde::{Deserialize, Serialize};
@@ -680,18 +680,38 @@ fn day_code_applies(code: &str, current_wday: u8) -> bool {
     false
 }
 
-/// Returns true if it is currently within the user's allowed schedule,
-/// or if no schedule rule exists for this user.
-fn is_within_schedule(username: &str) -> bool {
+/// Where the current time falls in a user's allowed hours (their pam_time rule).
+enum Schedule {
+    /// No rule for this user.
+    Unrestricted,
+    /// Inside the allowed hours; minutes left until they end, counting a
+    /// period that runs past midnight into the next day.
+    Inside(u32),
+    Outside,
+}
+
+/// End of the period containing minute `end`, through ranges that touch or overlap it.
+fn period_end(ranges: &[(u32, u32)], mut end: u32) -> u32 {
+    while let Some(later) = ranges
+        .iter()
+        .filter(|&&(start, range_end)| start <= end && range_end > end)
+        .map(|&(_, range_end)| range_end)
+        .max()
+    {
+        end = later;
+    }
+    end
+}
+
+fn schedule_state(username: &str, now: DateTime<Local>) -> Schedule {
     let conf = Path::new(TIME_CONF_FILE);
     if !conf.exists() {
-        return true;
+        return Schedule::Unrestricted;
     }
     let Ok(content) = fs::read_to_string(conf) else {
-        return true;
+        return Schedule::Unrestricted;
     };
 
-    let now = Local::now();
     let wday = now.weekday().num_days_from_monday() as u8;
     let now_min = now.hour() * 60 + now.minute();
 
@@ -710,10 +730,13 @@ fn is_within_schedule(username: &str) -> bool {
 
     let rule = match rule {
         Some(r) => r,
-        None => return true,
+        None => return Schedule::Unrestricted,
     };
 
-    // Each segment: DAYSPEC + HHMM-HHMM (time part is always last 9 chars)
+    // Allowed ranges of today and tomorrow in minutes; each segment is
+    // DAYSPEC + HHMM-HHMM (time part is always last 9 chars).
+    let mut today = Vec::new();
+    let mut tomorrow = Vec::new();
     for seg in rule.split('|') {
         let seg = seg.trim();
         if seg.len() < 9 {
@@ -731,12 +754,30 @@ fn is_within_schedule(username: &str) -> bool {
             let end_min = time_part[5..7].parse::<u32>().unwrap_or(0) * 60
                 + time_part[7..9].parse::<u32>().unwrap_or(0);
             let day_code = &seg[..seg.len() - 9];
-            if day_code_applies(day_code, wday) && now_min >= start_min && now_min < end_min {
-                return true;
+            if day_code_applies(day_code, wday) {
+                today.push((start_min, end_min));
+            }
+            if day_code_applies(day_code, (wday + 1) % 7) {
+                tomorrow.push((start_min, end_min));
             }
         }
     }
-    false
+
+    let Some(end) = today
+        .iter()
+        .filter(|&&(start, end)| now_min >= start && now_min < end)
+        .map(|&(_, end)| end)
+        .max()
+    else {
+        return Schedule::Outside;
+    };
+    let end = period_end(&today, end);
+    let after_midnight = if end >= 24 * 60 {
+        period_end(&tomorrow, 0)
+    } else {
+        0
+    };
+    Schedule::Inside(end - now_min + after_midnight)
 }
 
 fn load_time_limits() -> HashMap<String, serde_json::Value> {
@@ -780,7 +821,9 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
 }
 
 fn enforce_time_limits() {
-    let today = Local::now().format("%Y-%m-%d").to_string();
+    // One clock reading per tick: the schedule warnings compare whole minutes.
+    let now = Local::now();
+    let today = now.format("%Y-%m-%d").to_string();
     let limits = load_time_limits();
     let (state_date, mut usage) = load_time_state();
     if state_date != today {
@@ -830,20 +873,29 @@ fn enforce_time_limits() {
         }
     }
 
-    // Schedule enforcement
+    // Schedule enforcement. A notice at the end could not reach the user:
+    // outside the allowed hours pam_time refuses the session bridge that
+    // notify_user opens, so the warnings come before the end.
     for username in get_supervised_users() {
-        if is_within_schedule(&username) {
-            continue;
+        match schedule_state(&username, now) {
+            Schedule::Unrestricted => {}
+            Schedule::Inside(minutes_left) => {
+                if (minutes_left == 5 || minutes_left == 1)
+                    && get_active_graphical_session(&username).is_some()
+                {
+                    notify_user(
+                        &username,
+                        &format!("Aviso — horário termina em {minutes_left} min"),
+                        &format!("O período de uso permitido termina em {minutes_left} minuto(s)."),
+                    );
+                }
+            }
+            Schedule::Outside => {
+                if let Some(session_id) = get_active_graphical_session(&username) {
+                    terminate_session(&username, &session_id, "outside allowed schedule");
+                }
+            }
         }
-        let Some(session_id) = get_active_graphical_session(&username) else {
-            continue;
-        };
-        notify_user(
-            &username,
-            "Horário de uso encerrado",
-            "O período de uso permitido terminou.",
-        );
-        terminate_session(&username, &session_id, "outside allowed schedule");
     }
 
     if changed {
