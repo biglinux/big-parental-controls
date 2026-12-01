@@ -6,6 +6,7 @@
 //!
 //! Runs on the **system bus** so it can read /proc for any UID.
 //! Write methods (EnableUser/DisableUser) restricted to `wheel` group via D-Bus policy.
+//! Activity reads answer the monitored user themself, root and `wheel` only.
 
 use std::collections::HashMap;
 use std::ffi::CString;
@@ -20,7 +21,7 @@ use nix::unistd::{Group, Pid, Uid, User};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 use tokio::time::{interval, Duration};
-use zbus::{interface, message::Header, Connection, Result};
+use zbus::{fdo, interface, message::Header, Connection, Result};
 
 const SUPERVISED_GROUP: &str = "supervised";
 const VERSION: &str = "1.0";
@@ -31,6 +32,12 @@ const TIME_LIMITS_FILE: &str = "/var/lib/big-parental-controls/time-limits.json"
 const TIME_USAGE_FILE: &str = "/var/lib/big-parental-controls/time-state.json";
 const TIME_CONF_FILE: &str = "/etc/security/time.conf";
 const POLL_INTERVAL_SECS: u64 = 60;
+/// Longest history a read method returns; the app asks for 30 days at most.
+const MAX_HISTORY_DAYS: u32 = 30;
+/// Distinct process names kept per snapshot: the monitored user chooses the
+/// names, and every minute rewrites the whole day file. A user running more
+/// names than this can keep later ones out of the activity report.
+const MAX_PROCESS_NAMES: usize = 256;
 
 /// Processes to ignore (system daemons, not user-facing apps).
 const IGNORED_PROCESSES: &[&str] = &[
@@ -108,12 +115,17 @@ struct AgeSignal {
 
 /// Check if a given UID belongs to the `supervised` group.
 fn is_uid_supervised(uid: Uid) -> bool {
+    uid_in_group(uid, SUPERVISED_GROUP)
+}
+
+/// Check if a given UID belongs to `group` (primary or supplementary).
+fn uid_in_group(uid: Uid, group: &str) -> bool {
     let user = match User::from_uid(uid) {
         Ok(Some(u)) => u,
         _ => return false,
     };
 
-    let gid = match Group::from_name(SUPERVISED_GROUP) {
+    let gid = match Group::from_name(group) {
         Ok(Some(g)) => g.gid,
         _ => return false,
     };
@@ -200,13 +212,46 @@ impl AgeSignal {
 // ── ParentalMonitor interface ────────────────────────────────
 
 struct ParentalMonitor {
+    connection: Connection,
     state: Arc<Mutex<MonitorState>>,
+}
+
+impl ParentalMonitor {
+    /// Activity of `username` is readable by that user, by root and by an
+    /// administrator (`wheel`), and only for a monitored user: the name then
+    /// comes from EnableUser and is a safe directory name under ACTIVITY_DIR.
+    async fn check_activity_reader(&self, header: &Header<'_>, username: &str) -> fdo::Result<()> {
+        let monitored = {
+            let state = self.state.lock().await;
+            state.monitored_users.iter().any(|u| u.username == username)
+        };
+        if !monitored {
+            return Err(fdo::Error::InvalidArgs("user is not monitored".into()));
+        }
+        let Some(uid) = get_caller_uid(&self.connection, header).await else {
+            return Err(fdo::Error::AccessDenied("unknown caller".into()));
+        };
+        let is_self = matches!(User::from_uid(uid), Ok(Some(user)) if user.name == username);
+        if is_self || uid.is_root() || uid_in_group(uid, "wheel") {
+            Ok(())
+        } else {
+            Err(fdo::Error::AccessDenied(
+                "not allowed to read this user's activity".into(),
+            ))
+        }
+    }
 }
 
 #[interface(name = "br.com.biglinux.ParentalMonitor1")]
 impl ParentalMonitor {
     /// Enable monitoring for a supervised user (wheel-only via D-Bus policy).
     async fn enable_user(&self, username: String, uid: u32) -> bool {
+        // The name becomes a directory under ACTIVITY_DIR: only an existing
+        // account whose uid matches is accepted.
+        if !matches!(User::from_name(&username), Ok(Some(user)) if user.uid.as_raw() == uid) {
+            eprintln!("EnableUser refused: no account matches the given name and uid");
+            return false;
+        }
         let mut state = self.state.lock().await;
         if state.monitored_users.iter().any(|u| u.username == username) {
             return true; // already monitored
@@ -246,8 +291,14 @@ impl ParentalMonitor {
     }
 
     /// Get app usage summary for a user (last N days). Returns JSON array.
-    fn get_app_usage(&self, username: &str, days: u32) -> String {
-        let logs = load_daily_logs(username, days);
+    async fn get_app_usage(
+        &self,
+        username: &str,
+        days: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
         let mut usage: HashMap<String, u64> = HashMap::new();
 
         for log in &logs {
@@ -272,22 +323,34 @@ impl ParentalMonitor {
             b["minutes"].as_u64().unwrap_or(0).cmp(&a["minutes"].as_u64().unwrap_or(0))
         });
 
-        serde_json::to_string(&apps).unwrap_or_else(|_| "[]".into())
+        Ok(serde_json::to_string(&apps).unwrap_or_else(|_| "[]".into()))
     }
 
     /// Get daily usage totals (minutes per day). Returns JSON object.
-    fn get_daily_totals(&self, username: &str, days: u32) -> String {
-        let logs = load_daily_logs(username, days);
+    async fn get_daily_totals(
+        &self,
+        username: &str,
+        days: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
         let totals: HashMap<String, usize> = logs
             .iter()
             .map(|log| (log.date.clone(), log.snapshots.len()))
             .collect();
-        serde_json::to_string(&totals).unwrap_or_else(|_| "{}".into())
+        Ok(serde_json::to_string(&totals).unwrap_or_else(|_| "{}".into()))
     }
 
     /// Get hourly distribution (24 slots). Returns JSON array.
-    fn get_hourly_distribution(&self, username: &str, days: u32) -> String {
-        let logs = load_daily_logs(username, days);
+    async fn get_hourly_distribution(
+        &self,
+        username: &str,
+        days: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
         let mut hours = [0u64; 24];
 
         for log in &logs {
@@ -300,11 +363,17 @@ impl ParentalMonitor {
             }
         }
 
-        serde_json::to_string(&hours.to_vec()).unwrap_or_else(|_| "[]".into())
+        Ok(serde_json::to_string(&hours.to_vec()).unwrap_or_else(|_| "[]".into()))
     }
 
     /// Get recent sessions from the last log. Returns JSON array.
-    fn get_recent_sessions(&self, username: &str, limit: u32) -> String {
+    async fn get_recent_sessions(
+        &self,
+        username: &str,
+        limit: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
         let logs = load_daily_logs(username, 7);
         let mut sessions: Vec<serde_json::Value> = Vec::new();
 
@@ -363,7 +432,7 @@ impl ParentalMonitor {
         }
 
         sessions.truncate(limit as usize);
-        serde_json::to_string(&sessions).unwrap_or_else(|_| "[]".into())
+        Ok(serde_json::to_string(&sessions).unwrap_or_else(|_| "[]".into()))
     }
 
     #[zbus(property)]
@@ -416,6 +485,9 @@ fn scan_user_processes(uid: u32) -> Vec<String> {
             continue;
         }
         if !apps.contains(&comm.to_string()) {
+            if apps.len() == MAX_PROCESS_NAMES {
+                break;
+            }
             apps.push(comm.to_string());
         }
     }
@@ -826,6 +898,7 @@ async fn main() -> Result<()> {
 
     // Register ParentalMonitor interface
     let monitor = ParentalMonitor {
+        connection: connection.clone(),
         state: state.clone(),
     };
     connection
