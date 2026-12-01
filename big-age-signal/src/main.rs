@@ -16,8 +16,7 @@ use std::process::Command;
 use std::sync::Arc;
 
 use chrono::Local;
-use nix::sys::signal::{kill, Signal};
-use nix::unistd::{Group, Pid, Uid, User};
+use nix::unistd::{Group, Uid, User};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 use tokio::time::{interval, Duration};
@@ -630,21 +629,34 @@ fn get_active_graphical_session(username: &str) -> Option<String> {
 }
 
 fn terminate_session(username: &str, session_id: &str, reason: &str) {
-    eprintln!("Terminating {} session {}: {}", username, session_id, reason);
-    let leader_out = Command::new("loginctl")
-        .args(["show-session", session_id, "--property=Leader", "--value"])
-        .output();
-    if let Ok(out) = leader_out {
-        let pid_str = String::from_utf8_lossy(&out.stdout).trim().to_string();
-        if let Ok(pid) = pid_str.parse::<i32>() {
-            let _ = kill(Pid::from_raw(pid), Signal::SIGTERM);
-            return;
+    eprintln!("Terminating {username} session {session_id}: {reason}");
+    // SIGTERM to the leader closes the session the way the display manager's
+    // logout does; logind signals it through its pidfd. logind refuses that
+    // for a leader that is a unit's main process, and such a session ends whole.
+    // Ending an SDDM session whole leaves its seat on a black screen.
+    let signaled = Command::new("loginctl")
+        .args([
+            "kill-session",
+            "--kill-whom=leader",
+            "--signal=SIGTERM",
+            session_id,
+        ])
+        .status();
+    match signaled {
+        Ok(status) if status.success() => return,
+        Ok(status) => {
+            eprintln!("logind did not signal the leader of session {session_id}: {status}")
         }
+        Err(e) => eprintln!("Failed to signal the leader of session {session_id}: {e}"),
     }
-    // Fallback: let loginctl handle it
-    let _ = Command::new("loginctl")
+    match Command::new("loginctl")
         .args(["terminate-session", session_id])
-        .output();
+        .status()
+    {
+        Ok(status) if status.success() => {}
+        Ok(status) => eprintln!("Failed to terminate session {session_id}: {status}"),
+        Err(e) => eprintln!("Failed to terminate session {session_id}: {e}"),
+    }
 }
 
 // The unit's bounding set lacks CAP_SETUID; the user's own service manager
