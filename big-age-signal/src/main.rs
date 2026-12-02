@@ -775,7 +775,12 @@ fn save_monitored_users(users: &[MonitoredUser]) -> std::io::Result<()> {
     out.sync_all()?;
     drop(out);
     fs::rename(&tmp, path)?;
-    fs::File::open(DATA_DIR)?.sync_all()
+    // The new list is in place: a failed directory sync only delays its
+    // durability, so it is reported, not returned as a failed save.
+    if let Err(e) = fs::File::open(DATA_DIR).and_then(|dir| dir.sync_all()) {
+        eprintln!("{DATA_DIR}: {e}");
+    }
+    Ok(())
 }
 
 fn day_path(username: &str, date: chrono::NaiveDate) -> PathBuf {
