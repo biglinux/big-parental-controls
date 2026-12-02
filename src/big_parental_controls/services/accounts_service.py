@@ -152,9 +152,9 @@ class AccountsServiceWrapper:
         if result.returncode != 0:
             return False
         # Tracking and its consent record end only once supervision is gone.
-        # A refused password leaves them to the daemon, which stops tracking
+        # When the daemon refuses or rejects the call, it still stops tracking
         # an account that is no longer supervised within a minute.
-        with contextlib.suppress(PermissionError):
+        with contextlib.suppress(PermissionError, RuntimeError):
             DaemonClient().disable_user(username)
         # The filter goes last: left behind, it restricts an account that is
         # no longer supervised, never a supervised one left without it.
