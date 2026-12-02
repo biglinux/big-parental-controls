@@ -2,19 +2,23 @@
 
 Sources:
 - `last` command: session history (login/logout) from wtmp
-- Daemon snapshot files: per-process usage from /var/lib/big-parental-controls/activity/
+- The daemon: minutes per program, from its root-only activity folder
 """
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
-from big_parental_controls.core.constants import ACTIVITY_DIR
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio
+
+from big_parental_controls.daemon_client.client import DaemonClient
 
 if TYPE_CHECKING:
     pass
@@ -57,6 +61,35 @@ class ActivitySummary:
     daily_totals: dict[str, int] = field(default_factory=dict)  # date -> minutes
     hourly_distribution: list[int] = field(default_factory=lambda: [0] * 24)
     app_usage: list[AppUsageEntry] = field(default_factory=list)
+
+
+# The kernel keeps 15 bytes of a process name; the daemon reports that.
+_COMM_LENGTH = 15
+
+
+# A launcher or interpreter process may run any program, so it names none.
+_LAUNCHERS = frozenset(
+    {"sh", "bash", "env", "flatpak", "xdg-open", "gio", "python", "python3", "perl", "gjs", "java"}
+)
+
+
+def _menu_names() -> dict[str, str]:
+    """Process names of the installed programs, mapped to their menu names. An
+    executable behind several menu entries names none of them."""
+    names: dict[str, str] = {}
+    shared: set[str] = set()
+    for app in Gio.AppInfo.get_all():
+        executable = app.get_executable()
+        if not executable or not app.should_show():
+            continue
+        process = os.path.basename(executable)[:_COMM_LENGTH]
+        if process in _LAUNCHERS:
+            continue
+        if names.setdefault(process, app.get_name()) != app.get_name():
+            shared.add(process)
+    for process in shared:
+        del names[process]
+    return names
 
 
 class ActivityService:
@@ -110,87 +143,32 @@ class ActivityService:
         merged = self._merge_overlapping(sessions)
         return [s for s in merged if s.start.date().isoformat() == date_str]
 
-    # ── App usage from daemon snapshots ───────────────────────────
+    # ── App usage, from the daemon (the activity folder is root-only) ──
 
     def get_app_usage(self, username: str, days: int = 7) -> list[AppUsageEntry]:
-        """Return per-app usage in minutes, sorted by most used.
-
-        Reads the daemon's snapshot files from ACTIVITY_DIR/{username}/*.json.
-        Each snapshot records which processes were running; each snapshot
-        represents ~1 minute of usage.
-        """
-        snapshots = self._load_snapshots(username, days)
-        usage: dict[str, int] = {}
-        for snap in snapshots:
-            for proc in snap:
-                usage[proc] = usage.get(proc, 0) + 1
-
-        entries = [
-            AppUsageEntry(
-                app=app,
-                display_name=self._prettify_app_name(app),
-                minutes=minutes,
-            )
-            for app, minutes in usage.items()
-        ]
-        entries.sort(key=lambda e: e.minutes, reverse=True)
-        return entries
+        """Per-program minutes over the last `days` days, most used first."""
+        return [self._entry(item) for item in DaemonClient().get_app_usage(username, days)]
 
     def get_day_app_usage(self, username: str, date_str: str) -> list[AppUsageEntry]:
-        """Return per-app usage for a specific date."""
-        user_dir = os.path.join(ACTIVITY_DIR, username)
-        path = os.path.join(user_dir, f"{date_str}.json")
-        snapshots = self._load_snapshot_file(path)
-        usage: dict[str, int] = {}
-        for snap in snapshots:
-            for proc in snap:
-                usage[proc] = usage.get(proc, 0) + 1
-
-        entries = [
-            AppUsageEntry(
-                app=app,
-                display_name=self._prettify_app_name(app),
-                minutes=minutes,
-            )
-            for app, minutes in usage.items()
+        """Minutes per program on one day, most used first. Only programs with a
+        menu entry count: the rest (session services, shells) mean nothing to a
+        parent, and the menu gives the name the parent knows."""
+        names = _menu_names()
+        minutes: dict[str, int] = {}
+        for item in DaemonClient().get_day_app_usage(username, date_str):
+            name = names.get(item["app"])
+            if name:
+                minutes[name] = max(minutes.get(name, 0), item["minutes"])
+        return [
+            AppUsageEntry(app=name, display_name=name, minutes=total)
+            for name, total in sorted(minutes.items(), key=lambda pair: -pair[1])
         ]
-        entries.sort(key=lambda e: e.minutes, reverse=True)
-        return entries
-
-    def _load_snapshots(self, username: str, days: int) -> list[list[str]]:
-        """Load process lists from daemon snapshot files."""
-        user_dir = os.path.join(ACTIVITY_DIR, username)
-        if not os.path.isdir(user_dir):
-            return []
-
-        today = datetime.now().date()
-        all_procs: list[list[str]] = []
-        for i in range(days):
-            d = today - timedelta(days=i)
-            path = os.path.join(user_dir, f"{d.isoformat()}.json")
-            all_procs.extend(self._load_snapshot_file(path))
-        return all_procs
 
     @staticmethod
-    def _load_snapshot_file(path: str) -> list[list[str]]:
-        """Load snapshots from a single daily JSON file.
-
-        File format: {"date": "YYYY-MM-DD", "snapshots": [{"t": "HH:MM", "p": [...]}]}
-        """
-        if not os.path.isfile(path):
-            return []
-        try:
-            with open(path) as f:
-                data = json.load(f)
-            return [snap["p"] for snap in data.get("snapshots", []) if snap.get("p")]
-        except (OSError, json.JSONDecodeError, KeyError, TypeError):
-            return []
-
-    @staticmethod
-    def _prettify_app_name(comm: str) -> str:
-        """Convert a process comm name to a human-readable label."""
-        name = comm.replace("-", " ").replace("_", " ")
-        return name.capitalize() if name else comm
+    def _entry(item: dict) -> AppUsageEntry:
+        return AppUsageEntry(
+            app=item["app"], display_name=item["display_name"], minutes=item["minutes"]
+        )
 
     # ── Internal parsers ──────────────────────────────────────────
 

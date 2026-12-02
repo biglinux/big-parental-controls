@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import subprocess
 
-
 BUS_NAME = "br.com.biglinux.ParentalDaemon"
 OBJECT_PATH = "/br/com/biglinux/ParentalDaemon"
 MONITOR_IFACE = "br.com.biglinux.ParentalMonitor1"
@@ -103,13 +102,9 @@ class DaemonClient:
             return [0] * 24
         return result
 
-    def get_recent_sessions(
-        self, username: str, limit: int = 20
-    ) -> list[dict]:
-        """Get recent sessions."""
-        raw = _call(
-            MONITOR_IFACE, "GetRecentSessions", "su", username, str(limit)
-        )
+    def get_day_app_usage(self, username: str, date_str: str) -> list[dict]:
+        """Minutes per program on a day (YYYY-MM-DD), most used first."""
+        raw = _call(MONITOR_IFACE, "GetDayAppUsage", "ss", username, date_str)
         return self._parse_json_string(raw, [])
 
     def get_age_group(self, uid: int) -> str | None:

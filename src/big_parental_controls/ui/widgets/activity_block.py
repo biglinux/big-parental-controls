@@ -127,6 +127,12 @@ class ActivityBlock(Gtk.Box):
         self._hourly_group.add(self._hourly_chart)
         self.append(self._hourly_group)
 
+        # ── Programs ──────────────────────────────────────────
+        self._programs_group = Adw.PreferencesGroup()
+        self._programs_group.set_title(_("Programs used"))
+        self._program_rows: list[Adw.ActionRow] = []
+        self.append(self._programs_group)
+
         # ── Sessions ──────────────────────────────────────────
         self._sessions_group = Adw.PreferencesGroup()
         self._sessions_group.set_title(_("Sessions"))
@@ -147,6 +153,7 @@ class ActivityBlock(Gtk.Box):
         self._detailed = detailed
         self._hourly_group.set_visible(detailed)
         self._sessions_group.set_visible(detailed)
+        self._programs_group.set_visible(detailed)
         self._spinner.set_visible(True)
         self._spinner.start()
 
@@ -219,13 +226,33 @@ class ActivityBlock(Gtk.Box):
         def fetch() -> dict:
             hourly = self._activity.get_daily_hourly(username, date_str)
             sessions = self._activity.get_day_sessions(username, date_str)
-            return {"hourly": hourly, "sessions": sessions}
+            programs = self._activity.get_day_app_usage(username, date_str)
+            return {"hourly": hourly, "sessions": sessions, "programs": programs}
 
         def on_done(data: dict) -> None:
             self._hourly_chart.set_data(data["hourly"])
+            self._populate_programs(data["programs"])
             self._populate_sessions(data["sessions"])
 
         run_async(fetch, on_done)
+
+    # ── Programs list ─────────────────────────────────────────
+
+    def _populate_programs(self, programs: list) -> None:
+        for row in self._program_rows:
+            self._programs_group.remove(row)
+        self._program_rows.clear()
+        if not programs:
+            programs_row = Adw.ActionRow(title=_("No program use recorded on this day"))
+            programs_row.add_css_class("dim-label")
+            self._programs_group.add(programs_row)
+            self._program_rows.append(programs_row)
+            return
+        for program in programs:
+            row = Adw.ActionRow(title=program.display_name, use_markup=False)
+            row.add_suffix(Gtk.Label(label=_format_duration(program.minutes), css_classes=["dimmed", "numeric"]))
+            self._programs_group.add(row)
+            self._program_rows.append(row)
 
     # ── Sessions list ─────────────────────────────────────────
 
