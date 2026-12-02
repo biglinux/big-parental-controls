@@ -87,21 +87,30 @@ with open(lock_path, "w") as lock:
         mode, uid, gid = st.st_mode & 0o7777, st.st_uid, st.st_gid
     except FileNotFoundError:
         lines, mode, uid, gid = [], 0o644, 0, 0
+    # A backslash before the newline joins the next line to this one,
+    # outside a comment.
+    def continues(line):
+        return line.endswith(b"\\\n") and b"#" not in line
+
     # pam_time drops spaces and tabs around a field, so "*; *; kid ;" is
     # also this user's rule; a rule shared with other users is kept.
     def users_rule(line):
         fields = [field.strip(b" \t") for field in line.split(b";")]
         return len(fields) >= 4 and fields[:3] == [b"*", b"*", user.encode()]
 
-    kept = [line for line in lines if not users_rule(line)]
+    kept = [
+        line for i, line in enumerate(lines)
+        if not users_rule(line) or (i > 0 and continues(lines[i - 1]))
+    ]
     if spec:
-        rule = f"*;*;{user};{spec}\n".encode()
-        # pam_time ignores a last line without a newline: the rule goes
-        # before it, so that line stays ignored.
+        # pam_time ignores a last rule without a newline: the new rule goes
+        # before that rule's first line, so it stays ignored.
+        at = len(kept)
         if kept and not kept[-1].endswith(b"\n"):
-            kept.insert(len(kept) - 1, rule)
-        else:
-            kept.append(rule)
+            at -= 1
+            while at > 0 and continues(kept[at - 1]):
+                at -= 1
+        kept.insert(at, f"*;*;{user};{spec}\n".encode())
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(conf), prefix=".time.conf.")
     try:
         with os.fdopen(fd, "wb") as out:
