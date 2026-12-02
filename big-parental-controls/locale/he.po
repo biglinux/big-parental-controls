@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:45-0300\n"
+"POT-Creation-Date: 2026-12-02 14:40-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: he\n"
@@ -19,10 +19,10 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "שמירה על בטיחות הילדים במחשב זה.\n"
-"עומד בדרישות ECA Digital (Lei 15.211/2025), LGPD ו־GDPR."
+"תוכנן בהתייחס ל־ECA Digital (חוק 15.211/2025), ל־LGPD ול־GDPR."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +56,13 @@ msgstr "לחצו כדי לראות את הכללים"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "בקרת הורים פועלת"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"הפיקוח הוסר, אך חנויות היישומים עדיין מגבילות את מה שהחשבון %s יכול להתקין."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -197,6 +204,10 @@ msgstr "ייצוא נתוני הפעילות"
 #, python-format
 msgid "Data exported to %s"
 msgstr "הנתונים יוצאו אל %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "לא ניתן היה לייצא את נתוני הפעילות."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -473,14 +484,15 @@ msgstr "ECA Digital — ברזיל"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"חוק 15.211/2025 — בטיחות, פרטיות ובקרת הורים לילדים בסביבה הדיגיטלית. יישום "
-"זה מממש את סעיף 12 (אימות גיל), סעיף 13 (צמצום מידע), סעיף 17 (אמצעי הגנה) "
-"וסעיף 18 (ניטור פעילות)."
+"חוק 15.211/2025, חוק הילדים והמתבגרים הדיגיטלי. תוכנן בהתייחס לסעיף 17 "
+"(הגבלת זמן השימוש ומעקב אחריו), לסעיף 18 (פיקוח הורים: הגדרות, זמן שימוש "
+"כולל, הפעלה וכיבוי של אמצעי ההגנה) ולסעיף 19 (המעקב נשמר פרטי והילד יודע "
+"עליו)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -488,13 +500,13 @@ msgstr "LGPD — ברזיל"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"חוק 13.709/2018 — החוק הכללי להגנת מידע. עומד בדרישות סעיף 14 (מידע על ילדים "
-"מחייב הסכמה ספציפית של ההורים), סעיף 18 (הזכות לעיין במידע ולמחוק אותו), "
-"סעיף 46 (אבטחה)."
+"חוק 13.709/2018, החוק הכללי להגנת מידע. תוכנן בהתייחס לסעיף 14 (מידע על "
+"ילדים מעובד בהתאם לטובתם העליונה, בהסכמת הורה או אפוטרופוס) ולסעיף 18 (צפייה "
+"במידע ומחיקתו)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -502,14 +514,14 @@ msgstr "GDPR — האיחוד האירופי"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"תקנה 2016/679 — התקנה הכללית להגנת מידע. עומד בדרישות סעיף 8 (הסכמת הילד "
-"באמצעות ההורה), סעיף 13 (מידע שקוף), סעיף 17 (הזכות למחיקה), סעיף 20 (הזכות "
-"לניידות מידע), סעיף 25 (פרטיות מובנית בתכנון)."
+"תקנה 2016/679, התקנה הכללית להגנת מידע. תוכנן בהתייחס לסעיף 12 (מידע ברור, "
+"גם לילדים), לסעיף 17 (מחיקה), לסעיף 20 (עותק של המידע) ולסעיף 25 (הגנת מידע "
+"כבר בשלב התכנון וכברירת מחדל)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -517,11 +529,12 @@ msgstr "קוד הילדים הבריטי"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"קוד העיצוב המותאם לגיל — 15 תקנים לשירותים דיגיטליים בטוחים לילדים, כולל "
-"צמצום מידע, הגנות כברירת מחדל ובקרת הורים."
+"Age Appropriate Design Code. תוכנן בהתייחס לתקנים שלו בנושא פרטיות כברירת "
+"מחדל, יידוע הילד כשהמעקב פעיל ובקרת הורים."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -529,10 +542,13 @@ msgstr "חוק השירותים הדיגיטליים של האיחוד האיר�
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"תקנה 2022/2065 — שקיפות, בטיחות משתמשים והגנה על קטינים בפלטפורמות דיגיטליות."
+"תקנה 2022/2065. סעיף 28 שלה מחייב פלטפורמות מקוונות; ההנחיות של הנציבות "
+"האירופית בנושא כלים להורים ולאפוטרופסים שימשו כנקודת התייחסות, למשל יידוע "
+"הילד כשהמעקב פעיל."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -598,6 +614,7 @@ msgstr "לא הצלחנו לקרוא את הכללים"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "שירות בקרת ההורים לא הגיב."
 
@@ -988,6 +1005,10 @@ msgstr "הורדת הנתונים כקובץ JSON (סעיף 20 ל־GDPR)"
 msgid "Track program use"
 msgstr "מעקב אחר השימוש בתוכנות"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "לא ניתן היה לשנות את המעקב אחר השימוש בתוכנות."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1363,9 +1384,8 @@ msgid "Data stays on this computer"
 msgstr "הנתונים נשארים במחשב זה"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr "עומד בדרישות ECA Digital, LGPD ו־GDPR – אף נתון אינו יוצא מהמכשיר הזה."
+msgid "Nothing Parental Controls records is sent over the internet."
+msgstr "שום דבר ממה שבקרת הורים מתעדת לא נשלח דרך האינטרנט."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1412,6 +1432,10 @@ msgstr "זוהה שימוש ממושך"
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "זמן השימוש של %(user)s במחשב היום: %(hours)d שע׳ %(mins)d דק׳."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr "השימוש בתוכנות יוצג לאחר הזנת סיסמת המנהל"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

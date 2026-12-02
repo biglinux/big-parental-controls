@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:45-0300\n"
+"POT-Creation-Date: 2026-12-02 14:40-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fi\n"
@@ -19,10 +19,11 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Pidä lapset turvassa tällä tietokoneella.\n"
-"Täyttää seuraavien vaatimukset: ECA Digital (Lei 15.211/2025), LGPD ja GDPR."
+"Suunnittelussa on otettu huomioon ECA Digital (laki 15.211/2025), LGPD ja "
+"GDPR."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +57,14 @@ msgstr "Näet säännöt napsauttamalla"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Lapsilukko on päällä"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Valvonta poistettiin, mutta sovelluskaupat rajoittavat yhä, mitä %s voi "
+"asentaa."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -202,6 +211,10 @@ msgstr "Vie toimintatiedot"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Tiedot viety kohteeseen %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Toimintatietoja ei voitu viedä."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -481,15 +494,16 @@ msgstr "ECA Digital — Brasilia"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"Laki 15.211/2025 — Lasten turvallisuus, yksityisyys ja vanhempien valvonta "
-"digitaalisessa ympäristössä. Tämä sovellus toteuttaa 12 artiklan (iän "
-"varmistus), 13 artiklan (tietojen minimointi), 17 artiklan (suojatoimet) ja "
-"18 artiklan (toiminnan seuranta)."
+"Laki 15.211/2025, lasten ja nuorten digitaalinen statuutti. Suunnittelussa "
+"on otettu huomioon 17 artikla (käyttöajan rajoittaminen ja seuranta), 18 "
+"artikla (vanhempien valvonta: asetukset, kokonaiskäyttöaika, suojausten "
+"kytkeminen päälle ja pois) ja 19 artikla (seuranta pysyy yksityisenä, ja "
+"lapsi tietää siitä)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -497,14 +511,13 @@ msgstr "LGPD — Brasilia"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"Laki 13.709/2018 — Yleinen tietosuojalaki. Noudattaa 14 artiklaa (lasten "
-"tietojen käsittely edellyttää vanhemman nimenomaista suostumusta), 18 "
-"artiklaa (oikeus saada pääsy tietoihin ja poistaa ne) ja 46 artiklaa "
-"(tietoturva)."
+"Laki 13.709/2018, yleinen tietosuojalaki. Suunnittelussa on otettu huomioon "
+"14 artikla (lasten tietoja käsitellään lapsen edun mukaisesti vanhemman tai "
+"huoltajan suostumuksella) ja 18 artikla (tietojen tarkastelu ja poistaminen)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -512,15 +525,15 @@ msgstr "GDPR — Euroopan unioni"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"Asetus 2016/679 — Yleinen tietosuoja-asetus. Noudattaa 8 artiklaa (lapsen "
-"suostumus vanhemman kautta), 13 artiklaa (läpinäkyvä tiedottaminen), 17 "
-"artiklaa (oikeus tietojen poistamiseen), 20 artiklaa (oikeus siirtää tiedot "
-"järjestelmästä toiseen) ja 25 artiklaa (sisäänrakennettu tietosuoja)."
+"Asetus 2016/679, yleinen tietosuoja-asetus. Suunnittelussa on otettu "
+"huomioon 12 artikla (selkeät tiedot myös lapsille), 17 artikla "
+"(poistaminen), 20 artikla (kopio tiedoista) ja 25 artikla (sisäänrakennettu "
+"ja oletusarvoinen tietosuoja)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -528,12 +541,13 @@ msgstr "Yhdistyneen kuningaskunnan Children's Code"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Age Appropriate Design Code — 15 standardia lapsille turvallisille "
-"digitaalisille palveluille, mukaan lukien tietojen minimointi, "
-"oletusarvoiset suojaukset ja lapsilukko."
+"Age Appropriate Design Code. Suunnittelussa on otettu huomioon sen "
+"standardit, jotka koskevat oletusarvoista yksityisyydensuojaa, lapselle "
+"kertomista seurannan ollessa päällä sekä vanhempien valvontaa."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -541,11 +555,14 @@ msgstr "EU:n digipalvelusäädös"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"Asetus 2022/2065 — Läpinäkyvyys, käyttäjien turvallisuus ja alaikäisten "
-"suojelu digitaalisilla alustoilla."
+"Asetus 2022/2065. Sen 28 artikla velvoittaa verkkoalustoja; lähtökohtana "
+"käytettiin Euroopan komission ohjeita vanhemmille ja huoltajille "
+"tarkoitetuista työkaluista, kuten lapselle kertomisesta seurannan ollessa "
+"päällä."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -611,6 +628,7 @@ msgstr "Sääntöjä ei voitu lukea"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Lapsilukkopalvelu ei vastannut."
 
@@ -1007,6 +1025,10 @@ msgstr "Lataa tiedot JSON-tiedostona (GDPR 20 art.)"
 msgid "Track program use"
 msgstr "Seuraa ohjelmien käyttöä"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Ohjelmien käytön seurantaa ei voitu muuttaa."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1385,11 +1407,8 @@ msgid "Data stays on this computer"
 msgstr "Tiedot pysyvät tällä tietokoneella"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr ""
-"Täyttää ECA Digitalin, LGPD:n ja GDPR:n vaatimukset — mitään tietoja ei "
-"siirretä pois tältä laitteelta."
+msgid "Nothing Parental Controls records is sent over the internet."
+msgstr "Mitään Lapsilukon tallentamaa ei lähetetä internetiin."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1436,6 +1455,10 @@ msgstr "Havaittu pitkäkestoista käyttöä"
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "%(user)s käytti tietokonetta tänään %(hours)d t %(mins)d min."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr "Ohjelmien käyttö näytetään, kun ylläpitäjän salasana on annettu"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

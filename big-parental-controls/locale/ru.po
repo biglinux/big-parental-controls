@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:45-0300\n"
+"POT-Creation-Date: 2026-12-02 14:40-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ru\n"
@@ -19,10 +19,10 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Обеспечьте безопасность детей на этом компьютере.\n"
-"Соответствует ECA Digital (Lei 15.211/2025), LGPD и GDPR."
+"Разработано с учётом ECA Digital (закон 15.211/2025), LGPD и GDPR."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +56,14 @@ msgstr "Нажми, чтобы увидеть правила"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Родительский контроль включён"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Контроль снят, но магазины приложений по-прежнему ограничивают, что может "
+"устанавливать %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -202,6 +210,10 @@ msgstr "Экспортировать данные об активности"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Данные экспортированы в %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Не удалось экспортировать данные об активности."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -484,15 +496,16 @@ msgstr "ECA Digital — Бразилия"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"Закон 15.211/2025 — безопасность, конфиденциальность и родительский контроль "
-"для детей в цифровой среде. Это приложение реализует ст. 12 (проверка "
-"возраста), ст. 13 (минимизация данных), ст. 17 (защитные меры) и ст. 18 "
-"(мониторинг активности)."
+"Закон 15.211/2025, Цифровой статут детей и подростков. Разработано с учётом "
+"ст. 17 (ограничение и отслеживание времени использования), ст. 18 "
+"(родительский надзор: настройки, общее время использования, включение и "
+"отключение защитных мер) и ст. 19 (отслеживание остаётся конфиденциальным, и "
+"ребёнок о нём знает)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -500,13 +513,13 @@ msgstr "LGPD — Бразилия"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"Закон 13.709/2018 — Общий закон о защите данных. Соответствие ст. 14 (данные "
-"детей требуют конкретного согласия родителя), ст. 18 (право на доступ к "
-"данным и их удаление), ст. 46 (безопасность)."
+"Закон 13.709/2018, Общий закон о защите данных. Разработано с учётом ст. 14 "
+"(данные детей обрабатываются в их наилучших интересах, с согласия родителя "
+"или опекуна) и ст. 18 (просмотр и удаление данных)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -514,15 +527,14 @@ msgstr "GDPR — Европейский союз"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"Регламент 2016/679 — Общий регламент по защите данных. Соответствие ст. 8 "
-"(согласие ребёнка через родителя), ст. 13 (прозрачная информация), ст. 17 "
-"(право на удаление), ст. 20 (переносимость данных), ст. 25 (учёт "
-"конфиденциальности при проектировании)."
+"Регламент 2016/679, Общий регламент по защите данных. Разработано с учётом "
+"ст. 12 (понятная информация, в том числе для детей), ст. 17 (удаление), ст. "
+"20 (копия данных) и ст. 25 (защита данных при проектировании и по умолчанию)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -530,12 +542,13 @@ msgstr "Детский кодекс Великобритании"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Кодекс проектирования с учётом возраста — 15 стандартов для безопасных для "
-"детей цифровых сервисов, включая минимизацию данных, защиту по умолчанию и "
-"родительский контроль."
+"Age Appropriate Design Code. Разработано с учётом его стандартов о "
+"конфиденциальности по умолчанию, уведомлении ребёнка о включённом "
+"отслеживании и родительском контроле."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -543,11 +556,14 @@ msgstr "Закон ЕС о цифровых услугах"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"Регламент 2022/2065 — прозрачность, безопасность пользователей и защита "
-"несовершеннолетних на цифровых платформах."
+"Регламент 2022/2065. Его ст. 28 обязательна для онлайн-платформ; в качестве "
+"ориентира использовались руководящие принципы Европейской комиссии по "
+"инструментам для родителей и опекунов, например уведомление ребёнка о "
+"включённом отслеживании."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -613,6 +629,7 @@ msgstr "Не удалось прочитать правила"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Служба родительского контроля не ответила."
 
@@ -1019,6 +1036,10 @@ msgstr "Скачать данные в виде файла JSON (ст. 20 GDPR)"
 msgid "Track program use"
 msgstr "Отслеживать использование программ"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Не удалось изменить отслеживание использования программ."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1398,10 +1419,10 @@ msgid "Data stays on this computer"
 msgstr "Данные остаются на этом компьютере"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
-"Соответствует ECA Digital, LGPD и GDPR — данные не покидают это устройство."
+"Ничто из того, что записывает Родительский контроль, не отправляется через "
+"интернет."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1450,6 +1471,10 @@ msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr ""
 "Время использования компьютера пользователем %(user)s сегодня: %(hours)d ч "
 "%(mins)d мин."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr "Использование программ показывается после ввода пароля администратора"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls 1.0\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:46-0300\n"
+"POT-Creation-Date: 2026-12-02 14:43-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 
 #: src/big_parental_controls/indicator.py
@@ -40,6 +40,12 @@ msgstr ""
 
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
+msgstr ""
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
 msgstr ""
 
 #: src/big_parental_controls/services/accounts_service.py
@@ -144,6 +150,10 @@ msgstr ""
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Data exported to %s"
+msgstr ""
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
@@ -341,10 +351,10 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
@@ -353,9 +363,9 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
@@ -364,10 +374,10 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
@@ -376,8 +386,9 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
@@ -386,8 +397,9 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -434,6 +446,7 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr ""
 
@@ -714,6 +727,10 @@ msgid "Track program use"
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
 #: src/big_parental_controls/window.py
 msgid "Screen Time"
@@ -968,8 +985,7 @@ msgid "Data stays on this computer"
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
@@ -1016,6 +1032,10 @@ msgstr ""
 #: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
+msgstr ""
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
 msgstr ""
 
 #: src/big_parental_controls/ui/widgets/activity_block.py

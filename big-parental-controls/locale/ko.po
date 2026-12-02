@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:45-0300\n"
+"POT-Creation-Date: 2026-12-02 14:40-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -19,10 +19,10 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "이 컴퓨터에서 자녀를 안전하게 보호합니다.\n"
-"ECA Digital(Lei 15.211/2025), LGPD 및 GDPR을 준수합니다."
+"ECA Digital(법률 제15.211/2025호), LGPD 및 GDPR을 참고하여 설계되었습니다."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +56,14 @@ msgstr "눌러서 규칙 보기"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "자녀 보호가 켜져 있어요"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"관리는 해제되었지만, 앱 스토어에서는 여전히 %s 님이 설치할 수 있는 항목이 제"
+"한됩니다."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -200,6 +208,10 @@ msgstr "활동 데이터 내보내기"
 #, python-format
 msgid "Data exported to %s"
 msgstr "다음 위치로 데이터를 내보냈습니다: %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "활동 데이터를 내보낼 수 없습니다."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -477,14 +489,14 @@ msgstr "ECA Digital — 브라질"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"법률 제15.211/2025호 — 디지털 환경에서의 아동 안전, 개인정보 보호 및 자녀 보"
-"호. 이 앱은 제12조(연령 확인), 제13조(데이터 최소화), 제17조(보호 조치), 제18"
-"조(활동 모니터링)를 구현합니다."
+"법률 제15.211/2025호, 아동·청소년 디지털 법. 제17조(사용 시간 제한 및 기록), "
+"제18조(보호자 감독: 설정, 총 사용 시간, 보호 기능 켜기 및 끄기), 제19조(기록"
+"은 비공개로 유지되며 자녀에게 알림)를 참고하여 설계되었습니다."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -492,13 +504,13 @@ msgstr "LGPD — 브라질"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"법률 제13.709/2018호 — 일반 개인정보 보호법. 제14조(아동 데이터에는 보호자의 "
-"구체적인 동의 필요), 제18조(데이터 열람 및 삭제 권리), 제46조(보안)를 준수합"
-"니다."
+"법률 제13.709/2018호, 일반 개인정보 보호법. 제14조(아동의 데이터는 부모 또는 "
+"법정대리인의 동의를 받아 아동의 최선의 이익에 따라 처리)와 제18조(데이터 열"
+"람 및 삭제)를 참고하여 설계되었습니다."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -506,14 +518,14 @@ msgstr "GDPR — 유럽연합"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"규정 2016/679 — 일반 개인정보 보호 규정. 제8조(보호자를 통한 아동 동의), 제13"
-"조(투명한 정보 제공), 제17조(삭제권), 제20조(데이터 이동권), 제25조(설계 단계"
-"부터의 개인정보 보호)를 준수합니다."
+"규정 2016/679, 일반 개인정보 보호 규정. 제12조(아동도 이해할 수 있는 명확한 "
+"정보 제공), 제17조(삭제), 제20조(데이터 사본) 및 제25조(설계 및 기본 설정에 "
+"의한 개인정보 보호)를 참고하여 설계되었습니다."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -521,11 +533,13 @@ msgstr "영국 아동 코드"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"연령 적합 설계 코드 — 데이터 최소화, 기본 보호 설정, 자녀 보호 기능을 포함하"
-"여 아동에게 안전한 디지털 서비스를 위한 15가지 기준입니다."
+"Age Appropriate Design Code. 기본 설정에 의한 개인정보 보호, 기록이 켜져 있"
+"을 때 자녀에게 알리기, 자녀 보호 기능에 관한 이 규약의 기준을 참고하여 설계되"
+"었습니다."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -533,9 +547,13 @@ msgstr "EU 디지털 서비스법"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
-msgstr "규정 2022/2065 — 디지털 플랫폼의 투명성, 사용자 안전 및 미성년자 보호."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
+msgstr ""
+"규정 2022/2065. 이 규정의 제28조는 온라인 플랫폼에 의무를 부과합니다. 기록이 "
+"켜져 있을 때 자녀에게 알리는 것 등 보호자용 도구에 관한 유럽연합 집행위원회"
+"의 지침을 참고하여 설계되었습니다."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -601,6 +619,7 @@ msgstr "규칙을 읽지 못했어요"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "자녀 보호 서비스가 응답하지 않았어요."
 
@@ -990,6 +1009,10 @@ msgstr "데이터를 JSON 파일로 다운로드합니다(GDPR 제20조)"
 msgid "Track program use"
 msgstr "프로그램 사용 기록"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "프로그램 사용 기록 설정을 변경하지 못했습니다."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1368,10 +1391,8 @@ msgid "Data stays on this computer"
 msgstr "데이터는 이 컴퓨터에만 보관됩니다"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr ""
-"ECA Digital, LGPD, GDPR 준수 — 어떤 데이터도 이 기기 밖으로 나가지 않습니다."
+msgid "Nothing Parental Controls records is sent over the internet."
+msgstr "자녀 보호에서 기록하는 내용은 인터넷으로 전송되지 않습니다."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1419,6 +1440,10 @@ msgstr "장시간 사용 감지됨"
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr ""
 "%(user)s 사용자가 오늘 %(hours)d시간 %(mins)d분 동안 컴퓨터를 사용했습니다."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr "관리자 암호를 입력하면 프로그램 사용 내역이 표시됩니다"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"
