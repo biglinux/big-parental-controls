@@ -26,19 +26,6 @@ _ = setup_i18n()
 _ECA_RANGES = ["0-12", "13-15", "16-17"]
 
 
-def _in_admin_group() -> bool:
-    """Whether this account is an administrator, whom the daemon tells any age range."""
-    import grp
-    import pwd
-
-    try:
-        wheel = grp.getgrnam("wheel").gr_gid
-    except KeyError:
-        return False
-    account = pwd.getpwuid(os.getuid())
-    return wheel in os.getgrouplist(account.pw_name, account.pw_gid)
-
-
 def _write_age_range(username: str, age_range: str) -> None:
     try:
         subprocess.run(
@@ -168,18 +155,16 @@ class UserDetailPage(Gtk.Box):
         def show_age(current: str | None) -> None:
             if current not in _ECA_RANGES:
                 # Showing a range nobody read would invite saving the wrong one.
-                if _in_admin_group():
-                    age_row.set_subtitle(_("The parental controls service did not answer."))
-                else:
-                    age_row.set_subtitle(
-                        _("Administrator authentication is required to change settings.")
-                    )
+                age_row.set_subtitle(_("The parental controls service did not answer."))
                 return
             age_row.set_selected(_ECA_RANGES.index(current))
             age_row.set_sensitive(True)
             age_row.connect("notify::selected", _on_age_changed)
 
-        run_async(lambda: self._daemon.get_age_group(self._uid), show_age)
+        def show_refused(_error: Exception) -> None:
+            age_row.set_subtitle(_("Administrator authentication is required to change settings."))
+
+        run_async(lambda: self._daemon.get_age_group(self._uid), show_age, show_refused)
         group.add(age_row)
 
         # Delete Activity Data
