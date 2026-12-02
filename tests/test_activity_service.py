@@ -1,8 +1,10 @@
 """Tests for the activity_service module."""
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
+from gi.repository import Gio
 
 from big_parental_controls.services.activity_service import (
     ActivityService,
@@ -200,3 +202,36 @@ class TestAppUsage:
             ("Firefox Web Browser", 3),
             ("Visual Studio Code", 2),
         ]
+
+
+def _desktop_entry(name: str, command: str) -> Gio.AppInfo:
+    import gi
+
+    gi.require_version("GioUnix", "2.0")
+    from gi.repository import GioUnix, GLib
+
+    keyfile = GLib.KeyFile()
+    data = f"[Desktop Entry]\nType=Application\nName={name}\nExec={command}\n"
+    keyfile.load_from_data(data, len(data.encode()), GLib.KeyFileFlags.NONE)
+    return GioUnix.DesktopAppInfo.new_from_keyfile(keyfile)
+
+
+def test_menu_names_by_process(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from big_parental_controls.services import activity_service
+
+    # GIO refuses an entry whose program is missing, so each one gets its own.
+    for name in ("kate", "libreoffice"):
+        program = tmp_path / name
+        program.write_text("#!/bin/sh\n")
+        program.chmod(0o755)
+    entries = [
+        _desktop_entry("Audacity", "env UBUNTU_MENUPROXY=0 audacity %F"),
+        _desktop_entry("Session", "env -u DISPLAY audacity %F"),
+        _desktop_entry("Kate", f"{tmp_path}/kate -b %U"),
+        _desktop_entry("Script", "sh -c 'echo hi'"),
+        _desktop_entry("Writer", f"{tmp_path}/libreoffice --writer %U"),
+        _desktop_entry("Calc", f"{tmp_path}/libreoffice --calc %U"),
+    ]
+    monkeypatch.setattr(Gio.AppInfo, "get_all", staticmethod(lambda: entries))
+    # A launcher, an env option and an executable two entries share name no program.
+    assert activity_service._menu_names() == {"audacity": "Audacity", "kate": "Kate"}

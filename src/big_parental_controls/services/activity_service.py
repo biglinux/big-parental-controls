@@ -7,7 +7,9 @@ Sources:
 
 from __future__ import annotations
 
+import itertools
 import os
+import shlex
 import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -69,7 +71,7 @@ _COMM_LENGTH = 15
 
 # A launcher or interpreter process may run any program, so it names none.
 _LAUNCHERS = frozenset(
-    {"sh", "bash", "env", "flatpak", "xdg-open", "gio", "python", "python3", "perl", "gjs", "java"}
+    {"sh", "bash", "flatpak", "xdg-open", "gio", "python", "python3", "perl", "gjs", "java"}
 )
 
 
@@ -79,10 +81,19 @@ def _menu_names() -> dict[str, str]:
     names: dict[str, str] = {}
     shared: set[str] = set()
     for app in Gio.AppInfo.get_all():
-        executable = app.get_executable()
-        if not executable or not app.should_show():
+        if not app.should_show():
             continue
-        process = os.path.basename(executable)[:_COMM_LENGTH]
+        try:
+            argv = shlex.split(app.get_commandline() or "")
+        except ValueError:
+            continue
+        # "env VAR=value program" starts the program after the assignments; an
+        # env option may take an operand, so a command line with one names none.
+        if argv and os.path.basename(argv[0]) == "env":
+            argv = list(itertools.dropwhile(lambda arg: "=" in arg, argv[1:]))
+        if not argv or argv[0].startswith("-"):
+            continue
+        process = os.path.basename(argv[0])[:_COMM_LENGTH]
         if process in _LAUNCHERS:
             continue
         if names.setdefault(process, app.get_name()) != app.get_name():
