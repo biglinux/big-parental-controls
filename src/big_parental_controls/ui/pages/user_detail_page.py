@@ -41,7 +41,8 @@ class UserDetailPage(Gtk.Box):
         self._uid: int = user.get_uid()
         self._accounts = AccountsServiceWrapper()
         self._daemon = DaemonClient()
-        self._monitored = False
+        # Whether the activity shown has program detail; None before it loads.
+        self._monitored: bool | None = None
 
         session_user = self._accounts.get_user_by_uid(os.getuid())
         self._session_is_admin: bool = (
@@ -297,10 +298,17 @@ class UserDetailPage(Gtk.Box):
     def _load_activity(self) -> None:
         """Show the activity in the detail monitoring allows."""
 
-        def fetch() -> bool:
-            return self._username in (self._daemon.get_monitored_users() or [])
+        def fetch() -> bool | None:
+            monitored = self._daemon.get_monitored_users()
+            return None if monitored is None else self._username in monitored
 
-        def show(monitored: bool) -> None:
+        def show(monitored: bool | None) -> None:
+            if monitored is None:
+                # Unread: shown activity stays; a first load shows the totals,
+                # which do not come from the daemon.
+                if self._monitored is not None:
+                    return
+                monitored = False
             self._monitored = monitored
             self._activity_block.load_user(self._username, detailed=monitored)
 
@@ -319,7 +327,7 @@ class UserDetailPage(Gtk.Box):
         confirm_delete_data(self._window, self._username)
 
     def _on_export_data(self, _row: Adw.ActionRow) -> None:
-        start_export_data(self._window, self._username, self._monitored)
+        start_export_data(self._window, self._username)
 
     def _build_time_block(self) -> Adw.PreferencesGroup:
         """Screen time limits — link to full editor."""
