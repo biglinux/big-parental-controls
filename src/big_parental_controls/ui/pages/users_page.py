@@ -338,14 +338,23 @@ class UsersPage(Gtk.Box):
                 age_error = str(error)
             # Processes keep the groups they started with, so the rules keyed
             # on the supervised group reach an open session only at sign-in.
-            sessions = subprocess.run(
-                ["loginctl", "show-user", username, "--property=Sessions", "--value"],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=10,
-            )
-            if sessions.stdout.strip():
+            # When loginctl cannot tell, the sign-in notice is the safe one.
+            try:
+                listing = subprocess.run(
+                    ["loginctl", "list-sessions", "--no-legend"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=10,
+                ).stdout
+                signed_in = any(
+                    fields[2] == username
+                    for fields in map(str.split, listing.splitlines())
+                    if len(fields) > 2
+                )
+            except (OSError, subprocess.SubprocessError):
+                signed_in = True
+            if signed_in:
                 message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
                     "user": username
                 }
