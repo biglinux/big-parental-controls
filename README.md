@@ -238,6 +238,8 @@ cargo build --release
 pytest tests
 ```
 
+The polkit rule tests run the shipped rule with Node.js, so `node` must be installed.
+
 `systemd-exposure.json` pins the `systemd-analyze security --offline=yes`
 exposure of each system service; a change may not raise it.
 
