@@ -93,7 +93,7 @@ class ParentalControlsApp(Adw.Application):
             copyright=f"© 2024-2025 {APP_DEVELOPER}",
             comments=_(
                 "Keep children safe on this computer.\n"
-                "Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+                "Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
             ),
         )
         dialog.present(self.props.active_window)
