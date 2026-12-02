@@ -8,6 +8,15 @@
 //! Write methods (EnableUser/DisableUser) restricted to `wheel` group via D-Bus policy.
 //! Activity reads answer the monitored user themself, root and `wheel` only.
 
+// A root service on the system bus: a silent wrap or an out-of-range index is a
+// privilege or availability bug, so each one is checked or justified.
+#![deny(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing
+)]
+
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ffi::CString;
 use std::fs;
@@ -110,9 +119,10 @@ impl DayUsage {
         let Some(minutes) = self.minutes.get_mut(hour) else {
             return;
         };
-        *minutes += 1;
+        *minutes = minutes.saturating_add(1);
         for process in processes {
-            *self.apps.entry(process.clone()).or_default() += 1;
+            let app = self.apps.entry(process.clone()).or_default();
+            *app = app.saturating_add(1);
         }
     }
 }
@@ -348,7 +358,8 @@ impl ParentalMonitor {
         let mut usage: HashMap<String, u32> = HashMap::new();
         for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
             for (app, minutes) in &day.apps {
-                *usage.entry(app.clone()).or_default() += minutes;
+                let total = usage.entry(app.clone()).or_default();
+                *total = total.saturating_add(*minutes);
             }
         }
         Ok(app_usage_json(usage))
@@ -369,7 +380,8 @@ impl ParentalMonitor {
         let mut usage: HashMap<String, u32> = HashMap::new();
         if let Some(day) = load_day(username, date) {
             for (app, minutes) in &day.apps {
-                *usage.entry(app.clone()).or_default() += minutes;
+                let total = usage.entry(app.clone()).or_default();
+                *total = total.saturating_add(*minutes);
             }
         }
         Ok(app_usage_json(usage))
@@ -401,7 +413,7 @@ impl ParentalMonitor {
         let mut hours = [0u32; 24];
         for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
             for (total, minutes) in hours.iter_mut().zip(day.minutes) {
-                *total += minutes;
+                *total = total.saturating_add(minutes);
             }
         }
         Ok(serde_json::to_string(&hours).unwrap_or_else(|_| "[]".into()))
@@ -548,7 +560,11 @@ fn parse_day(data: &[u8]) -> Option<DayUsage> {
 fn load_days(username: &str, days: u32) -> Vec<DayUsage> {
     let today = Local::now().date_naive();
     (0..days)
-        .filter_map(|ago| load_day(username, today - chrono::Duration::days(i64::from(ago))))
+        .filter_map(|ago| {
+            today
+                .checked_sub_days(chrono::Days::new(u64::from(ago)))
+                .and_then(|date| load_day(username, date))
+        })
         .collect()
 }
 
@@ -569,8 +585,10 @@ fn record_minute(username: &str, processes: &[String]) {
 /// Delete activity days older than MAX_HISTORY_DAYS, for every account: the
 /// consent dialog promises the records are gone after 30 days.
 fn purge_old_activity() {
-    let oldest =
-        Local::now().date_naive() - chrono::Duration::days(i64::from(MAX_HISTORY_DAYS) - 1);
+    let keep = chrono::Days::new(u64::from(MAX_HISTORY_DAYS - 1));
+    let Some(oldest) = Local::now().date_naive().checked_sub_days(keep) else {
+        return;
+    };
     let Ok(users) = fs::read_dir(ACTIVITY_DIR) else {
         return;
     };
@@ -864,13 +882,18 @@ fn load_time_state() -> (String, HashMap<String, u32>) {
     let Ok(val) = serde_json::from_str::<serde_json::Value>(&data) else {
         return (String::new(), HashMap::new());
     };
-    let date = val["_date"].as_str().unwrap_or("").to_string();
+    let date = val
+        .get("_date")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let mut usage = HashMap::new();
     if let Some(obj) = val.as_object() {
         for (k, v) in obj {
             if k != "_date" {
                 if let Some(n) = v.as_u64() {
-                    usage.insert(k.clone(), n as u32);
+                    // A count past u32 reads as spent, never as a fresh day.
+                    usage.insert(k.clone(), u32::try_from(n).unwrap_or(u32::MAX));
                 }
             }
         }
@@ -909,7 +932,7 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
         let daily_minutes = cfg
             .get("daily_minutes")
             .and_then(|v| v.as_u64())
-            .unwrap_or(0) as u32;
+            .map_or(0, |minutes| u32::try_from(minutes).unwrap_or(u32::MAX));
         if daily_minutes == 0 {
             continue;
         }
@@ -917,7 +940,7 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
             continue;
         };
         let prev = usage.get(username).copied().unwrap_or(0);
-        let total = prev + 1;
+        let total = prev.saturating_add(1);
         usage.insert(username.clone(), total);
         changed = true;
 
@@ -927,7 +950,9 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
                 "Tempo diário esgotado",
                 &format!("Seu tempo de uso diário de {daily_minutes} min foi atingido."),
             );
-            if total > daily_minutes {
+            // `total` saturates at u32::MAX, so the limit is judged on the
+            // minutes counted before this one.
+            if prev >= daily_minutes {
                 terminate_session(
                     username,
                     &session_id,
@@ -935,7 +960,7 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
                 );
             }
         } else {
-            let remaining = daily_minutes - total;
+            let remaining = daily_minutes.saturating_sub(total);
             if remaining == 5 || remaining == 1 {
                 notify_user(
                     username,

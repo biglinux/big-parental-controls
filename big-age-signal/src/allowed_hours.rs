@@ -35,8 +35,11 @@ pub fn schedule_at<Tz: TimeZone>(content: &[u8], username: &str, at: DateTime<Tz
         Some(false) => Schedule::Outside,
         Some(true) => Schedule::Inside {
             ends_within: (1..=5u32).find(|&minutes| {
-                let later = at.clone() + TimeDelta::minutes(i64::from(minutes));
-                allowed(content, username, later.naive_local()) == Some(false)
+                at.clone()
+                    .checked_add_signed(TimeDelta::minutes(i64::from(minutes)))
+                    .is_some_and(|later| {
+                        allowed(content, username, later.naive_local()) == Some(false)
+                    })
             }),
         },
     }
@@ -52,9 +55,12 @@ pub fn minutes_until_end<Tz: TimeZone>(
 ) -> Option<u32> {
     let fields = user_time_fields(content, username);
     let allowed_at = |minutes: u32| {
-        let moment = (at.clone() + TimeDelta::minutes(i64::from(minutes))).naive_local();
+        let moment = at
+            .clone()
+            .checked_add_signed(TimeDelta::minutes(i64::from(minutes)))?
+            .naive_local();
         let day = 1u8 << moment.weekday().num_days_from_sunday();
-        allowed_by(&fields, day, moment.hour() * 100 + moment.minute())
+        allowed_by(&fields, day, hhmm(moment.hour(), moment.minute()))
     };
     if allowed_at(0)? {
         (1..=24 * 60).find(|&minutes| allowed_at(minutes) == Some(false))
@@ -69,8 +75,14 @@ fn allowed(content: &[u8], username: &str, at: NaiveDateTime) -> Option<bool> {
     allowed_by(
         &user_time_fields(content, username),
         today,
-        at.hour() * 100 + at.minute(),
+        hhmm(at.hour(), at.minute()),
     )
+}
+
+/// A clock time as pam_time writes it, HHMM; `hour` is below 24 and `minute`
+/// below 60, so the result fits.
+fn hhmm(hour: u32, minute: u32) -> u32 {
+    hour.strict_mul(100).strict_add(minute)
 }
 
 /// Minutes of `day`, counted from midnight, in which `username` may be logged
@@ -80,12 +92,13 @@ pub fn allowed_ranges(content: &[u8], username: &str, day: NaiveDate) -> Option<
     let today = 1u8 << day.weekday().num_days_from_sunday();
     let mut ranges: Vec<(u32, u32)> = Vec::new();
     for minute in 0..24 * 60 {
-        if !allowed_by(&fields, today, minute / 60 * 100 + minute % 60)? {
+        if !allowed_by(&fields, today, hhmm(minute / 60, minute % 60))? {
             continue;
         }
+        let next = minute.strict_add(1);
         match ranges.last_mut() {
-            Some((_, end)) if *end == minute => *end = minute + 1,
-            _ => ranges.push((minute, minute + 1)),
+            Some((_, end)) if *end == minute => *end = next,
+            _ => ranges.push((minute, next)),
         }
     }
     Some(ranges)
@@ -149,11 +162,11 @@ impl Fields<'_> {
         let start = self.at;
         let mut field = Vec::new();
         let mut on_space = true;
-        while self.at < self.bytes.len() && self.at - start < MAX_FIELD_BYTES {
-            let c = self.bytes[self.at];
-            self.at += 1;
+        let window_end = start.saturating_add(MAX_FIELD_BYTES).min(self.bytes.len());
+        while let Some(&c) = self.bytes.get(self.at).filter(|_| self.at < window_end) {
+            self.at = self.at.strict_add(1);
             if c == 0 {
-                self.at = (start + MAX_FIELD_BYTES).min(self.bytes.len());
+                self.at = window_end;
                 break;
             }
             if self.in_comment && c != b'\n' {
@@ -176,11 +189,8 @@ impl Fields<'_> {
                     on_space = true;
                     field.push(b'!');
                 }
-                b'\\'
-                    if self.at - start < MAX_FIELD_BYTES
-                        && self.bytes.get(self.at) == Some(&b'\n') =>
-                {
-                    self.at += 1
+                b'\\' if self.at < window_end && self.bytes.get(self.at) == Some(&b'\n') => {
+                    self.at = self.at.strict_add(1)
                 }
                 _ => {
                     on_space = false;
@@ -241,20 +251,20 @@ fn logic_field(field: &str, agrees: impl Fn(&str) -> Option<bool>) -> Option<boo
     let bytes = field.as_bytes();
     let (mut left, mut and, mut not, mut expect_value) = (false, false, false, true);
     let mut i = 0;
-    while i < bytes.len() {
+    while let Some(&c) = bytes.get(i) {
         let start = i;
-        let c = bytes[i];
         if is_name_byte(c) {
-            while i < bytes.len() && is_name_byte(bytes[i]) {
-                i += 1;
+            while bytes.get(i).copied().is_some_and(is_name_byte) {
+                i = i.strict_add(1);
             }
         } else {
-            i += 1;
+            i = i.strict_add(1);
             if !matches!(c, b'&' | b'|' | b'!') {
                 continue;
             }
         }
-        let token = &field[start..i];
+        // A token is ASCII, so its ends are character boundaries.
+        let token = field.get(start..i)?;
         if expect_value {
             if token == "!" {
                 not = !not;
@@ -296,41 +306,48 @@ fn user_matches(user: &str, pattern: &str) -> bool {
 fn time_term(term: &str, today: u8, now: u32) -> Option<bool> {
     let bytes = term.as_bytes();
     let mut marked = 0u8;
-    let mut j = 0;
-    while bytes.len() - j > 1 && bytes[j].is_ascii_alphabetic() {
-        marked ^= match term[j..j + 2].to_ascii_lowercase().as_str() {
-            "su" => 0o1,
-            "mo" => 0o2,
-            "tu" => 0o4,
-            "we" => 0o10,
-            "th" => 0o20,
-            "fr" => 0o40,
-            "sa" => 0o100,
-            "wk" => 0o76,
-            "wd" => 0o101,
-            "al" => 0o177,
+    let mut j = 0usize;
+    while let Some(&[first, second]) = bytes.get(j..j.strict_add(2)) {
+        if !first.is_ascii_alphabetic() {
+            break;
+        }
+        marked ^= match [first.to_ascii_lowercase(), second.to_ascii_lowercase()] {
+            [b's', b'u'] => 0o1,
+            [b'm', b'o'] => 0o2,
+            [b't', b'u'] => 0o4,
+            [b'w', b'e'] => 0o10,
+            [b't', b'h'] => 0o20,
+            [b'f', b'r'] => 0o40,
+            [b's', b'a'] => 0o100,
+            [b'w', b'k'] => 0o76,
+            [b'w', b'd'] => 0o101,
+            [b'a', b'l'] => 0o177,
             _ => return None,
         };
-        j += 2;
+        j = j.strict_add(2);
     }
     if marked == 0 {
         return None;
     }
     let number = |from: usize| {
-        let digits = bytes[from..]
+        let digits = bytes
             .iter()
+            .skip(from)
             .take(4)
             .take_while(|b| b.is_ascii_digit())
             .count();
-        let value = term[from..from + digits].parse::<u32>().unwrap_or(0);
+        let value = term
+            .get(from..from.strict_add(digits))
+            .and_then(|text| text.parse::<u32>().ok())
+            .unwrap_or(0);
         (value, digits)
     };
     let (start, start_digits) = number(j);
-    j += start_digits;
+    j = j.strict_add(start_digits);
     if bytes.get(j) != Some(&b'-') {
         return None;
     }
-    let (end, end_digits) = number(j + 1);
+    let (end, end_digits) = number(j.strict_add(1));
     if end_digits != 4 {
         return None;
     }
