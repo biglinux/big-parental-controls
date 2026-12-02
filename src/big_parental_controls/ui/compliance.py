@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
 from big_parental_controls.daemon_client.client import DaemonClient
 from big_parental_controls.services.activity_service import ActivityService
@@ -25,37 +25,36 @@ def show_consent_dialog(
     """Show informed consent dialog before enabling monitoring."""
     display_name = user.get_real_name() or user.get_user_name()
     dialog = Adw.AlertDialog()
-    dialog.set_content_width(520)
-    dialog.set_heading(_("Enable Activity Monitoring"))
-    dialog.set_body(
+    dialog.set_content_width(620)
+    name = {"user": GLib.markup_escape_text(display_name)}
+    dialog.set_heading(_("Track how %(user)s uses the computer?") % {"user": display_name})
+    # A long text with a list reads better left-aligned than as a centered body.
+    body = Gtk.Label(wrap=True, xalign=0, use_markup=True, selectable=True)
+    body.set_label(
         _(
-            "By enabling monitoring for %(user)s, the following "
-            "data will be collected and stored exclusively on "
-            "this device:\n\n"
-            "Data collected:\n"
-            "• Names of applications used "
-            "(checked every 60 seconds)\n"
-            "• Duration of use per application\n"
-            "• Login and logout times\n\n"
-            "Data controller: You (the device administrator).\n"
-            "Purpose: Child safety monitoring.\n"
-            "Legal basis: Parental consent (LGPD Art. 14, "
-            "GDPR Art. 8, ECA Digital Art. 18).\n"
-            "Retention: 30 days, then automatically deleted.\n"
-            "Access: Only you can view detailed reports.\n"
-            "Storage: Local only — no data is transmitted.\n\n"
-            "Rights: You can disable monitoring, export data, "
-            "or delete all data at any time. The supervised "
-            "user will be informed that monitoring is active "
-            "via the system tray indicator."
+            "If you turn this on, Parental Controls shows you:\n"
+            "• how many minutes %(user)s used each program, in each hour of the day "
+            "(the computer checks once a minute which programs are open);\n"
+            "• the times %(user)s signed in and out, which come from the computer's own records.\n\n"
+            "Turned off, you see only the total time of use per day.\n\n"
+            "Never stored: websites, conversations and messages, what is on the screen, "
+            "what is typed, location, camera or microphone.\n\n"
+            "<b>What it is for:</b> following and guiding how %(user)s uses the computer.\n"
+            "<b>Who sees it:</b> you and anyone with this computer's administrator password. "
+            "%(user)s also sees their own use.\n"
+            "<b>Where it stays:</b> only on this computer. Parental Controls sends nothing "
+            "over the internet.\n"
+            "<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+            "<b>%(user)s is told:</b> an icon next to the clock says parental controls are on "
+            "and shows what you see.\n\n"
+            "You can turn it off at any time on the page of %(user)s, and also delete the data "
+            "or save a copy to a file."
         )
-        % {"user": display_name}
+        % name
     )
-    dialog.add_response("cancel", _("Cancel"))
-    dialog.add_response("consent", _("I Understand and Consent"))
-    dialog.set_response_appearance(
-        "consent", Adw.ResponseAppearance.SUGGESTED
-    )
+    dialog.set_extra_child(body)
+    dialog.add_response("cancel", _("Keep off"))
+    dialog.add_response("consent", _("Turn on tracking"))
     dialog.set_default_response("cancel")
     dialog.set_close_response("cancel")
 
@@ -155,6 +154,13 @@ def start_export_data(
                 }
                 if still_detailed:
                     data["hourly_distribution"] = summary.hourly_distribution
+                    data["program_minutes_per_day"] = {
+                        day: {
+                            program.display_name: program.minutes
+                            for program in activity.get_day_app_usage(username, day)
+                        }
+                        for day in summary.daily_totals
+                    }
                     data["sessions"] = [
                         {
                             "start": s.start.isoformat(),

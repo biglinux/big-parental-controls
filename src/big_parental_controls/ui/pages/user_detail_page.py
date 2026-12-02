@@ -93,6 +93,7 @@ class UserDetailPage(Gtk.Box):
         inner.append(self._build_app_filter_block())
         inner.append(self._build_dns_block())
         inner.append(self._build_time_block())
+        inner.append(self._build_monitoring_block())
 
         # Activity block (charts + sessions)
         self._activity_block = ActivityBlock()
@@ -210,57 +211,12 @@ class UserDetailPage(Gtk.Box):
     def _build_monitoring_block(self) -> Adw.PreferencesGroup:
         """Toggle for process monitoring with consent dialog."""
         group = Adw.PreferencesGroup()
-        group.set_title(_("Monitoring"))
-        group.set_description(
-            _("Track which programs are used and for how long.")
-        )
-
-        banner = Adw.ActionRow()
-        banner.set_title(_("Activity Monitoring"))
-        banner.set_subtitle(
-            _(
-                "Usage data stays exclusively on this device. "
-                "In accordance with ECA Digital, LGPD, UK Children's "
-                "Code, and EU DSA, parents may review usage patterns. "
-                "No data is transmitted externally."
-            )
-        )
-        banner.add_prefix(
-            Gtk.Image(icon_name="dialog-information-symbolic")
-        )
-        group.add(banner)
-
         self._monitor_switch = Adw.SwitchRow()
-        self._monitor_switch.set_title(_("Enable monitoring"))
+        self._monitor_switch.set_title(_("Track program use"))
         self._monitor_switch.set_subtitle(
-            _("Checks running programs every minute")
+            _("Minutes per program and sign-in times. Turned off, only the daily total.")
         )
         group.add(self._monitor_switch)
-
-        delete_row = Adw.ActionRow()
-        delete_row.set_title(_("Delete Activity Data"))
-        delete_row.set_subtitle(
-            _("Permanently remove all collected data (LGPD Art. 18)")
-        )
-        delete_row.set_activatable(True)
-        delete_row.add_css_class("error")
-        delete_row.add_suffix(
-            Gtk.Image(icon_name="user-trash-symbolic")
-        )
-        delete_row.connect("activated", self._on_delete_data)
-        group.add(delete_row)
-
-        export_row = Adw.ActionRow()
-        export_row.set_title(_("Export Activity Data"))
-        export_row.set_subtitle(
-            _("Download data as JSON file (GDPR Art. 20)")
-        )
-        export_row.set_activatable(True)
-        export_row.add_suffix(
-            Gtk.Image(icon_name="document-save-symbolic")
-        )
-        export_row.connect("activated", self._on_export_data)
-        group.add(export_row)
 
         def fetch() -> bool:
             monitored = self._daemon.get_monitored_users()
@@ -437,10 +393,13 @@ class UserDetailPage(Gtk.Box):
         username = self._username
 
         def do_remove() -> bool:
-            return self._accounts.remove_from_supervised(username)
+            return self._accounts.remove_supervision(username, self._uid)
 
-        def on_done(_ok: bool) -> None:
+        def on_done(ok: bool) -> None:
             self._hide_loading_overlay()
+            if not ok:
+                self._window.show_toast(_("Supervision could not be removed."))
+                return
             self._window.refresh_main_and_pop()
             self._window.show_toast(
                 _("Supervision removed from %s.") % username
