@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 17:39-0300\n"
+"POT-Creation-Date: 2026-12-01 22:37-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: es\n"
@@ -23,6 +23,59 @@ msgid ""
 msgstr ""
 "Mantenga seguros a los niños en este equipo.\n"
 "Cumple con ECA Digital (Lei 15.211/2025), LGPD y GDPR."
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "%s left today"
+msgstr "Quedan %s hoy"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "Permitido hasta las %s"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "Haz clic para ver las reglas"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "Los controles parentales están activados"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%d min"
+msgstr "%d min"
+
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%dh %dmin"
+msgstr "%d h %d min"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d h"
 
 #: src/big_parental_controls/ui/compliance.py
 msgid "Enable Activity Monitoring"
@@ -206,21 +259,6 @@ msgstr "Gráfico por horas: pico de actividad a las %d:00"
 msgid "still active"
 msgstr "en curso"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%dh %dmin"
-msgstr "%d h %d min"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%d min"
-msgstr "%d min"
-
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
 msgstr ""
@@ -335,6 +373,7 @@ msgid "Learn more"
 msgstr "Más información"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Custom DNS server"
 msgstr "Servidor DNS personalizado"
 
@@ -436,7 +475,6 @@ msgid "Add Supervised User"
 msgstr "Añadir usuario supervisado"
 
 #: src/big_parental_controls/ui/pages/main_view.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Help and Support"
 msgstr "Ayuda y soporte"
 
@@ -543,25 +581,219 @@ msgstr ""
 "Reglamento 2022/2065 — Transparencia, seguridad de los usuarios y protección "
 "de los menores en las plataformas digitales."
 
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "De 0 a 12 años"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "De 13 a 15 años"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "De 16 a 17 años"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 27
+# 22
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "My Screen Time"
-msgstr "Mi tiempo de pantalla"
+msgid "Installing programs"
+msgstr "Instalar programas"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "Acceso remoto (SSH)"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "Ninguna"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "Las reglas de esta cuenta han cambiado."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Controles parentales"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "Intentarlo de nuevo"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "No se pudieron leer las reglas"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "The parental controls service did not answer."
+msgstr "El servicio de control parental no ha respondido."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "Esta cuenta tiene controles parentales"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr "Tus padres han elegido estas reglas. Aquí puedes verlas todas."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Guarda lo que estés haciendo. Después, el equipo cerrará tu sesión."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "Tiempo"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Limit of %s per day"
+msgstr "Límite de %s al día"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "Tiempo que queda hoy"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "Sin límite de tiempo al día"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "Puedes usar el equipo a cualquier hora"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "Horario permitido"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "Fuera de ese horario, el equipo cierra tu sesión"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "Ninguno hoy"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "Ver tu uso día a día"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
+msgstr ""
+"Cuándo inicias y cierras sesión, qué aplicaciones abres y durante cuánto "
+"tiempo. No ven los sitios web, las conversaciones ni lo que hay en la "
+"pantalla. Esto se queda solo en este equipo."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
+msgstr ""
+"Cuánto tiempo usas el equipo cada día. No ven qué aplicaciones usas, ni los "
+"sitios web, ni las conversaciones, ni lo que hay en la pantalla. Esto se "
+"queda solo en este equipo."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "Lo que ven tus padres"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "Bloqueos"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr ""
+"Para desbloquear una aplicación o conseguir más tiempo, habla con tus padres."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "Aplicaciones bloqueadas"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr "Los sitios web para adultos y otros no adecuados no se abren"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "Desactivado"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "Filtro de sitios web"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "Edad comunicada a las aplicaciones"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr ""
+"Las aplicaciones la usan para ocultar lo que no es para tu edad. Si no es "
+"correcta, pide a tus padres que la corrijan."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "¿Necesitas ayuda?"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"Habla con una persona adulta de confianza, de tu familia o del colegio. "
+"Estas conversaciones no aparecen en lo que ven tus padres."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid "Hello, %s"
-msgstr "Hola, %s"
+msgid "Your time today ends in %s"
+msgstr "Tu tiempo de hoy termina en %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Here you can see your screen time and application usage."
-msgstr "Aquí puede ver su tiempo de pantalla y el uso de las aplicaciones."
+msgid "Your use"
+msgstr "Tu uso"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 216
@@ -787,9 +1019,10 @@ msgid "Adolescent (16–17)"
 msgstr "Adolescente (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Adult (18+)"
-msgstr "Adulto (18+)"
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
+msgstr ""
+"Se requiere autenticación de administrador para cambiar la configuración."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove all collected data (LGPD Art. 18)"
@@ -840,7 +1073,7 @@ msgstr "Comprueba los programas en ejecución cada minuto"
 # 27
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Screen Time"
 msgstr "Tiempo de pantalla"
 
@@ -885,7 +1118,7 @@ msgstr "Elegir qué aplicaciones puede ejecutar este usuario"
 # 32
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Web Filter"
 msgstr "Filtro web"
 
@@ -1126,22 +1359,6 @@ msgstr "Añadiendo supervisión…"
 msgid "%s is now supervised."
 msgstr "%s ahora está supervisado."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
-msgid "Parental Controls"
-msgstr "Controles parentales"
-
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr ""
@@ -1319,11 +1536,6 @@ msgid "No activity on this day"
 msgstr "Sin actividad este día"
 
 #: src/big_parental_controls/window.py
-msgid "Administrator authentication is required to change settings."
-msgstr ""
-"Se requiere autenticación de administrador para cambiar la configuración."
-
-#: src/big_parental_controls/window.py
 msgid "Authenticate"
 msgstr "Autenticar"
 
@@ -1340,7 +1552,7 @@ msgstr "Error de autenticación. Inténtelo de nuevo."
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Users"
 msgstr "Usuarios"
 
@@ -1353,43 +1565,3 @@ msgstr "Aceptar"
 #: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "Error"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui
-msgid "Home"
-msgstr "Inicio"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 22
-#: src/big_parental_controls/data/window.ui
-msgid "Allowed Apps"
-msgstr "Aplicaciones permitidas"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Activity"
-msgstr "Actividad"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 37
-#: src/big_parental_controls/data/window.ui
-msgid "Help"
-msgstr "Ayuda"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Main menu"
-msgstr "Menú principal"
-
-#: src/big_parental_controls/data/window.ui
-msgid "About"
-msgstr "Acerca de"

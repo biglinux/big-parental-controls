@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 17:39-0300\n"
+"POT-Creation-Date: 2026-12-01 22:37-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: he\n"
@@ -23,6 +23,59 @@ msgid ""
 msgstr ""
 "שמירה על בטיחות הילדים במחשב זה.\n"
 "עומד בדרישות ECA Digital (Lei 15.211/2025), LGPD ו־GDPR."
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "%s left today"
+msgstr "נותרו %s להיום"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "מותר עד %s"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "לחצו כדי לראות את הכללים"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "בקרת הורים פועלת"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%d min"
+msgstr "%d דק׳"
+
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%dh %dmin"
+msgstr "%d שע׳ %d דק׳"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d שע׳"
 
 #: src/big_parental_controls/ui/compliance.py
 msgid "Enable Activity Monitoring"
@@ -202,21 +255,6 @@ msgstr "תרשים שעתי: שיא הפעילות בשעה %d:00"
 msgid "still active"
 msgstr "עדיין פעילה"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%dh %dmin"
-msgstr "%d שע׳ %d דק׳"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%d min"
-msgstr "%d דק׳"
-
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
 msgstr "נא לבחור משתמש בפיקוח כדי לנהל את הגישה ליישומים."
@@ -328,6 +366,7 @@ msgid "Learn more"
 msgstr "מידע נוסף"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Custom DNS server"
 msgstr "שרת DNS מותאם אישית"
 
@@ -427,7 +466,6 @@ msgid "Add Supervised User"
 msgstr "הוספת משתמש בפיקוח"
 
 #: src/big_parental_controls/ui/pages/main_view.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Help and Support"
 msgstr "עזרה ותמיכה"
 
@@ -530,25 +568,218 @@ msgid ""
 msgstr ""
 "תקנה 2022/2065 — שקיפות, בטיחות משתמשים והגנה על קטינים בפלטפורמות דיגיטליות."
 
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "גיל 0 עד 12"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "גיל 13 עד 15"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "גיל 16 עד 17"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 27
+# 22
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "My Screen Time"
-msgstr "זמן המסך שלי"
+msgid "Installing programs"
+msgstr "התקנת תוכנות"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "גישה מרחוק (SSH)"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "אין"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "הכללים של החשבון הזה השתנו."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "בקרת הורים"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "לנסות שוב"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "לא הצלחנו לקרוא את הכללים"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "The parental controls service did not answer."
+msgstr "שירות בקרת ההורים לא הגיב."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "בחשבון הזה יש בקרת הורים"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr "המבוגר האחראי קבע את הכללים האלה. כאן אפשר לראות את כולם."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "שמרו את מה שאתם עושים. אחר כך המחשב יוציא אתכם מהחשבון."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "זמן"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Limit of %s per day"
+msgstr "הגבלה של %s ליום"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "הזמן שנשאר להיום"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "אין הגבלת זמן יומית"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "אפשר להשתמש במחשב בכל שעה"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "שעות מותרות"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "מחוץ לשעות האלה המחשב יוציא אתכם מהחשבון"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "אין היום"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "צפייה בשימוש שלכם יום אחרי יום"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
+msgstr ""
+"מתי נכנסים ויוצאים מהחשבון, אילו אפליקציות פותחים ולכמה זמן. המבוגר האחראי "
+"לא רואה את האתרים, את השיחות או את מה שמופיע על המסך. המידע נשאר רק במחשב "
+"הזה."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
+msgstr ""
+"כמה זמן משתמשים במחשב בכל יום. המבוגר האחראי לא רואה באילו אפליקציות "
+"משתמשים, את האתרים, את השיחות או את מה שמופיע על המסך. המידע נשאר רק במחשב "
+"הזה."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "מה המבוגר האחראי רואה"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "חסימות"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr "כדי לבטל חסימה של אפליקציה או לקבל עוד זמן, דברו עם המבוגר האחראי."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "אפליקציות חסומות"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr "אתרים למבוגרים ואתרים לא הולמים אחרים לא נפתחים"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "כבוי"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "סינון אתרים"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "הגיל שנמסר לאפליקציות"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr ""
+"אפליקציות משתמשות בו כדי להסתיר תכנים שלא מתאימים לגיל שלכם. אם הוא שגוי, "
+"בקשו מהמבוגר האחראי לתקן אותו."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "צריכים עזרה?"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"פנו אל מבוגר שאפשר לסמוך עליו, מהמשפחה או מבית הספר. השיחות האלה לא מופיעות "
+"במה שהמבוגר האחראי רואה."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid "Hello, %s"
-msgstr "שלום, %s"
+msgid "Your time today ends in %s"
+msgstr "הזמן שלכם להיום מסתיים בעוד %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Here you can see your screen time and application usage."
-msgstr "כאן אפשר לראות את זמן המסך ואת השימוש ביישומים שלך."
+msgid "Your use"
+msgstr "השימוש שלכם במחשב"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 216
@@ -770,9 +1001,9 @@ msgid "Adolescent (16–17)"
 msgstr "מתבגר (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Adult (18+)"
-msgstr "מבוגר (18+)"
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
+msgstr "נדרש אימות מנהל כדי לשנות הגדרות."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove all collected data (LGPD Art. 18)"
@@ -821,7 +1052,7 @@ msgstr "בדיקת התוכניות הפועלות מדי דקה"
 # 27
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Screen Time"
 msgstr "זמן מסך"
 
@@ -866,7 +1097,7 @@ msgstr "בחירת היישומים שהמשתמש הזה רשאי להפעיל"
 # 32
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Web Filter"
 msgstr "סינון אתרים"
 
@@ -1104,22 +1335,6 @@ msgstr "הפיקוח מתווסף…"
 msgid "%s is now supervised."
 msgstr "הפיקוח על %s הופעל."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
-msgid "Parental Controls"
-msgstr "בקרת הורים"
-
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr "הגנה על ילדים ברשת – ניהול יישומים, זמן מסך וסינון אתרים."
@@ -1294,10 +1509,6 @@ msgid "No activity on this day"
 msgstr "אין פעילות ביום זה"
 
 #: src/big_parental_controls/window.py
-msgid "Administrator authentication is required to change settings."
-msgstr "נדרש אימות מנהל כדי לשנות הגדרות."
-
-#: src/big_parental_controls/window.py
 msgid "Authenticate"
 msgstr "אימות"
 
@@ -1314,7 +1525,7 @@ msgstr "האימות נכשל. נא לנסות שוב."
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Users"
 msgstr "משתמשים"
 
@@ -1327,43 +1538,3 @@ msgstr "אישור"
 #: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "שגיאה"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui
-msgid "Home"
-msgstr "דף הבית"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 22
-#: src/big_parental_controls/data/window.ui
-msgid "Allowed Apps"
-msgstr "יישומים מותרים"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Activity"
-msgstr "פעילות"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 37
-#: src/big_parental_controls/data/window.ui
-msgid "Help"
-msgstr "עזרה"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Main menu"
-msgstr "תפריט ראשי"
-
-#: src/big_parental_controls/data/window.ui
-msgid "About"
-msgstr "על אודות"

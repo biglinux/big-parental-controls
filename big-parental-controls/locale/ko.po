@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 17:39-0300\n"
+"POT-Creation-Date: 2026-12-01 22:37-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -23,6 +23,59 @@ msgid ""
 msgstr ""
 "이 컴퓨터에서 자녀를 안전하게 보호합니다.\n"
 "ECA Digital(Lei 15.211/2025), LGPD 및 GDPR을 준수합니다."
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "%s left today"
+msgstr "오늘 %s 남음"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "%s까지 사용할 수 있어요"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "눌러서 규칙 보기"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "자녀 보호가 켜져 있어요"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%d min"
+msgstr "%d분"
+
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%dh %dmin"
+msgstr "%d시간 %d분"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d시간"
 
 #: src/big_parental_controls/ui/compliance.py
 msgid "Enable Activity Monitoring"
@@ -203,21 +256,6 @@ msgstr "시간별 차트: 활동이 가장 많은 시각 %d:00"
 msgid "still active"
 msgstr "사용 중"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%dh %dmin"
-msgstr "%d시간 %d분"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%d min"
-msgstr "%d분"
-
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
 msgstr "앱 접근 권한을 관리할 관리 대상 사용자를 선택하십시오."
@@ -330,6 +368,7 @@ msgid "Learn more"
 msgstr "자세히 알아보기"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Custom DNS server"
 msgstr "사용자 지정 DNS 서버"
 
@@ -429,7 +468,6 @@ msgid "Add Supervised User"
 msgstr "관리 대상 사용자 추가"
 
 #: src/big_parental_controls/ui/pages/main_view.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Help and Support"
 msgstr "도움말 및 지원"
 
@@ -531,25 +569,217 @@ msgid ""
 "digital platforms."
 msgstr "규정 2022/2065 — 디지털 플랫폼의 투명성, 사용자 안전 및 미성년자 보호."
 
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "0~12세"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "13~15세"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "16~17세"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 27
+# 22
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "My Screen Time"
-msgstr "내 화면 사용 시간"
+msgid "Installing programs"
+msgstr "프로그램 설치"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "원격 접속 (SSH)"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "없음"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "이 계정의 규칙이 바뀌었어요."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "자녀 보호"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "규칙을 읽지 못했어요"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "The parental controls service did not answer."
+msgstr "자녀 보호 서비스가 응답하지 않았어요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "이 계정에는 자녀 보호가 설정되어 있어요"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr "보호자가 이 규칙들을 정했어요. 여기서 모두 볼 수 있어요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "하고 있는 일을 저장하세요. 그다음 계정에서 자동으로 로그아웃돼요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "시간"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Limit of %s per day"
+msgstr "하루 %s 제한"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "오늘 남은 시간"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "하루 사용 시간 제한 없음"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "컴퓨터를 언제든지 쓸 수 있어요"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "사용 가능 시간"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "이 시간대가 아니면 계정에서 자동으로 로그아웃돼요"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "오늘은 없음"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "날마다 사용 기록 보기"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
+msgstr ""
+"보호자는 언제 로그인하고 로그아웃했는지, 어떤 앱을 열어서 얼마나 썼는지 볼 "
+"수 있어요. 웹사이트, 대화, 화면에 있는 내용은 볼 수 없어요. 이 정보는 이 컴퓨"
+"터에만 남아요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
+msgstr ""
+"보호자는 하루에 컴퓨터를 얼마나 쓰는지 볼 수 있어요. 어떤 앱을 쓰는지, 웹사이"
+"트, 대화, 화면에 있는 내용은 볼 수 없어요. 이 정보는 이 컴퓨터에만 남아요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "보호자가 볼 수 있는 것"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "차단"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr "앱 차단을 풀거나 시간을 더 받으려면 보호자와 이야기해 보세요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "차단된 앱"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr "성인 사이트와 그 밖의 알맞지 않은 사이트는 열리지 않아요"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "꺼짐"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "웹사이트 필터"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "앱에 알려 주는 나이"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr ""
+"앱은 이 나이를 보고 내 나이에 맞지 않는 내용을 숨겨요. 나이가 틀렸다면 보호자"
+"에게 고쳐 달라고 하세요."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "도움이 필요해요?"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"가족이나 학교에서 믿을 수 있는 어른과 이야기해 보세요. 이런 대화는 보호자가 "
+"볼 수 있는 내용에 나타나지 않아요."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid "Hello, %s"
-msgstr "안녕하세요, %s 님"
+msgid "Your time today ends in %s"
+msgstr "오늘 시간이 %s 후에 끝나요"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Here you can see your screen time and application usage."
-msgstr "여기에서 화면 사용 시간과 앱 사용 현황을 확인할 수 있습니다."
+msgid "Your use"
+msgstr "내 사용 기록"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 216
@@ -771,9 +1001,9 @@ msgid "Adolescent (16–17)"
 msgstr "청소년(16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Adult (18+)"
-msgstr "성인(18+)"
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
+msgstr "설정을 변경하려면 관리자 인증이 필요합니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove all collected data (LGPD Art. 18)"
@@ -822,7 +1052,7 @@ msgstr "실행 중인 프로그램을 1분마다 확인합니다"
 # 27
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Screen Time"
 msgstr "화면 사용 시간"
 
@@ -867,7 +1097,7 @@ msgstr "이 사용자가 실행할 수 있는 앱을 선택합니다"
 # 32
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Web Filter"
 msgstr "웹 필터"
 
@@ -1107,22 +1337,6 @@ msgstr "관리 대상으로 추가하는 중…"
 msgid "%s is now supervised."
 msgstr "%s 사용자가 이제 관리 대상입니다."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
-msgid "Parental Controls"
-msgstr "자녀 보호"
-
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr ""
@@ -1300,10 +1514,6 @@ msgid "No activity on this day"
 msgstr "이 날의 활동이 없습니다"
 
 #: src/big_parental_controls/window.py
-msgid "Administrator authentication is required to change settings."
-msgstr "설정을 변경하려면 관리자 인증이 필요합니다."
-
-#: src/big_parental_controls/window.py
 msgid "Authenticate"
 msgstr "인증"
 
@@ -1320,7 +1530,7 @@ msgstr "인증에 실패했습니다. 다시 시도하십시오."
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Users"
 msgstr "사용자"
 
@@ -1333,43 +1543,3 @@ msgstr "확인"
 #: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "오류"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui
-msgid "Home"
-msgstr "홈"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 22
-#: src/big_parental_controls/data/window.ui
-msgid "Allowed Apps"
-msgstr "허용된 앱"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Activity"
-msgstr "활동"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 37
-#: src/big_parental_controls/data/window.ui
-msgid "Help"
-msgstr "도움말"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Main menu"
-msgstr "주 메뉴"
-
-#: src/big_parental_controls/data/window.ui
-msgid "About"
-msgstr "정보"
