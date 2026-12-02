@@ -771,9 +771,10 @@ fn enforce_time_limits() {
     // outside the allowed hours pam_time refuses the session bridge that
     // notify_user opens, so the warnings come before the end.
     // Read as bytes, as pam_time reads it: one invalid byte in a comment must
-    // not drop every rule.
-    let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
+    // not drop every rule. Read again for each user, so hours widened while
+    // the earlier users were handled already count.
     for username in get_supervised_users() {
+        let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
         match allowed_hours::schedule_at(&time_conf, &username, now) {
             Schedule::Inside {
                 ends_within: Some(minutes_left @ (5 | 1)),

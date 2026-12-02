@@ -1,11 +1,11 @@
 //! Allowed hours from /etc/security/time.conf, read the way pam_time reads them
-//! (Linux-PAM `modules/pam_time/pam_time.c`): every rule naming the user must
-//! pass, a field is a left-to-right `&`/`|`/`!` expression, repeated day codes
-//! toggle (`MoWk` is Tuesday to Friday), and a range whose start is not before
-//! its end runs past midnight. A rule pam_time would reject is ignored, as
-//! pam_time does. Only rules whose service and terminal fields are `*` count:
-//! the daemon cannot tell which PAM service started a session; a netgroup
-//! (`@group`) user field is not resolved either.
+//! (Linux-PAM 1.7.3, `modules/pam_time/pam_time.c`): every rule naming the
+//! user must pass, a field is a left-to-right `&`/`|`/`!` expression, repeated
+//! day codes toggle (`MoWk` is Tuesday to Friday), and a range whose start is
+//! not before its end runs past midnight. A rule pam_time would reject is
+//! ignored, as pam_time does. Only rules whose service and terminal fields are
+//! `*` count: the daemon cannot tell which PAM service started a session; a
+//! netgroup (`@group`) user field is not resolved either.
 
 use chrono::{DateTime, Datelike, NaiveDateTime, TimeDelta, TimeZone, Timelike};
 
