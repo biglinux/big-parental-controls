@@ -89,7 +89,8 @@ class TestAggregatDaily:
         assert all(v == 0 for v in result.values())
 
     def test_aggregates_by_day(self, service: ActivityService) -> None:
-        now = datetime.now(tz=timezone(timedelta(hours=-3)))
+        # Noon keeps all four hours of sessions on today at any time of day.
+        now = datetime.now(tz=timezone(timedelta(hours=-3))).replace(hour=12, minute=0)
         sessions = [
             SessionEntry(
                 start=now - timedelta(hours=2),
