@@ -310,10 +310,7 @@ impl ParentalMonitor {
             return false;
         }
 
-        state.monitored_users.push(MonitoredUser {
-            username,
-            uid,
-        });
+        state.monitored_users.push(MonitoredUser { username, uid });
         save_monitored_users(&state.monitored_users);
         true
     }
@@ -333,7 +330,11 @@ impl ParentalMonitor {
     /// Get list of currently monitored usernames.
     async fn get_monitored_users(&self) -> Vec<String> {
         let state = self.state.lock().await;
-        state.monitored_users.iter().map(|u| u.username.clone()).collect()
+        state
+            .monitored_users
+            .iter()
+            .map(|u| u.username.clone())
+            .collect()
     }
 
     /// Minutes per program over the last `days` days, most used first.
@@ -568,7 +569,8 @@ fn record_minute(username: &str, processes: &[String]) {
 /// Delete activity days older than MAX_HISTORY_DAYS, for every account: the
 /// consent dialog promises the records are gone after 30 days.
 fn purge_old_activity() {
-    let oldest = Local::now().date_naive() - chrono::Duration::days(i64::from(MAX_HISTORY_DAYS) - 1);
+    let oldest =
+        Local::now().date_naive() - chrono::Duration::days(i64::from(MAX_HISTORY_DAYS) - 1);
     let Ok(users) = fs::read_dir(ACTIVITY_DIR) else {
         return;
     };
@@ -728,7 +730,10 @@ fn web_filter_provider(config: &[u8]) -> std::result::Result<Option<String>, Str
     }
     let config: serde_json::Value =
         serde_json::from_slice(config).map_err(|e| format!("web filter: {e}"))?;
-    Ok(config.get("provider").and_then(|v| v.as_str()).map(str::to_string))
+    Ok(config
+        .get("provider")
+        .and_then(|v| v.as_str())
+        .map(str::to_string))
 }
 
 /// Whether `uid` runs the tray notice of a supervised session: a process of
@@ -875,7 +880,10 @@ fn load_time_state() -> (String, HashMap<String, u32>) {
 
 fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
     let mut obj = serde_json::Map::new();
-    obj.insert("_date".to_string(), serde_json::Value::String(today.to_string()));
+    obj.insert(
+        "_date".to_string(),
+        serde_json::Value::String(today.to_string()),
+    );
     for (k, v) in usage {
         obj.insert(k.clone(), serde_json::Value::Number((*v).into()));
     }
