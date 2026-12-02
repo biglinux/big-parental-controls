@@ -31,6 +31,10 @@ class AppStoreRatingError(RuntimeError):
     """The age group was saved, but the app stores kept their old rating."""
 
 
+class AppStoreFilterError(RuntimeError):
+    """Supervision was removed, but the app stores kept their content filter."""
+
+
 class AccountsServiceWrapper:
     """Service for managing system user accounts."""
 
@@ -138,8 +142,9 @@ class AccountsServiceWrapper:
 
     def remove_supervision(self, username: str, uid: int) -> bool:
         """End supervision completely: blocks, limits, web filter, age group,
-        group membership, activity tracking and the app-store content filter."""
-        # Tracking ends first, so a refused password leaves everything as it was.
+        group membership, activity tracking and the app-store content filter.
+        Raises AppStoreFilterError when only the app-store filter is left."""
+        # Tracking ends first, so a refused password changes nothing.
         try:
             DaemonClient().disable_user(username)
         except PermissionError:
@@ -151,8 +156,15 @@ class AccountsServiceWrapper:
         )
         if result.returncode != 0:
             return False
-        with contextlib.suppress(Exception):  # malcontent D-Bus is optional
+        # The filter goes last: left behind, it restricts an account that is
+        # no longer supervised, never a supervised one left without it.
+        try:
             MalcontentService().clear_app_filter(uid)
+        except GLib.Error as error:
+            raise AppStoreFilterError(
+                _("Supervision was removed, but app stores still limit what %s can install.")
+                % username
+            ) from error
         return True
 
     def set_age_group(self, username: str, uid: int, age_group: str) -> None:

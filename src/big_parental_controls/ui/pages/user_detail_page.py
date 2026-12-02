@@ -12,6 +12,7 @@ from big_parental_controls.daemon_client.client import DaemonClient
 from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
+    AppStoreFilterError,
     AppStoreRatingError,
 )
 from big_parental_controls.ui.compliance import (
@@ -418,18 +419,23 @@ class UserDetailPage(Gtk.Box):
 
         username = self._username
 
-        def do_remove() -> bool:
-            return self._accounts.remove_supervision(username, self._uid)
+        def do_remove() -> tuple[bool, str | None]:
+            try:
+                return self._accounts.remove_supervision(username, self._uid), None
+            except AppStoreFilterError as error:
+                return True, str(error)
 
-        def on_done(ok: bool) -> None:
+        def on_done(outcome: tuple[bool, str | None]) -> None:
+            removed, warning = outcome
             self._hide_loading_overlay()
-            if not ok:
+            if not removed:
                 self._window.show_error(_("Supervision could not be removed."))
                 return
             self._window.refresh_main_and_pop()
-            self._window.show_toast(
-                _("Supervision removed from %s.") % username
-            )
+            if warning:
+                self._window.show_error(warning)
+            else:
+                self._window.show_toast(_("Supervision removed from %s.") % username)
 
         def on_error(_error: Exception) -> None:
             self._hide_loading_overlay()
