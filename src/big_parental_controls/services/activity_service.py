@@ -12,7 +12,7 @@ import os
 import shlex
 import subprocess
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
 import gi
@@ -391,7 +391,8 @@ class ActivityService:
 
     @staticmethod
     def _aggregate_daily(sessions: list[SessionEntry], days: int) -> dict[str, int]:
-        """Aggregate session durations by day."""
+        """Aggregate session durations by day; a session past midnight counts on
+        each day for the minutes it ran that day."""
         totals: dict[str, int] = {}
 
         # Pre-fill with zeros for the requested date range
@@ -401,9 +402,14 @@ class ActivityService:
             totals[d.isoformat()] = 0
 
         for s in sessions:
-            date_key = s.start.date().isoformat()
-            if date_key in totals:
-                totals[date_key] += s.duration_minutes
+            start, left = s.start, s.duration_minutes
+            while left > 0:
+                next_day = datetime.combine(start.date() + timedelta(days=1), time(), start.tzinfo)
+                minutes = min(left, int((next_day - start).total_seconds() // 60))
+                date_key = start.date().isoformat()
+                if date_key in totals:
+                    totals[date_key] += minutes
+                start, left = next_day, left - minutes
 
         return totals
 
