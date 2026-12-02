@@ -53,7 +53,7 @@ class TestDnsCorruptedConfig(unittest.TestCase):
             )
             self.assertFalse(result)
 
-    def test_ipv6_accepted_as_custom_dns(self):
+    def test_ipv6_custom_dns_refused(self):
         from big_parental_controls.services.dns_service import DnsService
 
         dns = DnsService()
@@ -64,15 +64,16 @@ class TestDnsCorruptedConfig(unittest.TestCase):
                 custom_dns1="2606:4700:4700::1111",
                 custom_dns2="2606:4700:4700::1001",
             )
-            self.assertTrue(result)
+            # The helper's redirect does not take this address form.
+            self.assertFalse(result)
 
     def test_validate_ip_private_range(self):
         from big_parental_controls.services.dns_service import DnsService
 
-        self.assertTrue(DnsService._validate_ip("192.168.1.1"))
-        self.assertTrue(DnsService._validate_ip("10.0.0.1"))
-        self.assertFalse(DnsService._validate_ip("not-an-ip"))
-        self.assertFalse(DnsService._validate_ip("1.2.3.4; echo hacked"))
+        self.assertTrue(DnsService.is_valid_address("192.168.1.1"))
+        self.assertTrue(DnsService.is_valid_address("10.0.0.1"))
+        self.assertFalse(DnsService.is_valid_address("not-an-ip"))
+        self.assertFalse(DnsService.is_valid_address("1.2.3.4; echo hacked"))
 
 
 class TestTimeServiceCorruptedConfig(unittest.TestCase):

@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -126,6 +127,23 @@ class TestListProviders(unittest.TestCase):
 
     def test_list_providers_matches_constant(self):
         self.assertEqual(DnsService.list_providers(), DNS_PROVIDERS)
+
+
+class TestPrivilegedHelperResult(unittest.TestCase):
+    """The system config path goes through the root helper, whose refusal
+    (a cancelled password prompt) must not read as success."""
+
+    def test_refused_change_reports_failure(self):
+        service = DnsService()
+        refused = subprocess.CompletedProcess([], 126)
+        with (
+            patch.object(DnsService, "_use_privileged_helper", return_value=True),
+            patch(
+                "big_parental_controls.services.dns_service.subprocess.run", return_value=refused
+            ),
+        ):
+            self.assertFalse(service.set_dns_for_user(1001, provider=None))
+            self.assertFalse(service.set_dns_for_user(1001, provider="cloudflare"))
 
 
 if __name__ == "__main__":

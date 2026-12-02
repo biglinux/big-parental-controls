@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:11-0300\n"
+"POT-Creation-Date: 2026-12-02 09:45-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: zh_CN\n"
@@ -370,6 +370,10 @@ msgid "Primary DNS address is required."
 msgstr "必须填写首选 DNS 地址。"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IP addresses, such as 1.1.1.3."
+msgstr "请以 IP 地址形式输入 DNS 地址，例如 1.1.1.3。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
 msgstr "已应用自定义 DNS。"
 
@@ -378,6 +382,10 @@ msgstr "已应用自定义 DNS。"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
 msgstr "已启用网页过滤。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "无法更改网页过滤。"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"

@@ -186,6 +186,45 @@ remove_launcher_overrides() {
         exit "$status"' bash "$2"
 }
 
+# Per-user DNS redirect: an nftables nat rule pair per uid, tagged with it.
+DNS_DIR="/etc/big-parental-controls/dns"
+NFT_TABLE="big_parental"
+NFT_CHAIN="dns_redirect"
+
+# The dns1 of a DNS config on stdin, in the form the redirect takes.
+dns_address() {
+    python3 -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
+}
+
+# Redirect the DNS queries of uid $1 to address $2, or with no $2 stop
+# redirecting them. One nft transaction replaces the uid's rules, so a failure
+# leaves the rules that were there. Without nft there is nothing to stop.
+set_dns_redirect() {
+    local uid=$1 address=${2-} tag="bpc-uid-$1" tables listing line proto batch=""
+    if [[ -z $address ]] && ! command -v nft >/dev/null; then
+        return 0
+    fi
+    tables=$(nft list tables ip) || return 1
+    if [[ $tables != *"table ip $NFT_TABLE"* ]]; then
+        [[ -n $address ]] || return 0
+        batch+="add table ip $NFT_TABLE"$'\n'
+        batch+="add chain ip $NFT_TABLE $NFT_CHAIN { type nat hook output priority -100 ; }"$'\n'
+    else
+        listing=$(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN") || return 1
+        while IFS= read -r line; do
+            if [[ $line == *"\"$tag\""* && $line =~ \#\ handle\ ([0-9]+) ]]; then
+                batch+="delete rule ip $NFT_TABLE $NFT_CHAIN handle ${BASH_REMATCH[1]}"$'\n'
+            fi
+        done <<<"$listing"
+    fi
+    if [[ -n $address ]]; then
+        for proto in udp tcp; do
+            batch+="add rule ip $NFT_TABLE $NFT_CHAIN meta skuid $uid $proto dport 53 dnat to $address comment \"$tag\""$'\n'
+        done
+    fi
+    [[ -z $batch ]] || nft -f - <<<"$batch"
+}
+
 # Supervised accounts get no subordinate id mapping: their rules are tied to
 # the account's own ids.
 ID_MAP_TOOLS=(/usr/bin/newuidmap /usr/bin/newgidmap)
@@ -809,86 +848,46 @@ print(json.dumps(state, indent=2))
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
-        # Write DNS config and apply nftables rules for a user UID
+        # Apply the nftables redirect for a user UID, then save its config
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: dns-set UID JSON_DATA" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
-        DNS_DIR="/etc/big-parental-controls/dns"
-        mkdir -p "$DNS_DIR"
-        # Validate JSON and extract dns1
-        DNS1=$(echo "$3" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['dns1'])" 2>/dev/null) || { echo "Invalid JSON" >&2; exit 1; }
-        write_state 644 "$DNS_DIR/$2.json" printf '%s\n' "$3"
-        # Remove existing nftables rules for this UID
-        NFT_TABLE="big_parental"
-        NFT_CHAIN="dns_redirect"
-        TAG="bpc-uid-$2"
-        nft add table ip "$NFT_TABLE" 2>/dev/null || true
-        nft add chain ip "$NFT_TABLE" "$NFT_CHAIN" '{ type nat hook output priority -100 ; }' 2>/dev/null || true
-        # Remove old rules for this UID
-        while IFS= read -r line; do
-            if [[ "$line" == *"\"$TAG\""* ]]; then
-                handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
-                [[ -n "$handle" ]] && nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle" 2>/dev/null || true
-            fi
-        done < <(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN" 2>/dev/null)
-        # Add new redirect rules
-        for proto in udp tcp; do
-            nft add rule ip "$NFT_TABLE" "$NFT_CHAIN" \
-                meta skuid "$2" "$proto" dport 53 dnat to "$DNS1" \
-                comment "\"$TAG\"" 2>/dev/null || true
-        done
+        DNS1=$(dns_address <<<"$3") || { echo "Invalid DNS config" >&2; exit 1; }
+        PREVIOUS=""
+        if [[ -f $DNS_DIR/$2.json ]]; then
+            PREVIOUS=$(dns_address <"$DNS_DIR/$2.json") || PREVIOUS=""
+        fi
+        set_dns_redirect "$2" "$DNS1" || { echo "Could not apply the web filter" >&2; exit 1; }
+        # The saved config is what boot restores and the app shows: when it
+        # cannot be written, the redirect goes back to the one it describes.
+        if ! { mkdir -p "$DNS_DIR" && write_state 644 "$DNS_DIR/$2.json" printf '%s\n' "$3"; }; then
+            set_dns_redirect "$2" "$PREVIOUS" || true
+            echo "Could not save the web filter" >&2
+            exit 1
+        fi
         ;;
     dns-remove)
         # Usage: dns-remove UID
-        # Remove DNS config and nftables rules for a user UID
+        # Remove the nftables redirect for a user UID, then its config
         [[ -z "$2" ]] && { echo "Usage: dns-remove UID" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
-        DNS_DIR="/etc/big-parental-controls/dns"
-        rm -f "$DNS_DIR/$2.json"
-        # Remove login script hook
-        rm -f "/etc/profile.d/big-dns-$2.sh"
-        # Remove nftables rules for this UID
-        NFT_TABLE="big_parental"
-        NFT_CHAIN="dns_redirect"
-        TAG="bpc-uid-$2"
-        status=0
-        while IFS= read -r line; do
-            if [[ "$line" == *"\"$TAG\""* ]]; then
-                handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
-                if [[ -n "$handle" ]] && ! nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle"; then
-                    status=1
-                fi
-            fi
-        done < <(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN" 2>/dev/null)
-        exit "$status"
+        set_dns_redirect "$2" || { echo "Could not remove the web filter" >&2; exit 1; }
+        rm -f "$DNS_DIR/$2.json" "/etc/profile.d/big-dns-$2.sh"
         ;;
     dns-restore)
         # Restore all nftables DNS redirect rules from saved config files.
         # Called at boot by big-parental-dns-restore.service (no pkexec — runs as root).
-        DNS_DIR="/etc/big-parental-controls/dns"
-        NFT_TABLE="big_parental"
-        NFT_CHAIN="dns_redirect"
         [[ -d "$DNS_DIR" ]] || exit 0
-        nft add table ip "$NFT_TABLE" 2>/dev/null || true
-        nft add chain ip "$NFT_TABLE" "$NFT_CHAIN" '{ type nat hook output priority -100 ; }' 2>/dev/null || true
+        status=0
         for cfg in "$DNS_DIR"/*.json; do
             [[ -f "$cfg" ]] || continue
             uid=$(basename "$cfg" .json)
             [[ "$uid" =~ ^[0-9]+$ ]] || continue
-            dns1=$(python3 -c "import json; d=json.load(open('$cfg')); print(d['dns1'])" 2>/dev/null) || continue
-            TAG="bpc-uid-$uid"
-            # Remove stale rules for this UID before adding fresh ones
-            while IFS= read -r line; do
-                if [[ "$line" == *"\"$TAG\""* ]]; then
-                    handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
-                    [[ -n "$handle" ]] && nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle" 2>/dev/null || true
-                fi
-            done < <(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN" 2>/dev/null)
-            for proto in udp tcp; do
-                nft add rule ip "$NFT_TABLE" "$NFT_CHAIN" \
-                    meta skuid "$uid" "$proto" dport 53 dnat to "$dns1" \
-                    comment "\"$TAG\"" 2>/dev/null || true
-            done
+            if ! dns1=$(dns_address <"$cfg") || ! set_dns_redirect "$uid" "$dns1"; then
+                echo "Warning: could not restore the web filter of uid $uid" >&2
+                status=1
+            fi
         done
+        exit "$status"
         ;;
     activity-sessions)
         # Usage: activity-sessions USERNAME DAYS

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:11-0300\n"
+"POT-Creation-Date: 2026-12-02 09:45-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: nb\n"
@@ -388,6 +388,10 @@ msgid "Primary DNS address is required."
 msgstr "Primær DNS-adresse er påkrevd."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IP addresses, such as 1.1.1.3."
+msgstr "Skriv inn DNS-adressene som IP-adresser, for eksempel 1.1.1.3."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
 msgstr "Egendefinert DNS tatt i bruk."
 
@@ -396,6 +400,10 @@ msgstr "Egendefinert DNS tatt i bruk."
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
 msgstr "Nettfiltrering slått på."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "Nettfilteret kunne ikke endres."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"
