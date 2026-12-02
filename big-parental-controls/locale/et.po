@@ -650,7 +650,8 @@ msgstr "Sellel kontol on vanemlik järelevalve"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Su vanemad valisid need reeglid. Siin näed neid kõiki."
+msgstr ""
+"Sinu eest hoolitsev täiskasvanu valis need reeglid. Siin näed neid kõiki."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -709,8 +710,8 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Millal sa sisse ja välja logid, milliseid rakendusi avad ja kui kauaks. "
-"Veebisaite, vestlusi ega ekraanil olevat nad ei näe. See jääb ainult "
-"sellesse arvutisse."
+"Veebisaite, vestlusi ega ekraanil olevat ta ei näe. See jääb ainult sellesse "
+"arvutisse."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid ""
@@ -718,13 +719,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Kui kaua sa arvutit iga päev kasutad. Nad ei näe, milliseid rakendusi "
+"Kui kaua sa arvutit iga päev kasutad. Ta ei näe, milliseid rakendusi "
 "kasutad, ega veebisaite, vestlusi ega ekraanil olevat. See jääb ainult "
 "sellesse arvutisse."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Mida su vanemad näevad"
+msgstr "Mida näeb sinu eest hoolitsev täiskasvanu"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -733,8 +734,8 @@ msgstr "Blokeeringud"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"Kui tahad blokeeritud rakendust kasutada või rohkem aega saada, räägi oma "
-"vanematega."
+"Kui tahad blokeeritud rakendust kasutada või rohkem aega saada, räägi sinu "
+"eest hoolitseva täiskasvanuga."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -769,7 +770,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Rakendused kasutavad seda, et peita see, mis pole sinu vanusele mõeldud. Kui "
-"see on vale, palu vanematel see parandada."
+"see on vale, palu sinu eest hoolitseval täiskasvanul see parandada."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -780,8 +781,8 @@ msgid ""
 "Talk to a trusted adult, from your family or school. These conversations do "
 "not show up in what your guardian sees."
 msgstr ""
-"Räägi usaldusväärse täiskasvanuga oma perest või koolist. Neid vestlusi su "
-"vanemad ei näe."
+"Räägi usaldusväärse täiskasvanuga oma perest või koolist. Neid vestlusi sinu "
+"eest hoolitsev täiskasvanu ei näe."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

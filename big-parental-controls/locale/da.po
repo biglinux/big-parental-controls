@@ -650,7 +650,7 @@ msgstr "Denne konto har forældrekontrol"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Dine forældre har valgt disse regler. Her kan du se dem alle."
+msgstr "Dine omsorgspersoner har valgt disse regler. Her kan du se dem alle."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -725,7 +725,7 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Det kan dine forældre se"
+msgstr "Det kan dine omsorgspersoner se"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -733,7 +733,8 @@ msgstr "Blokeringer"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
-msgstr "Tal med dine forældre, hvis du vil have en app låst op eller mere tid."
+msgstr ""
+"Tal med dine omsorgspersoner, hvis du vil have en app låst op eller mere tid."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -768,7 +769,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Apps bruger den til at skjule det, der ikke passer til din alder. Hvis den "
-"er forkert, så bed dine forældre om at rette den."
+"er forkert, så bed dine omsorgspersoner om at rette den."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -780,7 +781,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Tal med en voksen, du har tillid til, i familien eller i skolen. Disse "
-"samtaler vises ikke i det, dine forældre kan se."
+"samtaler vises ikke i det, dine omsorgspersoner kan se."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

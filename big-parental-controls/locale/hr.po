@@ -651,7 +651,9 @@ msgstr "Ovaj je račun pod roditeljskim nadzorom"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Ova pravila odabrali su tvoji roditelji. Ovdje ih vidiš sva."
+msgstr ""
+"Ova pravila odabrala je odrasla osoba koja se brine o tebi. Ovdje ih vidiš "
+"sva."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -710,8 +712,8 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Kada se prijavljuješ i odjavljuješ, koje aplikacije otvaraš i koliko dugo. "
-"Roditelji ne vide web-stranice, razgovore ni ono što je na zaslonu. To "
-"ostaje samo na ovom računalu."
+"Ne vidi web-stranice, razgovore ni ono što je na zaslonu. To ostaje samo na "
+"ovom računalu."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid ""
@@ -719,13 +721,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Koliko dugo svaki dan koristiš računalo. Roditelji ne vide koje aplikacije "
-"koristiš, web-stranice, razgovore ni ono što je na zaslonu. To ostaje samo "
-"na ovom računalu."
+"Koliko dugo svaki dan koristiš računalo. Ne vidi koje aplikacije koristiš, "
+"web-stranice, razgovore ni ono što je na zaslonu. To ostaje samo na ovom "
+"računalu."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Što vide tvoji roditelji"
+msgstr "Što vidi odrasla osoba koja se brine o tebi"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -735,7 +737,7 @@ msgstr "Blokade"
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
 "Ako želiš odblokirati aplikaciju ili dobiti više vremena, razgovaraj s "
-"roditeljima."
+"odraslom osobom koja se brine o tebi."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -770,7 +772,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Aplikacije je koriste da sakriju ono što nije za tvoju dob. Ako nije točna, "
-"zamoli roditelje da je isprave."
+"zamoli odraslu osobu koja se brine o tebi da je ispravi."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -782,7 +784,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Razgovaraj s odraslom osobom kojoj vjeruješ, iz obitelji ili škole. Ti se "
-"razgovori ne pojavljuju u onome što vide tvoji roditelji."
+"razgovori ne pojavljuju u onome što vidi odrasla osoba koja se brine o tebi."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

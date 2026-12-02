@@ -649,7 +649,7 @@ msgstr "Þessi reikningur er með foreldraeftirlit"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Foreldrar þínir völdu þessar reglur. Hér geturðu séð þær allar."
+msgstr "Forráðamenn þínir völdu þessar reglur. Hér geturðu séð þær allar."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -709,7 +709,7 @@ msgid ""
 "see the websites, the conversations or what is on the screen. This stays "
 "only on this computer."
 msgstr ""
-"Hvenær þú skráir þig inn og út, hvaða forrit þú opnar og hve lengi. Þau sjá "
+"Hvenær þú skráir þig inn og út, hvaða forrit þú opnar og hve lengi. Þeir sjá "
 "ekki vefsíður, samtöl eða það sem er á skjánum. Þetta vistast aðeins í "
 "þessari tölvu."
 
@@ -719,13 +719,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Hve lengi þú notar tölvuna á hverjum degi. Þau sjá ekki hvaða forrit þú "
+"Hve lengi þú notar tölvuna á hverjum degi. Þeir sjá ekki hvaða forrit þú "
 "notar, vefsíður, samtöl eða það sem er á skjánum. Þetta vistast aðeins í "
 "þessari tölvu."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Þetta sjá foreldrar þínir"
+msgstr "Þetta sjá forráðamenn þínir"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -734,7 +734,7 @@ msgstr "Lokanir"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"Talaðu við foreldra þína til að fá opnað fyrir forrit eða fá meiri tíma."
+"Talaðu við forráðamenn þína til að fá opnað fyrir forrit eða fá meiri tíma."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -769,7 +769,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Forrit nota hann til að fela það sem er ekki fyrir þinn aldur. Ef hann er "
-"rangur skaltu biðja foreldra þína um að laga hann."
+"rangur skaltu biðja forráðamenn þína um að laga hann."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -781,7 +781,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Talaðu við fullorðinn sem þú treystir, í fjölskyldunni eða í skólanum. Þessi "
-"samtöl birtast ekki í því sem foreldrar þínir sjá."
+"samtöl birtast ekki í því sem forráðamenn þínir sjá."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

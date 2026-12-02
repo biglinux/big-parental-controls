@@ -651,7 +651,9 @@ msgstr "Този профил е с родителски контрол"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Родителите ти избраха тези правила. Тук можеш да ги видиш всички."
+msgstr ""
+"Възрастният, който се грижи за теб, избра тези правила. Тук можеш да ги "
+"видиш всички."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -710,9 +712,9 @@ msgid ""
 "see the websites, the conversations or what is on the screen. This stays "
 "only on this computer."
 msgstr ""
-"Кога влизаш и излизаш, кои програми отваряш и за колко време. Родителите ти "
-"не виждат сайтовете, разговорите или това, което е на екрана. Това се пази "
-"само на този компютър."
+"Кога влизаш и излизаш, кои програми отваряш и за колко време. Не вижда "
+"сайтовете, разговорите или това, което е на екрана. Това се пази само на "
+"този компютър."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid ""
@@ -720,13 +722,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Колко време използваш компютъра всеки ден. Родителите ти не виждат кои "
-"програми използваш, сайтовете, разговорите или това, което е на екрана. Това "
-"се пази само на този компютър."
+"Колко време използваш компютъра всеки ден. Не вижда кои програми използваш, "
+"сайтовете, разговорите или това, което е на екрана. Това се пази само на "
+"този компютър."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Какво виждат родителите ти"
+msgstr "Какво вижда възрастният, който се грижи за теб"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -735,8 +737,8 @@ msgstr "Блокирания"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"За да отблокираш програма или да получиш повече време, говори с родителите "
-"си."
+"За да отблокираш програма или да получиш повече време, говори с възрастния, "
+"който се грижи за теб."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -771,7 +773,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Програмите я използват, за да скрият това, което не е за твоята възраст. Ако "
-"е грешна, помоли родителите си да я поправят."
+"е грешна, помоли възрастния, който се грижи за теб, да я поправи."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -783,7 +785,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Поговори с възрастен, на когото имаш доверие, от семейството или от "
-"училището. Тези разговори не се виждат от родителите ти."
+"училището. Тези разговори не се виждат от възрастния, който се грижи за теб."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

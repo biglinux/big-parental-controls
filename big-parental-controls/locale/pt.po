@@ -532,7 +532,8 @@ msgstr "Esta conta tem controlo parental"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Os teus pais escolheram estas regras. Aqui podes vê-las todas."
+msgstr ""
+"O teu encarregado de educação escolheu estas regras. Aqui podes vê-las todas."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -582,7 +583,7 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Quando inicias e terminas sessão, que aplicações abres e durante quanto "
-"tempo. Não veem os sites, as conversas nem o que está no ecrã. Isto fica "
+"tempo. Não vê os sites, as conversas nem o que está no ecrã. Isto fica "
 "guardado só neste computador."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -591,13 +592,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Durante quanto tempo usas o computador por dia. Não veem que aplicações "
-"usas, nem os sites, as conversas ou o que está no ecrã. Isto fica guardado "
-"só neste computador."
+"Durante quanto tempo usas o computador por dia. Não vê que aplicações usas, "
+"nem os sites, as conversas ou o que está no ecrã. Isto fica guardado só "
+"neste computador."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "O que os teus pais veem"
+msgstr "O que o teu encarregado de educação vê"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -606,7 +607,8 @@ msgstr "Bloqueios"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"Para desbloquear uma aplicação ou ganhar mais tempo, fala com os teus pais."
+"Para desbloquear uma aplicação ou ganhar mais tempo, fala com o teu "
+"encarregado de educação."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -634,7 +636,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "As aplicações usam-na para esconder o que não é para a tua idade. Se estiver "
-"errada, pede aos teus pais que a corrijam."
+"errada, pede ao teu encarregado de educação que a corrija."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -646,7 +648,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Fala com um adulto de confiança, da tua família ou da escola. Estas "
-"conversas não aparecem no que os teus pais veem."
+"conversas não aparecem no que o teu encarregado de educação vê."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
