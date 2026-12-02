@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-01 23:47-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -61,13 +61,11 @@ msgstr "Ο γονικός έλεγχος είναι ενεργός"
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d λεπ."
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d ώρ. %d λεπ."
@@ -78,73 +76,72 @@ msgid "%dh"
 msgstr "%d ώρ."
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Ενεργοποίηση παρακολούθησης δραστηριότητας"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Να παρακολουθείται η χρήση του υπολογιστή από τον χρήστη %(user)s;"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program, in each hour of the day (the "
+"computer checks once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"Με την ενεργοποίηση της παρακολούθησης για τον χρήστη %(user)s, τα ακόλουθα "
-"δεδομένα θα συλλέγονται και θα αποθηκεύονται αποκλειστικά σε αυτήν τη "
-"συσκευή:\n"
+"Αν το ενεργοποιήσετε, ο Γονικός έλεγχος θα σας δείχνει:\n"
+"• πόσα λεπτά χρησιμοποιήθηκε κάθε πρόγραμμα από τον χρήστη %(user)s, σε κάθε "
+"ώρα της ημέρας (ο υπολογιστής ελέγχει μία φορά το λεπτό ποια προγράμματα "
+"είναι ανοιχτά)·\n"
+"• τις ώρες σύνδεσης και αποσύνδεσης του χρήστη %(user)s, που προέρχονται από "
+"τα ίδια τα αρχεία καταγραφής του υπολογιστή.\n"
 "\n"
-"Δεδομένα που συλλέγονται:\n"
-"• Ονόματα των εφαρμογών που χρησιμοποιούνται (έλεγχος κάθε 60 δευτερόλεπτα)\n"
-"• Διάρκεια χρήσης ανά εφαρμογή\n"
-"• Ώρες σύνδεσης και αποσύνδεσης\n"
+"Όταν είναι απενεργοποιημένο, βλέπετε μόνο τη συνολική διάρκεια χρήσης ανά "
+"ημέρα.\n"
 "\n"
-"Υπεύθυνος επεξεργασίας δεδομένων: Εσείς (ο διαχειριστής της συσκευής).\n"
-"Σκοπός: Παρακολούθηση για την ασφάλεια των παιδιών.\n"
-"Νομική βάση: Γονική συναίνεση (LGPD άρθρο 14, GDPR άρθρο 8, ECA Digital "
-"άρθρο 18).\n"
-"Διατήρηση: 30 ημέρες και στη συνέχεια αυτόματη διαγραφή.\n"
-"Πρόσβαση: Μόνο εσείς μπορείτε να δείτε αναλυτικές αναφορές.\n"
-"Αποθήκευση: Μόνο τοπικά — δεν μεταδίδονται δεδομένα.\n"
+"Δεν αποθηκεύονται ποτέ: ιστότοποι, συνομιλίες και μηνύματα, το περιεχόμενο "
+"της οθόνης, ό,τι πληκτρολογείται, τοποθεσία, κάμερα ή μικρόφωνο.\n"
 "\n"
-"Δικαιώματα: Μπορείτε οποιαδήποτε στιγμή να απενεργοποιήσετε την "
-"παρακολούθηση, να εξαγάγετε τα δεδομένα ή να διαγράψετε όλα τα δεδομένα. Ο "
-"εποπτευόμενος χρήστης θα ενημερώνεται ότι η παρακολούθηση είναι ενεργή μέσω "
-"της ένδειξης στο πλαίσιο συστήματος."
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Cancel"
-msgstr "Ακύρωση"
+"<b>Σκοπός:</b> η παρακολούθηση και καθοδήγηση της χρήσης του υπολογιστή από "
+"τον χρήστη %(user)s.\n"
+"<b>Ποιος το βλέπει:</b> εσείς και όποιος γνωρίζει τον κωδικό διαχειριστή "
+"αυτού του υπολογιστή. Ο χρήστης %(user)s βλέπει επίσης τη δική του χρήση.\n"
+"<b>Πού αποθηκεύεται:</b> μόνο σε αυτόν τον υπολογιστή. Ο Γονικός έλεγχος δεν "
+"στέλνει τίποτα μέσω διαδικτύου.\n"
+"<b>Για πόσο καιρό:</b> τα δεδομένα χρήσης προγραμμάτων διαγράφονται αυτόματα "
+"μετά από 30 ημέρες.\n"
+"<b>Ο χρήστης %(user)s ενημερώνεται:</b> ένα εικονίδιο δίπλα στο ρολόι "
+"δηλώνει ότι ο γονικός έλεγχος είναι ενεργός και δείχνει ό,τι βλέπετε εσείς.\n"
+"\n"
+"Μπορείτε να το απενεργοποιήσετε οποιαδήποτε στιγμή στη σελίδα του χρήστη "
+"%(user)s, καθώς και να διαγράψετε τα δεδομένα ή να αποθηκεύσετε ένα "
+"αντίγραφο σε αρχείο."
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Κατανοώ και συναινώ"
+msgid "Keep off"
+msgstr "Να μείνει απενεργοποιημένο"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Ενεργοποίηση παρακολούθησης"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -164,6 +161,22 @@ msgstr ""
 "συνεδριών.\n"
 "\n"
 "Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "Ακύρωση"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
@@ -193,72 +206,13 @@ msgstr "Τα δεδομένα εξήχθησαν στο %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Χρήστης"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "Παρακολουθούμενοι χρήστες"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Επιλέξτε σε ποιους εποπτευόμενους λογαριασμούς θα γίνεται παρακολούθηση "
-"δραστηριότητας. Το σύστημα ελέγχει κάθε λεπτό τα προγράμματα που εκτελούνται."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Επιλέξτε χρήστη"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Επιλέξτε έναν εποπτευόμενο χρήστη για να δείτε τη δραστηριότητά του."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Ημερήσια χρήση"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Λεπτά χρόνου οθόνης ανά ημέρα"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Ώρα της ημέρας"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Πότε είναι πιο ενεργός αυτός ο χρήστης"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Πρόσφατες συνεδρίες"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Ραβδόγραμμα: %d λεπτά συνολικά σε %d ημέρες"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Ωριαίο γράφημα: μέγιστη δραστηριότητα στις %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "ακόμη ενεργή"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -1043,35 +997,15 @@ msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Λήψη των δεδομένων ως αρχείο JSON (GDPR άρθρο 20)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "Παρακολούθηση"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Καταγραφή των προγραμμάτων που χρησιμοποιούνται και για πόσο χρόνο."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Παρακολούθηση δραστηριότητας"
+msgid "Track program use"
+msgstr "Παρακολούθηση χρήσης προγραμμάτων"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-"Τα δεδομένα χρήσης παραμένουν αποκλειστικά σε αυτήν τη συσκευή. Σύμφωνα με "
-"τα ECA Digital, LGPD, τον Κώδικα για τα παιδιά του Ηνωμένου Βασιλείου και "
-"την πράξη DSA της ΕΕ, οι γονείς μπορούν να εξετάζουν τα μοτίβα χρήσης. "
-"Κανένα δεδομένο δεν μεταδίδεται εκτός της συσκευής."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "Ενεργοποίηση παρακολούθησης"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Ελέγχει κάθε λεπτό τα προγράμματα που εκτελούνται"
+"Λεπτά ανά πρόγραμμα και ώρες σύνδεσης. Όταν είναι απενεργοποιημένο, μόνο το "
+"ημερήσιο σύνολο."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1190,6 +1124,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Κατάργηση"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Δεν ήταν δυνατή η αφαίρεση της εποπτείας."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1464,6 +1403,10 @@ msgid "Hours of the Day"
 msgstr "Ώρες της ημέρας"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Προγράμματα που χρησιμοποιήθηκαν"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Συνεδρίες"
 
@@ -1492,8 +1435,16 @@ msgstr ""
 "%(mins)d λεπ."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Δεν καταγράφηκε χρήση προγραμμάτων αυτή την ημέρα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "Καμία συνεδρία αυτή την ημέρα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "ακόμη ενεργή"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-01 23:47-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: sk\n"
@@ -61,13 +61,11 @@ msgstr "Rodičovská kontrola je zapnutá"
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d min"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d h %d min"
@@ -78,70 +76,68 @@ msgid "%dh"
 msgstr "%d h"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Zapnúť sledovanie aktivity"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Sledovať, ako %(user)s používa počítač?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program, in each hour of the day (the "
+"computer checks once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"Zapnutím sledovania pre %(user)s sa budú zhromažďovať nasledujúce údaje, "
-"ktoré sa budú ukladať výhradne na tomto zariadení:\n"
+"Ak to zapnete, Rodičovská kontrola vám ukáže:\n"
+"• koľko minút sa v účte %(user)s používal každý program, v každej hodine dňa "
+"(počítač raz za minútu skontroluje, ktoré programy sú otvorené);\n"
+"• časy prihlásenia a odhlásenia účtu %(user)s, ktoré pochádzajú z vlastných "
+"záznamov počítača.\n"
 "\n"
-"Zhromažďované údaje:\n"
-"• Názvy používaných aplikácií (kontrola každých 60 sekúnd)\n"
-"• Čas používania jednotlivých aplikácií\n"
-"• Časy prihlásenia a odhlásenia\n"
+"Pri vypnutí vidíte iba celkový čas používania za deň.\n"
 "\n"
-"Prevádzkovateľ údajov: vy (správca zariadenia).\n"
-"Účel: sledovanie bezpečnosti dieťaťa.\n"
-"Právny základ: súhlas rodiča (čl. 14 LGPD, čl. 8 GDPR, čl. 18 ECA Digital).\n"
-"Doba uchovávania: 30 dní, potom automatické vymazanie.\n"
-"Prístup: podrobné prehľady môžete zobraziť iba vy.\n"
-"Úložisko: iba lokálne — žiadne údaje sa neprenášajú.\n"
+"Nikdy sa neukladajú: webové stránky, konverzácie a správy, obsah obrazovky, "
+"písaný text, poloha, kamera ani mikrofón.\n"
 "\n"
-"Práva: sledovanie môžete kedykoľvek vypnúť, údaje exportovať alebo všetky "
-"údaje vymazať. Používateľ pod dohľadom bude o aktívnom sledovaní informovaný "
-"prostredníctvom indikátora v oblasti oznámení."
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Cancel"
-msgstr "Zrušiť"
+"<b>Na čo slúži:</b> sledovať a usmerňovať, ako %(user)s používa počítač.\n"
+"<b>Kto to vidí:</b> vy a každý, kto pozná heslo správcu tohto počítača. "
+"%(user)s vidí aj vlastné používanie.\n"
+"<b>Kde sa to ukladá:</b> iba v tomto počítači. Rodičovská kontrola nič "
+"neposiela cez internet.\n"
+"<b>Ako dlho:</b> údaje o používaní programov sa po 30 dňoch automaticky "
+"odstránia.\n"
+"<b>Informácia pre %(user)s:</b> ikona vedľa hodín oznamuje, že rodičovská "
+"kontrola je zapnutá, a ukazuje, čo vidíte vy.\n"
+"\n"
+"Môžete to kedykoľvek vypnúť na stránke používateľa %(user)s, a tiež "
+"odstrániť údaje alebo uložiť ich kópiu do súboru."
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Rozumiem a súhlasím"
+msgid "Keep off"
+msgstr "Nechať vypnuté"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Zapnúť sledovanie"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -160,6 +156,22 @@ msgstr ""
 "Patrí sem história používania aplikácií a záznamy o reláciách.\n"
 "\n"
 "Túto akciu nie je možné vrátiť späť."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "Zrušiť"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
@@ -189,72 +201,13 @@ msgstr "Údaje boli exportované do %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Používateľ"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "Sledovaní používatelia"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Vyberte, pri ktorých účtoch pod dohľadom sa má sledovať aktivita. Systém "
-"kontroluje spustené programy každú minútu."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Vyberte používateľa"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Vyberte používateľa pod dohľadom, ktorého aktivitu chcete zobraziť."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Denné používanie"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Minúty času pred obrazovkou za deň"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Denná doba"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Kedy je tento používateľ najaktívnejší"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Nedávne relácie"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Stĺpcový graf. Celkom minút: %d, počet dní: %d"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Hodinový graf: najvyššia aktivita o %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "stále aktívna"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -1032,34 +985,14 @@ msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Stiahnuť údaje ako súbor JSON (čl. 20 GDPR)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "Sledovanie"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Sledovanie toho, ktoré programy sa používajú a ako dlho."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Sledovanie aktivity"
+msgid "Track program use"
+msgstr "Sledovať používanie programov"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-"Údaje o používaní zostávajú výhradne na tomto zariadení. V súlade s ECA "
-"Digital, LGPD, Kódexom pre deti Spojeného kráľovstva a DSA EÚ môžu rodičia "
-"kontrolovať spôsob používania. Žiadne údaje sa neprenášajú mimo zariadenia."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "Zapnúť sledovanie"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Kontroluje spustené programy každú minútu"
+"Minúty podľa programu a časy prihlásenia. Po vypnutí iba celkový čas za deň."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1178,6 +1111,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Odobrať"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Dohľad sa nepodarilo odstrániť."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1451,6 +1389,10 @@ msgid "Hours of the Day"
 msgstr "Hodiny dňa"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Používané programy"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Relácie"
 
@@ -1478,8 +1420,16 @@ msgstr ""
 "Čas používania počítača používateľom %(user)s dnes: %(hours)d h %(mins)d min."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "V tento deň sa nezaznamenalo používanie programov"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "V tento deň žiadne relácie"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "stále aktívna"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

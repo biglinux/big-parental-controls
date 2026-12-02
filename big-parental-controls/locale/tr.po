@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-01 23:47-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: tr\n"
@@ -61,13 +61,11 @@ msgstr "Ebeveyn denetimleri açık"
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d dk"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d sa %d dk"
@@ -78,72 +76,70 @@ msgid "%dh"
 msgstr "%d sa"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Etkinlik İzlemeyi Etkinleştir"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "%(user)s adlı kullanıcının bilgisayar kullanımı izlensin mi?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program, in each hour of the day (the "
+"computer checks once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"%(user)s için izlemeyi etkinleştirdiğinizde aşağıdaki veriler toplanacak ve "
-"yalnızca bu cihazda saklanacaktır:\n"
+"Bunu açarsanız Ebeveyn Denetimleri size şunları gösterir:\n"
+"• %(user)s adlı kullanıcının her programı günün her saatinde kaç dakika "
+"kullandığı (bilgisayar dakikada bir hangi programların açık olduğunu "
+"denetler);\n"
+"• %(user)s adlı kullanıcının oturum açma ve kapatma saatleri; bunlar "
+"bilgisayarın kendi kayıtlarından gelir.\n"
 "\n"
-"Toplanan veriler:\n"
-"• Kullanılan uygulamaların adları (her 60 saniyede bir denetlenir)\n"
-"• Uygulama başına kullanım süresi\n"
-"• Oturum açma ve kapatma saatleri\n"
+"Kapalıyken yalnızca günlük toplam kullanım süresini görürsünüz.\n"
 "\n"
-"Veri sorumlusu: Siz (cihaz yöneticisi).\n"
-"Amaç: Çocuk güvenliği için izleme.\n"
-"Hukuki dayanak: Ebeveyn onayı (LGPD Madde 14, GDPR Madde 8, ECA Digital "
-"Madde 18).\n"
-"Saklama süresi: 30 gün, ardından otomatik olarak silinir.\n"
-"Erişim: Ayrıntılı raporları yalnızca siz görüntüleyebilirsiniz.\n"
-"Depolama: Yalnızca yerel — hiçbir veri aktarılmaz.\n"
+"Hiçbir zaman saklanmaz: web siteleri, sohbetler ve mesajlar, ekranda "
+"görünenler, yazılanlar, konum, kamera veya mikrofon.\n"
 "\n"
-"Haklar: İzlemeyi istediğiniz zaman devre dışı bırakabilir, verileri dışa "
-"aktarabilir veya tüm verileri silebilirsiniz. Gözetimli kullanıcı, izlemenin "
-"etkin olduğu konusunda sistem tepsisindeki gösterge aracılığıyla "
-"bilgilendirilecektir."
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Cancel"
-msgstr "İptal"
+"<b>Amacı:</b> %(user)s adlı kullanıcının bilgisayar kullanımını izlemek ve "
+"yönlendirmek.\n"
+"<b>Kimler görür:</b> siz ve bu bilgisayarın yönetici parolasını bilen "
+"herkes. %(user)s adlı kullanıcı kendi kullanımını da görür.\n"
+"<b>Nerede kalır:</b> yalnızca bu bilgisayarda. Ebeveyn Denetimleri internet "
+"üzerinden hiçbir şey göndermez.\n"
+"<b>Ne kadar süre:</b> program kullanım verileri 30 gün sonra otomatik olarak "
+"silinir.\n"
+"<b>%(user)s bilgilendirilir:</b> saatin yanındaki bir simge ebeveyn "
+"denetiminin açık olduğunu bildirir ve sizin gördüklerinizi gösterir.\n"
+"\n"
+"Bunu istediğiniz zaman %(user)s adlı kullanıcının sayfasından kapatabilir, "
+"ayrıca verileri silebilir veya bir kopyasını dosyaya kaydedebilirsiniz."
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Anladım ve Onaylıyorum"
+msgid "Keep off"
+msgstr "Kapalı kalsın"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "İzlemeyi aç"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -162,6 +158,22 @@ msgstr ""
 "Buna uygulama kullanım geçmişi ve oturum kayıtları dahildir.\n"
 "\n"
 "Bu işlem geri alınamaz."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "İptal"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
@@ -191,72 +203,13 @@ msgstr "Veriler şuraya dışa aktarıldı: %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Kullanıcı"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "İzlenen Kullanıcılar"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Hangi gözetimli hesapların etkinliğinin izleneceğini seçin. Sistem, çalışan "
-"programları her dakika denetler."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Bir Kullanıcı Seçin"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Etkinliği görüntülemek için gözetimli bir kullanıcı seçin."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Günlük Kullanım"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Günlük ekran süresi (dakika)"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Günün Saati"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Bu kullanıcının en etkin olduğu zaman"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Son Oturumlar"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Çubuk grafik: toplam %d dakika, %d gün boyunca"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Saatlik grafik: en yoğun etkinlik saati %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "hâlâ etkin"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -1028,34 +981,15 @@ msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Verileri JSON dosyası olarak indir (GDPR Madde 20)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "İzleme"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Hangi programların ne kadar süreyle kullanıldığını izleyin."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Etkinlik İzleme"
+msgid "Track program use"
+msgstr "Program kullanımını izle"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-"Kullanım verileri yalnızca bu cihazda kalır. ECA Digital, LGPD, Birleşik "
-"Krallık Çocuk Kodu ve AB DSA uyarınca ebeveynler kullanım alışkanlıklarını "
-"inceleyebilir. Hiçbir veri dışarıya aktarılmaz."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "İzlemeyi etkinleştir"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Çalışan programları her dakika denetler"
+"Program başına dakikalar ve oturum açma saatleri. Kapalıyken yalnızca günlük "
+"toplam."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1174,6 +1108,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Kaldır"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Gözetim kaldırılamadı."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1444,6 +1383,10 @@ msgid "Hours of the Day"
 msgstr "Günün Saatleri"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Kullanılan programlar"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Oturumlar"
 
@@ -1470,8 +1413,16 @@ msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "%(user)s bugün bilgisayarı %(hours)d sa %(mins)d dk kullandı."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Bu gün için program kullanımı kaydedilmedi"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "Bu tarihte oturum yok"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "hâlâ etkin"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

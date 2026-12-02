@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-01 23:47-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fr\n"
@@ -61,13 +61,11 @@ msgstr "Le contrôle parental est activé"
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d min"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d h %d min"
@@ -78,72 +76,72 @@ msgid "%dh"
 msgstr "%d h"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Activer la surveillance de l'activité"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Suivre la façon dont %(user)s utilise l’ordinateur ?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program, in each hour of the day (the "
+"computer checks once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"Si vous activez la surveillance pour %(user)s, les données suivantes seront "
-"collectées et stockées exclusivement sur cet appareil :\n"
+"Si vous activez cette option, Contrôle parental vous montre :\n"
+"• combien de minutes %(user)s a utilisé chaque programme, à chaque heure de "
+"la journée (l’ordinateur vérifie une fois par minute quels programmes sont "
+"ouverts) ;\n"
+"• les heures auxquelles %(user)s a ouvert et fermé sa session, qui "
+"proviennent des enregistrements de l’ordinateur lui-même.\n"
 "\n"
-"Données collectées :\n"
-"• Noms des applications utilisées (vérifiés toutes les 60 secondes)\n"
-"• Durée d'utilisation de chaque application\n"
-"• Heures de connexion et de déconnexion\n"
+"Si l’option est désactivée, vous ne voyez que le temps total d’utilisation "
+"par jour.\n"
 "\n"
-"Responsable du traitement : vous (l'administrateur de l'appareil).\n"
-"Finalité : surveillance pour la sécurité des enfants.\n"
-"Base légale : consentement parental (LGPD Art. 14, GDPR Art. 8, ECA Digital "
-"Art. 18).\n"
-"Conservation : 30 jours, puis suppression automatique.\n"
-"Accès : vous seul pouvez consulter les rapports détaillés.\n"
-"Stockage : local uniquement — aucune donnée n'est transmise.\n"
+"Jamais conservés : sites web, conversations et messages, ce qui s’affiche à "
+"l’écran, ce qui est tapé, position, caméra ou micro.\n"
 "\n"
-"Droits : vous pouvez désactiver la surveillance, exporter les données ou "
-"supprimer toutes les données à tout moment. L'utilisateur supervisé sera "
-"informé que la surveillance est active par l'indicateur de la zone de "
-"notification."
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Cancel"
-msgstr "Annuler"
+"<b>À quoi cela sert :</b> suivre et accompagner la façon dont %(user)s "
+"utilise l’ordinateur.\n"
+"<b>Qui le voit :</b> vous et toute personne qui connaît le mot de passe "
+"administrateur de cet ordinateur. %(user)s voit aussi sa propre "
+"utilisation.\n"
+"<b>Où cela reste :</b> uniquement sur cet ordinateur. Contrôle parental "
+"n’envoie rien par internet.\n"
+"<b>Pendant combien de temps :</b> les données d’utilisation des programmes "
+"sont supprimées automatiquement au bout de 30 jours.\n"
+"<b>%(user)s est prévenu :</b> une icône à côté de l’horloge indique que le "
+"contrôle parental est activé et montre ce que vous voyez.\n"
+"\n"
+"Vous pouvez le désactiver à tout moment sur la page de %(user)s, et aussi "
+"supprimer les données ou en enregistrer une copie dans un fichier."
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Je comprends et je consens"
+msgid "Keep off"
+msgstr "Laisser désactivé"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Activer le suivi"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -163,6 +161,22 @@ msgstr ""
 "enregistrements de session.\n"
 "\n"
 "Cette action est irréversible."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "Annuler"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
@@ -192,72 +206,13 @@ msgstr "Données exportées vers %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Utilisateur"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "Utilisateurs surveillés"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Choisissez les comptes supervisés dont l'activité est suivie. Le système "
-"vérifie les programmes en cours d'exécution toutes les minutes."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Sélectionnez un utilisateur"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Choisissez un utilisateur supervisé pour afficher son activité."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Utilisation quotidienne"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Minutes de temps d'écran par jour"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Moment de la journée"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Moments où cet utilisateur est le plus actif"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Sessions récentes"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Diagramme en barres : %d minutes au total sur %d jours"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Graphique horaire : pic d'activité à %d h"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "en cours"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -1041,35 +996,15 @@ msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Télécharger les données sous forme de fichier JSON (GDPR Art. 20)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "Surveillance"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Suivre les programmes utilisés et leur durée d'utilisation."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Surveillance de l'activité"
+msgid "Track program use"
+msgstr "Suivre l’utilisation des programmes"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-"Les données d'utilisation restent exclusivement sur cet appareil. "
-"Conformément à l'ECA Digital, à la LGPD, au Code britannique pour les "
-"enfants et au DSA de l'UE, les parents peuvent consulter les habitudes "
-"d'utilisation. Aucune donnée n'est transmise à l'extérieur."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "Activer la surveillance"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Vérifie les programmes en cours d'exécution toutes les minutes"
+"Minutes par programme et heures de connexion. Si désactivé, seulement le "
+"total par jour."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1188,6 +1123,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Retirer"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Impossible de retirer la supervision."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1460,6 +1400,10 @@ msgid "Hours of the Day"
 msgstr "Heures de la journée"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Programmes utilisés"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Sessions"
 
@@ -1487,8 +1431,16 @@ msgstr ""
 "%(user)s a utilisé l'ordinateur pendant %(hours)d h %(mins)d min aujourd'hui."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Aucune utilisation de programme enregistrée ce jour-là"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "Aucune session ce jour-là"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "en cours"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

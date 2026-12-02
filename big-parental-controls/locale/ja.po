@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-01 23:47-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ja\n"
@@ -61,13 +61,11 @@ msgstr "ペアレンタルコントロールはオンです"
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d 分"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d 時間 %d 分"
@@ -78,71 +76,67 @@ msgid "%dh"
 msgstr "%d 時間"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "アクティビティのモニタリングを有効にする"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "%(user)s のコンピューターの使用状況を記録しますか？"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program, in each hour of the day (the "
+"computer checks once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"%(user)s のモニタリングを有効にすると、次のデータが収集され、このデバイス内に"
-"のみ保存されます：\n"
+"オンにすると、ペアレンタルコントロールに次の内容が表示されます。\n"
+"• %(user)s が各プログラムを1時間ごとに何分使ったか（コンピューターが1分に1"
+"回、開いているプログラムを確認します）。\n"
+"• %(user)s がサインインした時刻とサインアウトした時刻（コンピューター自体の記"
+"録から取得します）。\n"
 "\n"
-"収集するデータ：\n"
-"• 使用したアプリの名前（60 秒ごとに確認）\n"
-"• アプリごとの使用時間\n"
-"• ログインとログアウトの時刻\n"
+"オフの場合は、1日ごとの合計使用時間だけが表示されます。\n"
 "\n"
-"データ管理者：あなた（このデバイスの管理者）。\n"
-"目的：子どもの安全のためのモニタリング。\n"
-"法的根拠：保護者の同意（LGPD 第 14 条、GDPR 第 8 条、ECA Digital 第 18 "
-"条）。\n"
-"保存期間：30 日間。その後、自動的に削除されます。\n"
-"アクセス：詳細なレポートを閲覧できるのはあなただけです。\n"
-"保存場所：ローカルのみ。データが送信されることはありません。\n"
+"次のものは一切保存されません：ウェブサイト、会話やメッセージ、画面の内容、入"
+"力した文字、位置情報、カメラ、マイク。\n"
 "\n"
-"権利：モニタリングの無効化、データのエクスポート、すべてのデータの削除はいつ"
-"でも行えます。管理対象ユーザーには、システムトレイのインジケーターによってモ"
-"ニタリングが有効であることが通知されます。"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Cancel"
-msgstr "キャンセル"
+"<b>目的：</b>%(user)s のコンピューターの使い方を見守り、導くためです。\n"
+"<b>見られる人：</b>あなたと、このコンピューターの管理者パスワードを知っている"
+"人です。%(user)s も自分の使用状況を見られます。\n"
+"<b>保存場所：</b>このコンピューターの中だけです。ペアレンタルコントロールがイ"
+"ンターネットに送信するものはありません。\n"
+"<b>保存期間：</b>プログラムの使用データは、30日後に自動的に削除されます。\n"
+"<b>%(user)s への通知：</b>時計の横のアイコンで、ペアレンタルコントロールがオ"
+"ンであることと、あなたに見えている内容が分かります。\n"
+"\n"
+"オフにするのは、いつでも %(user)s のページからできます。データの削除や、ファ"
+"イルへのコピーの保存もできます。"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "理解して同意する"
+msgid "Keep off"
+msgstr "オフのままにする"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "記録をオンにする"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -161,6 +155,22 @@ msgstr ""
 "これにはアプリの使用履歴とセッションの記録が含まれます。\n"
 "\n"
 "この操作は元に戻せません。"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "キャンセル"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
@@ -190,72 +200,13 @@ msgstr "データを %s にエクスポートしました"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "ユーザー"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "モニタリング対象のユーザー"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"アクティビティを記録する管理対象アカウントを選択してください。システムは実行"
-"中のプログラムを 1 分ごとに確認します。"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "ユーザーを選択"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "アクティビティを表示する管理対象ユーザーを選択してください。"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "日ごとの利用状況"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "1 日あたりのスクリーンタイム（分）"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "時間帯"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "このユーザーが最もよく利用している時間帯"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "最近のセッション"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "棒グラフ：合計 %d 分（%d 日間）"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "時間別グラフ：アクティビティのピークは %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "継続中"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -1026,34 +977,13 @@ msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "データを JSON ファイルとしてダウンロードします（GDPR 第 20 条）"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "モニタリング"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "どのプログラムをどれくらいの時間使用したかを記録します。"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "アクティビティのモニタリング"
+msgid "Track program use"
+msgstr "プログラムの使用を記録"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
-msgstr ""
-"使用データはこのデバイス内にのみ保存されます。ECA Digital、LGPD、英国 "
-"Children's Code、EU DSA に従い、保護者は使用状況の傾向を確認できます。データ"
-"が外部に送信されることはありません。"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "モニタリングを有効にする"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "実行中のプログラムを 1 分ごとに確認します"
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr "プログラムごとの分数とサインイン時刻。オフの場合は1日の合計のみ。"
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1172,6 +1102,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "解除"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "管理を解除できませんでした。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1443,6 +1378,10 @@ msgid "Hours of the Day"
 msgstr "1 日の時間帯"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "使用したプログラム"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "セッション"
 
@@ -1470,8 +1409,16 @@ msgstr ""
 "%(user)s は今日 %(hours)d 時間 %(mins)d 分コンピューターを使用しました。"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "この日のプログラム使用の記録はありません"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "この日のセッションはありません"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "継続中"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

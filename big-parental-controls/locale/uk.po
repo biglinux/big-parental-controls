@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-01 23:47-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: uk\n"
@@ -61,13 +61,11 @@ msgstr "Батьківський контроль увімкнено"
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d хв"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d год %d хв"
@@ -78,71 +76,70 @@ msgid "%dh"
 msgstr "%d год"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Увімкнення моніторингу активності"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Відстежувати, як %(user)s користується комп’ютером?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program, in each hour of the day (the "
+"computer checks once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"Після увімкнення моніторингу для %(user)s такі дані збиратимуться та "
-"зберігатимуться виключно на цьому пристрої:\n"
+"Якщо ввімкнути, Батьківський контроль показуватиме вам:\n"
+"• скільки хвилин використовувалась кожна програма в кожну годину дня в "
+"обліковому записі %(user)s (комп’ютер раз на хвилину перевіряє, які програми "
+"відкриті);\n"
+"• час входу в обліковий запис %(user)s і виходу з нього, який береться з "
+"власних журналів комп’ютера.\n"
 "\n"
-"Дані, що збираються:\n"
-"• Назви використаних програм (перевірка кожні 60 секунд)\n"
-"• Тривалість використання кожної програми\n"
-"• Час входу до системи та виходу з неї\n"
+"Якщо вимкнено, ви бачите лише загальний час користування за день.\n"
 "\n"
-"Відповідальний за обробку даних: ви (адміністратор пристрою).\n"
-"Мета: моніторинг безпеки дитини.\n"
-"Правова підстава: згода батьків (ст. 14 LGPD, ст. 8 GDPR, ст. 18 ECA "
-"Digital).\n"
-"Строк зберігання: 30 днів, після чого дані автоматично видаляються.\n"
-"Доступ: лише ви можете переглядати докладні звіти.\n"
-"Місце зберігання: лише локально — жодні дані не передаються.\n"
+"Ніколи не зберігаються: вебсайти, розмови й повідомлення, вміст екрана, "
+"набраний текст, місцезнаходження, камера чи мікрофон.\n"
 "\n"
-"Права: ви можете будь-коли вимкнути моніторинг, експортувати дані або "
-"видалити всі дані. Контрольованого користувача буде повідомлено про активний "
-"моніторинг за допомогою індикатора в системному лотку."
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Cancel"
-msgstr "Скасувати"
+"<b>Для чого:</b> стежити за тим, як %(user)s користується комп’ютером, і "
+"спрямовувати це.\n"
+"<b>Хто бачить:</b> ви та кожен, хто знає пароль адміністратора цього "
+"комп’ютера. %(user)s також бачить власне користування.\n"
+"<b>Де зберігається:</b> лише на цьому комп’ютері. Батьківський контроль "
+"нічого не надсилає через інтернет.\n"
+"<b>Як довго:</b> дані про використання програм автоматично видаляються через "
+"30 днів.\n"
+"<b>%(user)s дізнається про це:</b> значок поруч із годинником повідомляє, що "
+"батьківський контроль увімкнено, і показує те, що бачите ви.\n"
+"\n"
+"Ви можете вимкнути це будь-коли на сторінці %(user)s, а також видалити дані "
+"або зберегти їхню копію у файл."
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Я розумію та погоджуюся"
+msgid "Keep off"
+msgstr "Залишити вимкненим"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Увімкнути відстеження"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -161,6 +158,22 @@ msgstr ""
 "Це стосується історії використання програм і записів про сеанси.\n"
 "\n"
 "Цю дію неможливо скасувати."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "Скасувати"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
@@ -190,72 +203,13 @@ msgstr "Дані експортовано до %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Користувач"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "Відстежувані користувачі"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Виберіть контрольовані облікові записи, для яких відстежуватиметься "
-"активність. Система перевіряє запущені програми щохвилини."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Виберіть користувача"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Виберіть контрольованого користувача, щоб переглянути активність."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Щоденне використання"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Хвилини екранного часу на день"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Час доби"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Коли цей користувач найактивніший"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Нещодавні сеанси"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Стовпчикова діаграма. Усього хвилин: %d, днів: %d"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Погодинна діаграма: пік активності о %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "досі активний"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -1032,34 +986,15 @@ msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Завантажити дані як файл JSON (ст. 20 GDPR)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "Моніторинг"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Відстеження того, які програми використовуються і як довго."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Моніторинг активності"
+msgid "Track program use"
+msgstr "Відстежувати використання програм"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-"Дані про використання зберігаються виключно на цьому пристрої. Відповідно до "
-"ECA Digital, LGPD, Дитячого кодексу Великої Британії та DSA ЄС батьки можуть "
-"переглядати характер використання. Жодні дані не передаються назовні."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "Увімкнути моніторинг"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Перевіряє запущені програми щохвилини"
+"Хвилини за програмами та час входу. Якщо вимкнено, лише загальний час за "
+"день."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1178,6 +1113,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Зняти"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Не вдалося зняти контроль."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1448,6 +1388,10 @@ msgid "Hours of the Day"
 msgstr "Години доби"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Використані програми"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Сеанси"
 
@@ -1476,8 +1420,16 @@ msgstr ""
 "%(mins)d хв."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Цього дня використання програм не зафіксовано"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "Цього дня сеансів не було"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "досі активний"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"
