@@ -8,6 +8,10 @@ ConditionDirectoryNotEmpty=/etc/big-parental-controls/dns
 [Service]
 Type=oneshot
 ExecStart=/usr/lib/big-parental-controls/group-helper dns-restore
+# The lock that keeps it from running into a filter change made meanwhile.
+RuntimeDirectory=big-parental-controls
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
 # It only reads the saved configs and writes nftables rules.
 CapabilityBoundingSet=CAP_NET_ADMIN
 NoNewPrivileges=yes
