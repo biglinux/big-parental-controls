@@ -226,7 +226,10 @@ class ActivityBlock(Gtk.Box):
         def fetch() -> dict:
             hourly = self._activity.get_daily_hourly(username, date_str)
             sessions = self._activity.get_day_sessions(username, date_str)
-            programs = self._activity.get_day_app_usage(username, date_str)
+            try:
+                programs = self._activity.get_day_app_usage(username, date_str)
+            except PermissionError:
+                programs = None
             return {"hourly": hourly, "sessions": sessions, "programs": programs}
 
         def on_done(data: dict) -> None:
@@ -238,10 +241,20 @@ class ActivityBlock(Gtk.Box):
 
     # ── Programs list ─────────────────────────────────────────
 
-    def _populate_programs(self, programs: list) -> None:
+    def _populate_programs(self, programs: list | None) -> None:
+        """Rows for the programs of a day; None when the administrator
+        password needed to read them was not given."""
         for row in self._program_rows:
             self._programs_group.remove(row)
         self._program_rows.clear()
+        if programs is None:
+            programs_row = Adw.ActionRow(
+                title=_("Program use shows after the administrator password is entered")
+            )
+            programs_row.add_css_class("dim-label")
+            self._programs_group.add(programs_row)
+            self._program_rows.append(programs_row)
+            return
         if not programs:
             programs_row = Adw.ActionRow(title=_("No program use recorded on this day"))
             programs_row.add_css_class("dim-label")

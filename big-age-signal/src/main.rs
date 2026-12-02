@@ -5,8 +5,9 @@
 //! - `br.com.biglinux.ParentalMonitor1` — process monitoring for supervised users
 //!
 //! Runs on the **system bus** so it can read /proc for any UID.
-//! Write methods (EnableUser/DisableUser) restricted to `wheel` group via D-Bus policy.
-//! Activity reads answer the monitored user themself, root and `wheel` only.
+//! Turning monitoring on asks for the administrator password each time
+//! (`ENABLE_MONITORING_ACTION`); turning it off and reading activity take an
+//! administrator: root, `wheel`, or a caller polkit authenticated for the app.
 
 // A root service on the system bus: a silent wrap or an out-of-range index is a
 // privilege or availability bug, so each one is checked or justified.
@@ -20,6 +21,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ffi::CString;
 use std::fs;
+use std::io::Write;
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
@@ -47,6 +50,10 @@ const DNS_CONFIG_DIR: &str = "/etc/big-parental-controls/dns";
 /// The polkit action the app's window authenticates for before it shows the
 /// settings of other accounts.
 const MANAGE_SETTINGS_ACTION: &str = "br.com.biglinux.parental-controls.manage-settings";
+/// The polkit action that turns monitoring on, `auth_admin` without keep.
+const ENABLE_MONITORING_ACTION: &str = "br.com.biglinux.parental-controls.enable-monitoring";
+/// Longest consent notice version EnableUser stores.
+const MAX_NOTICE_VERSION_BYTES: usize = 32;
 /// The command line big-supervised-indicator runs, NUL-separated as in
 /// /proc/PID/cmdline.
 const INDICATOR_COMMAND: &[u8] = b"python3\0-I\0-m\0big_parental_controls.indicator\0";
@@ -95,6 +102,14 @@ const IGNORED_PROCESSES: &[&str] = &[
 struct MonitoredUser {
     username: String,
     uid: u32,
+    /// When monitoring was turned on, the account that turned it on and the
+    /// version of the notice it accepted; empty in files from older versions.
+    #[serde(default)]
+    since: String,
+    #[serde(default)]
+    enabled_by: String,
+    #[serde(default)]
+    notice: String,
 }
 
 /// A minute-by-minute sample of an older version, read only to convert it.
@@ -192,10 +207,18 @@ async fn get_caller_uid(conn: &Connection, header: &Header<'_>) -> Option<Uid> {
     Some(Uid::from_raw(uid))
 }
 
-/// Whether the caller holds `MANAGE_SETTINGS_ACTION` without being asked
-/// again: an administrator who is not in `wheel` authenticates in the window,
-/// and polkit keeps that answer for the window's process for a few minutes.
-async fn caller_is_authorized(conn: &Connection, header: &Header<'_>) -> bool {
+/// Whether polkit authorizes the caller for `action`. Without `ask`, only an
+/// answer polkit kept counts: an administrator who is not in `wheel`
+/// authenticates in the window, and polkit keeps that for a few minutes. With
+/// `ask`, polkit may show its password prompt, so only a person's own action
+/// passes it.
+async fn caller_is_authorized(
+    conn: &Connection,
+    header: &Header<'_>,
+    action: &str,
+    ask: bool,
+    user: &str,
+) -> bool {
     let Some(sender) = header.sender() else {
         return false;
     };
@@ -203,14 +226,19 @@ async fn caller_is_authorized(conn: &Connection, header: &Header<'_>) -> bool {
         "system-bus-name",
         HashMap::from([("name", zbus::zvariant::Value::from(sender.as_str()))]),
     );
-    let details: HashMap<&str, &str> = HashMap::new();
+    // The agent shows the details, so the prompt names the account acted on.
+    let details: HashMap<&str, &str> = if user.is_empty() {
+        HashMap::new()
+    } else {
+        HashMap::from([("user", user)])
+    };
     let reply = conn
         .call_method(
             Some("org.freedesktop.PolicyKit1"),
             "/org/freedesktop/PolicyKit1/Authority",
             Some("org.freedesktop.PolicyKit1.Authority"),
             "CheckAuthorization",
-            &(subject, MANAGE_SETTINGS_ACTION, details, 0u32, ""),
+            &(subject, action, details, u32::from(ask), ""),
         )
         .await;
     match reply.and_then(|message| {
@@ -223,6 +251,51 @@ async fn caller_is_authorized(conn: &Connection, header: &Header<'_>) -> bool {
             eprintln!("polkit check failed: {e}");
             false
         }
+    }
+}
+
+/// How an administrator's action is decided for a caller.
+#[derive(Debug, PartialEq)]
+enum Gate {
+    Allow,
+    Deny,
+    AskPolkit,
+}
+
+/// A supervised account is refused before polkit is asked, so no password
+/// prompt ever opens in a child's session; root passes, and `wheel` too unless
+/// the action asks every caller for the password.
+fn admin_gate(caller: Uid, supervised: bool, wheel: bool, ask_everyone: bool) -> Gate {
+    if supervised {
+        Gate::Deny
+    } else if caller.is_root() || (wheel && !ask_everyone) {
+        Gate::Allow
+    } else {
+        Gate::AskPolkit
+    }
+}
+
+/// Whether `caller` acts as an administrator for `action`; see [`admin_gate`]
+/// and [`caller_is_authorized`].
+async fn caller_is_administrator(
+    conn: &Connection,
+    header: &Header<'_>,
+    caller: Uid,
+    action: &str,
+    ask: bool,
+    ask_everyone: bool,
+    user: &str,
+) -> bool {
+    let supervised = is_uid_supervised(caller);
+    match admin_gate(
+        caller,
+        supervised,
+        uid_in_group(caller, "wheel"),
+        ask_everyone,
+    ) {
+        Gate::Allow => true,
+        Gate::Deny => false,
+        Gate::AskPolkit => caller_is_authorized(conn, header, action, ask, user).await,
     }
 }
 
@@ -286,8 +359,17 @@ impl AgeSignal {
         let Some(caller) = get_caller_uid(&self.connection, &header).await else {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
-        if !may_read_age(caller, uid, uid_in_group(caller, "wheel"))
-            && !caller_is_authorized(&self.connection, &header).await
+        if !may_read_age(caller, uid, false)
+            && !caller_is_administrator(
+                &self.connection,
+                &header,
+                caller,
+                MANAGE_SETTINGS_ACTION,
+                false,
+                false,
+                "",
+            )
+            .await
         {
             return Err(fdo::Error::AccessDenied(
                 "only the caller's own age range is available".into(),
@@ -313,9 +395,10 @@ struct ParentalMonitor {
 }
 
 impl ParentalMonitor {
-    /// Activity of `username` is readable by that user, by root and by an
-    /// administrator (`wheel`), and only for a monitored user: the name then
-    /// comes from EnableUser and is a safe directory name under ACTIVITY_DIR.
+    /// Activity of `username` is readable by that user and by an
+    /// administrator (polkit asks for the password again once its answer for
+    /// the window expired), and only for a monitored user: the name then comes
+    /// from EnableUser and is a safe directory name under ACTIVITY_DIR.
     async fn check_activity_reader(&self, header: &Header<'_>, username: &str) -> fdo::Result<()> {
         let monitored = {
             let state = self.state.lock().await;
@@ -324,11 +407,22 @@ impl ParentalMonitor {
         if !monitored {
             return Err(fdo::Error::InvalidArgs("user is not monitored".into()));
         }
-        let Some(uid) = get_caller_uid(&self.connection, header).await else {
+        let Some(caller) = get_caller_uid(&self.connection, header).await else {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
-        let is_self = matches!(User::from_uid(uid), Ok(Some(user)) if user.name == username);
-        if is_self || uid.is_root() || uid_in_group(uid, "wheel") {
+        let is_self = matches!(User::from_uid(caller), Ok(Some(user)) if user.name == username);
+        if is_self
+            || caller_is_administrator(
+                &self.connection,
+                header,
+                caller,
+                MANAGE_SETTINGS_ACTION,
+                true,
+                false,
+                username,
+            )
+            .await
+        {
             Ok(())
         } else {
             Err(fdo::Error::AccessDenied(
@@ -340,41 +434,119 @@ impl ParentalMonitor {
 
 #[interface(name = "br.com.biglinux.ParentalMonitor1")]
 impl ParentalMonitor {
-    /// Enable monitoring for a supervised user (wheel-only via D-Bus policy).
-    async fn enable_user(&self, username: String, uid: u32) -> bool {
+    /// Turn monitoring on for a supervised account. The administrator password
+    /// is asked at that moment, whoever the caller is, and the record keeps the
+    /// date, the calling account and `notice`, the version of the consent
+    /// notice the caller accepted.
+    async fn enable_user(
+        &self,
+        username: String,
+        uid: u32,
+        notice: String,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<bool> {
         // The name becomes a directory under ACTIVITY_DIR: only an existing
-        // account whose uid matches is accepted.
-        if !matches!(User::from_name(&username), Ok(Some(user)) if user.uid.as_raw() == uid) {
-            eprintln!("EnableUser refused: no account matches the given name and uid");
-            return false;
+        // supervised account whose uid matches is accepted.
+        if !matches!(User::from_name(&username), Ok(Some(user)) if user.uid.as_raw() == uid)
+            || !is_uid_supervised(Uid::from_raw(uid))
+        {
+            return Err(fdo::Error::InvalidArgs(
+                "no supervised account matches the given name and uid".into(),
+            ));
         }
+        if notice.is_empty()
+            || notice.len() > MAX_NOTICE_VERSION_BYTES
+            || !notice
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+        {
+            return Err(fdo::Error::InvalidArgs("invalid notice version".into()));
+        }
+        let Some(caller) = get_caller_uid(&self.connection, &header).await else {
+            return Err(fdo::Error::AccessDenied("unknown caller".into()));
+        };
+        if !caller_is_administrator(
+            &self.connection,
+            &header,
+            caller,
+            ENABLE_MONITORING_ACTION,
+            true,
+            true,
+            &username,
+        )
+        .await
+        {
+            return Err(fdo::Error::AccessDenied(
+                "the administrator password was not given".into(),
+            ));
+        }
+        let enabled_by = match User::from_uid(caller) {
+            Ok(Some(user)) => user.name,
+            _ => caller.to_string(),
+        };
         let mut state = self.state.lock().await;
         if state.monitored_users.iter().any(|u| u.username == username) {
-            return true; // already monitored
+            return Ok(true); // already monitored
         }
 
-        // Ensure activity directory exists
         let user_dir = Path::new(ACTIVITY_DIR).join(&username);
-        if let Err(e) = fs::create_dir_all(&user_dir) {
-            eprintln!("Failed to create activity dir for {username}: {e}");
-            return false;
-        }
+        fs::create_dir_all(&user_dir)
+            .map_err(|e| fdo::Error::Failed(format!("activity directory: {e}")))?;
 
-        state.monitored_users.push(MonitoredUser { username, uid });
-        save_monitored_users(&state.monitored_users);
-        true
+        let mut monitored = state.monitored_users.clone();
+        monitored.push(MonitoredUser {
+            username,
+            uid,
+            since: Local::now().to_rfc3339(),
+            enabled_by,
+            notice,
+        });
+        save_monitored_users(&monitored)
+            .map_err(|e| fdo::Error::Failed(format!("monitored users: {e}")))?;
+        state.monitored_users = monitored;
+        Ok(true)
     }
 
-    /// Disable monitoring for a user.
-    async fn disable_user(&self, username: String) -> bool {
-        let mut state = self.state.lock().await;
-        let before = state.monitored_users.len();
-        state.monitored_users.retain(|u| u.username != username);
-        let removed = state.monitored_users.len() < before;
-        if removed {
-            save_monitored_users(&state.monitored_users);
+    /// Turn monitoring off, for an administrator (polkit asks for the password
+    /// again once its answer for the window expired).
+    async fn disable_user(
+        &self,
+        username: String,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<bool> {
+        let monitored = {
+            let state = self.state.lock().await;
+            state.monitored_users.iter().any(|u| u.username == username)
+        };
+        if !monitored {
+            return Ok(false);
         }
-        removed
+        let Some(caller) = get_caller_uid(&self.connection, &header).await else {
+            return Err(fdo::Error::AccessDenied("unknown caller".into()));
+        };
+        if !caller_is_administrator(
+            &self.connection,
+            &header,
+            caller,
+            MANAGE_SETTINGS_ACTION,
+            true,
+            false,
+            &username,
+        )
+        .await
+        {
+            return Err(fdo::Error::AccessDenied("not an administrator".into()));
+        }
+        let mut state = self.state.lock().await;
+        let mut monitored = state.monitored_users.clone();
+        monitored.retain(|u| u.username != username);
+        if monitored.len() == state.monitored_users.len() {
+            return Ok(false);
+        }
+        save_monitored_users(&monitored)
+            .map_err(|e| fdo::Error::Failed(format!("monitored users: {e}")))?;
+        state.monitored_users = monitored;
+        Ok(true)
     }
 
     /// Get list of currently monitored usernames.
@@ -547,32 +719,57 @@ fn scan_user_processes(uid: u32) -> Vec<String> {
 
 // ── Storage ──────────────────────────────────────────────────
 
+/// The monitored list. A file that cannot be read is moved aside rather than
+/// read as empty, so the next save does not erase its consent records; the
+/// accounts in it are no longer tracked until tracking is turned on again.
 fn load_monitored_users() -> Vec<MonitoredUser> {
     let path = Path::new(MONITORED_FILE);
-    if !path.exists() {
-        return Vec::new();
+    let parsed = match fs::read(path) {
+        Ok(data) => serde_json::from_slice::<MonitoredUsersFile>(&data).map_err(|e| e.to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Vec::new(),
+        Err(e) => Err(e.to_string()),
+    };
+    match parsed {
+        Ok(file) => file.monitored,
+        Err(e) => {
+            let aside = path.with_extension("json.damaged");
+            match fs::rename(path, &aside) {
+                Ok(()) => eprintln!(
+                    "{MONITORED_FILE} could not be read ({e}); kept as {}",
+                    aside.display()
+                ),
+                Err(move_error) => eprintln!(
+                    "{MONITORED_FILE} could not be read ({e}) nor moved aside: {move_error}"
+                ),
+            }
+            Vec::new()
+        }
     }
-    let Ok(data) = fs::read_to_string(path) else {
-        return Vec::new();
-    };
-    let Ok(file): std::result::Result<MonitoredUsersFile, _> = serde_json::from_str(&data) else {
-        return Vec::new();
-    };
-    file.monitored
 }
 
-fn save_monitored_users(users: &[MonitoredUser]) {
+/// Replaces the monitored list whole and durably, readable by root only: it
+/// holds who turned tracking on and when.
+fn save_monitored_users(users: &[MonitoredUser]) -> std::io::Result<()> {
     let file = MonitoredUsersFile {
         monitored: users.to_vec(),
     };
-    let Ok(json) = serde_json::to_string_pretty(&file) else {
-        return;
-    };
+    let json = serde_json::to_string_pretty(&file)?;
     let path = Path::new(MONITORED_FILE);
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    atomic_write(path, json.as_bytes());
+    fs::create_dir_all(DATA_DIR)?;
+    let tmp = path.with_extension("tmp");
+    let mut out = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(&tmp)?;
+    // A file left by an older writer keeps its mode; narrow it before the data.
+    out.set_permissions(fs::Permissions::from_mode(0o600))?;
+    out.write_all(json.as_bytes())?;
+    out.sync_all()?;
+    drop(out);
+    fs::rename(&tmp, path)?;
+    fs::File::open(DATA_DIR)?.sync_all()
 }
 
 fn day_path(username: &str, date: chrono::NaiveDate) -> PathBuf {
@@ -1083,8 +1280,11 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
                 matches!(User::from_name(&user.username), Ok(Some(account))
                     if account.uid.as_raw() == user.uid && is_uid_supervised(account.uid))
             });
+            // A failed save is repeated by this pruning at the next start.
             if state.monitored_users.len() != before {
-                save_monitored_users(&state.monitored_users);
+                if let Err(e) = save_monitored_users(&state.monitored_users) {
+                    eprintln!("monitored users: {e}");
+                }
             }
             state.monitored_users.clone()
         };
@@ -1190,6 +1390,30 @@ mod tests {
         assert_eq!(again.minutes, day.minutes);
         assert_eq!(again.apps, day.apps);
         assert!(!String::from_utf8_lossy(&saved).contains("snapshots"));
+    }
+
+    /// Guards: security refusal: a supervised account is refused before polkit
+    /// can prompt in its session, even when it is also in wheel.
+    #[test]
+    fn administrator_gate() {
+        let parent = Uid::from_raw(1003);
+        let cases = [
+            (Uid::from_raw(1002), true, false, false, Gate::Deny),
+            (Uid::from_raw(1002), true, true, false, Gate::Deny),
+            (Uid::from_raw(1002), true, false, true, Gate::Deny),
+            (parent, false, false, false, Gate::AskPolkit),
+            (parent, false, false, true, Gate::AskPolkit),
+            (Uid::from_raw(1000), false, true, false, Gate::Allow),
+            (Uid::from_raw(1000), false, true, true, Gate::AskPolkit),
+            (Uid::from_raw(0), false, false, true, Gate::Allow),
+        ];
+        for (caller, supervised, wheel, ask_everyone, gate) in cases {
+            assert_eq!(
+                admin_gate(caller, supervised, wheel, ask_everyone),
+                gate,
+                "caller {caller} supervised {supervised} wheel {wheel} ask {ask_everyone}"
+            );
+        }
     }
 
     /// Guards: security refusal: an account learns only its own age range.

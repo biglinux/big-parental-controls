@@ -62,7 +62,6 @@ class ActivitySummary:
     sessions: list[SessionEntry] = field(default_factory=list)
     daily_totals: dict[str, int] = field(default_factory=dict)  # date -> minutes
     hourly_distribution: list[int] = field(default_factory=lambda: [0] * 24)
-    app_usage: list[AppUsageEntry] = field(default_factory=list)
 
 
 # The kernel keeps 15 bytes of a process name; the daemon reports that.
@@ -133,7 +132,6 @@ class ActivityService:
             sessions=merged,
             daily_totals=self._aggregate_daily(merged, days),
             hourly_distribution=self._aggregate_hourly(merged),
-            app_usage=self.get_app_usage(username, days),
         )
 
     def get_daily_hourly(self, username: str, date_str: str) -> list[int]:
@@ -156,14 +154,11 @@ class ActivityService:
 
     # ── App usage, from the daemon (the activity folder is root-only) ──
 
-    def get_app_usage(self, username: str, days: int = 7) -> list[AppUsageEntry]:
-        """Per-program minutes over the last `days` days, most used first."""
-        return [self._entry(item) for item in DaemonClient().get_app_usage(username, days)]
-
     def get_day_app_usage(self, username: str, date_str: str) -> list[AppUsageEntry]:
         """Minutes per program on one day, most used first. Only programs with a
         menu entry count: the rest (session services, shells) mean nothing to a
-        parent, and the menu gives the name the parent knows."""
+        parent, and the menu gives the name the parent knows. Raises
+        PermissionError when the administrator password is not given."""
         names = _menu_names()
         minutes: dict[str, int] = {}
         for item in DaemonClient().get_day_app_usage(username, date_str):
@@ -174,12 +169,6 @@ class ActivityService:
             AppUsageEntry(app=name, display_name=name, minutes=total)
             for name, total in sorted(minutes.items(), key=lambda pair: -pair[1])
         ]
-
-    @staticmethod
-    def _entry(item: dict) -> AppUsageEntry:
-        return AppUsageEntry(
-            app=item["app"], display_name=item["display_name"], minutes=item["minutes"]
-        )
 
     # ── Internal parsers ──────────────────────────────────────────
 

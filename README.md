@@ -147,7 +147,7 @@ The project has four main parts:
 The Rust daemon exposes two interfaces on `br.com.biglinux.ParentalDaemon`:
 
 - `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — The ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) of `uid`, answered only when `uid` is the caller's own, or to root, `wheel` and a process that holds the app's polkit authorization (`br.com.biglinux.parental-controls.manage-settings`, kept for a few minutes after the window authenticates); others get `AccessDenied`, an unknown UID `InvalidArgs`. A supervised account is always given a minor's range: `"0-12"` when none is stored.
-- `br.com.biglinux.ParentalMonitor1` — Screen time and session tracking; `GetSupervisionStatus()` returns, as JSON, the rules of the caller's own account.
+- `br.com.biglinux.ParentalMonitor1` — Screen time and session tracking; `GetSupervisionStatus()` returns, as JSON, the rules of the caller's own account. `EnableUser(username, uid, notice)` turns activity tracking on for a supervised account after polkit asks for the administrator password at that moment (`br.com.biglinux.parental-controls.enable-monitoring`), and records the date, the calling account and the version of the consent notice; `DisableUser(username)` and the activity reads take root, `wheel` or the app's polkit authorization, asked again once polkit's answer expired. A supervised account is refused before polkit is asked, and the shipped polkit rule never prompts for these actions in a supervised session.
 
 ### Privileged Operations (group-helper)
 

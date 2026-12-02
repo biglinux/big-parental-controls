@@ -139,6 +139,11 @@ class AccountsServiceWrapper:
     def remove_supervision(self, username: str, uid: int) -> bool:
         """End supervision completely: blocks, limits, web filter, age group,
         group membership, activity tracking and the app-store content filter."""
+        # Tracking ends first, so a refused password leaves everything as it was.
+        try:
+            DaemonClient().disable_user(username)
+        except PermissionError:
+            return False
         result = subprocess.run(
             ["pkexec", GROUP_HELPER, "remove-full", username],
             check=False,
@@ -146,7 +151,6 @@ class AccountsServiceWrapper:
         )
         if result.returncode != 0:
             return False
-        DaemonClient().disable_user(username)
         with contextlib.suppress(Exception):  # malcontent D-Bus is optional
             MalcontentService().clear_app_filter(uid)
         return True

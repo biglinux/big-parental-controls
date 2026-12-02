@@ -15,6 +15,7 @@ from big_parental_controls.services.accounts_service import (
     AppStoreRatingError,
 )
 from big_parental_controls.ui.compliance import (
+    CONSENT_NOTICE_VERSION,
     confirm_delete_data,
     show_consent_dialog,
     start_export_data,
@@ -256,24 +257,30 @@ class UserDetailPage(Gtk.Box):
         # pending could reach the daemon first and leave tracking on.
         self._monitor_switch.set_sensitive(False)
 
-        def change() -> bool:
-            if active:
-                self._daemon.enable_user(self._username, self._uid)
-            else:
-                self._daemon.disable_user(self._username)
+        def change() -> tuple[bool, bool]:
+            refused = False
+            try:
+                if active:
+                    self._daemon.enable_user(self._username, self._uid, CONSENT_NOTICE_VERSION)
+                else:
+                    self._daemon.disable_user(self._username)
+            except PermissionError:
+                # The person did not give the administrator password.
+                refused = True
             # The daemon's list is what is in force, whatever the call answered.
-            return self._username in self._daemon.get_monitored_users()
+            return self._username in self._daemon.get_monitored_users(), refused
 
-        def show(monitored: bool) -> None:
+        def show(outcome: tuple[bool, bool]) -> None:
+            monitored, refused = outcome
             self._monitor_switch.set_sensitive(True)
             self._set_monitor_switch(monitored)
-            if monitored == active:
+            if monitored == active or refused:
                 self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE)
             else:
                 self._monitor_switch.set_subtitle(_("The parental controls service did not answer."))
             self._load_activity()
 
-        run_async(change, show, lambda _error: show(not active))
+        run_async(change, show, lambda _error: show((not active, False)))
 
     def _load_activity(self) -> None:
         """Show the activity in the detail monitoring allows."""

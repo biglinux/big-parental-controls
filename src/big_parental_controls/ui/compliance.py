@@ -17,6 +17,9 @@ from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
 
+# Recorded with each consent; change it whenever the consent text changes.
+CONSENT_NOTICE_VERSION = "2026-12"
+
 
 def show_consent_dialog(
     window: object,
@@ -186,6 +189,12 @@ def start_export_data(
                     _("Data exported to %s") % saved_path
                 )
 
-            run_async(do_export, on_done)
+            # A copy without the program use the password would have shown
+            # is not written.
+            run_async(
+                do_export,
+                on_done,
+                lambda _error: window.show_error(_("Activity data could not be exported.")),
+            )
 
     file_dialog.save(window, None, on_save)
