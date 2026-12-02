@@ -54,6 +54,7 @@ package() {
     if [ -d "$InternalDir/usr" ]; then
         cp -r "$InternalDir/usr" "$pkgdir/"
     fi
+    cp -r "$InternalDir/etc" "$pkgdir/"
 
     # Install unified Rust daemon binary
     install -Dm755 "$InternalDir/../big-age-signal/target/release/big-parental-daemon" \
@@ -73,7 +74,7 @@ package() {
     chmod +x "$pkgdir/usr/lib/big-parental-controls/group-helper" 2>/dev/null || true
     chmod +x "$pkgdir/usr/lib/big-parental-controls/acl-reapply" 2>/dev/null || true
 
-    # Create state directory (755 so the app user can read user-profiles.json)
+    # The app reads the state directory; the age ranges in it are root-only.
     install -dm755 "$pkgdir/var/lib/big-parental-controls"
     install -dm700 "$pkgdir/var/lib/big-parental-controls/activity"
 

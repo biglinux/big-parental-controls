@@ -78,8 +78,13 @@ class AccountsServiceWrapper:
         """Check if the user running this process is supervised."""
         try:
             import grp
+            import pwd
+
             supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
-            return supervised_gid in os.getgroups()
+            # The group database, not this process's groups: supervision may
+            # start after the session did.
+            account = pwd.getpwuid(os.getuid())
+            return supervised_gid in os.getgrouplist(account.pw_name, account.pw_gid)
         except (KeyError, OSError):
             return False
 
