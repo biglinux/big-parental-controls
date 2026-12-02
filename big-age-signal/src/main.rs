@@ -35,6 +35,9 @@ const TIME_USAGE_FILE: &str = "/var/lib/big-parental-controls/time-state.json";
 const TIME_CONF_FILE: &str = "/etc/security/time.conf";
 const ACL_STATE_FILE: &str = "/var/lib/big-parental-controls/acl-blocks.json";
 const DNS_CONFIG_DIR: &str = "/etc/big-parental-controls/dns";
+/// The polkit action the app's window authenticates for before it shows the
+/// settings of other accounts.
+const MANAGE_SETTINGS_ACTION: &str = "br.com.biglinux.parental-controls.manage-settings";
 /// The command line big-supervised-indicator runs, NUL-separated as in
 /// /proc/PID/cmdline.
 const INDICATOR_COMMAND: &[u8] = b"python3\0-I\0-m\0big_parental_controls.indicator\0";
@@ -159,6 +162,40 @@ async fn get_caller_uid(conn: &Connection, header: &Header<'_>) -> Option<Uid> {
     Some(Uid::from_raw(uid))
 }
 
+/// Whether the caller holds `MANAGE_SETTINGS_ACTION` without being asked
+/// again: an administrator who is not in `wheel` authenticates in the window,
+/// and polkit keeps that answer for the window's process for a few minutes.
+async fn caller_is_authorized(conn: &Connection, header: &Header<'_>) -> bool {
+    let Some(sender) = header.sender() else {
+        return false;
+    };
+    let subject = (
+        "system-bus-name",
+        HashMap::from([("name", zbus::zvariant::Value::from(sender.as_str()))]),
+    );
+    let details: HashMap<&str, &str> = HashMap::new();
+    let reply = conn
+        .call_method(
+            Some("org.freedesktop.PolicyKit1"),
+            "/org/freedesktop/PolicyKit1/Authority",
+            Some("org.freedesktop.PolicyKit1.Authority"),
+            "CheckAuthorization",
+            &(subject, MANAGE_SETTINGS_ACTION, details, 0u32, ""),
+        )
+        .await;
+    match reply.and_then(|message| {
+        message
+            .body()
+            .deserialize::<(bool, bool, HashMap<String, String>)>()
+    }) {
+        Ok((authorized, _, _)) => authorized,
+        Err(e) => {
+            eprintln!("polkit check failed: {e}");
+            false
+        }
+    }
+}
+
 const USER_PROFILES_FILE: &str = "/var/lib/big-parental-controls/user-profiles.json";
 
 /// The age range stored for `username`, when it is one of the known ranges.
@@ -208,8 +245,9 @@ impl AgeSignal {
     }
 
     /// The age range of `uid`: "0-12", "13-15", "16-17" or "18+". Answered
-    /// only to that user, to root and to an administrator (`wheel`), so no
-    /// other program learns another account's.
+    /// only to that user, to root and to an administrator (`wheel`, or one
+    /// polkit authenticated for the app), so no other program learns another
+    /// account's.
     async fn get_age_group(
         &self,
         uid: u32,
@@ -218,7 +256,9 @@ impl AgeSignal {
         let Some(caller) = get_caller_uid(&self.connection, &header).await else {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
-        if !may_read_age(caller, uid, uid_in_group(caller, "wheel")) {
+        if !may_read_age(caller, uid, uid_in_group(caller, "wheel"))
+            && !caller_is_authorized(&self.connection, &header).await
+        {
             return Err(fdo::Error::AccessDenied(
                 "only the caller's own age range is available".into(),
             ));
