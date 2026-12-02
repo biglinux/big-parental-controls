@@ -218,18 +218,35 @@ dns_address() {
     python3 -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
 }
 
+# lock_dns: one web filter change at a time, so the redirect and the saved
+# config of a change are never interleaved with another's. The lock file is
+# in a directory only root can enter, so no other account can hold it; the
+# restore unit gets that directory as its RuntimeDirectory.
+DNS_LOCK_DIR="/run/big-parental-controls"
+lock_dns() {
+    install -d -m 0700 "$DNS_LOCK_DIR" || return 1
+    exec 9>>"$DNS_LOCK_DIR/dns.lock" || return 1
+    flock 9
+}
+
 # Redirect the DNS queries of uid $1 to address $2, or with no $2 stop
 # redirecting them. One nft transaction replaces the uid's rules, so a failure
 # leaves the rules that were there. Without nft there is nothing to stop.
 set_dns_redirect() {
-    local uid=$1 address=${2-} tag="bpc-uid-$1" tables listing line proto batch=""
+    local uid=$1 address=${2-} tag="bpc-uid-$1" tables table="" listing line proto batch=""
     if [[ -z $address ]] && ! command -v nft >/dev/null; then
         return 0
     fi
     tables=$(nft list tables ip) || return 1
-    if [[ $tables != *"table ip $NFT_TABLE"* ]]; then
+    if [[ $'\n'$tables$'\n' == *$'\n'"table ip $NFT_TABLE"$'\n'* ]]; then
+        table=$(nft list table ip "$NFT_TABLE") || return 1
+    fi
+    # A missing table or chain holds no redirect.
+    if [[ $table != *"chain $NFT_CHAIN "* ]]; then
         [[ -n $address ]] || return 0
-        batch+="add table ip $NFT_TABLE"$'\n'
+        if [[ -z $table ]]; then
+            batch+="add table ip $NFT_TABLE"$'\n'
+        fi
         batch+="add chain ip $NFT_TABLE $NFT_CHAIN { type nat hook output priority -100 ; }"$'\n'
     else
         listing=$(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN") || return 1
@@ -897,6 +914,7 @@ print(json.dumps(state, indent=2))
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: dns-set UID JSON_DATA" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
         DNS1=$(dns_address <<<"$3") || { echo "Invalid DNS config" >&2; exit 1; }
+        lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         PREVIOUS=""
         if [[ -f $DNS_DIR/$2.json ]]; then
             PREVIOUS=$(dns_address <"$DNS_DIR/$2.json") || PREVIOUS=""
@@ -915,6 +933,7 @@ print(json.dumps(state, indent=2))
         # Remove the nftables redirect for a user UID, then its config
         [[ -z "$2" ]] && { echo "Usage: dns-remove UID" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
+        lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         set_dns_redirect "$2" || { echo "Could not remove the web filter" >&2; exit 1; }
         rm -f "$DNS_DIR/$2.json" "/etc/profile.d/big-dns-$2.sh"
         ;;
@@ -922,6 +941,7 @@ print(json.dumps(state, indent=2))
         # Restore all nftables DNS redirect rules from saved config files.
         # Called at boot by big-parental-dns-restore.service (no pkexec — runs as root).
         [[ -d "$DNS_DIR" ]] || exit 0
+        lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         status=0
         for cfg in "$DNS_DIR"/*.json; do
             [[ -f "$cfg" ]] || continue

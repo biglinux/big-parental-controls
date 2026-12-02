@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 14:40-0300\n"
+"POT-Creation-Date: 2026-12-02 15:43-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -398,8 +398,8 @@ msgid "Primary DNS address is required."
 msgstr "기본 DNS 주소를 입력해야 합니다."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid "Enter DNS addresses as IP addresses, such as 1.1.1.3."
-msgstr "DNS 주소를 1.1.1.3과 같은 IP 주소로 입력하세요."
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr "DNS 주소를 1.1.1.3과 같은 IPv4 주소로 입력하세요."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."

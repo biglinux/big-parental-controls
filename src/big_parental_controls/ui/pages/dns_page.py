@@ -287,7 +287,7 @@ class DnsPage(Gtk.Box):
                 self._show_error(_("Primary DNS address is required."))
                 return
             if not all(DnsService.is_valid_address(address) for address in (dns1, dns2) if address):
-                self._show_error(_("Enter DNS addresses as IP addresses, such as 1.1.1.3."))
+                self._show_error(_("Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."))
                 return
             self._apply(
                 lambda: self._dns.set_dns_for_user(
