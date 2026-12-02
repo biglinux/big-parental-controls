@@ -988,9 +988,6 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
     // Schedule enforcement. A notice at the end could not reach the user:
     // outside the allowed hours pam_time refuses the session bridge that
     // notify_user opens, so the warnings come before the end.
-    // Read as bytes, as pam_time reads it: one invalid byte in a comment must
-    // not drop every rule.
-    let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
     let mut seen_sessions = HashSet::new();
     for username in get_supervised_users() {
         let session = get_active_graphical_session(&username);
@@ -1004,6 +1001,10 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
             }
             seen_sessions.insert(session_id.clone());
         }
+        // Read as bytes, as pam_time reads it: one invalid byte in a comment
+        // must not drop every rule. Read for each user, after the session
+        // lookup, so hours widened meanwhile already count.
+        let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
         match allowed_hours::schedule_at(&time_conf, &username, now) {
             Schedule::Inside {
                 ends_within: Some(minutes_left @ (5 | 1)),
