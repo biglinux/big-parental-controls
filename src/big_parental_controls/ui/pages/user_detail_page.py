@@ -224,12 +224,15 @@ class UserDetailPage(Gtk.Box):
         self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE)
         group.add(self._monitor_switch)
 
-        def fetch() -> bool:
-            monitored = self._daemon.get_monitored_users()
-            return self._username in monitored
+        def fetch() -> list[str] | None:
+            return self._daemon.get_monitored_users()
 
-        def on_done(is_monitored: bool) -> None:
-            self._monitor_switch.set_active(is_monitored)
+        def on_done(monitored: list[str] | None) -> None:
+            if monitored is None:
+                self._monitor_switch.set_sensitive(False)
+                self._monitor_switch.set_subtitle(_("The parental controls service did not answer."))
+                return
+            self._monitor_switch.set_active(self._username in monitored)
             if self._session_is_admin:
                 self._monitor_switch.connect(
                     "notify::active", self._on_monitor_toggled
@@ -258,8 +261,8 @@ class UserDetailPage(Gtk.Box):
         # pending could reach the daemon first and leave tracking on.
         self._monitor_switch.set_sensitive(False)
 
-        def change() -> tuple[bool, bool]:
-            refused = False
+        def change() -> tuple[bool | None, str]:
+            subtitle = _("The parental controls service did not answer.")
             try:
                 if active:
                     self._daemon.enable_user(self._username, self._uid, CONSENT_NOTICE_VERSION)
@@ -267,27 +270,35 @@ class UserDetailPage(Gtk.Box):
                     self._daemon.disable_user(self._username)
             except PermissionError:
                 # The person did not give the administrator password.
-                refused = True
+                subtitle = _MONITOR_SUBTITLE
+            except RuntimeError:
+                subtitle = _("Program use tracking could not be changed.")
             # The daemon's list is what is in force, whatever the call answered.
-            return self._username in self._daemon.get_monitored_users(), refused
+            monitored = self._daemon.get_monitored_users()
+            if monitored is None:
+                return None, _("The parental controls service did not answer.")
+            return self._username in monitored, subtitle
 
-        def show(outcome: tuple[bool, bool]) -> None:
-            monitored, refused = outcome
+        def show(outcome: tuple[bool | None, str]) -> None:
+            monitored, subtitle = outcome
             self._monitor_switch.set_sensitive(True)
-            self._set_monitor_switch(monitored)
-            if monitored == active or refused:
-                self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE)
-            else:
-                self._monitor_switch.set_subtitle(_("The parental controls service did not answer."))
+            # Unread, the state stays as it was before the change: an unanswered
+            # turn-off is never shown as done.
+            self._set_monitor_switch(not active if monitored is None else monitored)
+            self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE if monitored == active else subtitle)
             self._load_activity()
 
-        run_async(change, show, lambda _error: show((not active, False)))
+        run_async(
+            change,
+            show,
+            lambda _error: show((None, _("The parental controls service did not answer."))),
+        )
 
     def _load_activity(self) -> None:
         """Show the activity in the detail monitoring allows."""
 
         def fetch() -> bool:
-            return self._username in self._daemon.get_monitored_users()
+            return self._username in (self._daemon.get_monitored_users() or [])
 
         def show(monitored: bool) -> None:
             self._monitored = monitored

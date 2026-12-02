@@ -146,7 +146,10 @@ def start_export_data(
 
             def do_export() -> str:
                 # Monitoring may have been turned off since the dialog opened.
-                still_detailed = detailed and username in DaemonClient().get_monitored_users()
+                monitored = DaemonClient().get_monitored_users()
+                if monitored is None:
+                    raise ConnectionError("the parental controls service did not answer")
+                still_detailed = detailed and username in monitored
                 summary = activity.get_summary(username, days=30)
                 data = {
                     "username": username,

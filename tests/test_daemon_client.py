@@ -35,7 +35,7 @@ class TestGetMonitoredUsers:
     @patch(CALL)
     def test_daemon_unavailable(self, mock_call, client: DaemonClient) -> None:
         mock_call.return_value = None
-        assert client.get_monitored_users() == []
+        assert client.get_monitored_users() is None
 
 
 ACCESS_DENIED = "GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: no"
@@ -58,6 +58,14 @@ class TestEnableDisable:
     def test_enable_password_refused(self, mock_reply, client: DaemonClient) -> None:
         mock_reply.side_effect = GLib.Error.new_literal(Gio.dbus_error_quark(), ACCESS_DENIED, 9)
         with pytest.raises(PermissionError):
+            client.enable_user("minibruno", 1002, "2026-12")
+
+    @patch(REPLY)
+    def test_enable_rejected(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error.new_literal(
+            Gio.dbus_error_quark(), "GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: no", 1
+        )
+        with pytest.raises(RuntimeError):
             client.enable_user("minibruno", 1002, "2026-12")
 
     @patch(REPLY)
@@ -111,9 +119,10 @@ class TestJsonReads:
         assert client.get_day_app_usage("minibruno", DAY) == []
 
     @patch(REPLY)
-    def test_daemon_down_gives_default(self, mock_reply, client: DaemonClient) -> None:
+    def test_daemon_down_raises(self, mock_reply, client: DaemonClient) -> None:
         mock_reply.side_effect = GLib.Error("unreachable")
-        assert client.get_day_app_usage("minibruno", DAY) == []
+        with pytest.raises(GLib.Error):
+            client.get_day_app_usage("minibruno", DAY)
 
     @patch(REPLY)
     def test_password_refused(self, mock_reply, client: DaemonClient) -> None:

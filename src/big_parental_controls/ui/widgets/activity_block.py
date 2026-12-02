@@ -12,7 +12,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from big_parental_controls.services.activity_service import ActivityService
 from big_parental_controls.ui.widgets.usage_chart import (
@@ -229,7 +229,9 @@ class ActivityBlock(Gtk.Box):
             try:
                 programs = self._activity.get_day_app_usage(username, date_str)
             except PermissionError:
-                programs = None
+                programs = _("Program use shows after the administrator password is entered")
+            except GLib.Error:
+                programs = _("The parental controls service did not answer.")
             return {"hourly": hourly, "sessions": sessions, "programs": programs}
 
         def on_done(data: dict) -> None:
@@ -241,16 +243,13 @@ class ActivityBlock(Gtk.Box):
 
     # ── Programs list ─────────────────────────────────────────
 
-    def _populate_programs(self, programs: list | None) -> None:
-        """Rows for the programs of a day; None when the administrator
-        password needed to read them was not given."""
+    def _populate_programs(self, programs: list | str) -> None:
+        """Rows for the programs of a day, or the reason they could not be read."""
         for row in self._program_rows:
             self._programs_group.remove(row)
         self._program_rows.clear()
-        if programs is None:
-            programs_row = Adw.ActionRow(
-                title=_("Program use shows after the administrator password is entered")
-            )
+        if isinstance(programs, str):
+            programs_row = Adw.ActionRow(title=programs)
             programs_row.add_css_class("dim-label")
             self._programs_group.add(programs_row)
             self._program_rows.append(programs_row)

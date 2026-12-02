@@ -28,6 +28,13 @@ def _reply(
     return reply.unpack()
 
 
+def _refusal(error: GLib.Error) -> PermissionError | None:
+    """A PermissionError for the daemon's refusal of this process."""
+    if Gio.DBusError.get_remote_error(error) == "org.freedesktop.DBus.Error.AccessDenied":
+        return PermissionError(error.message)
+    return None
+
+
 def _answer(
     interface: str, method: str, args: GLib.Variant | None = None, timeout_ms: int = 10_000
 ) -> tuple | None:
@@ -36,8 +43,8 @@ def _answer(
     try:
         return _reply(interface, method, args, timeout_ms)
     except GLib.Error as error:
-        if Gio.DBusError.get_remote_error(error) == "org.freedesktop.DBus.Error.AccessDenied":
-            raise PermissionError(error.message) from error
+        if refusal := _refusal(error):
+            raise refusal from error
         return None
 
 
@@ -47,6 +54,21 @@ def _call(interface: str, method: str, args: GLib.Variant | None = None) -> tupl
         return _reply(interface, method, args)
     except GLib.Error:
         return None
+
+
+def _command(interface: str, method: str, args: GLib.Variant) -> bool:
+    """A daemon method that changes something, which may wait for the person to
+    give the administrator password: its answer, or False when the daemon did
+    not answer. Raises PermissionError when the daemon refuses this process and
+    RuntimeError when it rejects the request."""
+    try:
+        return _reply(interface, method, args, timeout_ms=GLib.MAXINT32)[0]
+    except GLib.Error as error:
+        if refusal := _refusal(error):
+            raise refusal from error
+        if Gio.DBusError.get_remote_error(error):
+            raise RuntimeError(error.message) from error
+        return False
 
 
 def _json(reply: tuple | None, default: object) -> object:
@@ -65,30 +87,33 @@ class DaemonClient:
     def enable_user(self, username: str, uid: int, notice: str) -> bool:
         """Turn monitoring on, recording that the notice of version `notice`
         was accepted. The daemon asks for the administrator password first, so
-        the call waits for the person. Raises PermissionError when it was not
-        given."""
-        args = GLib.Variant("(sus)", (username, uid, notice))
-        reply = _answer(MONITOR_IFACE, "EnableUser", args, timeout_ms=GLib.MAXINT32)
-        return reply is not None and reply[0]
+        the call waits for the person; see `_command`."""
+        return _command(MONITOR_IFACE, "EnableUser", GLib.Variant("(sus)", (username, uid, notice)))
 
     def disable_user(self, username: str) -> bool:
-        """Turn monitoring off. Raises PermissionError when the caller is not
-        an administrator, which may take the person's password."""
-        args = GLib.Variant("(s)", (username,))
-        reply = _answer(MONITOR_IFACE, "DisableUser", args, timeout_ms=GLib.MAXINT32)
-        return reply is not None and reply[0]
+        """Turn monitoring off, which may take the person's password; see
+        `_command`."""
+        return _command(MONITOR_IFACE, "DisableUser", GLib.Variant("(s)", (username,)))
 
-    def get_monitored_users(self) -> list[str]:
-        """Get list of currently monitored usernames."""
+    def get_monitored_users(self) -> list[str] | None:
+        """The accounts whose program use is tracked; None when the daemon
+        does not answer, which must not read as nobody tracked."""
         reply = _call(MONITOR_IFACE, "GetMonitoredUsers")
-        return list(reply[0]) if reply else []
+        return list(reply[0]) if reply else None
 
     def get_day_app_usage(self, username: str, date_str: str) -> list[dict]:
         """Minutes per program on a day (YYYY-MM-DD), most used first. The
         daemon asks for the administrator password once polkit's answer for the
-        window expired; raises PermissionError when it was not given."""
+        window expired; raises PermissionError when it was not given, and
+        GLib.Error when the daemon did not answer, so that is never read as a
+        day without use."""
         args = GLib.Variant("(ss)", (username, date_str))
-        reply = _answer(MONITOR_IFACE, "GetDayAppUsage", args, timeout_ms=GLib.MAXINT32)
+        try:
+            reply = _reply(MONITOR_IFACE, "GetDayAppUsage", args, timeout_ms=GLib.MAXINT32)
+        except GLib.Error as error:
+            if refusal := _refusal(error):
+                raise refusal from error
+            raise
         return _json(reply, [])
 
     def get_age_group(self, uid: int) -> str | None:
