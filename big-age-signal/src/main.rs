@@ -18,7 +18,6 @@
 )]
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::ffi::CString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -160,27 +159,34 @@ fn is_uid_supervised(uid: Uid) -> bool {
 
 /// Check if a given UID belongs to `group` (primary or supplementary).
 fn uid_in_group(uid: Uid, group: &str) -> bool {
-    let user = match User::from_uid(uid) {
-        Ok(Some(u)) => u,
-        _ => return false,
-    };
-
-    let gid = match Group::from_name(group) {
-        Ok(Some(g)) => g.gid,
-        _ => return false,
-    };
-
-    if user.gid == gid {
-        return true;
+    match User::from_uid(uid) {
+        Ok(Some(user)) => user_in_group(&user, group) == Some(true),
+        _ => false,
     }
+}
 
-    let cname = match CString::new(user.name.as_str()) {
-        Ok(c) => c,
-        Err(_) => return false,
-    };
-    match nix::unistd::getgrouplist(&cname, user.gid) {
-        Ok(groups) => groups.contains(&gid),
-        Err(_) => false,
+/// Whether `user` belongs to `group` (primary or supplementary); None when
+/// the group database could not be read.
+fn user_in_group(user: &User, group: &str) -> Option<bool> {
+    // The group's own member list, not getgrouplist: that answers a failed
+    // database read with the primary group alone, as if the user had no other.
+    match Group::from_name(group) {
+        Ok(Some(g)) => Some(user.gid == g.gid || g.mem.contains(&user.name)),
+        Ok(None) => Some(false),
+        Err(_) => None,
+    }
+}
+
+/// Whether a monitored account is still the supervised account it was when
+/// tracking was turned on; None when the account databases could not be
+/// read, so a passing lookup failure keeps the registration.
+fn still_supervised(user: &MonitoredUser) -> Option<bool> {
+    match User::from_name(&user.username) {
+        Ok(Some(account)) if account.uid.as_raw() == user.uid => {
+            user_in_group(&account, SUPERVISED_GROUP)
+        }
+        Ok(_) => Some(false),
+        Err(_) => None,
     }
 }
 
@@ -1079,10 +1085,9 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
             // An account deleted or no longer supervised is no longer tracked,
             // also when a new account takes its uid.
             let before = state.monitored_users.len();
-            state.monitored_users.retain(|user| {
-                matches!(User::from_name(&user.username), Ok(Some(account))
-                    if account.uid.as_raw() == user.uid && is_uid_supervised(account.uid))
-            });
+            state
+                .monitored_users
+                .retain(|user| still_supervised(user) != Some(false));
             if state.monitored_users.len() != before {
                 save_monitored_users(&state.monitored_users);
             }

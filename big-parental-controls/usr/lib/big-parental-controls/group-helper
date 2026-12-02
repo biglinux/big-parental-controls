@@ -264,17 +264,40 @@ set_id_maps_access() {
     return "$status"
 }
 
+# in_supervised USER: 0 when USER is in the supervised group, 1 when not, 2
+# when its groups could not be read (grep -w would also match a group such as
+# "supervised-extra").
+in_supervised() {
+    local groups
+    groups=$(id -nG "$1") || return 2
+    [[ " $groups " == *" $GROUP "* ]]
+}
+
+# supervise USER: join the supervised group together with the namespace block.
+# When the block fails, an account that was not supervised leaves the group
+# before its block is lifted, so a supervised account never goes without it.
 supervise() {
+    local membership=0
+    in_supervised "$1" || membership=$?
+    if ((membership == 2)); then
+        return 1
+    fi
     groupadd -r "$GROUP" 2>/dev/null || true
-    usermod -aG "$GROUP" "$1"
+    usermod -aG "$GROUP" "$1" || return 1
+    if set_id_maps_access "$1" blocked; then
+        return 0
+    fi
+    if ((membership == 1)) && gpasswd -d "$1" "$GROUP" >/dev/null; then
+        set_id_maps_access "$1" allowed || true
+    fi
+    return 1
 }
 
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
-        supervise "$2"
-        set_id_maps_access "$2" blocked
+        supervise "$2" || exit 1
         ;;
     create-full)
         # Usage: create-full USERNAME FULLNAME PWFILE
@@ -298,7 +321,7 @@ case "$1" in
         printf '%s:%s' "$USERNAME" "$PASSWORD" | chpasswd || exit 1
 
         # Add to supervised group
-        supervise "$USERNAME"
+        supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -362,13 +385,6 @@ SEOF
                 fi
             done
         done
-        set_id_maps_access "$USERNAME" blocked
-        ;;
-    remove)
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        gpasswd -d "$2" "$GROUP"
-        set_id_maps_access "$2" allowed
         ;;
     enforce-defaults)
         # Usage: enforce-defaults USERNAME
@@ -379,7 +395,7 @@ SEOF
         USERNAME="$2"
 
         # Add to supervised group
-        supervise "$USERNAME"
+        supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -442,7 +458,6 @@ SEOF
                 fi
             done
         done
-        set_id_maps_access "$USERNAME" blocked
         ;;
     acl-apply)
         # Usage: acl-apply USERNAME PATH
@@ -716,12 +731,20 @@ PYEOF
         # 7. Leave the supervised group only once everything else is gone: after
         # a failed step the account still shows as supervised, so removing
         # supervision again reaches it.
+        # The namespace block goes before the group, and comes back if leaving
+        # the group fails, so a supervised account always keeps it.
         if ((failed == 0)); then
-            if id -nG "$USERNAME" | grep -qw "$GROUP"; then
-                gpasswd -d "$USERNAME" "$GROUP" >/dev/null || incomplete "the supervised group"
-            fi
-            if ! id -nG "$USERNAME" | grep -qw "$GROUP"; then
-                set_id_maps_access "$USERNAME" allowed || incomplete "the user namespace block"
+            if ! set_id_maps_access "$USERNAME" allowed; then
+                set_id_maps_access "$USERNAME" blocked || true
+                incomplete "the user namespace block"
+            else
+                membership=0
+                in_supervised "$USERNAME" || membership=$?
+                if ((membership == 2)) ||
+                    { ((membership == 0)) && ! gpasswd -d "$USERNAME" "$GROUP" >/dev/null; }; then
+                    set_id_maps_access "$USERNAME" blocked || true
+                    incomplete "the supervised group"
+                fi
             fi
         fi
 

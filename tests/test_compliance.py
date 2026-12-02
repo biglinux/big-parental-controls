@@ -89,8 +89,9 @@ class TestConsentDialog:
         assert fact in self.source
 
     def test_refusal_is_the_default(self) -> None:
-        assert 'set_default_response("cancel")' in self.source
-        assert 'set_close_response("cancel")' in self.source
+        consent = self.source.split("def show_consent_dialog", 1)[1].split("\ndef ", 1)[0]
+        assert 'set_default_response("cancel")' in consent
+        assert 'set_close_response("cancel")' in consent
 
 
 class TestPrivacyStatements:
