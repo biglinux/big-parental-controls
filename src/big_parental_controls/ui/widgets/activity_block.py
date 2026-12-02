@@ -49,6 +49,8 @@ class ActivityBlock(Gtk.Box):
         self._activity = ActivityService()
         self._username: str = ""
         self._daily_totals: dict[str, int] = {}
+        self._day_shown = ""
+        self._day_loading = False
         self._session_rows: list[Adw.ActionRow] = []
         self._week_offset: int = 0
         self._detailed = False
@@ -197,6 +199,7 @@ class ActivityBlock(Gtk.Box):
     def _on_day_selected(
         self, _chart: WeeklyBarChart, date_str: str,
     ) -> None:
+        self._day_shown = date_str
         total = self._daily_totals.get(date_str, 0)
         self._update_total(total, date_str)
         self._check_excess(total)
@@ -221,6 +224,12 @@ class ActivityBlock(Gtk.Box):
             self._excess_banner.set_visible(False)
 
     def _load_day_details(self, date_str: str) -> None:
+        # One day loads at a time: each read may wait for the administrator
+        # password, and several at once would ask for it several times. The
+        # day on screen loads once the pending one answered.
+        if self._day_loading:
+            return
+        self._day_loading = True
         username = self._username
 
         def fetch() -> dict:
@@ -234,12 +243,19 @@ class ActivityBlock(Gtk.Box):
                 programs = _("The parental controls service did not answer.")
             return {"hourly": hourly, "sessions": sessions, "programs": programs}
 
-        def on_done(data: dict) -> None:
+        def on_done(data: dict | None) -> None:
+            self._day_loading = False
+            if date_str != self._day_shown:
+                if self._detailed and self._day_shown:
+                    self._load_day_details(self._day_shown)
+                return
+            if data is None:
+                return
             self._hourly_chart.set_data(data["hourly"])
             self._populate_programs(data["programs"])
             self._populate_sessions(data["sessions"])
 
-        run_async(fetch, on_done)
+        run_async(fetch, on_done, lambda _error: on_done(None))
 
     # ── Programs list ─────────────────────────────────────────
 
