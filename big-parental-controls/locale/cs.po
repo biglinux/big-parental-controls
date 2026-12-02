@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: cs\n"
@@ -57,6 +57,14 @@ msgstr "Klikni a uvidíš pravidla"
 msgid "Parental controls are on"
 msgstr "Rodičovská kontrola je zapnutá"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Věkovou skupinu se nepodařilo uložit."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Obchody s aplikacemi neobdržely věkovou skupinu."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "Sledovat, jak %(user)s používá počítač?"
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,8 +116,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "Pokud to zapnete, Rodičovská kontrola vám ukáže:\n"
-"• kolik minut %(user)s používal každý program, v každé hodině dne (počítač "
-"jednou za minutu zkontroluje, které programy jsou otevřené);\n"
+"• kolik minut %(user)s používal každý program každý den (počítač jednou za "
+"minutu zkontroluje, které programy jsou otevřené);\n"
 "• časy, kdy se %(user)s přihlásil a odhlásil, které pocházejí z vlastních "
 "záznamů počítače.\n"
 "\n"
@@ -148,13 +156,15 @@ msgstr "Smazat data o aktivitě"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"Všechna data o aktivitě uživatele %(user)s budou trvale smazána.\n"
-"Patří sem historie používání aplikací a záznamy o sezeních.\n"
+"Používání programů, které Rodičovská kontrola zaznamenala pro uživatele "
+"%(user)s, bude trvale smazáno. Denní součty a časy přihlášení pocházejí z "
+"vlastních záznamů počítače a zůstanou zachovány.\n"
 "\n"
 "Tuto akci nelze vrátit zpět."
 
@@ -174,16 +184,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "Zrušit"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Smazat všechna data"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "Data o aktivitě uživatele %s byla smazána"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Data o aktivitě se nepodařilo smazat."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -925,6 +933,13 @@ msgstr "Ve všech úsecích musí být čas konce později než čas začátku."
 msgid "Time settings applied."
 msgstr "Nastavení času bylo použito."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Minuty podle programu a časy přihlášení. Když je to vypnuté, jen denní "
+"součet."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -973,8 +988,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Ke změně nastavení je vyžadováno ověření správce."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Trvale odstranit všechna shromážděná data (čl. 18 LGPD)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "Trvale odstranit zaznamenané používání programů (čl. 18 LGPD)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -983,13 +998,6 @@ msgstr "Stáhnout data jako soubor JSON (čl. 20 GDPR)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Sledovat používání programů"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr ""
-"Minuty podle programu a časy přihlášení. Když je to vypnuté, jen denní "
-"součet."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1280,6 +1288,15 @@ msgstr "Odebrat uživateli %s všechna omezení? Tuto akci nelze vrátit zpět."
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "Přidává se dohled…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Uživatel %(user)s je nyní pod dohledem. Některá pravidla začnou platit až po "
+"dalším přihlášení uživatele %(user)s."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

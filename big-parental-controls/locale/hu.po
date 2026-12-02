@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hu\n"
@@ -57,6 +57,14 @@ msgstr "Kattints a szabályok megtekintéséhez"
 msgid "Parental controls are on"
 msgstr "A szülői felügyelet be van kapcsolva"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "A korcsoportot nem sikerült menteni."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Az alkalmazásboltok nem kapták meg a korcsoportot."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "Követni szeretné, hogyan használja %(user)s a számítógépet?"
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,8 +116,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "Ha bekapcsolja, a Szülői felügyelet ezeket mutatja Önnek:\n"
-"• hány percet használt %(user)s egy-egy programot a nap minden órájában (a "
-"számítógép percenként egyszer ellenőrzi, mely programok vannak megnyitva);\n"
+"• hány percet használt %(user)s egy-egy programot naponta (a számítógép "
+"percenként egyszer ellenőrzi, mely programok vannak megnyitva);\n"
 "• mikor jelentkezett be és ki %(user)s; ezek a számítógép saját naplóiból "
 "származnak.\n"
 "\n"
@@ -148,16 +156,17 @@ msgstr "Tevékenységadatok törlése"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"%(user)s felhasználó összes tevékenységadata véglegesen törlődik.\n"
-"Ez magában foglalja az alkalmazáshasználati előzményeket és a munkamenet-"
-"bejegyzéseket.\n"
+"A Szülői felügyelet által %(user)s felhasználóról rögzített programhasználat "
+"végleg törlődik. A napi összesítések és a bejelentkezési idők a számítógép "
+"saját nyilvántartásából származnak, és megmaradnak.\n"
 "\n"
-"Ez a művelet nem vonható vissza."
+"Ez nem vonható vissza."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -175,16 +184,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "Mégse"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Összes adat törlése"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "%s felhasználó tevékenységadatai törölve"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "A tevékenységadatokat nem sikerült törölni."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -922,6 +929,13 @@ msgstr "Minden időszakban a záró időpontnak a kezdő időpont után kell len
 msgid "Time settings applied."
 msgstr "Időbeállítások alkalmazva."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Percek programonként és bejelentkezési idők. Kikapcsolva csak a napi "
+"összesítés."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -970,8 +984,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "A beállítások módosításához rendszergazdai hitelesítés szükséges."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Az összes gyűjtött adat végleges eltávolítása (LGPD 18. cikk)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "A rögzített programhasználat végleges eltávolítása (LGPD 18. cikk)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -980,13 +994,6 @@ msgstr "Adatok letöltése JSON-fájlként (GDPR 20. cikk)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Programhasználat követése"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr ""
-"Percek programonként és bejelentkezési idők. Kikapcsolva csak a napi "
-"összesítés."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1278,6 +1285,15 @@ msgstr "Eltávolítja %s felhasználó összes korlátozását? Ez nem vonható 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "Felügyelet hozzáadása…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s felhasználó mostantól felügyelt. Egyes szabályok csak azután lépnek "
+"életbe, hogy %(user)s újra bejelentkezik."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

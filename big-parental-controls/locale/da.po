@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Frede Hundewadt <fh@manjaro.org>\n"
 "Language-Team: Manjaro Community https://forum.manjaro.org\n"
@@ -58,6 +58,14 @@ msgstr "Klik for at se reglerne"
 msgid "Parental controls are on"
 msgstr "Forældrekontrol er slået til"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Aldersgruppen kunne ikke gemmes."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Appbutikkerne modtog ikke aldersgruppen."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -85,8 +93,8 @@ msgstr "Vil du følge med i, hvordan %(user)s bruger computeren?"
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -109,8 +117,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "Hvis du slår det til, viser Forældrekontrol dig:\n"
-"• hvor mange minutter %(user)s har brugt hvert program, i hver time af dagen "
-"(computeren tjekker en gang i minuttet, hvilke programmer der er åbne);\n"
+"• hvor mange minutter %(user)s har brugt hvert program hver dag (computeren "
+"tjekker en gang i minuttet, hvilke programmer der er åbne);\n"
 "• hvornår %(user)s loggede ind og ud, hvilket kommer fra computerens egne "
 "optegnelser.\n"
 "\n"
@@ -149,15 +157,17 @@ msgstr "Slet aktivitetsdata"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"Alle aktivitetsdata for %(user)s bliver slettet permanent.\n"
-"Dette omfatter historik over programbrug og sessionsdata.\n"
+"Den programbrug, som Forældrekontrol har registreret for %(user)s, slettes "
+"permanent. Daglige totaler og login-tidspunkter kommer fra computerens egne "
+"registreringer og bevares.\n"
 "\n"
-"Handlingen kan ikke fortrydes."
+"Dette kan ikke fortrydes."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -175,16 +185,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "Annullér"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Slet alle data"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "Aktivitetsdata for %s er slettet"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Aktivitetsdata kunne ikke slettes."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -922,6 +930,13 @@ msgstr "Sluttidspunktet skal være efter starttidspunktet i alle intervaller."
 msgid "Time settings applied."
 msgstr "Tidsindstillingerne er anvendt."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Minutter pr. program og logintidspunkter. Slået fra vises kun den daglige "
+"total."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -970,8 +985,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Der kræves administratorgodkendelse for at ændre indstillinger."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Fjern alle indsamlede data permanent (LGPD art. 18)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "Fjern den registrerede programbrug permanent (LGPD art. 18)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -980,13 +995,6 @@ msgstr "Download data som JSON-fil (GDPR art. 20)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Spor brug af programmer"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr ""
-"Minutter pr. program og logintidspunkter. Slået fra vises kun den daglige "
-"total."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1277,6 +1285,15 @@ msgstr "Fjern alle begrænsninger for %s? Dette kan ikke fortrydes."
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "Sætter kontoen under tilsyn…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s er nu under tilsyn. Nogle regler træder først i kraft, når %(user)s "
+"logger ind igen."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

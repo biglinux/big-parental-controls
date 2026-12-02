@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: uk\n"
@@ -57,6 +57,14 @@ msgstr "Натисни, щоб побачити правила"
 msgid "Parental controls are on"
 msgstr "Батьківський контроль увімкнено"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Не вдалося зберегти вікову групу."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Магазини застосунків не отримали вікову групу."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "Відстежувати, як %(user)s користується ком�
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,9 +116,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "Якщо ввімкнути, Батьківський контроль показуватиме вам:\n"
-"• скільки хвилин використовувалась кожна програма в кожну годину дня в "
-"обліковому записі %(user)s (комп’ютер раз на хвилину перевіряє, які програми "
-"відкриті);\n"
+"• скільки хвилин щодня використовувалась кожна програма в обліковому записі "
+"%(user)s (комп’ютер раз на хвилину перевіряє, які програми відкриті);\n"
 "• час входу в обліковий запис %(user)s і виходу з нього, який береться з "
 "власних журналів комп’ютера.\n"
 "\n"
@@ -149,13 +156,15 @@ msgstr "Видалити дані про активність"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"Усі дані про активність користувача %(user)s буде остаточно видалено.\n"
-"Це стосується історії використання програм і записів про сеанси.\n"
+"Відомості про використання програм, які Батьківський контроль записав для "
+"користувача %(user)s, буде видалено назавжди. Денні підсумки й час входу "
+"беруться з власних записів комп’ютера і залишаться.\n"
 "\n"
 "Цю дію неможливо скасувати."
 
@@ -175,16 +184,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "Скасувати"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Видалити всі дані"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "Дані про активність користувача %s видалено"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Не вдалося видалити дані про активність."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -930,6 +937,13 @@ msgstr "В усіх проміжках час завершення має бут
 msgid "Time settings applied."
 msgstr "Налаштування часу застосовано."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Хвилини за програмами та час входу. Якщо вимкнено, лише загальний час за "
+"день."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -978,8 +992,9 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Для зміни налаштувань потрібне розпізнавання адміністратора."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Остаточно видалити всі зібрані дані (ст. 18 LGPD)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr ""
+"Остаточно видалити записані відомості про використання програм (ст. 18 LGPD)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -988,13 +1003,6 @@ msgstr "Завантажити дані як файл JSON (ст. 20 GDPR)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Відстежувати використання програм"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr ""
-"Хвилини за програмами та час входу. Якщо вимкнено, лише загальний час за "
-"день."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1285,6 +1293,15 @@ msgstr "Зняти всі обмеження з користувача %s? Цю 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "Встановлення контролю…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Користувач %(user)s тепер під контролем. Деякі правила почнуть діяти лише "
+"після того, як %(user)s знову ввійде в систему."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

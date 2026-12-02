@@ -1,6 +1,7 @@
 """Compliance actions — consent, data deletion, data export (LGPD/GDPR)."""
 
 import json
+import subprocess
 
 import gi
 
@@ -8,6 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
 
+from big_parental_controls.core.constants import GROUP_HELPER
 from big_parental_controls.daemon_client.client import DaemonClient
 from big_parental_controls.services.activity_service import ActivityService
 from big_parental_controls.utils.async_runner import run_async
@@ -33,7 +35,7 @@ def show_consent_dialog(
     body.set_label(
         _(
             "If you turn this on, Parental Controls shows you:\n"
-            "• how many minutes %(user)s used each program, in each hour of the day "
+            "• how many minutes %(user)s used each program each day "
             "(the computer checks once a minute which programs are open);\n"
             "• the times %(user)s signed in and out, which come from the computer's own records.\n\n"
             "Turned off, you see only the total time of use per day.\n\n"
@@ -78,14 +80,14 @@ def confirm_delete_data(
     dialog.set_heading(_("Delete Activity Data"))
     dialog.set_body(
         _(
-            "All activity data for %(user)s will be permanently "
-            "deleted.\nThis includes app usage history and "
-            "session records.\n\nThis action cannot be undone."
+            "The program use that Parental Controls recorded for %(user)s will be "
+            "deleted for good. Daily totals and sign-in times come from the computer's "
+            "own records and stay.\n\nThis cannot be undone."
         )
         % {"user": username}
     )
     dialog.add_response("cancel", _("Cancel"))
-    dialog.add_response("delete", _("Delete All Data"))
+    dialog.add_response("delete", _("Delete Activity Data"))
     dialog.set_response_appearance(
         "delete", Adw.ResponseAppearance.DESTRUCTIVE
     )
@@ -97,26 +99,22 @@ def confirm_delete_data(
     ) -> None:
         if response != "delete":
             return
-        import subprocess
-
-        data_dir = (
-            f"/var/lib/big-parental-controls/activity/{username}"
-        )
 
         def do_delete() -> bool:
-            subprocess.run(
-                ["pkexec", "rm", "-rf", data_dir],
-                timeout=10,
+            result = subprocess.run(
+                ["pkexec", GROUP_HELPER, "activity-delete", username],
+                timeout=60,
                 check=False,
             )
-            return True
+            return result.returncode == 0
 
-        def on_done(_ok: bool) -> None:
-            window.show_toast(
-                _("Activity data deleted for %s") % username
-            )
+        def on_done(deleted: bool) -> None:
+            if deleted:
+                window.show_toast(_("Activity data deleted for %s") % username)
+            else:
+                window.show_error(_("Activity data could not be deleted."))
 
-        run_async(do_delete, on_done)
+        run_async(do_delete, on_done, lambda _error: on_done(False))
 
     dialog.connect("response", on_response)
     dialog.present(window)

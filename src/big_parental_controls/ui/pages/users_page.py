@@ -6,34 +6,14 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gtk
 
-from big_parental_controls.core.constants import GROUP_HELPER
 from big_parental_controls.services import acl_service
-from big_parental_controls.services.accounts_service import AccountsServiceWrapper
-from big_parental_controls.services.malcontent_service import OARS_PRESETS, MalcontentService
+from big_parental_controls.services.accounts_service import AGE_GROUPS, AccountsServiceWrapper
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
-
-# ECA Digital age groups of a minor: a supervised account is never an adult's.
-_ECA_RANGES = ["0-12", "13-15", "16-17"]
-# The malcontent OARS preset each age group gets.
-_OARS_PRESET = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
-
-
-def _save_user_age_profile(username: str, age_range: str) -> None:
-    """Persist ECA Digital age range via group-helper (requires root)."""
-    try:
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "set-age-profile", username, age_range],
-            check=False,
-            timeout=15,
-        )
-    except (subprocess.TimeoutExpired, OSError):
-        pass
-
 
 class UsersPage(Gtk.Box):
     """Page for creating, removing, and managing supervised accounts."""
@@ -41,10 +21,6 @@ class UsersPage(Gtk.Box):
     def __init__(self, **kwargs: object) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0, **kwargs)
         self._accounts = AccountsServiceWrapper()
-        try:
-            self._malcontent = MalcontentService()
-        except GLib.Error:
-            self._malcontent = None
         self._sup_rows: list[Adw.ActionRow] = []
         self._other_rows: list[Adw.ActionRow] = []
         self._build_ui()
@@ -246,29 +222,26 @@ class UsersPage(Gtk.Box):
             self._show_error(_("Username and password are required."))
             return
 
-        age_range = _ECA_RANGES[age_row.get_selected()]
+        age_range = AGE_GROUPS[age_row.get_selected()]
 
         loading = self._show_loading_overlay(_("Creating user %s…") % username)
         self._add_btn.set_sensitive(False)
 
-        def do_create() -> str:
+        def do_create() -> str | None:
             user = self._accounts.create_supervised_user(username, fullname, password)
             if user is None:
                 raise RuntimeError(_("Failed to create user."))
+            # The account exists from here on: a failure is reported beside it.
+            try:
+                self._accounts.set_age_group(user.get_user_name(), user.get_uid(), age_range)
+            except RuntimeError as error:
+                return str(error)
+            return None
 
-            self._apply_age_profile(user.get_uid(), user.get_user_name(), age_range)
-            return username
-
-        def on_done(result: str) -> None:
+        def on_done(age_error: str | None) -> None:
             self._hide_loading_overlay(loading)
             self._add_btn.set_sensitive(True)
-            window = self.get_root()
-            if hasattr(window, "refresh_main_and_pop"):
-                window.refresh_main_and_pop()
-                window.show_toast(_("User %s created.") % result)
-            else:
-                self._refresh_users()
-                self._show_success(_("User %s created.") % result)
+            self._show_outcome(_("User %s created.") % username, age_error)
 
         def on_error(exc: Exception) -> None:
             self._hide_loading_overlay(loading)
@@ -314,15 +287,6 @@ class UsersPage(Gtk.Box):
 
         run_async(do_remove, on_done, on_error)
 
-    def _apply_age_profile(self, uid: int, username: str, age_range: str) -> None:
-        """Store the age group and give app stores the matching content filter."""
-        if self._malcontent:
-            try:
-                self._malcontent.set_app_filter(uid, oars_values=OARS_PRESETS[_OARS_PRESET[age_range]])
-            except Exception:  # noqa: BLE001 - malcontent is optional; the age group is still saved
-                pass
-        _save_user_age_profile(username, age_range)
-
     def _on_add_supervised(self, _button: Gtk.Button, user: object) -> None:
         """Ask the age group, then add supervised status to an existing user."""
         username = user.get_user_name()
@@ -342,7 +306,7 @@ class UsersPage(Gtk.Box):
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
             if response == "add":
-                self._add_supervision(user, _ECA_RANGES[age_row.get_selected()])
+                self._add_supervision(user, AGE_GROUPS[age_row.get_selected()])
 
         dialog.connect("response", on_response)
         dialog.present(self.get_root())
@@ -351,21 +315,35 @@ class UsersPage(Gtk.Box):
         username = user.get_user_name()
         loading = self._show_loading_overlay(_("Adding supervision…"))
 
-        def do_add() -> str:
+        def do_add() -> tuple[str, str | None]:
             self._accounts.add_supervised_status(user)
             acl_service.apply_default_blocks(username)
-            self._apply_age_profile(user.get_uid(), username, age_range)
-            return username
-
-        def on_done(result: str) -> None:
-            self._hide_loading_overlay(loading)
-            window = self.get_root()
-            if hasattr(window, "refresh_main_and_pop"):
-                window.refresh_main_and_pop()
-                window.show_toast(_("%s is now supervised.") % result)
+            # Supervision is in force from here on: a failure is reported beside it.
+            try:
+                self._accounts.set_age_group(username, user.get_uid(), age_range)
+                age_error = None
+            except RuntimeError as error:
+                age_error = str(error)
+            # Processes keep the groups they started with, so the rules keyed
+            # on the supervised group reach an open session only at sign-in.
+            sessions = subprocess.run(
+                ["loginctl", "show-user", username, "--property=Sessions", "--value"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=10,
+            )
+            if sessions.stdout.strip():
+                message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
+                    "user": username
+                }
             else:
-                self._refresh_users()
-                self._show_success(_("%s is now supervised.") % result)
+                message = _("%s is now supervised.") % username
+            return message, age_error
+
+        def on_done(result: tuple[str, str | None]) -> None:
+            self._hide_loading_overlay(loading)
+            self._show_outcome(*result)
 
         def on_error(exc: Exception) -> None:
             self._hide_loading_overlay(loading)
@@ -376,6 +354,20 @@ class UsersPage(Gtk.Box):
     def _show_success(self, message: str) -> None:
         window = self.get_root()
         if hasattr(window, "show_toast"):
+            window.show_toast(message)
+
+    def _show_outcome(self, message: str, error: str | None) -> None:
+        """Show the new account list, then the outcome; an error replaces the
+        success message, since the list already shows what was done."""
+        # Read before the refresh, which may take this page out of the window.
+        window = self.get_root()
+        if hasattr(window, "refresh_main_and_pop"):
+            window.refresh_main_and_pop()
+        else:
+            self._refresh_users()
+        if error and hasattr(window, "show_error"):
+            window.show_error(error)
+        elif hasattr(window, "show_toast"):
             window.show_toast(message)
 
     def _show_error(self, message: str) -> None:

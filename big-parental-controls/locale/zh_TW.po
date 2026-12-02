@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: zh_TW\n"
@@ -57,6 +57,14 @@ msgstr "按一下即可查看規則"
 msgid "Parental controls are on"
 msgstr "家長控制已開啟"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "無法儲存年齡層。"
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "應用程式商店未收到年齡層。"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "要記錄 %(user)s 使用電腦的情況嗎？"
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,8 +116,7 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "開啟後，家長控制會向您顯示：\n"
-"• %(user)s 一天中每個小時使用各個程式多少分鐘（電腦每分鐘檢查一次開啟了哪些程"
-"式）；\n"
+"• %(user)s 每天使用各個程式多少分鐘（電腦每分鐘檢查一次開啟了哪些程式）；\n"
 "• %(user)s 登入和登出的時間，來自電腦本身的記錄。\n"
 "\n"
 "關閉時，您只會看到每天的總使用時間。\n"
@@ -142,13 +149,14 @@ msgstr "刪除活動資料"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"%(user)s 的所有活動資料將永久刪除。\n"
-"其中包括應用程式使用記錄與工作階段記錄。\n"
+"家長控制為 %(user)s 記錄的程式使用情況將被永久刪除。每日總時數和登入時間來自"
+"電腦本身的記錄，會保留下來。\n"
 "\n"
 "此動作無法復原。"
 
@@ -168,16 +176,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "取消"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "刪除所有資料"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "已刪除 %s 的活動資料"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "無法刪除活動資料。"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -893,6 +899,11 @@ msgstr "所有時段的結束時間都必須晚於開始時間。"
 msgid "Time settings applied."
 msgstr "已套用時間設定。"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr "每個程式的使用分鐘數和登入時間。關閉時僅顯示每日總計。"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -941,8 +952,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "必須通過管理員身分驗證才能變更設定。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "永久移除所有已收集的資料（LGPD 第 18 條）"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "永久移除已記錄的程式使用情況（LGPD 第 18 條）"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -951,11 +962,6 @@ msgstr "將資料下載為 JSON 檔案（GDPR 第 20 條）"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "記錄程式使用情況"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr "每個程式的使用分鐘數和登入時間。關閉時僅顯示每日總計。"
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1242,6 +1248,13 @@ msgstr "要移除 %s 的所有限制嗎？此動作無法復原。"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "正在加入監管…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr "%(user)s 現已受到監管。部分規則要在 %(user)s 重新登入後才會生效。"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

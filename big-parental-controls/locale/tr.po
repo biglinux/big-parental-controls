@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: tr\n"
@@ -57,6 +57,14 @@ msgstr "Kuralları görmek için tıkla"
 msgid "Parental controls are on"
 msgstr "Ebeveyn denetimleri açık"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Yaş grubu kaydedilemedi."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Uygulama mağazaları yaş grubunu almadı."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "%(user)s adlı kullanıcının bilgisayar kullanımı izlensin mi?"
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,9 +116,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "Bunu açarsanız Ebeveyn Denetimleri size şunları gösterir:\n"
-"• %(user)s adlı kullanıcının her programı günün her saatinde kaç dakika "
-"kullandığı (bilgisayar dakikada bir hangi programların açık olduğunu "
-"denetler);\n"
+"• %(user)s adlı kullanıcının her programı her gün kaç dakika kullandığı "
+"(bilgisayar dakikada bir hangi programların açık olduğunu denetler);\n"
 "• %(user)s adlı kullanıcının oturum açma ve kapatma saatleri; bunlar "
 "bilgisayarın kendi kayıtlarından gelir.\n"
 "\n"
@@ -149,13 +156,15 @@ msgstr "Etkinlik Verilerini Sil"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"%(user)s kullanıcısına ait tüm etkinlik verileri kalıcı olarak silinecek.\n"
-"Buna uygulama kullanım geçmişi ve oturum kayıtları dahildir.\n"
+"Ebeveyn Denetimleri'nin %(user)s için kaydettiği program kullanımı kalıcı "
+"olarak silinecek. Günlük toplamlar ve oturum açma saatleri bilgisayarın "
+"kendi kayıtlarından gelir ve silinmez.\n"
 "\n"
 "Bu işlem geri alınamaz."
 
@@ -175,16 +184,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "İptal"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Tüm Verileri Sil"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "%s kullanıcısının etkinlik verileri silindi"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Etkinlik verileri silinemedi."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -925,6 +932,13 @@ msgstr "Tüm aralıklarda bitiş saati başlangıç saatinden sonra olmalıdır.
 msgid "Time settings applied."
 msgstr "Zaman ayarları uygulandı."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Program başına dakikalar ve oturum açma saatleri. Kapalıyken yalnızca günlük "
+"toplam."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -973,8 +987,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Ayarları değiştirmek için yönetici kimlik doğrulaması gereklidir."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Toplanan tüm verileri kalıcı olarak kaldır (LGPD Madde 18)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "Program kullanım kayıtlarını kalıcı olarak kaldır (LGPD Madde 18)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -983,13 +997,6 @@ msgstr "Verileri JSON dosyası olarak indir (GDPR Madde 20)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Program kullanımını izle"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr ""
-"Program başına dakikalar ve oturum açma saatleri. Kapalıyken yalnızca günlük "
-"toplam."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1281,6 +1288,15 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "Gözetim ekleniyor…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s artık gözetim altında. Bazı kurallar ancak %(user)s yeniden oturum "
+"açtıktan sonra geçerli olur."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -57,6 +57,14 @@ msgstr "Κάνε κλικ για να δεις τους κανόνες"
 msgid "Parental controls are on"
 msgstr "Ο γονικός έλεγχος είναι ενεργός"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της ηλικιακής ομάδας."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Τα καταστήματα εφαρμογών δεν έλαβαν την ηλικιακή ομάδα."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "Να παρακολουθείται η χρήση του υπολογι�
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,9 +116,9 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "Αν το ενεργοποιήσετε, ο Γονικός έλεγχος θα σας δείχνει:\n"
-"• πόσα λεπτά χρησιμοποιήθηκε κάθε πρόγραμμα από τον χρήστη %(user)s, σε κάθε "
-"ώρα της ημέρας (ο υπολογιστής ελέγχει μία φορά το λεπτό ποια προγράμματα "
-"είναι ανοιχτά)·\n"
+"• πόσα λεπτά χρησιμοποιήθηκε κάθε πρόγραμμα από τον χρήστη %(user)s κάθε "
+"ημέρα (ο υπολογιστής ελέγχει μία φορά το λεπτό ποια προγράμματα είναι "
+"ανοιχτά)·\n"
 "• τις ώρες σύνδεσης και αποσύνδεσης του χρήστη %(user)s, που προέρχονται από "
 "τα ίδια τα αρχεία καταγραφής του υπολογιστή.\n"
 "\n"
@@ -151,16 +159,17 @@ msgstr "Διαγραφή δεδομένων δραστηριότητας"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"Όλα τα δεδομένα δραστηριότητας του χρήστη %(user)s θα διαγραφούν οριστικά.\n"
-"Αυτό περιλαμβάνει το ιστορικό χρήσης εφαρμογών και τις καταγραφές "
-"συνεδριών.\n"
+"Η χρήση προγραμμάτων που κατέγραψε ο Γονικός έλεγχος για τον χρήστη %(user)s "
+"θα διαγραφεί οριστικά. Τα ημερήσια σύνολα και οι ώρες σύνδεσης προέρχονται "
+"από τις καταγραφές του ίδιου του υπολογιστή και παραμένουν.\n"
 "\n"
-"Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
+"Αυτή η ενέργεια δεν αναιρείται."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -178,16 +187,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "Ακύρωση"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Διαγραφή όλων των δεδομένων"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "Τα δεδομένα δραστηριότητας του χρήστη %s διαγράφηκαν"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Δεν ήταν δυνατή η διαγραφή των δεδομένων δραστηριότητας."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -940,6 +947,13 @@ msgstr "Η ώρα λήξης πρέπει να είναι μετά την ώρα
 msgid "Time settings applied."
 msgstr "Οι ρυθμίσεις χρόνου εφαρμόστηκαν."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Λεπτά ανά πρόγραμμα και ώρες σύνδεσης. Όταν είναι απενεργοποιημένο, μόνο το "
+"ημερήσιο σύνολο."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -988,9 +1002,9 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Απαιτείται πιστοποίηση διαχειριστή για την αλλαγή των ρυθμίσεων."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr ""
-"Οριστική διαγραφή όλων των δεδομένων που έχουν συλλεχθεί (LGPD άρθρο 18)"
+"Οριστική διαγραφή της καταγεγραμμένης χρήσης προγραμμάτων (LGPD άρθρο 18)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -999,13 +1013,6 @@ msgstr "Λήψη των δεδομένων ως αρχείο JSON (GDPR άρθρ
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Παρακολούθηση χρήσης προγραμμάτων"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr ""
-"Λεπτά ανά πρόγραμμα και ώρες σύνδεσης. Όταν είναι απενεργοποιημένο, μόνο το "
-"ημερήσιο σύνολο."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1299,6 +1306,15 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "Προσθήκη εποπτείας…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Ο χρήστης %(user)s είναι πλέον υπό εποπτεία. Ορισμένοι κανόνες ισχύουν μόνο "
+"αφού ο χρήστης %(user)s συνδεθεί ξανά."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

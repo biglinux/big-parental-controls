@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -57,6 +57,14 @@ msgstr "눌러서 규칙 보기"
 msgid "Parental controls are on"
 msgstr "자녀 보호가 켜져 있어요"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "연령대를 저장할 수 없습니다."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "앱 스토어에 연령대가 전달되지 않았습니다."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "%(user)s 님의 컴퓨터 사용을 기록할까요?"
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,8 +116,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "켜면 자녀 보호가 다음을 보여 드립니다.\n"
-"• %(user)s 님이 하루 중 시간대별로 각 프로그램을 몇 분 사용했는지 (컴퓨터가 1"
-"분마다 열려 있는 프로그램을 확인합니다)\n"
+"• %(user)s 님이 날마다 각 프로그램을 몇 분 사용했는지 (컴퓨터가 1분마다 열려 "
+"있는 프로그램을 확인합니다)\n"
 "• %(user)s 님이 로그인하고 로그아웃한 시각 (컴퓨터 자체 기록에서 가져옵니"
 "다)\n"
 "\n"
@@ -146,13 +154,15 @@ msgstr "활동 데이터 삭제"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"%(user)s의 모든 활동 데이터가 영구적으로 삭제됩니다.\n"
-"여기에는 앱 사용 기록과 세션 기록이 포함됩니다.\n"
+"자녀 보호가 %(user)s 님에 대해 기록한 프로그램 사용 내역이 영구적으로 삭제됩"
+"니다. 일일 합계와 로그인 시간은 컴퓨터 자체 기록에서 가져오므로 그대로 남습니"
+"다.\n"
 "\n"
 "이 작업은 되돌릴 수 없습니다."
 
@@ -172,16 +182,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "취소"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "모든 데이터 삭제"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "%s의 활동 데이터를 삭제했습니다"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "활동 데이터를 삭제할 수 없습니다."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -910,6 +918,11 @@ msgstr "모든 시간대에서 종료 시간은 시작 시간보다 늦어야 �
 msgid "Time settings applied."
 msgstr "시간 설정을 적용했습니다."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr "프로그램별 사용 시간(분)과 로그인 시각. 끄면 하루 총합만 보입니다."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -958,8 +971,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "설정을 변경하려면 관리자 인증이 필요합니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "수집된 모든 데이터를 영구적으로 삭제합니다(LGPD 제18조)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "기록된 프로그램 사용 내역을 영구적으로 삭제합니다(LGPD 제18조)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -968,11 +981,6 @@ msgstr "데이터를 JSON 파일로 다운로드합니다(GDPR 제20조)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "프로그램 사용 기록"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr "프로그램별 사용 시간(분)과 로그인 시각. 끄면 하루 총합만 보입니다."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1263,6 +1271,15 @@ msgstr "%s의 모든 제한을 해제하시겠습니까? 이 작업은 되돌릴
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "관리 대상으로 추가하는 중…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s 사용자가 이제 관리 대상입니다. 일부 규칙은 %(user)s 님이 다시 로그인"
+"한 후에 적용됩니다."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176

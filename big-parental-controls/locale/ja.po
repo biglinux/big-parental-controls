@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 23:47-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ja\n"
@@ -57,6 +57,14 @@ msgstr "クリックしてルールを見る"
 msgid "Parental controls are on"
 msgstr "ペアレンタルコントロールはオンです"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "年齢層を保存できませんでした。"
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "アプリストアに年齢層が届きませんでした。"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
@@ -84,8 +92,8 @@ msgstr "%(user)s のコンピューターの使用状況を記録しますか？
 #, python-format
 msgid ""
 "If you turn this on, Parental Controls shows you:\n"
-"• how many minutes %(user)s used each program, in each hour of the day (the "
-"computer checks once a minute which programs are open);\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
 "• the times %(user)s signed in and out, which come from the computer's own "
 "records.\n"
 "\n"
@@ -108,8 +116,8 @@ msgid ""
 "data or save a copy to a file."
 msgstr ""
 "オンにすると、ペアレンタルコントロールに次の内容が表示されます。\n"
-"• %(user)s が各プログラムを1時間ごとに何分使ったか（コンピューターが1分に1"
-"回、開いているプログラムを確認します）。\n"
+"• %(user)s が各プログラムを1日に何分使ったか（コンピューターが1分に1回、開い"
+"ているプログラムを確認します）。\n"
 "• %(user)s がサインインした時刻とサインアウトした時刻（コンピューター自体の記"
 "録から取得します）。\n"
 "\n"
@@ -146,13 +154,15 @@ msgstr "アクティビティデータを削除"
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
 "\n"
-"This action cannot be undone."
+"This cannot be undone."
 msgstr ""
-"%(user)s のすべてのアクティビティデータが完全に削除されます。\n"
-"これにはアプリの使用履歴とセッションの記録が含まれます。\n"
+"ペアレンタルコントロールが記録した %(user)s のプログラム使用状況は完全に削除"
+"されます。1日の合計時間とサインイン時刻はコンピューター自体の記録に基づくもの"
+"で、削除されません。\n"
 "\n"
 "この操作は元に戻せません。"
 
@@ -172,16 +182,14 @@ msgstr ""
 msgid "Cancel"
 msgstr "キャンセル"
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "すべてのデータを削除"
-
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "%s のアクティビティデータを削除しました"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "アクティビティデータを削除できませんでした。"
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -921,6 +929,11 @@ msgstr "すべての時間帯で、終了時刻を開始時刻より後にする
 msgid "Time settings applied."
 msgstr "時間の設定を適用しました。"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr "プログラムごとの分数とサインイン時刻。オフの場合は1日の合計のみ。"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -969,8 +982,8 @@ msgid "Administrator authentication is required to change settings."
 msgstr "設定を変更するには管理者の認証が必要です。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "収集したすべてのデータを完全に削除します（LGPD 第 18 条）"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "記録されたプログラムの使用状況を完全に削除します（LGPD 第 18 条）"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
@@ -979,11 +992,6 @@ msgstr "データを JSON ファイルとしてダウンロードします（GDP
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "プログラムの使用を記録"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Minutes per program and sign-in times. Turned off, only the daily total."
-msgstr "プログラムごとの分数とサインイン時刻。オフの場合は1日の合計のみ。"
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1274,6 +1282,15 @@ msgstr "%s のすべての制限を解除しますか？この操作は元に戻
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
 msgstr "管理対象に追加しています…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s を管理対象にしました。一部のルールは %(user)s が次にサインインしたと"
+"きから適用されます。"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
