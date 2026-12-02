@@ -446,7 +446,11 @@ class UserDetailPage(Gtk.Box):
                 _("Supervision removed from %s.") % username
             )
 
-        run_async(do_remove, on_done)
+        def on_error(_error: Exception) -> None:
+            self._hide_loading_overlay()
+            self._window.show_toast(_("Supervision could not be removed."))
+
+        run_async(do_remove, on_done, on_error)
 
     def _on_delete_user(self, _row: Adw.ActionRow) -> None:
         """First confirmation: ask if user should be deleted."""

@@ -581,6 +581,23 @@ print(json.dumps(data, indent=2))
         # 4. Remove from supervised group
         gpasswd -d "$USERNAME" "$GROUP" 2>/dev/null || true
 
+        # 4b. Web filter and age group: an account no longer supervised keeps
+        # neither the redirected DNS nor a child's age range.
+        USER_UID=$(id -u "$USERNAME")
+        "$0" dns-remove "$USER_UID" || echo "Warning: could not remove the web filter of $USERNAME" >&2
+        PROFILES_FILE="$STATE_DIR/user-profiles.json"
+        if [[ -s "$PROFILES_FILE" ]]; then
+            write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
+import json, sys
+profiles_file, username = sys.argv[1:3]
+with open(profiles_file) as f:
+    profiles = json.load(f)
+profiles.pop(username, None)
+print(json.dumps(profiles, indent=2))
+PYEOF
+                echo "Warning: could not remove the age group of $USERNAME" >&2
+        fi
+
         # 5. Disable noexec on user home
         UNIT_NAME="home-${USERNAME}.mount"
         systemctl disable --now "$UNIT_NAME" 2>/dev/null || true
@@ -753,7 +770,7 @@ print(json.dumps(state, indent=2))
         nft add chain ip "$NFT_TABLE" "$NFT_CHAIN" '{ type nat hook output priority -100 ; }' 2>/dev/null || true
         # Remove old rules for this UID
         while IFS= read -r line; do
-            if [[ "$line" == *"$TAG"* ]]; then
+            if [[ "$line" == *"\"$TAG\""* ]]; then
                 handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
                 [[ -n "$handle" ]] && nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle" 2>/dev/null || true
             fi
@@ -779,7 +796,7 @@ print(json.dumps(state, indent=2))
         NFT_CHAIN="dns_redirect"
         TAG="bpc-uid-$2"
         while IFS= read -r line; do
-            if [[ "$line" == *"$TAG"* ]]; then
+            if [[ "$line" == *"\"$TAG\""* ]]; then
                 handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
                 [[ -n "$handle" ]] && nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle" 2>/dev/null || true
             fi
@@ -802,7 +819,7 @@ print(json.dumps(state, indent=2))
             TAG="bpc-uid-$uid"
             # Remove stale rules for this UID before adding fresh ones
             while IFS= read -r line; do
-                if [[ "$line" == *"$TAG"* ]]; then
+                if [[ "$line" == *"\"$TAG\""* ]]; then
                     handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
                     [[ -n "$handle" ]] && nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle" 2>/dev/null || true
                 fi

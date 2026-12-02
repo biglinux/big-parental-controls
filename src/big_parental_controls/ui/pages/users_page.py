@@ -1,6 +1,7 @@
 """Users page — manage supervised accounts."""
 
 import subprocess
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -8,14 +9,18 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 from big_parental_controls.core.constants import GROUP_HELPER
-from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.services import acl_service
-from big_parental_controls.services.malcontent_service import MalcontentService, OARS_PRESETS
-from big_parental_controls.services import time_service
+from big_parental_controls.services.accounts_service import AccountsServiceWrapper
+from big_parental_controls.services.malcontent_service import OARS_PRESETS, MalcontentService
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
+
+# ECA Digital age groups of a minor: a supervised account is never an adult's.
+_ECA_RANGES = ["0-12", "13-15", "16-17"]
+# The malcontent OARS preset each age group gets.
+_OARS_PRESET = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
 
 
 def _save_user_age_profile(username: str, age_range: str) -> None:
@@ -241,12 +246,7 @@ class UsersPage(Gtk.Box):
             self._show_error(_("Username and password are required."))
             return
 
-        # ECA Digital age ranges of a minor: a supervised account is never an adult's.
-        eca_ranges = ["0-12", "13-15", "16-17"]
-        # Map ECA range to malcontent OARS preset
-        oars_map = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
-        age_range = eca_ranges[age_row.get_selected()]
-        age_group = oars_map[age_range]
+        age_range = _ECA_RANGES[age_row.get_selected()]
 
         loading = self._show_loading_overlay(_("Creating user %s…") % username)
         self._add_btn.set_sensitive(False)
@@ -256,15 +256,7 @@ class UsersPage(Gtk.Box):
             if user is None:
                 raise RuntimeError(_("Failed to create user."))
 
-            if self._malcontent and age_group in OARS_PRESETS:
-                try:
-                    self._malcontent.set_app_filter(
-                        user.get_uid(),
-                        oars_values=OARS_PRESETS[age_group],
-                    )
-                except Exception:  # noqa: BLE001 — malcontent D-Bus is optional
-                    pass
-            _save_user_age_profile(user.get_user_name(), age_range)
+            self._apply_age_profile(user.get_uid(), user.get_user_name(), age_range)
             return username
 
         def on_done(result: str) -> None:
@@ -309,14 +301,8 @@ class UsersPage(Gtk.Box):
         uid = user.get_uid()
 
         def do_remove() -> str:
-            self._accounts.remove_supervised_status(user)
-            acl_service.unblock_all(username)
-            time_service.remove_all(username)
-            if self._malcontent:
-                try:
-                    self._malcontent.clear_app_filter(uid)
-                except Exception:  # noqa: BLE001 — malcontent D-Bus is optional
-                    pass
+            if not self._accounts.remove_supervision(username, uid):
+                raise RuntimeError(_("Supervision could not be removed."))
             return username
 
         def on_done(result: str) -> None:
@@ -328,14 +314,47 @@ class UsersPage(Gtk.Box):
 
         run_async(do_remove, on_done, on_error)
 
+    def _apply_age_profile(self, uid: int, username: str, age_range: str) -> None:
+        """Store the age group and give app stores the matching content filter."""
+        if self._malcontent:
+            try:
+                self._malcontent.set_app_filter(uid, oars_values=OARS_PRESETS[_OARS_PRESET[age_range]])
+            except Exception:  # noqa: BLE001 - malcontent is optional; the age group is still saved
+                pass
+        _save_user_age_profile(username, age_range)
+
     def _on_add_supervised(self, _button: Gtk.Button, user: object) -> None:
-        """Add supervised status to an existing user."""
+        """Ask the age group, then add supervised status to an existing user."""
+        username = user.get_user_name()
+        age_row = Adw.ComboRow(title=_("Age Group"))
+        age_row.set_model(
+            Gtk.StringList.new(
+                [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)")]  # noqa: RUF001 the catalogs translate these with the en dash
+            )
+        )
+        rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        rows.append(age_row)
+        dialog = Adw.AlertDialog(heading=_("Add supervision to %s") % username, extra_child=rows)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("add", _("Add supervision"))
+        dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_close_response("cancel")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response == "add":
+                self._add_supervision(user, _ECA_RANGES[age_row.get_selected()])
+
+        dialog.connect("response", on_response)
+        dialog.present(self.get_root())
+
+    def _add_supervision(self, user: object, age_range: str) -> None:
         username = user.get_user_name()
         loading = self._show_loading_overlay(_("Adding supervision…"))
 
         def do_add() -> str:
             self._accounts.add_supervised_status(user)
             acl_service.apply_default_blocks(username)
+            self._apply_age_profile(user.get_uid(), username, age_range)
             return username
 
         def on_done(result: str) -> None:

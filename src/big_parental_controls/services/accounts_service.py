@@ -16,6 +16,8 @@ from big_parental_controls.core.constants import (
     MIN_HUMAN_UID,
     SUPERVISED_GROUP,
 )
+from big_parental_controls.daemon_client.client import DaemonClient
+from big_parental_controls.services.malcontent_service import MalcontentService
 
 
 class AccountsServiceWrapper:
@@ -123,22 +125,20 @@ class AccountsServiceWrapper:
             GLib.MainContext.default().iteration(True)
         return None
 
-    def remove_supervised_status(self, user: AccountsService.User) -> None:
-        """Remove a user from the supervised group."""
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "remove", user.get_user_name()],
-            check=False,
-            timeout=30,
-        )
-
-    def remove_from_supervised(self, username: str) -> bool:
-        """Remove a user from the supervised group by username."""
+    def remove_supervision(self, username: str, uid: int) -> bool:
+        """End supervision completely: blocks, limits, web filter, age group,
+        group membership, activity tracking and the app-store content filter."""
         result = subprocess.run(
-            ["pkexec", GROUP_HELPER, "remove", username],
+            ["pkexec", GROUP_HELPER, "remove-full", username],
             check=False,
-            timeout=30,
+            timeout=60,
         )
-        return result.returncode == 0
+        if result.returncode != 0:
+            return False
+        DaemonClient().disable_user(username)
+        with contextlib.suppress(Exception):  # malcontent D-Bus is optional
+            MalcontentService().clear_app_filter(uid)
+        return True
 
     def add_supervised_status(self, user: AccountsService.User) -> None:
         """Add a user to the supervised group."""
