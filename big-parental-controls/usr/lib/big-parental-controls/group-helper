@@ -187,10 +187,14 @@ remove_launcher_overrides() {
         status=0
         for f in "$1"/*.desktop; do
             [[ -f $f && ! -L $f ]] || continue
-            lines=$(wc -l < "$f" 2>/dev/null) || continue
-            if (( lines <= 3 )) && grep -q "NoDisplay=true" -- "$f"; then
-                rm -f -- "$f" || status=1
-            fi
+            lines=$(wc -l < "$f" 2>/dev/null) || { status=1; continue; }
+            (( lines <= 3 )) || continue
+            grep -q "NoDisplay=true" -- "$f"
+            case $? in
+                0) rm -f -- "$f" || status=1 ;;
+                1) ;;
+                *) status=1 ;;
+            esac
         done
         exit "$status"' bash "$2"
 }
