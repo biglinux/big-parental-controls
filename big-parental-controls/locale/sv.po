@@ -608,7 +608,7 @@ msgstr "Det här kontot har föräldrakontroll"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Dina föräldrar har valt de här reglerna. Här kan du se alla."
+msgstr "Dina vårdnadshavare har valt de här reglerna. Här kan du se alla."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -683,7 +683,7 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Det här ser dina föräldrar"
+msgstr "Det här ser dina vårdnadshavare"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -692,8 +692,8 @@ msgstr "Blockeringar"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"Prata med dina föräldrar om du vill att en app ska låsas upp eller om du "
-"vill ha mer tid."
+"Prata med dina vårdnadshavare om du vill att en app ska låsas upp eller om "
+"du vill ha mer tid."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -728,7 +728,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Appar använder den för att dölja sådant som inte är för din ålder. Om den är "
-"fel, be dina föräldrar rätta den."
+"fel, be dina vårdnadshavare rätta den."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -740,7 +740,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Prata med en vuxen du litar på, i familjen eller i skolan. De samtalen syns "
-"inte i det som dina föräldrar ser."
+"inte i det som dina vårdnadshavare ser."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

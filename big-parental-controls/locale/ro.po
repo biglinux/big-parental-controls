@@ -616,7 +616,8 @@ msgstr "Acest cont are control parental"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Părintele tău a ales aceste reguli. Aici le poți vedea pe toate."
+msgstr ""
+"Părintele sau tutorele tău a ales aceste reguli. Aici le poți vedea pe toate."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -690,7 +691,7 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Ce vede părintele tău"
+msgstr "Ce vede părintele sau tutorele tău"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -700,7 +701,7 @@ msgstr "Blocări"
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
 "Ca să deblochezi o aplicație sau să primești mai mult timp, vorbește cu "
-"părintele tău."
+"părintele sau tutorele tău."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -735,7 +736,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Aplicațiile o folosesc ca să ascundă ce nu este potrivit pentru vârsta ta. "
-"Dacă este greșită, roagă-l pe părintele tău să o corecteze."
+"Dacă este greșită, roagă-l pe părintele sau tutorele tău să o corecteze."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -747,7 +748,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Vorbește cu un adult de încredere, din familie sau de la școală. Aceste "
-"conversații nu apar în ce vede părintele tău."
+"conversații nu apar în ce vede părintele sau tutorele tău."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

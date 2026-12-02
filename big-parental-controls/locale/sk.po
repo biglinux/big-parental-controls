@@ -613,7 +613,8 @@ msgstr "Tento účet je pod rodičovskou kontrolou"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Tieto pravidlá vybrali tvoji rodičia. Tu ich vidíš všetky."
+msgstr ""
+"Tieto pravidlá vybral dospelý, ktorý sa o teba stará. Tu ich vidíš všetky."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -671,9 +672,9 @@ msgid ""
 "see the websites, the conversations or what is on the screen. This stays "
 "only on this computer."
 msgstr ""
-"Kedy sa prihlásiš a odhlásiš, ktoré aplikácie otvoríš a ako dlho. Rodičia "
-"nevidia weby, konverzácie ani to, čo máš na obrazovke. Zostáva to len v "
-"tomto počítači."
+"Kedy sa prihlásiš a odhlásiš, ktoré aplikácie otvoríš a ako dlho. Nevidí "
+"weby, konverzácie ani to, čo máš na obrazovke. Zostáva to len v tomto "
+"počítači."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid ""
@@ -681,13 +682,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Ako dlho počítač každý deň používaš. Rodičia nevidia, ktoré aplikácie "
-"používaš, ani weby, konverzácie alebo to, čo máš na obrazovke. Zostáva to "
-"len v tomto počítači."
+"Ako dlho počítač každý deň používaš. Nevidí, ktoré aplikácie používaš, ani "
+"weby, konverzácie alebo to, čo máš na obrazovke. Zostáva to len v tomto "
+"počítači."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Čo vidia tvoji rodičia"
+msgstr "Čo vidí dospelý, ktorý sa o teba stará"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -697,7 +698,7 @@ msgstr "Blokovania"
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
 "Ak chceš odblokovať aplikáciu alebo získať viac času, porozprávaj sa s "
-"rodičmi."
+"dospelým, ktorý sa o teba stará."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -732,7 +733,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Aplikácie ho používajú, aby skryli, čo nie je pre tvoj vek. Ak je nesprávny, "
-"požiadaj rodičov, aby ho opravili."
+"požiadaj dospelého, ktorý sa o teba stará, aby ho opravil."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -744,7 +745,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Porozprávaj sa s dospelým, ktorému veríš, z rodiny alebo zo školy. Tieto "
-"rozhovory sa v tom, čo vidia tvoji rodičia, neukážu."
+"rozhovory sa neukážu v tom, čo vidí dospelý, ktorý sa o teba stará."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

@@ -613,7 +613,8 @@ msgstr "Tento účet je pod rodičovskou kontrolou"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "Tato pravidla vybrali tvoji rodiče. Tady je vidíš všechna."
+msgstr ""
+"Tato pravidla vybral dospělý, který se o tebe stará. Tady je vidíš všechna."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -671,8 +672,8 @@ msgid ""
 "see the websites, the conversations or what is on the screen. This stays "
 "only on this computer."
 msgstr ""
-"Kdy se přihlásíš a odhlásíš, které aplikace otevřeš a jak dlouho. Rodiče "
-"nevidí weby, konverzace ani to, co máš na obrazovce. Zůstává to jen v tomto "
+"Kdy se přihlásíš a odhlásíš, které aplikace otevřeš a jak dlouho. Nevidí "
+"weby, konverzace ani to, co máš na obrazovce. Zůstává to jen v tomto "
 "počítači."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -681,13 +682,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Jak dlouho počítač každý den používáš. Rodiče nevidí, které aplikace "
-"používáš, ani weby, konverzace nebo to, co máš na obrazovce. Zůstává to jen "
-"v tomto počítači."
+"Jak dlouho počítač každý den používáš. Nevidí, které aplikace používáš, ani "
+"weby, konverzace nebo to, co máš na obrazovce. Zůstává to jen v tomto "
+"počítači."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Co vidí tvoji rodiče"
+msgstr "Co vidí dospělý, který se o tebe stará"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -696,7 +697,8 @@ msgstr "Blokace"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"Když chceš odblokovat aplikaci nebo získat víc času, promluv si s rodiči."
+"Když chceš odblokovat aplikaci nebo získat víc času, promluv si s dospělým, "
+"který se o tebe stará."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -731,7 +733,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Aplikace ho používají, aby skryly, co není pro tvůj věk. Pokud je špatně, "
-"požádej rodiče, aby ho opravili."
+"požádej dospělého, který se o tebe stará, aby ho opravil."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -743,7 +745,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Promluv si s dospělým, kterému věříš, z rodiny nebo ze školy. Tyto rozhovory "
-"se v tom, co vidí tvoji rodiče, neobjeví."
+"se neobjeví v tom, co vidí dospělý, který se o tebe stará."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
