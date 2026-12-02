@@ -144,11 +144,6 @@ class AccountsServiceWrapper:
         """End supervision completely: blocks, limits, web filter, age group,
         group membership, activity tracking and the app-store content filter.
         Raises AppStoreFilterError when only the app-store filter is left."""
-        # Tracking ends first, so a refused password changes nothing.
-        try:
-            DaemonClient().disable_user(username)
-        except PermissionError:
-            return False
         result = subprocess.run(
             ["pkexec", GROUP_HELPER, "remove-full", username],
             check=False,
@@ -156,6 +151,11 @@ class AccountsServiceWrapper:
         )
         if result.returncode != 0:
             return False
+        # Tracking and its consent record end only once supervision is gone.
+        # A refused password leaves them to the daemon, which stops tracking
+        # an account that is no longer supervised within a minute.
+        with contextlib.suppress(PermissionError):
+            DaemonClient().disable_user(username)
         # The filter goes last: left behind, it restricts an account that is
         # no longer supervised, never a supervised one left without it.
         try:
