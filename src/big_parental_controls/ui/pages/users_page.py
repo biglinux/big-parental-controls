@@ -158,7 +158,7 @@ class UsersPage(Gtk.Box):
         age_row = Adw.ComboRow()
         age_row.set_title(_("Age Group"))
         age_model = Gtk.StringList.new(
-            [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)"), _("Adult (18+)")]
+            [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)")]
         )
         age_row.set_model(age_model)
         group.add(age_row)
@@ -241,10 +241,10 @@ class UsersPage(Gtk.Box):
             self._show_error(_("Username and password are required."))
             return
 
-        # ECA Digital age ranges: 0-12, 13-15, 16-17, 18+
-        eca_ranges = ["0-12", "13-15", "16-17", "18+"]
+        # ECA Digital age ranges of a minor: a supervised account is never an adult's.
+        eca_ranges = ["0-12", "13-15", "16-17"]
         # Map ECA range to malcontent OARS preset
-        oars_map = {"0-12": "child", "13-15": "preteen", "16-17": "teen", "18+": "young-adult"}
+        oars_map = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
         age_range = eca_ranges[age_row.get_selected()]
         age_group = oars_map[age_range]
 

@@ -9,6 +9,17 @@ post_install() {
 post_upgrade() {
     post_install
 
+    # Only root reads the age ranges; apps ask the daemon about their own account.
+    chmod 600 /var/lib/big-parental-controls/user-profiles.json 2>/dev/null || true
+
+    # A supervised account is a minor's: an adult range stored by an older
+    # version becomes the most protective one.
+    for user in $(python3 -c 'import json; print(*(n for n, p in json.load(open("/var/lib/big-parental-controls/user-profiles.json")).items() if p.get("age_range") == "18+"))' 2>/dev/null); do
+        case " $(id -nG "$user" 2>/dev/null) " in
+        *" supervised "*) /usr/lib/big-parental-controls/group-helper set-age-profile "$user" 0-12 || true ;;
+        esac
+    done
+
     # A running daemon keeps the replaced executable until it restarts.
     systemctl daemon-reload 2>/dev/null || true
     systemctl try-restart big-parental-daemon.service 2>/dev/null || true

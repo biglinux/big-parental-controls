@@ -112,6 +112,13 @@ class DaemonClient:
         )
         return self._parse_json_string(raw, [])
 
+    def get_age_group(self, uid: int) -> str | None:
+        """The age range apps receive for `uid`; None when the daemon does not answer."""
+        raw = _call(AGE_IFACE, "GetAgeGroup", "u", str(uid))
+        if raw and '"' in raw:
+            return raw.split('"')[1]
+        return None
+
     @staticmethod
     def _parse_json_string(raw: str | None, default: object) -> object:
         """Extract JSON from busctl string response."""

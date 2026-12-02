@@ -8,6 +8,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk
 
+from big_parental_controls.daemon_client.client import DaemonClient
 from big_parental_controls.services.activity_service import ActivityService
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
@@ -123,9 +124,10 @@ def confirm_delete_data(
 
 
 def start_export_data(
-    window: object, username: str
+    window: object, username: str, detailed: bool
 ) -> None:
-    """Export activity data as JSON (GDPR Art. 20)."""
+    """Export activity data as JSON (GDPR Art. 20). Without `detailed`
+    (monitoring off) only the daily totals go out, as the parent sees them."""
     file_dialog = Gtk.FileDialog()
     file_dialog.set_title(_("Export Activity Data"))
     file_dialog.set_initial_name(f"{username}_activity.json")
@@ -143,15 +145,17 @@ def start_export_data(
             activity = ActivityService()
 
             def do_export() -> str:
+                # Monitoring may have been turned off since the dialog opened.
+                still_detailed = detailed and username in DaemonClient().get_monitored_users()
                 summary = activity.get_summary(username, days=30)
                 data = {
                     "username": username,
                     "period_days": 30,
                     "daily_totals": summary.daily_totals,
-                    "hourly_distribution": (
-                        summary.hourly_distribution
-                    ),
-                    "sessions": [
+                }
+                if still_detailed:
+                    data["hourly_distribution"] = summary.hourly_distribution
+                    data["sessions"] = [
                         {
                             "start": s.start.isoformat(),
                             "end": (
@@ -166,8 +170,7 @@ def start_export_data(
                             "session_type": s.session_type,
                         }
                         for s in summary.sessions
-                    ],
-                }
+                    ]
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(
                         data, f, ensure_ascii=False, indent=2

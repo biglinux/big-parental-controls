@@ -8,7 +8,7 @@
 //! Write methods (EnableUser/DisableUser) restricted to `wheel` group via D-Bus policy.
 //! Activity reads answer the monitored user themself, root and `wheel` only.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::CString;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -33,6 +33,11 @@ const MONITORED_FILE: &str = "/var/lib/big-parental-controls/monitored-users.jso
 const TIME_LIMITS_FILE: &str = "/var/lib/big-parental-controls/time-limits.json";
 const TIME_USAGE_FILE: &str = "/var/lib/big-parental-controls/time-state.json";
 const TIME_CONF_FILE: &str = "/etc/security/time.conf";
+const ACL_STATE_FILE: &str = "/var/lib/big-parental-controls/acl-blocks.json";
+const DNS_CONFIG_DIR: &str = "/etc/big-parental-controls/dns";
+/// The command line big-supervised-indicator runs, NUL-separated as in
+/// /proc/PID/cmdline.
+const INDICATOR_COMMAND: &[u8] = b"python3\0-I\0-m\0big_parental_controls.indicator\0";
 const POLL_INTERVAL_SECS: u64 = 60;
 /// Longest history a read method returns; the app asks for 30 days at most.
 const MAX_HISTORY_DAYS: u32 = 30;
@@ -156,25 +161,32 @@ async fn get_caller_uid(conn: &Connection, header: &Header<'_>) -> Option<Uid> {
 
 const USER_PROFILES_FILE: &str = "/var/lib/big-parental-controls/user-profiles.json";
 
-/// Read the ECA Digital age range for a given username from user-profiles.json.
-/// Returns "18+" when there is no profile entry for that user.
-fn get_stored_age_range(username: &str) -> String {
-    let data = match fs::read_to_string(USER_PROFILES_FILE) {
-        Ok(d) => d,
-        Err(_) => return "18+".into(),
-    };
-    let map: serde_json::Value = match serde_json::from_str(&data) {
-        Ok(v) => v,
-        Err(_) => return "18+".into(),
-    };
-    map.get(username)
-        .and_then(|entry| entry.get("age_range"))
-        .and_then(|v| v.as_str())
-        .map(|s| match s {
-            "0-12" | "13-15" | "16-17" | "18+" => s.to_string(),
-            _ => "18+".to_string(),
-        })
-        .unwrap_or_else(|| "18+".into())
+/// The age range stored for `username`, when it is one of the known ranges.
+fn stored_age_range(username: &str) -> Option<String> {
+    let data = fs::read_to_string(USER_PROFILES_FILE).ok()?;
+    let map: serde_json::Value = serde_json::from_str(&data).ok()?;
+    let range = map.get(username)?.get("age_range")?.as_str()?;
+    matches!(range, "0-12" | "13-15" | "16-17" | "18+").then(|| range.to_string())
+}
+
+/// Whether `caller` may learn the age range of `uid`: its own, or any as
+/// root or as an administrator.
+fn may_read_age(caller: Uid, uid: u32, caller_is_admin: bool) -> bool {
+    caller.as_raw() == uid || caller.is_root() || caller_is_admin
+}
+
+/// The age range apps receive for an account. A supervised account is a
+/// minor's: without a stored minor range it gets the most protective one.
+fn effective_age_range(uid: Uid, username: &str) -> String {
+    age_range_for(is_uid_supervised(uid), stored_age_range(username))
+}
+
+fn age_range_for(supervised: bool, stored: Option<String>) -> String {
+    match stored {
+        Some(range) if !supervised || range != "18+" => range,
+        _ if supervised => "0-12".to_string(),
+        _ => "18+".to_string(),
+    }
 }
 
 #[interface(name = "br.com.biglinux.AgeSignal1")]
@@ -195,14 +207,26 @@ impl AgeSignal {
         }
     }
 
-    /// Returns the ECA Digital age range for a given UID:
-    /// "0-12", "13-15", "16-17", or "18+" (default when not configured).
-    async fn get_age_group(&self, uid: u32) -> String {
-        let user = match User::from_uid(Uid::from_raw(uid)) {
-            Ok(Some(u)) => u,
-            _ => return "18+".into(),
+    /// The age range of `uid`: "0-12", "13-15", "16-17" or "18+". Answered
+    /// only to that user, to root and to an administrator (`wheel`), so no
+    /// other program learns another account's.
+    async fn get_age_group(
+        &self,
+        uid: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        let Some(caller) = get_caller_uid(&self.connection, &header).await else {
+            return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
-        get_stored_age_range(&user.name)
+        if !may_read_age(caller, uid, uid_in_group(caller, "wheel")) {
+            return Err(fdo::Error::AccessDenied(
+                "only the caller's own age range is available".into(),
+            ));
+        }
+        match User::from_uid(Uid::from_raw(uid)) {
+            Ok(Some(user)) => Ok(effective_age_range(user.uid, &user.name)),
+            _ => Err(fdo::Error::InvalidArgs("unknown uid".into())),
+        }
     }
 
     #[zbus(property)]
@@ -437,6 +461,33 @@ impl ParentalMonitor {
         Ok(serde_json::to_string(&sessions).unwrap_or_else(|_| "[]".into()))
     }
 
+    /// What applies to the calling user's own account, as JSON, for the
+    /// notice in a supervised session; `{"supervised": false}` for others.
+    async fn get_supervision_status(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        let Some(uid) = get_caller_uid(&self.connection, &header).await else {
+            return Err(fdo::Error::AccessDenied("unknown caller".into()));
+        };
+        let Ok(Some(user)) = User::from_uid(uid) else {
+            return Err(fdo::Error::Failed("the caller has no account".into()));
+        };
+        if !is_uid_supervised(uid) {
+            return Ok(serde_json::json!({ "supervised": false }).to_string());
+        }
+        let monitored = {
+            let state = self.state.lock().await;
+            state
+                .monitored_users
+                .iter()
+                .any(|u| u.username == user.name)
+        };
+        supervision_status(uid, &user.name, monitored)
+            .map(|status| status.to_string())
+            .map_err(fdo::Error::Failed)
+    }
+
     #[zbus(property)]
     fn version(&self) -> &str {
         VERSION
@@ -593,6 +644,133 @@ fn prettify_app_name(comm: &str) -> String {
     name
 }
 
+// ── Supervision status ───────────────────────────────────────
+
+/// The rules of a supervised account and today's use. `rules_id` changes
+/// whenever a rule the session shows does, so the notice can tell the child;
+/// a rule file that cannot be read fails the call instead of reading as no rule.
+fn supervision_status(
+    uid: Uid,
+    username: &str,
+    monitored: bool,
+) -> std::result::Result<serde_json::Value, String> {
+    let now = Local::now();
+    let limits: HashMap<String, serde_json::Value> = parse_rules(Path::new(TIME_LIMITS_FILE))?;
+    let daily_limit = limits
+        .get(username)
+        .and_then(|cfg| cfg.get("daily_minutes"))
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
+    let (state_date, usage) = load_time_state();
+    let used_today = if state_date == now.format("%Y-%m-%d").to_string() {
+        usage.get(username).copied().unwrap_or(0)
+    } else {
+        0
+    };
+    let time_conf = read_rules(Path::new(TIME_CONF_FILE))?;
+    let allowed_today = allowed_hours::allowed_ranges(&time_conf, username, now.date_naive());
+    let allowed_ends_in = allowed_hours::minutes_until_end(&time_conf, username, now);
+    let mut blocks: HashMap<String, Vec<String>> = parse_rules(Path::new(ACL_STATE_FILE))?;
+    let mut blocked_apps = blocks.remove(username).unwrap_or_default();
+    // The helper keeps the order it wrote, which a no-op change may sort.
+    blocked_apps.sort_unstable();
+    let dns_config = read_rules(&Path::new(DNS_CONFIG_DIR).join(format!("{uid}.json")))?;
+    let web_filter = web_filter_provider(&dns_config)?;
+    let age_range = effective_age_range(uid, username);
+
+    let shown = serde_json::json!({
+        "age_range": age_range,
+        "daily_limit": daily_limit,
+        "schedule": allowed_hours::user_time_fields(&time_conf, username),
+        "blocked_apps": blocked_apps,
+        "web_filter": web_filter.as_deref().map(|provider| provider == "custom"),
+        "monitored": monitored,
+    });
+    Ok(serde_json::json!({
+        "supervised": true,
+        "age_range": age_range,
+        "daily_limit": daily_limit,
+        "used_today": used_today,
+        "allowed_today": allowed_today,
+        "allowed_ends_in": allowed_ends_in,
+        "blocked_apps": blocked_apps,
+        "web_filter": web_filter,
+        "monitored": monitored,
+        "rules_id": format!("{:016x}", fnv1a(shown.to_string().as_bytes())),
+    }))
+}
+
+/// FNV-1a, a hash that stays the same across builds, unlike `DefaultHasher`.
+fn fnv1a(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, &byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
+/// The bytes of a rule file; a missing file holds no rule.
+fn read_rules(path: &Path) -> std::result::Result<Vec<u8>, String> {
+    match fs::read(path) {
+        Ok(data) => Ok(data),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// A JSON rule file; a missing or empty one holds no rule.
+fn parse_rules<T: serde::de::DeserializeOwned + Default>(
+    path: &Path,
+) -> std::result::Result<T, String> {
+    let data = read_rules(path)?;
+    if data.is_empty() {
+        return Ok(T::default());
+    }
+    serde_json::from_slice(&data).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The DNS provider named in a web filter configuration; an empty one means
+/// the filter is off.
+fn web_filter_provider(config: &[u8]) -> std::result::Result<Option<String>, String> {
+    if config.is_empty() {
+        return Ok(None);
+    }
+    let config: serde_json::Value =
+        serde_json::from_slice(config).map_err(|e| format!("web filter: {e}"))?;
+    Ok(config.get("provider").and_then(|v| v.as_str()).map(str::to_string))
+}
+
+/// Whether `uid` runs the tray notice of a supervised session: a process of
+/// that user whose whole command line is the launcher's.
+fn indicator_running(uid: Uid) -> bool {
+    let Ok(entries) = fs::read_dir("/proc") else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        let path = entry.path();
+        let owned = fs::metadata(&path)
+            .is_ok_and(|meta| std::os::unix::fs::MetadataExt::uid(&meta) == uid.as_raw());
+        owned && fs::read(path.join("cmdline")).is_ok_and(|cmdline| cmdline == INDICATOR_COMMAND)
+    })
+}
+
+/// Start the tray notice in the user's session when it is not running: a
+/// session that became supervised after login has none, and the child can
+/// stop it or turn off its autostart entry.
+fn ensure_indicator(username: &str, uid: Uid) {
+    if indicator_running(uid) {
+        return;
+    }
+    let machine = format!("{username}@.host");
+    let result = Command::new("systemd-run")
+        .args(["--machine", &machine, "--user", "--quiet", "--collect"])
+        .arg("big-supervised-indicator")
+        .status();
+    match result {
+        Ok(status) if status.success() => {}
+        Ok(status) => eprintln!("Failed to start the notice for {username}: {status}"),
+        Err(e) => eprintln!("Failed to start the notice for {username}: {e}"),
+    }
+}
+
 // ── Time enforcement ─────────────────────────────────────────
 
 fn get_supervised_users() -> Vec<String> {
@@ -714,7 +892,7 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
     atomic_write(Path::new(TIME_USAGE_FILE), json.as_bytes());
 }
 
-fn enforce_time_limits() {
+fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
     // One clock reading per tick: the schedule warnings compare whole minutes.
     let now = Local::now();
     let today = now.format("%Y-%m-%d").to_string();
@@ -773,12 +951,24 @@ fn enforce_time_limits() {
     // Read as bytes, as pam_time reads it: one invalid byte in a comment must
     // not drop every rule.
     let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
+    let mut seen_sessions = HashSet::new();
     for username in get_supervised_users() {
+        let session = get_active_graphical_session(&username);
+        if let Some(session_id) = &session {
+            // A session seen one tick ago has its display in the user
+            // manager, and its autostart entry had a minute to start the notice.
+            if active_sessions.contains(session_id) {
+                if let Ok(Some(user)) = User::from_name(&username) {
+                    ensure_indicator(&username, user.uid);
+                }
+            }
+            seen_sessions.insert(session_id.clone());
+        }
         match allowed_hours::schedule_at(&time_conf, &username, now) {
             Schedule::Inside {
                 ends_within: Some(minutes_left @ (5 | 1)),
             } => {
-                if get_active_graphical_session(&username).is_some() {
+                if session.is_some() {
                     notify_user(
                         &username,
                         &format!("Aviso — horário termina em {minutes_left} min"),
@@ -787,13 +977,15 @@ fn enforce_time_limits() {
                 }
             }
             Schedule::Outside => {
-                if let Some(session_id) = get_active_graphical_session(&username) {
-                    terminate_session(&username, &session_id, "outside allowed schedule");
+                if let Some(session_id) = &session {
+                    terminate_session(&username, session_id, "outside allowed schedule");
                 }
             }
             Schedule::Unrestricted | Schedule::Inside { .. } => {}
         }
     }
+
+    *active_sessions = seen_sessions;
 
     if changed {
         save_time_state(&today, &usage);
@@ -804,6 +996,7 @@ fn enforce_time_limits() {
 
 async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
     let mut tick = interval(Duration::from_secs(POLL_INTERVAL_SECS));
+    let mut active_sessions = HashSet::new();
 
     loop {
         tick.tick().await;
@@ -820,7 +1013,7 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
             }
         }
 
-        enforce_time_limits();
+        enforce_time_limits(&mut active_sessions);
     }
 }
 
@@ -870,4 +1063,45 @@ async fn main() -> Result<()> {
     std::future::pending::<()>().await;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Guards: regression: apps never get an adult range for a supervised
+    /// account, stored or not.
+    #[test]
+    fn supervised_ranges_are_minor() {
+        let range = |r: &str| Some(r.to_string());
+        let cases = [
+            (true, None, "0-12"),
+            (true, range("18+"), "0-12"),
+            (true, range("13-15"), "13-15"),
+            (false, None, "18+"),
+            (false, range("16-17"), "16-17"),
+        ];
+        for (supervised, stored, expected) in cases {
+            assert_eq!(
+                age_range_for(supervised, stored.clone()),
+                expected,
+                "{supervised} {stored:?}"
+            );
+        }
+    }
+
+    /// Guards: security refusal: an account learns only its own age range.
+    #[test]
+    fn age_range_readers() {
+        let kid = 1002;
+        let cases = [
+            (Uid::from_raw(kid), false, true),
+            (Uid::from_raw(1001), false, false),
+            (Uid::from_raw(1000), true, true),
+            (Uid::from_raw(0), false, true),
+        ];
+        for (caller, admin, allowed) in cases {
+            assert_eq!(may_read_age(caller, kid, admin), allowed, "caller {caller}");
+        }
+    }
 }

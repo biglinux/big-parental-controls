@@ -7,7 +7,7 @@
 //! the daemon cannot tell which PAM service started a session; a netgroup
 //! (`@group`) user field is not resolved either.
 
-use chrono::{DateTime, Datelike, NaiveDateTime, TimeDelta, TimeZone, Timelike};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, TimeDelta, TimeZone, Timelike};
 
 /// pam_time reads a field into a buffer of this size and drops one that does
 /// not end within it (PAM_TIME_BUFLEN).
@@ -42,20 +42,76 @@ pub fn schedule_at<Tz: TimeZone>(content: &[u8], username: &str, at: DateTime<Tz
     }
 }
 
+/// Minutes from `at` until `username` must log out, counted on the clock;
+/// `None` when no rule applies, outside the allowed hours, or when the hours
+/// do not end within a day.
+pub fn minutes_until_end<Tz: TimeZone>(
+    content: &[u8],
+    username: &str,
+    at: DateTime<Tz>,
+) -> Option<u32> {
+    let fields = user_time_fields(content, username);
+    let allowed_at = |minutes: u32| {
+        let moment = (at.clone() + TimeDelta::minutes(i64::from(minutes))).naive_local();
+        let day = 1u8 << moment.weekday().num_days_from_sunday();
+        allowed_by(&fields, day, moment.hour() * 100 + moment.minute())
+    };
+    if allowed_at(0)? {
+        (1..=24 * 60).find(|&minutes| allowed_at(minutes) == Some(false))
+    } else {
+        None
+    }
+}
+
 /// Whether `username` may be logged in at `at`; `None` when no rule applies.
 fn allowed(content: &[u8], username: &str, at: NaiveDateTime) -> Option<bool> {
     let today = 1u8 << at.weekday().num_days_from_sunday();
-    let now = at.hour() * 100 + at.minute();
-    let mut applies = false;
-    let mut allowed = true;
+    allowed_by(
+        &user_time_fields(content, username),
+        today,
+        at.hour() * 100 + at.minute(),
+    )
+}
+
+/// Minutes of `day`, counted from midnight, in which `username` may be logged
+/// in, as half-open ranges in order; `None` when no rule applies.
+pub fn allowed_ranges(content: &[u8], username: &str, day: NaiveDate) -> Option<Vec<(u32, u32)>> {
+    let fields = user_time_fields(content, username);
+    let today = 1u8 << day.weekday().num_days_from_sunday();
+    let mut ranges: Vec<(u32, u32)> = Vec::new();
+    for minute in 0..24 * 60 {
+        if !allowed_by(&fields, today, minute / 60 * 100 + minute % 60)? {
+            continue;
+        }
+        match ranges.last_mut() {
+            Some((_, end)) if *end == minute => *end = minute + 1,
+            _ => ranges.push((minute, minute + 1)),
+        }
+    }
+    Some(ranges)
+}
+
+/// The time fields of the rules pam_time checks for `username`.
+pub fn user_time_fields(content: &[u8], username: &str) -> Vec<String> {
+    let mut fields = Vec::new();
     for [service, terminal, users, times] in rules(content) {
         if service != "*" || terminal != "*" || users.starts_with('@') {
             continue;
         }
-        if logic_field(&users, |pattern| Some(user_matches(username, pattern))) != Some(true) {
-            continue;
+        if logic_field(&users, |pattern| Some(user_matches(username, pattern))) == Some(true) {
+            fields.push(times);
         }
-        let Some(inside) = logic_field(&times, |term| time_term(term, today, now)) else {
+    }
+    fields
+}
+
+/// Every well-formed field must allow `now` (HHMM) on the `today` day bit; a
+/// malformed one is ignored, as pam_time ignores its rule.
+fn allowed_by(fields: &[String], today: u8, now: u32) -> Option<bool> {
+    let mut applies = false;
+    let mut allowed = true;
+    for times in fields {
+        let Some(inside) = logic_field(times, |term| time_term(term, today, now)) else {
             continue;
         };
         applies = true;
@@ -289,7 +345,7 @@ fn time_term(term: &str, today: u8, now: u32) -> Option<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{NaiveDate, Utc};
+    use chrono::Utc;
 
     /// Day of December 2026, hour, minute.
     type Moment = (u32, u32, u32);
@@ -365,6 +421,61 @@ mod tests {
                 ),
                 expected,
                 "{content:?} at day {day} {hour:02}:{minute:02}"
+            );
+        }
+    }
+
+    /// Guards: regression: each day's ranges agree minute by minute with
+    /// `allowed`, which the table above checks against pam_time.
+    #[test]
+    fn day_ranges_follow_allowed() {
+        let rules = [
+            "",
+            "*;*;kid;Al0800-2030",
+            "*;*;kid;Al2200-0600",
+            "*;*;kid;!Al1624-1718",
+            "*;*;kid;MoTu0800-1200|Fr1300-1400",
+            "*;*;kid;Al0800-2000\n*;*;kid;Al1000-1200",
+            "*;*;kid;Xx0800-2000",
+        ];
+        for rule in rules {
+            let content = format!("{rule}\n");
+            for day in 7..=13 {
+                let date = at(day, 0, 0).date();
+                let ranges = allowed_ranges(content.as_bytes(), "kid", date);
+                for minute in 0..24 * 60 {
+                    let expected =
+                        allowed(content.as_bytes(), "kid", at(day, minute / 60, minute % 60));
+                    let inside = ranges
+                        .as_ref()
+                        .map(|r| r.iter().any(|&(start, end)| (start..end).contains(&minute)));
+                    assert_eq!(inside, expected, "{rule:?} day {day} minute {minute}");
+                }
+            }
+        }
+        let wrap = allowed_ranges(b"*;*;kid;Al2200-0600\n", "kid", at(8, 0, 0).date());
+        assert_eq!(wrap, Some(vec![(0, 361), (1320, 1440)]));
+    }
+
+    /// Guards: regression: the end of the allowed hours across midnight,
+    /// hand-computed from the rules.
+    #[test]
+    fn minutes_until_end_crosses_midnight() {
+        let at_23_30 = Utc.with_ymd_and_hms(2026, 12, 7, 23, 30, 0).unwrap();
+        let cases: &[(&str, Option<u32>)] = &[
+            ("", None),
+            ("*;*;kid;Al0800-2000", None),
+            ("*;*;kid;Al1800-2400", Some(30)),
+            ("*;*;kid;Al2200-0100", Some(91)),
+            ("*;*;kid;Mo2200-0100", Some(91)),
+            ("*;*;kid;Mo1800-2400|Tu0000-0130", Some(120)),
+        ];
+        for &(rule, expected) in cases {
+            let content = format!("{rule}\n");
+            assert_eq!(
+                minutes_until_end(content.as_bytes(), "kid", at_23_30),
+                expected,
+                "{rule:?}"
             );
         }
     }
