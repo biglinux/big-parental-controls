@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:45-0300\n"
+"POT-Creation-Date: 2026-12-02 15:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: is\n"
@@ -389,8 +389,8 @@ msgid "Primary DNS address is required."
 msgstr "Aðal-DNS-vistfang er nauðsynlegt."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid "Enter DNS addresses as IP addresses, such as 1.1.1.3."
-msgstr "Sláðu DNS-vistföngin inn sem IP-vistföng, t.d. 1.1.1.3."
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr "Sláðu DNS-vistföngin inn sem IPv4-vistföng, t.d. 1.1.1.3."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
