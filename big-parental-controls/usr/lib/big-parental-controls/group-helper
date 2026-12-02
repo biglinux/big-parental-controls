@@ -186,12 +186,34 @@ remove_launcher_overrides() {
         exit "$status"' bash "$2"
 }
 
+# Supervised accounts get no subordinate id mapping: their rules are tied to
+# the account's own ids.
+ID_MAP_TOOLS=(/usr/bin/newuidmap /usr/bin/newgidmap)
+
+set_id_maps_access() {
+    local user=$1 access=$2 tool status=0
+    for tool in "${ID_MAP_TOOLS[@]}"; do
+        [[ -e $tool ]] || continue
+        if [[ $access == blocked ]]; then
+            setfacl -m "u:$user:---" "$tool" || status=1
+        else
+            setfacl -x "u:$user" "$tool" || status=1
+        fi
+    done
+    return "$status"
+}
+
+supervise() {
+    groupadd -r "$GROUP" 2>/dev/null || true
+    usermod -aG "$GROUP" "$1"
+}
+
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
-        groupadd -r "$GROUP" 2>/dev/null || true
-        usermod -aG "$GROUP" "$2"
+        supervise "$2"
+        set_id_maps_access "$2" blocked
         ;;
     create-full)
         # Usage: create-full USERNAME FULLNAME PWFILE
@@ -215,8 +237,7 @@ case "$1" in
         printf '%s:%s' "$USERNAME" "$PASSWORD" | chpasswd || exit 1
 
         # Add to supervised group
-        groupadd -r "$GROUP" 2>/dev/null || true
-        usermod -aG "$GROUP" "$USERNAME"
+        supervise "$USERNAME"
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -280,11 +301,13 @@ SEOF
                 fi
             done
         done
+        set_id_maps_access "$USERNAME" blocked
         ;;
     remove)
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
         gpasswd -d "$2" "$GROUP"
+        set_id_maps_access "$2" allowed
         ;;
     enforce-defaults)
         # Usage: enforce-defaults USERNAME
@@ -295,8 +318,7 @@ SEOF
         USERNAME="$2"
 
         # Add to supervised group
-        groupadd -r "$GROUP" 2>/dev/null || true
-        usermod -aG "$GROUP" "$USERNAME"
+        supervise "$USERNAME"
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -359,6 +381,7 @@ SEOF
                 fi
             done
         done
+        set_id_maps_access "$USERNAME" blocked
         ;;
     acl-apply)
         # Usage: acl-apply USERNAME PATH
@@ -382,18 +405,19 @@ SEOF
         write_state 644 "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
-        # Re-apply all ACLs from state file (used by pacman hook)
-        [[ -s "$ACL_STATE" ]] || exit 0
+        # Re-apply all ACLs from state file (used by pacman hook), where the
+        # filesystem holds ACLs; u:root:r-x changes nothing.
+        setfacl -m u:root:r-x /usr/bin/true 2>/dev/null || exit 0
+        status=0
+        for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+            if ! set_id_maps_access "$user" blocked; then
+                echo "Warning: could not block user namespaces for $user" >&2
+                status=1
+            fi
+        done
+        [[ -s "$ACL_STATE" ]] || exit "$status"
         BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
-
-# Quick check: does /usr/bin filesystem support ACLs?
-# Use a known binary as a probe — setfacl with no change (u:root:r-x is default).
-probe = "/usr/bin/true"
-if os.path.exists(probe):
-    r = subprocess.run(["setfacl", "-m", "u:root:r-x", probe], capture_output=True)
-    if r.returncode != 0:
-        sys.exit(0)  # filesystem does not support ACLs — skip silently
 
 with open(os.environ["BPC_ACL_FILE"]) as f:
     state = json.load(f)
@@ -408,7 +432,8 @@ for user, paths in state.items():
             except subprocess.CalledProcessError:
                 print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
 print(f"Re-applied {count} ACL(s)")
-'
+' || status=1
+        exit "$status"
         ;;
     desktop-hide)
         # Usage: desktop-hide USERNAME DESKTOP_ID
@@ -545,6 +570,13 @@ EOF
         validate_username "$2"
         USERNAME="$2"
         HOME_DIR=$(get_home "$USERNAME")
+        # A cleanup step that fails is reported and the others still run; the
+        # exit status says whether all of them did their part.
+        failed=0
+        incomplete() {
+            echo "Warning: could not remove $1 of $USERNAME" >&2
+            failed=1
+        }
 
         # 1. Remove all ACLs from state
         if [[ -s "$ACL_STATE" ]]; then
@@ -554,15 +586,20 @@ acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
 with open(acl_file) as f:
     state = json.load(f)
+failed = False
 for path in state.pop(username, []):
     if os.path.exists(path):
-        subprocess.run(["setfacl", "-x", f"u:{username}", path], check=False, stdout=subprocess.DEVNULL)
+        result = subprocess.run(["setfacl", "-x", f"u:{username}", path], check=False, stdout=subprocess.DEVNULL)
+        failed |= result.returncode != 0
+# The state keeps the entry until every block is gone, so a retry finishes it.
+if failed:
+    raise SystemExit(1)
 print(json.dumps(state, indent=2))
-' || echo "Warning: could not remove the blocked apps of $USERNAME" >&2
+' || incomplete "the blocked apps"
         fi
 
         # 2. Remove time schedule
-        replace_time_rule "$USERNAME" || echo "Warning: could not remove the time rule of $USERNAME" >&2
+        replace_time_rule "$USERNAME" || incomplete "the time rule"
 
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
@@ -575,16 +612,13 @@ with open(limits_file) as f:
     data = json.load(f)
 data.pop(username, None)
 print(json.dumps(data, indent=2))
-' || echo "Warning: could not remove the time limits of $USERNAME" >&2
+' || incomplete "the time limits"
         fi
 
-        # 4. Remove from supervised group
-        gpasswd -d "$USERNAME" "$GROUP" 2>/dev/null || true
-
-        # 4b. Web filter and age group: an account no longer supervised keeps
+        # 4. Web filter and age group: an account no longer supervised keeps
         # neither the redirected DNS nor a child's age range.
         USER_UID=$(id -u "$USERNAME")
-        "$0" dns-remove "$USER_UID" || echo "Warning: could not remove the web filter of $USERNAME" >&2
+        "$0" dns-remove "$USER_UID" || incomplete "the web filter"
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
         if [[ -s "$PROFILES_FILE" ]]; then
             write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
@@ -595,15 +629,42 @@ with open(profiles_file) as f:
 profiles.pop(username, None)
 print(json.dumps(profiles, indent=2))
 PYEOF
-                echo "Warning: could not remove the age group of $USERNAME" >&2
+                incomplete "the age group"
         fi
 
         # 5. Disable noexec on user home
         UNIT_NAME="home-${USERNAME}.mount"
-        systemctl disable --now "$UNIT_NAME" 2>/dev/null || true
-        rm -f "/etc/systemd/system/$UNIT_NAME"
+        if [[ -f /etc/systemd/system/$UNIT_NAME ]]; then
+            if systemctl disable --now "$UNIT_NAME"; then
+                rm -f "/etc/systemd/system/$UNIT_NAME"
+            else
+                incomplete "the noexec home mount"
+            fi
+        fi
 
-        # 6. Check if any supervised users remain
+        # 6. Remove desktop NoDisplay overrides and refresh the menu cache;
+        # these run as the user (see as_user)
+        if [[ -d "$HOME_DIR" ]]; then
+            remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
+                incomplete "the menu overrides"
+            if command -v kbuildsycoca6 &>/dev/null; then
+                as_user "$USERNAME" kbuildsycoca6 --noincremental 2>/dev/null || true
+            fi
+        fi
+
+        # 7. Leave the supervised group only once everything else is gone: after
+        # a failed step the account still shows as supervised, so removing
+        # supervision again reaches it.
+        if ((failed == 0)); then
+            if id -nG "$USERNAME" | grep -qw "$GROUP"; then
+                gpasswd -d "$USERNAME" "$GROUP" >/dev/null || incomplete "the supervised group"
+            fi
+            if ! id -nG "$USERNAME" | grep -qw "$GROUP"; then
+                set_id_maps_access "$USERNAME" allowed || incomplete "the user namespace block"
+            fi
+        fi
+
+        # 8. Check if any supervised users remain
         if getent group "$GROUP" &>/dev/null; then
             MEMBERS=$(getent group "$GROUP" | cut -d: -f4)
         else
@@ -623,16 +684,7 @@ PYEOF
             # (daemon keeps running — it will find no rules and do nothing)
         fi
         systemctl daemon-reload
-
-        # 7. Remove desktop NoDisplay overrides and refresh the menu cache,
-        # last: these run as the user (see as_user)
-        if [[ -d "$HOME_DIR" ]]; then
-            remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
-                echo "Warning: could not remove menu overrides of $USERNAME" >&2
-            if command -v kbuildsycoca6 &>/dev/null; then
-                as_user "$USERNAME" kbuildsycoca6 --noincremental 2>/dev/null || true
-            fi
-        fi
+        exit "$failed"
         ;;
     delete-user)
         # Usage: delete-user USERNAME
@@ -652,8 +704,10 @@ PYEOF
             exit 1
         fi
 
-        # 1. Run the full parental-controls cleanup (same as remove-full)
-        "$0" remove-full "$USERNAME"
+        # 1. Run the full parental-controls cleanup (same as remove-full); the
+        # account goes even when a step of it fails, which the exit status says.
+        cleanup=0
+        "$0" remove-full "$USERNAME" || cleanup=$?
 
         # 2. Kill any remaining processes for this user
         pkill -KILL -u "$USERNAME" 2>/dev/null || true
@@ -669,6 +723,7 @@ PYEOF
                 exit $STATUS
             fi
         fi
+        exit "$cleanup"
         ;;
     acl-batch)
         # Usage: acl-batch USERNAME BLOCK_CSV UNBLOCK_CSV
@@ -795,12 +850,16 @@ print(json.dumps(state, indent=2))
         NFT_TABLE="big_parental"
         NFT_CHAIN="dns_redirect"
         TAG="bpc-uid-$2"
+        status=0
         while IFS= read -r line; do
             if [[ "$line" == *"\"$TAG\""* ]]; then
                 handle=$(echo "$line" | grep -oP '(?<=# handle )\d+')
-                [[ -n "$handle" ]] && nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle" 2>/dev/null || true
+                if [[ -n "$handle" ]] && ! nft delete rule ip "$NFT_TABLE" "$NFT_CHAIN" handle "$handle"; then
+                    status=1
+                fi
             fi
         done < <(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN" 2>/dev/null)
+        exit "$status"
         ;;
     dns-restore)
         # Restore all nftables DNS redirect rules from saved config files.
@@ -854,6 +913,13 @@ print(json.dumps(state, indent=2))
         mkdir -p "$ACTIVITY_DIR"
         chmod 700 "$ACTIVITY_DIR"
         chown root:root "$ACTIVITY_DIR"
+        ;;
+    activity-delete)
+        # Usage: activity-delete USERNAME
+        # Delete the program use the daemon recorded for a user.
+        [[ -z "$2" ]] && { echo "Usage: activity-delete USERNAME" >&2; exit 1; }
+        validate_username "$2"
+        rm -rf -- "$STATE_DIR/activity/$2"
         ;;
     set-age-profile)
         # Usage: set-age-profile USERNAME AGE_RANGE

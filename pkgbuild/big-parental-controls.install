@@ -82,6 +82,11 @@ except Exception:
     # Remove polkit rules
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules
 
+    # Give user namespaces back to every supervised account.
+    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+        setfacl -x "u:$user" /usr/bin/newuidmap /usr/bin/newgidmap 2>/dev/null || true
+    done
+
     # Remove state directory
     rm -rf /var/lib/big-parental-controls
 
