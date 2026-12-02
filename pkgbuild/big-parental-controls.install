@@ -60,7 +60,7 @@ except Exception:
     # Remove the pam_time rules of supervised users
     for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
         /usr/lib/big-parental-controls/group-helper time-schedule-remove "$user" ||
-            echo ">>> The allowed hours of $user stay in /etc/security/time.conf."
+            echo ">>> Some allowed hours stay in /etc/security/time.conf."
     done
 
     # Remove polkit rules
