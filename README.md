@@ -146,7 +146,7 @@ The project has four main parts:
 
 The Rust daemon exposes two interfaces on `br.com.biglinux.ParentalDaemon`:
 
-- `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — The ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) of `uid`, answered only when `uid` is the caller's own, or to root and `wheel`; others get `AccessDenied`, an unknown UID `InvalidArgs`. A supervised account is always given a minor's range: `"0-12"` when none is stored.
+- `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — The ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) of `uid`, answered only when `uid` is the caller's own, or to root, `wheel` and a process that holds the app's polkit authorization (`br.com.biglinux.parental-controls.manage-settings`, kept for a few minutes after the window authenticates); others get `AccessDenied`, an unknown UID `InvalidArgs`. A supervised account is always given a minor's range: `"0-12"` when none is stored.
 - `br.com.biglinux.ParentalMonitor1` — Screen time and session tracking; `GetSupervisionStatus()` returns, as JSON, the rules of the caller's own account.
 
 ### Privileged Operations (group-helper)
@@ -197,7 +197,7 @@ The parent can adjust this list from the app's filter page.
 
 - No remote account required; no telemetry.
 - Age-range data is stored locally in `/var/lib/big-parental-controls/user-profiles.json`, readable and written only by root.
-- Any local user may call `GetAgeGroup`, and the daemon answers each account only about itself (root and `wheel` about any).
+- Any local user may call `GetAgeGroup`, and the daemon answers each account only about itself (root, `wheel` and the authenticated Parental Controls window about any).
 
 ## Dependencies
 

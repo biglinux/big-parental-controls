@@ -28,19 +28,6 @@ _ = setup_i18n()
 _MONITOR_SUBTITLE = _("Minutes per program and sign-in times. Turned off, only the daily total.")
 
 
-def _in_admin_group() -> bool:
-    """Whether this account is an administrator, whom the daemon tells any age range."""
-    import grp
-    import pwd
-
-    try:
-        wheel = grp.getgrnam("wheel").gr_gid
-    except KeyError:
-        return False
-    account = pwd.getpwuid(os.getuid())
-    return wheel in os.getgrouplist(account.pw_name, account.pw_gid)
-
-
 class UserDetailPage(Gtk.Box):
     """All settings and activity graphs for a single supervised user."""
 
@@ -188,12 +175,7 @@ class UserDetailPage(Gtk.Box):
         def show_age(current: str | None) -> None:
             if current not in AGE_GROUPS:
                 # Showing a range nobody read would invite saving the wrong one.
-                if _in_admin_group():
-                    age_row.set_subtitle(_("The parental controls service did not answer."))
-                else:
-                    age_row.set_subtitle(
-                        _("Administrator authentication is required to change settings.")
-                    )
+                age_row.set_subtitle(_("The parental controls service did not answer."))
                 return
             nonlocal saved
             saved = AGE_GROUPS.index(current)
@@ -201,7 +183,10 @@ class UserDetailPage(Gtk.Box):
             age_row.set_sensitive(True)
             age_row.connect("notify::selected", _on_age_changed)
 
-        run_async(lambda: self._daemon.get_age_group(self._uid), show_age)
+        def show_refused(_error: Exception) -> None:
+            age_row.set_subtitle(_("Administrator authentication is required to change settings."))
+
+        run_async(lambda: self._daemon.get_age_group(self._uid), show_age, show_refused)
         group.add(age_row)
 
         # Delete Activity Data
