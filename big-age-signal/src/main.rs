@@ -92,28 +92,27 @@ struct Snapshot {
     p: Vec<String>,
 }
 
-/// One day of a monitored user's activity, kept as totals per hour: the
-/// minutes with any program open, and the minutes each program was open.
+/// One day of a monitored user's activity: the minutes with any program open
+/// in each hour, and the minutes each program was open in the whole day.
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct DayUsage {
     date: String,
     #[serde(default)]
     minutes: [u32; 24],
     #[serde(default)]
-    apps: [BTreeMap<String, u32>; 24],
+    apps: BTreeMap<String, u32>,
     #[serde(default, skip_serializing)]
     snapshots: Vec<Snapshot>,
 }
 
 impl DayUsage {
     fn add_minute(&mut self, hour: usize, processes: &[String]) {
-        let (Some(minutes), Some(apps)) = (self.minutes.get_mut(hour), self.apps.get_mut(hour))
-        else {
+        let Some(minutes) = self.minutes.get_mut(hour) else {
             return;
         };
         *minutes += 1;
         for process in processes {
-            *apps.entry(process.clone()).or_default() += 1;
+            *self.apps.entry(process.clone()).or_default() += 1;
         }
     }
 }
@@ -347,7 +346,7 @@ impl ParentalMonitor {
         self.check_activity_reader(&header, username).await?;
         let mut usage: HashMap<String, u32> = HashMap::new();
         for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
-            for (app, minutes) in day.apps.iter().flatten() {
+            for (app, minutes) in &day.apps {
                 *usage.entry(app.clone()).or_default() += minutes;
             }
         }
@@ -368,7 +367,7 @@ impl ParentalMonitor {
             .ok_or_else(|| fdo::Error::InvalidArgs("date must be YYYY-MM-DD".into()))?;
         let mut usage: HashMap<String, u32> = HashMap::new();
         if let Some(day) = load_day(username, date) {
-            for (app, minutes) in day.apps.iter().flatten() {
+            for (app, minutes) in &day.apps {
                 *usage.entry(app.clone()).or_default() += minutes;
             }
         }
@@ -530,7 +529,7 @@ fn day_path(username: &str, date: chrono::NaiveDate) -> PathBuf {
 }
 
 /// A day of activity; a file from an older version, with one sample per
-/// minute, is read into hourly totals.
+/// minute, is read into totals.
 fn load_day(username: &str, date: chrono::NaiveDate) -> Option<DayUsage> {
     parse_day(&fs::read(day_path(username, date)).ok()?)
 }
@@ -1101,7 +1100,7 @@ mod tests {
     }
 
     /// Guards: persisted format: a day saved by the minute-by-minute format
-    /// reads as the same totals, and a day in the hourly format reads back.
+    /// reads as the same totals, and a day in the current format reads back.
     #[test]
     fn activity_day_formats() {
         let old = br#"{"date":"2026-12-01","snapshots":[
@@ -1109,8 +1108,8 @@ mod tests {
         let day = parse_day(old).expect("old format");
         assert_eq!(day.minutes[9], 2);
         assert_eq!(day.minutes[13], 1);
-        assert_eq!(day.apps[9].get("firefox"), Some(&2));
-        assert_eq!(day.apps[9].get("kate"), Some(&1));
+        assert_eq!(day.apps.get("firefox"), Some(&2));
+        assert_eq!(day.apps.get("kate"), Some(&1));
 
         let saved = serde_json::to_vec(&day).expect("serialize");
         let again = parse_day(&saved).expect("new format");
