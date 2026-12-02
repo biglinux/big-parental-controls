@@ -621,7 +621,7 @@ msgstr "Ezen a fiókon szülői felügyelet van"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr "A szülőd választotta ezeket a szabályokat. Itt mindet láthatod."
+msgstr "A gondviselőd választotta ezeket a szabályokat. Itt mindet láthatod."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -695,7 +695,7 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Mit lát a szülőd"
+msgstr "Mit lát a gondviselőd"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -705,7 +705,7 @@ msgstr "Tiltások"
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
 "Ha fel szeretnél oldani egy alkalmazást, vagy több időt szeretnél, beszélj a "
-"szülőddel."
+"gondviselőddel."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -740,7 +740,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Az alkalmazások ez alapján rejtik el, ami nem a te korodnak való. Ha téves, "
-"kérd meg a szülődet, hogy javítsa ki."
+"kérd meg a gondviselődet, hogy javítsa ki."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -752,7 +752,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Beszélj egy megbízható felnőttel a családodból vagy az iskolából. Ezek a "
-"beszélgetések nem jelennek meg abban, amit a szülőd lát."
+"beszélgetések nem jelennek meg abban, amit a gondviselőd lát."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

@@ -630,7 +630,7 @@ msgstr "Αυτός ο λογαριασμός έχει γονικό έλεγχο"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
-"Οι γονείς σου διάλεξαν αυτούς τους κανόνες. Εδώ μπορείς να τους δεις όλους."
+"Ο κηδεμόνας σου διάλεξε αυτούς τους κανόνες. Εδώ μπορείς να τους δεις όλους."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -689,7 +689,7 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Πότε μπαίνεις και βγαίνεις από τον λογαριασμό, ποιες εφαρμογές ανοίγεις και "
-"για πόση ώρα. Δεν βλέπουν τους ιστότοπους, τις συζητήσεις ούτε τι υπάρχει "
+"για πόση ώρα. Δεν βλέπει τους ιστότοπους, τις συζητήσεις ούτε τι υπάρχει "
 "στην οθόνη. Αυτά μένουν μόνο σε αυτόν τον υπολογιστή."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -698,13 +698,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Πόση ώρα χρησιμοποιείς τον υπολογιστή κάθε μέρα. Δεν βλέπουν ποιες εφαρμογές "
+"Πόση ώρα χρησιμοποιείς τον υπολογιστή κάθε μέρα. Δεν βλέπει ποιες εφαρμογές "
 "χρησιμοποιείς, τους ιστότοπους, τις συζητήσεις ούτε τι υπάρχει στην οθόνη. "
 "Αυτά μένουν μόνο σε αυτόν τον υπολογιστή."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Τι βλέπουν οι γονείς σου"
+msgstr "Τι βλέπει ο κηδεμόνας σου"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -713,8 +713,8 @@ msgstr "Αποκλεισμοί"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
-"Για να ξεκλειδώσεις μια εφαρμογή ή να πάρεις περισσότερο χρόνο, μίλα με τους "
-"γονείς σου."
+"Για να ξεκλειδώσεις μια εφαρμογή ή να πάρεις περισσότερο χρόνο, μίλα με τον "
+"κηδεμόνα σου."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -750,7 +750,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Οι εφαρμογές τη χρησιμοποιούν για να κρύβουν ό,τι δεν ταιριάζει στην ηλικία "
-"σου. Αν είναι λάθος, ζήτα από τους γονείς σου να τη διορθώσουν."
+"σου. Αν είναι λάθος, ζήτα από τον κηδεμόνα σου να τη διορθώσει."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -762,7 +762,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Μίλα με έναν ενήλικα που εμπιστεύεσαι, από την οικογένειά σου ή το σχολείο. "
-"Αυτές οι συζητήσεις δεν εμφανίζονται σε όσα βλέπουν οι γονείς σου."
+"Αυτές οι συζητήσεις δεν εμφανίζονται σε όσα βλέπει ο κηδεμόνας σου."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format

@@ -158,9 +158,10 @@ class Indicator:
             self._tooltip = tooltip
             self._bus.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewToolTip", None)
         rules_id = (status or {}).get("rules_id", "")
-        if rules_id and rules_id != rules_seen() and rules_id != self._opened_for:
+        unseen = rules_id and rules_id != rules_seen() and rules_id != self._opened_for
+        # A window that failed to start is tried again at the next status.
+        if unseen and open_window(self._take_token()):
             self._opened_for = rules_id
-            open_window(self._take_token())
 
     def _take_token(self) -> str:
         token, self._activation_token = self._activation_token, ""
@@ -194,8 +195,9 @@ class Indicator:
         invocation.return_value(None)
 
 
-def open_window(activation_token: str = "") -> None:
-    """Start the application, which shows a supervised account its rules."""
+def open_window(activation_token: str = "") -> bool:
+    """Start the application, which shows a supervised account its rules;
+    False when it could not be started."""
     launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.NONE)
     if activation_token:
         launcher.setenv("XDG_ACTIVATION_TOKEN", activation_token, True)
@@ -203,8 +205,9 @@ def open_window(activation_token: str = "") -> None:
         process = launcher.spawnv(["big-parental-controls"])
     except GLib.Error as error:
         print(f"Cannot open the rules window: {error.message}", file=sys.stderr)
-        return
+        return False
     process.wait_async(None, None, None)
+    return True
 
 
 def main() -> int:
