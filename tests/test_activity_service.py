@@ -114,9 +114,9 @@ class TestAggregatDaily:
         assert result[today_key] == 120
 
     def test_session_past_midnight_split(self, service: ActivityService) -> None:
-        # 23:00 to 01:30: 60 minutes before midnight and 90 after it.
-        zone = timezone(timedelta(hours=-3))
-        today = datetime.now(tz=zone).replace(hour=1, minute=30, second=0, microsecond=0)
+        # 23:00 to 01:30: 60 minutes before midnight and 90 after it, on the
+        # local clock the totals use.
+        today = datetime.now().astimezone().replace(hour=1, minute=30, second=0, microsecond=0)
         start = today - timedelta(hours=2, minutes=30)
         session = SessionEntry(start=start, end=today, duration_minutes=150, tty="tty2")
         result = service._aggregate_daily([session], 7)
