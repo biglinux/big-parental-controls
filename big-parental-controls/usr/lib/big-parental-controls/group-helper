@@ -221,15 +221,30 @@ dns_address() {
 # Redirect the DNS queries of uid $1 to address $2, or with no $2 stop
 # redirecting them. One nft transaction replaces the uid's rules, so a failure
 # leaves the rules that were there. Without nft there is nothing to stop.
+# lock_dns: one web filter change at a time, so the redirect and the saved
+# config of a change are never interleaved with another's. The lock is the
+# config directory itself, which the restore unit can open read-only.
+lock_dns() {
+    mkdir -p "$DNS_DIR" || return 1
+    exec 9<"$DNS_DIR" || return 1
+    flock 9
+}
+
 set_dns_redirect() {
-    local uid=$1 address=${2-} tag="bpc-uid-$1" tables listing line proto batch=""
+    local uid=$1 address=${2-} tag="bpc-uid-$1" tables table="" listing line proto batch=""
     if [[ -z $address ]] && ! command -v nft >/dev/null; then
         return 0
     fi
     tables=$(nft list tables ip) || return 1
-    if [[ $tables != *"table ip $NFT_TABLE"* ]]; then
+    if [[ $tables == *"table ip $NFT_TABLE"* ]]; then
+        table=$(nft list table ip "$NFT_TABLE") || return 1
+    fi
+    # A missing table or chain holds no redirect.
+    if [[ $table != *"chain $NFT_CHAIN "* ]]; then
         [[ -n $address ]] || return 0
-        batch+="add table ip $NFT_TABLE"$'\n'
+        if [[ -z $table ]]; then
+            batch+="add table ip $NFT_TABLE"$'\n'
+        fi
         batch+="add chain ip $NFT_TABLE $NFT_CHAIN { type nat hook output priority -100 ; }"$'\n'
     else
         listing=$(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN") || return 1
