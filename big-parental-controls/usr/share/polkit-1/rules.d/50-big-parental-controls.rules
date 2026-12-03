@@ -3,6 +3,11 @@
 polkit.addRule(function(action, subject) {
     // Supervised accounts (supervised group) need admin auth for restricted actions
     if (subject.isInGroup("supervised")) {
+        // The administrator password is never asked in a child's session for
+        // these settings, so a prompt there cannot be one a parent fills in.
+        if (action.id.indexOf("br.com.biglinux.parental-controls.") === 0) {
+            return polkit.Result.NO;
+        }
         // Block package management
         var pkg_actions = [
             "org.manjaro.pamac.commit",

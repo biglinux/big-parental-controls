@@ -6,1028 +6,1622 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
-"Report-Msgid-Bugs-To: \n"
+"Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
+"POT-Creation-Date: 2026-12-03 14:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: ro\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: attranslate\n"
-#: src/big_parental_controls/app.py:95
+
+#: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
-#: src/big_parental_controls/ui/compliance.py:28
-msgid "Enable Activity Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:31
+"Protejați copiii pe acest calculator.\n"
+"Conceput având ca referință ECA Digital (Legea 15.211/2025), LGPD și GDPR."
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
-"\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
-"\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
-"\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
-msgstr ""
+msgid "%s left today"
+msgstr "Mai ai %s azi"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "Permis până la %s"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "Dă clic pentru a vedea regulile"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py:53
-#: src/big_parental_controls/ui/compliance.py:87
-#: src/big_parental_controls/ui/pages/user_detail_page.py:374
-#: src/big_parental_controls/ui/pages/user_detail_page.py:414
-#: src/big_parental_controls/ui/pages/user_detail_page.py:437
-#: src/big_parental_controls/ui/pages/users_page.py:169
-#: src/big_parental_controls/ui/pages/users_page.py:293
-msgid "Cancel"
-msgstr "Anulează"
-#: src/big_parental_controls/ui/compliance.py:54
-msgid "I Understand and Consent"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:78
-#: src/big_parental_controls/ui/pages/user_detail_page.py:172
-#: src/big_parental_controls/ui/pages/user_detail_page.py:226
-msgid "Delete Activity Data"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:81
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "Controlul parental este activat"
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
-"\n"
-"This action cannot be undone."
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py:88
-msgid "Delete All Data"
-msgstr "Șterge contul"
-#: src/big_parental_controls/ui/compliance.py:116
+"Supravegherea a fost eliminată pentru %(user)s. Unele reguli încetează să se "
+"aplice abia după ce %(user)s se autentifică din nou."
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
-msgid "Activity data deleted for %s"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:130
-#: src/big_parental_controls/ui/pages/user_detail_page.py:184
-#: src/big_parental_controls/ui/pages/user_detail_page.py:239
-msgid "Export Activity Data"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:179
+msgid "Supervision removed from %s."
+msgstr "Supravegherea a fost eliminată pentru %s."
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
-msgid "Data exported to %s"
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
 msgstr ""
-#
+"Supravegherea a fost eliminată, dar magazinele de aplicații încă limitează "
+"ce poate instala %s."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Grupa de vârstă nu a putut fi salvată."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Magazinele de aplicații nu au primit grupa de vârstă."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Limită zilnică: %s"
+
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "Ore permise: de la %(start)s la %(end)s"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/activity_page.py:47
-#: src/big_parental_controls/ui/pages/app_filter_page.py:52
-msgid "User"
-msgstr "Utilizatori"
-#: src/big_parental_controls/ui/pages/activity_page.py:56
-msgid "Monitored Users"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:59
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:68
-#: src/big_parental_controls/ui/pages/app_filter_page.py:62
-msgid "Select a User"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:70
-msgid "Choose a supervised user to view activity."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py:76
-msgid "Daily Usage"
-msgstr "Limită zilnică de utilizare"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py:77
-msgid "Minutes of screen time per day"
-msgstr "Minute pe zi"
-#: src/big_parental_controls/ui/pages/activity_page.py:87
-msgid "Time of Day"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:88
-msgid "When this user is most active"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:98
-msgid "Recent Sessions"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:207
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/services/age_defaults.py
 #, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:221
+msgid "Web filter: %s"
+msgstr "Filtru web: %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
 #, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:232
-#: src/big_parental_controls/ui/widgets/activity_block.py:243
-msgid "still active"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:237
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
+msgid "%d min"
+msgstr "%d min"
+
+#: src/big_parental_controls/supervision.py
 #, python-format
 msgid "%dh %dmin"
+msgstr "%d h %d min"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d h"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Urmăriți cum folosește %(user)s calculatorul?"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
+"\n"
+"Turned off, you see only the total time of use per day.\n"
+"\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
+"\n"
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py:239
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
-#, fuzzy, python-format
-msgid "%d min"
-msgstr "Sfârșit minut"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:63
-msgid "Choose a supervised user to manage app access."
+"Dacă activați această opțiune, Control parental vă arată:\n"
+"• câte minute a folosit %(user)s fiecare program în fiecare zi (calculatorul "
+"verifică o dată pe minut ce programe sunt deschise);\n"
+"• orele la care %(user)s s-a conectat și s-a deconectat, care provin din "
+"înregistrările calculatorului însuși.\n"
+"\n"
+"Dacă este dezactivată, vedeți doar timpul total de utilizare pe zi.\n"
+"\n"
+"Nu se păstrează niciodată: site-urile web, conversațiile și mesajele, ce "
+"apare pe ecran, ce se tastează, locația, camera sau microfonul.\n"
+"\n"
+"<b>La ce folosește:</b> urmărirea și îndrumarea modului în care %(user)s "
+"folosește calculatorul.\n"
+"<b>Cine vede:</b> dumneavoastră și oricine are parola de administrator a "
+"acestui calculator. %(user)s își vede și propria utilizare.\n"
+"<b>Unde rămâne:</b> doar pe acest calculator. Control parental nu trimite "
+"nimic prin internet.\n"
+"<b>Cât timp:</b> datele despre utilizarea programelor se șterg automat după "
+"30 de zile.\n"
+"<b>%(user)s este informat:</b> o pictogramă de lângă ceas arată că controlul "
+"parental este activ și afișează ce vedeți dumneavoastră.\n"
+"\n"
+"Puteți dezactiva oricând opțiunea, din pagina lui %(user)s, și puteți și să "
+"ștergeți datele sau să salvați o copie într-un fișier."
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Keep off"
+msgstr "Lasă dezactivat"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Activează urmărirea"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Activity Data"
+msgstr "Șterge datele despre activitate"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
+"\n"
+"This cannot be undone."
 msgstr ""
-#
+"Utilizarea programelor înregistrată de Control parental pentru %(user)s va "
+"fi ștearsă definitiv. Totalurile zilnice și orele de autentificare provin "
+"din înregistrările proprii ale calculatorului și rămân.\n"
+"\n"
+"Această acțiune nu poate fi anulată."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/ui/pages/app_filter_page.py:68
-msgid "Installed Apps"
-msgstr "Aplicații permise"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:73
-msgid "Apply Changes"
-msgstr ""
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "Anulează"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Activity data deleted for %s"
+msgstr "Datele despre activitate ale utilizatorului %s au fost șterse"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Datele despre activitate nu au putut fi șterse."
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Export Activity Data"
+msgstr "Exportă datele despre activitate"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Data exported to %s"
+msgstr "Datele au fost exportate în %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Datele despre activitate nu au putut fi exportate."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 232
-#: src/big_parental_controls/ui/pages/app_filter_page.py:192
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "User"
+msgstr "Utilizator"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Select a User"
+msgstr "Selectați un utilizator"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Choose a supervised user to manage app access."
+msgstr ""
+"Alegeți un utilizator supravegheat pentru a gestiona accesul la aplicații."
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Filter apps…"
+msgstr "Filtrați aplicațiile…"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Installed Apps"
+msgstr "Aplicații instalate"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Apply Changes"
+msgstr "Aplică modificările"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "App access updated."
-msgstr "Permisiunile aplicației au fost actualizate."
-#: src/big_parental_controls/ui/pages/dns_page.py:30
+msgstr "Accesul la aplicații a fost actualizat."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Blocks adult content, gambling, and phishing websites. One of the most "
 "widely used free family filters."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:41
+"Blochează site-urile cu conținut pentru adulți, de jocuri de noroc și de "
+"phishing. Unul dintre cele mai utilizate filtre gratuite pentru familii."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cisco. Automatically blocks adult content on all devices. No account or "
 "configuration needed."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:52
+"De la Cisco. Blochează automat conținutul pentru adulți pe toate "
+"dispozitivele. Nu este nevoie de cont sau de configurare."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
 "privacy-focused."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:91
+"De la Cloudflare (1.1.1.3). Blochează programele malware și conținutul "
+"pentru adulți. Foarte rapid și axat pe confidențialitate."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "What is web filtering?"
-msgstr "Activează filtrul web"
-#: src/big_parental_controls/ui/pages/dns_page.py:94
+msgstr "Ce este filtrarea web?"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Web filtering uses special DNS servers to block access to inappropriate "
 "websites such as adult content, gambling, and known malicious pages. It "
 "works transparently — no software is installed on the child's session; the "
 "system's firewall redirects their internet lookups to a protective server."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
-#: src/big_parental_controls/ui/pages/dns_page.py:108
-#, fuzzy, python-format
+"Filtrarea web folosește servere DNS speciale pentru a bloca accesul la site-"
+"uri nepotrivite, cum ar fi cele cu conținut pentru adulți, jocuri de noroc "
+"și pagini rău intenționate cunoscute. Funcționează transparent — nu se "
+"instalează niciun program în sesiunea copilului; firewallul sistemului "
+"redirecționează interogările de internet ale acestuia către un server de "
+"protecție."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+#, python-format
 msgid "Filtering for %s"
-msgstr "Setări Filtru"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:112
+msgstr "Filtrare pentru %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enable web filtering"
-msgstr "Activează filtrul web"
-#: src/big_parental_controls/ui/pages/dns_page.py:115
+msgstr "Activează filtrarea web"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "When enabled, all web requests from this user are redirected through the "
 "chosen DNS provider."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
-#: src/big_parental_controls/ui/pages/dns_page.py:125
+"Când este activată, toate cererile web ale acestui utilizator sunt "
+"redirecționate prin furnizorul DNS ales."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Choose a provider"
-msgstr "Furnizor de filtrare"
-#: src/big_parental_controls/ui/pages/dns_page.py:128
+msgstr "Alegeți un furnizor"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Each provider maintains a list of blocked sites. All options below are free "
 "and privacy-respecting."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:154
+"Fiecare furnizor menține o listă de site-uri blocate. Toate opțiunile de mai "
+"jos sunt gratuite și respectă confidențialitatea."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:165
+msgstr "Aflați mai multe"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Custom DNS server"
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:167
+msgstr "Server DNS personalizat"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:182
+msgstr "Introduceți propriile adrese DNS pentru configurări avansate."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
-#: src/big_parental_controls/ui/pages/dns_page.py:186
+msgstr "Adrese DNS personalizate"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS"
 msgstr "DNS principal"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
-#: src/big_parental_controls/ui/pages/dns_page.py:190
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Secondary DNS (optional)"
-msgstr "DNS secundar"
-#
+msgstr "DNS secundar (opțional)"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 80
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 129
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
-#: src/big_parental_controls/ui/pages/dns_page.py:196
-#: src/big_parental_controls/ui/pages/time_limits_page.py:113
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 80
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 129
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Apply"
 msgstr "Aplică"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:275
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering disabled."
-msgstr "Filtrul web dezactivat."
-#: src/big_parental_controls/ui/pages/dns_page.py:282
+msgstr "Filtrarea web a fost dezactivată."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Please select a DNS provider."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
-#: src/big_parental_controls/ui/pages/dns_page.py:289
+msgstr "Selectați un furnizor DNS."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS address is required."
-msgstr "DNS primar este necesar."
-#: src/big_parental_controls/ui/pages/dns_page.py:300
+msgstr "Adresa DNS principală este obligatorie."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr "Introduceți adresele DNS ca adrese IPv4, de exemplu 1.1.1.3."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:311
+msgstr "DNS-ul personalizat a fost aplicat."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
-msgstr "Filtrul web dezactivat."
-#: src/big_parental_controls/ui/pages/main_view.py:17
+msgstr "Filtrarea web a fost activată."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "Filtrul web nu a putut fi modificat."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:18
+msgstr "Sprijin emoțional, non-stop"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Online safety for children"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:19
+msgstr "Siguranța online a copiilor"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Human rights violations"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:40
+msgstr "Încălcări ale drepturilor omului"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Main Menu"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:70
+msgstr "Meniu principal"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Manage screen time, apps and web filters for supervised users."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
-#: src/big_parental_controls/ui/pages/main_view.py:81
+"Gestionați timpul de utilizare, aplicațiile și filtrele web pentru "
+"utilizatorii supravegheați."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Supervised Users"
-msgstr "Supravegheat"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/main_view.py:86
+msgstr "Utilizatori supravegheați"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Add Supervised User"
-msgstr "Adaugă Cont Supravegheat"
-#: src/big_parental_controls/ui/pages/main_view.py:95
-#: src/big_parental_controls/ui/pages/supervised_view.py:157
+msgstr "Adaugă un utilizator supravegheat"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Help and Support"
-msgstr ""
-#
+msgstr "Ajutor și asistență"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/main_view.py:120
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "About Parental Controls"
-msgstr "Control parental"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 125
-#: src/big_parental_controls/ui/pages/main_view.py:145
+msgstr "Despre Control parental"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 125
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "No supervised users yet"
-msgstr "Fără conturi supravegheate"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 63
-#: src/big_parental_controls/ui/pages/main_view.py:147
+msgstr "Încă nu există utilizatori supravegheați"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 63
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Create a supervised account to get started."
-msgstr "Creează unul în pagina Utilizatori pentru a începe."
-#: src/big_parental_controls/ui/pages/main_view.py:184
+msgstr "Creați un cont supravegheat pentru a începe."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Legal Framework"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:188
+msgstr "Cadrul legal"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "ECA Digital — Brazil"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:190
+msgstr "ECA Digital — Brazilia"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:198
+"Legea 15.211/2025, Statutul digital al copilului și adolescentului. Conceput "
+"având ca referință art. 17 (limitarea și urmărirea timpului de utilizare), "
+"art. 18 (supravegherea parentală: setări, timpul total de utilizare, "
+"activarea și dezactivarea protecțiilor) și art. 19 (urmărirea rămâne privată "
+"și este adusă la cunoștința copilului)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:200
+msgstr "LGPD — Brazilia"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:207
+"Legea 13.709/2018, Legea generală privind protecția datelor. Conceput având "
+"ca referință art. 14 (datele copiilor sunt prelucrate în interesul lor "
+"superior, cu consimțământul unui părinte sau tutore) și art. 18 (accesul la "
+"date și ștergerea lor)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:209
+msgstr "GDPR — Uniunea Europeană"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 15 (a copy "
+"of the data), Art. 17 (erasure), Art. 20 (the data in a format other "
+"programs read) and Art. 25 (data protection by design and by default)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:217
+"Regulamentul 2016/679, Regulamentul general privind protecția datelor. "
+"Conceput având ca referință art. 12 (informații clare, inclusiv pentru "
+"copii), art. 15 (o copie a datelor), art. 17 (ștergerea), art. 20 (datele "
+"într-un format pe care alte programe îl pot citi) și art. 25 (protecția "
+"datelor începând cu momentul conceperii și în mod implicit)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:219
+msgstr "Codul pentru copii din Regatul Unit"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:226
+"Age Appropriate Design Code. Conceput având ca referință standardele acestui "
+"cod privind confidențialitatea implicită, informarea copilului când "
+"urmărirea este activă și controlul parental."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:228
+msgstr "Regulamentul UE privind serviciile digitale"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
+"Regulamentul 2022/2065. Art. 28 al acestuia impune obligații platformelor "
+"online; ca referință au fost folosite orientările Comisiei Europene privind "
+"instrumentele pentru părinți și tutori, precum informarea copilului când "
+"urmărirea este activă."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "De la 0 la 12 ani"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "De la 13 la 15 ani"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "De la 16 la 17 ani"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Installing programs"
+msgstr "Instalarea de programe"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "Acces la distanță (SSH)"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "Niciuna"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "Regulile acestui cont s-au schimbat."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/supervised_view.py:96
-msgid "My Screen Time"
-msgstr "Timp de ecran"
-#: src/big_parental_controls/ui/pages/supervised_view.py:136
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Control parental"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "Încearcă din nou"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "Regulile nu au putut fi citite"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "The parental controls service did not answer."
+msgstr "Serviciul de control parental nu a răspuns."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "Acest cont are control parental"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr ""
+"Adultul care are grijă de tine a ales aceste reguli. Aici le poți vedea pe "
+"toate."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Salvează ce faci acum. După aceea, calculatorul îți închide sesiunea."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "Timp"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid "Hello, %s"
+msgid "Limit of %s per day"
+msgstr "Limită de %s pe zi"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "Timp rămas azi"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "Fără limită de timp pe zi"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "Poți folosi calculatorul oricând"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "Ore permise"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "În afara lor, calculatorul îți închide sesiunea"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "Niciuna azi"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "Vezi utilizarea ta zi de zi"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
 msgstr ""
-#: src/big_parental_controls/ui/pages/supervised_view.py:142
-msgid "Here you can see your screen time and application usage."
+"Când te conectezi și te deconectezi, ce aplicații deschizi și cât timp. Nu "
+"vede site-urile web, conversațiile sau ce este pe ecran. Aceste informații "
+"rămân doar pe acest calculator."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
 msgstr ""
+"Cât timp folosești calculatorul în fiecare zi. Nu vede ce aplicații "
+"folosești, nici site-urile web, conversațiile sau ce este pe ecran. Aceste "
+"informații rămân doar pe acest calculator."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "Ce vede adultul care are grijă de tine"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "Blocări"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr ""
+"Ca să deblochezi o aplicație sau să primești mai mult timp, vorbește cu "
+"adultul care are grijă de tine."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "Aplicații blocate"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr "Site-urile pentru adulți și altele nepotrivite nu se deschid"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "Dezactivat"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "Filtru pentru site-uri web"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "Vârsta comunicată aplicațiilor"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr ""
+"Aplicațiile o folosesc ca să ascundă ce nu este potrivit pentru vârsta ta. "
+"Dacă este greșită, roagă-l pe adultul care are grijă de tine să o corecteze."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "Ai nevoie de ajutor?"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"Vorbește cu un adult de încredere, din familie sau de la școală. Aceste "
+"conversații nu apar în ce vede adultul care are grijă de tine."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Timpul tău de azi se termină în %s"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your use"
+msgstr "Utilizarea ta"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 16
-#: src/big_parental_controls/ui/pages/support_page.py:16
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 16
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Centro de Valorização da Vida — emotional support by phone or chat"
-msgstr "Centro de Valorizare a Vieții — suport emoțional prin telefon sau chat"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 22
-#: src/big_parental_controls/ui/pages/support_page.py:22
+msgstr ""
+"Centro de Valorização da Vida — sprijin emoțional prin telefon sau chat"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report and get help with online safety issues"
-msgstr "Raportați și obțineți ajutor cu problemele de siguranță online."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 27
-#: src/big_parental_controls/ui/pages/support_page.py:27
+msgstr "Raportați probleme de siguranță online și obțineți ajutor"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Disque 100"
-msgstr "Disc 100"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 28
-#: src/big_parental_controls/ui/pages/support_page.py:28
+msgstr "Disque 100"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report violations of children's and adolescents' rights"
-msgstr "Raportați încălcările drepturilor copiilor și adolescenților."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 34
-#: src/big_parental_controls/ui/pages/support_page.py:34
+msgstr "Raportați încălcări ale drepturilor copiilor și adolescenților"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 34
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Internet security guides and best practices"
-msgstr "Ghiduri de securitate pe internet și cele mai bune practici"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 65
-#: src/big_parental_controls/ui/pages/support_page.py:64
+msgstr "Ghiduri de securitate pe internet și bune practici"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 65
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid ""
 "If you or someone you know needs help, you are not alone. These "
 "organizations provide free, confidential support — no one will judge you."
 msgstr ""
-"Dacă tu sau cineva pe care îl cunoști are nevoie de ajutor, nu ești singur. "
-"Aceste organizații oferă suport gratuit și confidențial - nimeni nu te va "
-"judeca."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 99
-#: src/big_parental_controls/ui/pages/support_page.py:103
+"Dacă dumneavoastră sau cineva cunoscut are nevoie de ajutor, nu sunteți "
+"singur. Aceste organizații oferă sprijin gratuit și confidențial — nimeni nu "
+"vă va judeca."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 99
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Emergency"
 msgstr "Urgență"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 102
-#: src/big_parental_controls/ui/pages/support_page.py:106
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 102
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "In case of immediate danger, call 190 (Police) or 192 (SAMU)"
-msgstr "În caz de pericol iminent, sunați la 190 (Poliție) sau 192 (SAMU)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 103
-#: src/big_parental_controls/ui/pages/support_page.py:107
+msgstr "În caz de pericol imediat, sunați la 190 (Poliție) sau 192 (SAMU)"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 103
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "These numbers are free and available 24/7"
-msgstr "Aceste numere sunt gratuite și disponibile 24/7."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 72
-#: src/big_parental_controls/ui/pages/time_limits_page.py:61
+msgstr "Aceste numere sunt gratuite și disponibile non-stop"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Allowed Hours"
 msgstr "Ore permise"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:63
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "When this user is allowed to log in."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/time_limits_page.py:68
+msgstr "Când se poate conecta acest utilizator."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable schedule"
-msgstr "Activează filtrul web"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 90
-#: src/big_parental_controls/ui/pages/time_limits_page.py:82
+msgstr "Activează programul"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 90
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Add Time Range"
-msgstr "Adăugați interval de timp"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/time_limits_page.py:92
+msgstr "Adaugă un interval orar"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Daily Usage Limit"
-msgstr "Limită zilnică de utilizare"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:94
+msgstr "Limită de utilizare zilnică"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Maximum time this user can stay logged in per day."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 104
-#: src/big_parental_controls/ui/pages/time_limits_page.py:99
+"Timpul maxim pe care acest utilizator îl poate petrece conectat într-o zi."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable daily limit"
-msgstr "Activează limita zilnică de timp"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/time_limits_page.py:104
+msgstr "Activează limita zilnică"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Minutes per day"
 msgstr "Minute pe zi"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 175
-#: src/big_parental_controls/ui/pages/time_limits_page.py:185
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 175
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start hour"
 msgstr "Ora de început"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 192
-#: src/big_parental_controls/ui/pages/time_limits_page.py:195
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 192
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start minute"
-msgstr "Start minută"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 211
-#: src/big_parental_controls/ui/pages/time_limits_page.py:205
+msgstr "Minutul de început"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 211
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End hour"
-msgstr "Ora de încheiere"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/time_limits_page.py:215
+msgstr "Ora de sfârșit"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End minute"
-msgstr "Sfârșit minut"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/time_limits_page.py:229
+msgstr "Minutul de sfârșit"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete range"
-msgstr "Șterge contul"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 240
-#: src/big_parental_controls/ui/pages/time_limits_page.py:231
+msgstr "Șterge intervalul"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 240
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete time range"
-msgstr "Elimină acest interval de timp."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 377
-#: src/big_parental_controls/ui/pages/time_limits_page.py:288
+msgstr "Șterge intervalul orar"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 377
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End time must be after start time in all ranges."
 msgstr ""
-"Timpul de încheiere trebuie să fie după timpul de început în toate "
-"intervalele."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 420
-#: src/big_parental_controls/ui/pages/time_limits_page.py:322
+"Ora de sfârșit trebuie să fie după ora de început în toate intervalele."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 420
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Time settings applied."
-msgstr "Setările de timp aplicate."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:138
-msgid "Account"
-msgstr "Șterge contul"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:149
-msgid "Profile"
+msgstr "Setările de timp au fost aplicate."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
-#: src/big_parental_controls/ui/pages/user_detail_page.py:153
-#: src/big_parental_controls/ui/pages/users_page.py:159
+"Minute pe program și orele de conectare. Dezactivat, doar totalul zilnic."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Account"
+msgstr "Cont"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Profile"
+msgstr "Profil"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Age Group"
 msgstr "Grupă de vârstă"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:154
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "ECA Digital classification"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Clasificare ECA Digital"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Child (0–12)"
-msgstr "Copil (sub 10 ani)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Copil (0–12)"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (13–15)"
-msgstr "Adolescent (13–16)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Adolescent (13–15)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (16–17)"
+msgstr "Adolescent (16–17)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Apply recommended settings?"
+msgstr "Aplicați setările recomandate?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended for this age group:"
+msgstr "Recomandat pentru această grupă de vârstă:"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "They replace the current settings of this user."
+msgstr "Ele înlocuiesc setările actuale ale acestui utilizator."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Change Age Only"
+msgstr "Schimbă doar vârsta"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Some recommended settings could not be applied."
+msgstr "Unele setări recomandate nu au putut fi aplicate."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
-msgid "Adult (18+)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:174
-#: src/big_parental_controls/ui/pages/user_detail_page.py:228
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:186
-#: src/big_parental_controls/ui/pages/user_detail_page.py:241
+"Este necesară autentificarea ca administrator pentru a modifica setările."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "Elimină definitiv evidența utilizării programelor (LGPD Art. 18)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:198
-msgid "Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:200
-msgid "Track which programs are used and for how long."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:204
-msgid "Activity Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:207
-msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:219
-msgid "Enable monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:221
-msgid "Checks running programs every minute"
-msgstr ""
-#
+msgstr "Descarcă datele ca fișier JSON (GDPR Art. 20)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Track program use"
+msgstr "Urmărește utilizarea programelor"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Urmărirea utilizării programelor nu a putut fi modificată."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/user_detail_page.py:306
-#: src/big_parental_controls/ui/pages/welcome_page.py:57
-#: src/big_parental_controls/window.py:193
-#: src/big_parental_controls/data/window.ui:132
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
 msgid "Screen Time"
-msgstr "Timp de ecran"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 74
-#: src/big_parental_controls/ui/pages/user_detail_page.py:308
+msgstr "Timp de utilizare"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 74
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Time Limits"
-msgstr "Activare limite de timp"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:310
+msgstr "Editează limitele de timp"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Set allowed hours and daily duration"
-msgstr ""
-#
+msgstr "Stabiliți orele permise și durata zilnică"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "App Access"
+msgstr "Acces la aplicații"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:324
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
-#: src/big_parental_controls/window.py:205
-#: src/big_parental_controls/data/window.ui:160
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Manage Allowed Apps"
+msgstr "Gestionează aplicațiile permise"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Choose which applications this user can run"
+msgstr "Alegeți ce aplicații poate rula acest utilizator"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
 msgid "Web Filter"
 msgstr "Filtru web"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:326
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Web Filter"
-msgstr "Filtru web"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:328
+msgstr "Editează filtrul web"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose DNS provider to block inappropriate content"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:342
+msgstr "Alegeți un furnizor DNS pentru a bloca conținutul nepotrivit"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Account Actions"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:345
-#: src/big_parental_controls/ui/pages/users_page.py:289
+msgstr "Acțiuni pentru cont"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove Supervision"
-msgstr "Eliminare contul supravegheat"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:347
+msgstr "Elimină supravegherea"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Keep the account but remove parental controls"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:355
+msgstr "Păstrează contul, dar elimină controlul parental"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete User"
-msgstr "Șterge contul"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:357
+msgstr "Șterge utilizatorul"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:368
+msgstr "Elimină definitiv contul și toate datele"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Remove Supervision?"
-msgstr "Eliminare contul supravegheat"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:370
+msgstr "Eliminați supravegherea?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:375
-#: src/big_parental_controls/ui/pages/users_page.py:294
+"Controlul parental pentru %(user)s se încheie, iar utilizarea programelor "
+"înregistrată pentru %(user)s este ștearsă. Contul rămâne, fără restricții. "
+"Această acțiune nu poate fi anulată."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:401
-#: src/big_parental_controls/ui/pages/users_page.py:318
-#, python-format
-msgid "Supervision removed from %s."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:409
+msgstr "Elimină"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Supravegherea nu a putut fi eliminată."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "Delete User '%s'?"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:411
+msgstr "Ștergeți utilizatorul „%s”?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "This will permanently delete the account and the home folder with all files. "
 "This action cannot be undone."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:415
+"Contul și dosarul personal, cu toate fișierele, vor fi șterse definitiv. "
+"Această acțiune nu poate fi anulată."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete Permanently"
-msgstr "Șterge contul"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:431
+msgstr "Șterge definitiv"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Are you sure?"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:433
+msgstr "Sunteți sigur?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid ""
 "ALL data of user '%s' will be permanently erased, including documents, "
 "photos and settings. This action CANNOT be undone."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:438
+"TOATE datele utilizatorului „%s” vor fi șterse definitiv, inclusiv "
+"documentele, fotografiile și setările. Această acțiune NU poate fi anulată."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Yes, delete everything"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:465
+msgstr "Da, șterge tot"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "User '%s' has been deleted."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/user_detail_page.py:469
-#, fuzzy, python-format
+msgstr "Utilizatorul „%s” a fost șters."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
 msgid "Failed to delete user '%s'."
-msgstr "Crearea contului de utilizator a eșuat: %s"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:69
-#: src/big_parental_controls/ui/pages/users_page.py:134
+msgstr "Utilizatorul „%s” nu a putut fi șters."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create Supervised User"
-msgstr "Creează Cont Supravegheat"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:72
+msgstr "Creează un utilizator supravegheat"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create supervised user"
-msgstr "Creează Cont Supravegheat"
-#
+msgstr "Creează un utilizator supravegheat"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/users_page.py:79
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Other Users"
-msgstr "Utilizatori"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/users_page.py:80
+msgstr "Alți utilizatori"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision to an existing account."
-msgstr "Adaugă Cont Supravegheat"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:120
+msgstr "Adăugați supravegherea la un cont existent."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision"
-msgstr "Adăugați Supraveghere"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:123
-#, fuzzy, python-format
+msgstr "Adaugă supraveghere"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Add supervision to %s"
-msgstr "Adăugați Supraveghere"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
-#: src/big_parental_controls/ui/pages/users_page.py:135
+msgstr "Adaugă supraveghere pentru %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Set up a new supervised account on this computer."
-msgstr ""
-"Creează un cont supravegheat astfel încât un copil să poată folosi acest "
-"computer în siguranță."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
-#: src/big_parental_controls/ui/pages/users_page.py:143
+msgstr "Configurați un cont supravegheat nou pe acest calculator."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username"
 msgstr "Nume de utilizator"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
-#: src/big_parental_controls/ui/pages/users_page.py:147
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Full Name"
 msgstr "Nume complet"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
-#: src/big_parental_controls/ui/pages/users_page.py:151
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Password"
 msgstr "Parolă"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
-#: src/big_parental_controls/ui/pages/users_page.py:155
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Confirm Password"
-msgstr "Confirmă parola"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
-#: src/big_parental_controls/ui/pages/users_page.py:170
+msgstr "Confirmați parola"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create"
 msgstr "Creează"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
-#: src/big_parental_controls/ui/pages/users_page.py:241
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username and password are required."
-msgstr "Numele de utilizator și parola sunt necesare."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
-#: src/big_parental_controls/ui/pages/users_page.py:251
-#, fuzzy, python-format
+msgstr "Numele de utilizator și parola sunt obligatorii."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Creating user %s…"
-msgstr "Crearea contului…"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py:257
+msgstr "Se creează utilizatorul %s…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Failed to create user."
-msgstr "Crearea contului de utilizator a eșuat: %s"
-#: src/big_parental_controls/ui/pages/users_page.py:273
-#: src/big_parental_controls/ui/pages/users_page.py:276
+msgstr "Utilizatorul nu a putut fi creat."
+
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "User %s created."
-msgstr ""
-#: src/big_parental_controls/ui/pages/users_page.py:291
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:328
+msgstr "Utilizatorul %s a fost creat."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
-msgstr "Adăugați Supraveghere"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
-#: src/big_parental_controls/ui/pages/users_page.py:340
-#: src/big_parental_controls/ui/pages/users_page.py:343
-#, fuzzy, python-format
+msgstr "Se adaugă supravegherea…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s este acum supravegheat. Unele reguli se aplică abia după ce "
+"%(user)s se autentifică din nou."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "%s is now supervised."
-msgstr "Fă supervizat"
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/welcome_page.py:38
-#: src/big_parental_controls/window.py:29
-#: src/big_parental_controls/window.py:67
-#: src/big_parental_controls/window.py:154
-#: src/big_parental_controls/window.py:178
-#: src/big_parental_controls/data/window.ui:15
-msgid "Parental Controls"
-msgstr "Control parental"
-#: src/big_parental_controls/ui/pages/welcome_page.py:40
+msgstr "%s este acum supravegheat."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Apply recommended settings"
+msgstr "Aplică setările recomandate"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 96
-#: src/big_parental_controls/ui/pages/welcome_page.py:46
+"Protejați copiii online — gestionați aplicațiile, timpul de utilizare și "
+"filtrarea web."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 96
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Features"
 msgstr "Funcționalități"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 61
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 63
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 61
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 63
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Supervised Accounts"
-msgstr "Fără conturi supravegheate"
-#
+msgstr "Conturi supravegheate"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 65
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 65
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Create protected user profiles"
-msgstr "Creează unul mai întâi în pagina Utilizatori."
-#: src/big_parental_controls/ui/pages/welcome_page.py:52
-msgid "App Access"
-msgstr ""
-#: src/big_parental_controls/ui/pages/welcome_page.py:53
+msgstr "Creați profiluri de utilizator protejate"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Control which apps each child can use"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 28
-#: src/big_parental_controls/ui/pages/welcome_page.py:58
+msgstr "Controlați ce aplicații poate folosi fiecare copil"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Set allowed hours and daily usage limits"
-msgstr "Stabilește limite zilnice de utilizare"
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
+msgstr "Stabiliți orele permise și limitele de utilizare zilnică"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Block inappropriate web content via DNS"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 115
-#: src/big_parental_controls/ui/pages/welcome_page.py:78
+msgstr "Blocați conținutul web nepotrivit prin DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 115
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Privacy"
-msgstr "Confidențialitatea ta"
-#: src/big_parental_controls/ui/pages/welcome_page.py:81
+msgstr "Confidențialitate"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Data stays on this computer"
+msgstr "Datele rămân pe acest calculator"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
-#: src/big_parental_controls/ui/pages/welcome_page.py:83
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:68
+"Nimic din ce înregistrează Control parental nu este trimis prin internet."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:88
+msgstr "Nu există date"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Previous week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:99
+msgstr "Săptămâna anterioară"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Next week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:122
+msgstr "Săptămâna următoare"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Hours of the Day"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:131
+msgstr "Orele zilei"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Programe folosite"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:174
+msgstr "Sesiuni"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "This week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:176
+msgstr "Săptămâna aceasta"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Last week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:179
+msgstr "Săptămâna trecută"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%d weeks ago"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:201
+msgstr "Acum %d săptămâni"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Extended usage detected"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:203
+msgstr "Utilizare prelungită detectată"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:233
+"%(user)s a folosit calculatorul timp de %(hours)d h %(mins)d min astăzi."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr ""
+"Utilizarea programelor se afișează după introducerea parolei de administrator"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Nicio utilizare de programe înregistrată în această zi"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:249
+msgstr "Nicio sesiune în această zi"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "în desfășurare"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/widgets/activity_block.py:250
+msgstr "Sesiune grafică"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Remote session"
-msgstr "Eliminare contul supravegheat"
-#: src/big_parental_controls/ui/widgets/activity_block.py:251
+msgstr "Sesiune la distanță"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Console session"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:252
+msgstr "Sesiune în consolă"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Session"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:58
+msgstr "Sesiune"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Nicio activitate"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Mon"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Lun"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Tue"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Mar"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Wed"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Mie"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Thu"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Joi"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Fri"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Vin"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sat"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Sâm"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sun"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:331
+msgstr "Dum"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity on this day"
-msgstr ""
-#: src/big_parental_controls/window.py:72
-msgid "Administrator authentication is required to change settings."
-msgstr ""
-#: src/big_parental_controls/window.py:89
+msgstr "Nicio activitate în această zi"
+
+#: src/big_parental_controls/window.py
 msgid "Authenticate"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
-#: src/big_parental_controls/window.py:130
+msgstr "Autentificare"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
+#: src/big_parental_controls/window.py
 msgid "Authentication failed. Try again."
-msgstr "Autentificarea a fost anulată."
-#
+msgstr "Autentificarea a eșuat. Încercați din nou."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/window.py:217
-#: src/big_parental_controls/data/window.ui:76
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/window.py
 msgid "Users"
 msgstr "Utilizatori"
-#: src/big_parental_controls/window.py:252
-#: src/big_parental_controls/window.py:265
+
+#: src/big_parental_controls/window.py
 msgid "OK"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 214
-#: src/big_parental_controls/window.py:263
+msgstr "OK"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 214
+#: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "Eroare"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui:48
-#: src/big_parental_controls/data/window.ui:235
-msgid "Home"
-msgstr "Acasă"
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/data/window.ui:104
-msgid "Allowed Apps"
-msgstr "Aplicații permise"
-#: src/big_parental_controls/data/window.ui:188
-msgid "Activity"
-msgstr ""
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 37
-#: src/big_parental_controls/data/window.ui:216
-msgid "Help"
-msgstr "Ajutor"
-#: src/big_parental_controls/data/window.ui:245
-msgid "Main menu"
-msgstr ""
-#: src/big_parental_controls/data/window.ui:270
-msgid "About"
-msgstr ""

@@ -26,4 +26,14 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
   </action>
+  <action id="br.com.biglinux.parental-controls.enable-monitoring">
+    <description>Turn on activity monitoring of a supervised account</description>
+    <message>Authentication is required to turn on activity monitoring</message>
+    <message xml:lang="pt_BR">Autenticação é necessária para ativar o acompanhamento de atividade</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
 </policyconfig>

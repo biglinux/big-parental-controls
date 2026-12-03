@@ -9,7 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 from big_parental_controls.services.malcontent_service import MalcontentService
-from big_parental_controls.services import time_service
+from big_parental_controls.services import age_defaults, time_service
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
@@ -100,7 +100,9 @@ class TimeLimitsPage(Gtk.Box):
         self._duration_enable_row.connect("notify::active", self._on_duration_enable_toggled)
         self._duration_group.add(self._duration_enable_row)
 
-        self._duration_row = Adw.SpinRow.new_with_range(15, 720, 15)
+        self._duration_row = Adw.SpinRow.new_with_range(
+            age_defaults.MIN_DAILY_MINUTES, age_defaults.MAX_DAILY_MINUTES, 15
+        )
         self._duration_row.set_title(_("Minutes per day"))
         self._duration_row.set_value(120)
         self._duration_row.set_sensitive(False)

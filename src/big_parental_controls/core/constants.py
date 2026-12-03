@@ -34,10 +34,6 @@ TIME_LIMITS_FILE = f"{DATA_DIR}/time-limits.json"
 ACL_STATE_FILE = f"{DATA_DIR}/acl-blocks.json"
 DNS_CONFIG_DIR = "/etc/big-parental-controls/dns"
 
-# Polkit
-POLKIT_RULES_DIR = "/etc/polkit-1/rules.d"
-POLKIT_RULES_FILE = f"{POLKIT_RULES_DIR}/50-big-parental-controls.rules"
-
 # UI — resolve to local data/ dir during development, installed path otherwise
 _INSTALLED_RESOURCE = "/usr/share/biglinux/parental-controls"
 _LOCAL_RESOURCE = _os.path.join(_os.path.dirname(__file__), "..", "data")
@@ -55,21 +51,21 @@ AGE_GROUPS: dict[str, tuple[str, int]] = {
     "young-adult": ("young-adult", 16),
 }
 
-# DNS providers: see /usr/share/big-parental-controls/dns-providers.json
-# (services/dns_providers.py)
-
-# Default supervised blocks (package managers, network tools)
-DEFAULT_SUPERVISED_BLOCKS: list[str] = [
-    "/usr/bin/pamac-manager",
-    "/usr/bin/pamac-installer",
-    "/usr/bin/pamac-daemon",
-    "/usr/bin/yay",
-    "/usr/bin/paru",
-    "/usr/bin/flatpak",
-    "/usr/bin/snap",
-    "/usr/bin/docker",
-    "/usr/bin/podman",
-    "/usr/bin/curl",
-    "/usr/bin/wget",
-    "/usr/bin/ssh",
-]
+# DNS providers
+DNS_PROVIDERS: dict[str, dict[str, str]] = {
+    "cleanbrowsing": {
+        "name": "CleanBrowsing Family Filter",
+        "dns1": "185.228.168.168",
+        "dns2": "185.228.169.168",
+    },
+    "opendns": {
+        "name": "OpenDNS FamilyShield",
+        "dns1": "208.67.222.123",
+        "dns2": "208.67.220.123",
+    },
+    "cloudflare": {
+        "name": "Cloudflare for Families",
+        "dns1": "1.1.1.3",
+        "dns2": "1.0.0.3",
+    },
+}

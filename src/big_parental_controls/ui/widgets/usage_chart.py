@@ -16,6 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, GObject, Gtk
 
+from big_parental_controls.supervision import format_minutes
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
@@ -56,8 +57,7 @@ def _format_duration(minutes: int) -> str:
     """Format minutes as human-readable string."""
     if minutes <= 0:
         return _("No activity")
-    hours, mins = divmod(minutes, 60)
-    return _("%dh %dmin") % (hours, mins) if hours else _("%d min") % mins
+    return format_minutes(minutes)
 
 
 # ── Weekly Bar Chart ──────────────────────────────────────────

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Only a supervised account shows the notice; the group database decides, as
+# the user manager may predate the membership. -I keeps the working directory,
+# user site-packages and PYTHON* variables out of the module search; the daemon
+# looks for this exact command line.
+case " $(id -nG "$(id -un)") " in
+*" supervised "*) exec python3 -I -m big_parental_controls.indicator ;;
+esac

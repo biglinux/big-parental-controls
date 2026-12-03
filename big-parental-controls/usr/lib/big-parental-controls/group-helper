@@ -6,13 +6,28 @@ set -e
 GROUP="supervised"
 STATE_DIR="/var/lib/big-parental-controls"
 ACL_STATE="$STATE_DIR/acl-blocks.json"
+# A state file with no bytes, left by a truncated write, holds no entries and
+# reads as "{}"; one that does not parse stops the command that reads it.
 
 # Ensure state directory exists
 mkdir -p "$STATE_DIR"
 
-# Validate username: only alphanumeric, dash, underscore
+# Validate username: only ASCII alphanumeric, dash, underscore.
+# LC_ALL=C is required: in a UTF-8 locale bash ranges like [a-z] also match
+# accented letters (é, ç...), which useradd then rejects (issue #2).
 validate_username() {
+    local LC_ALL=C
     [[ "$1" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "Invalid username" >&2; exit 1; }
+}
+
+# Stricter rule for NEW accounts, same as useradd's default:
+# lowercase ASCII, starts with a letter or underscore, at most 32 chars.
+validate_new_username() {
+    local LC_ALL=C
+    [[ "$1" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || {
+        echo "Invalid username '$1': use lowercase letters without accents, digits, - or _" >&2
+        exit 1
+    }
 }
 
 # Validate path: must be absolute and exist
@@ -26,115 +41,367 @@ get_home() {
     getent passwd "$1" | cut -d: -f6
 }
 
-# --- Per-user DNS filter (nftables) ----------------------------------------
-# table ip    big_parental       : DNAT of the user's port 53 to the chosen filter
-# table inet  big_parental_guard : blocks the usual ways around that redirect
-#   (DNS-over-TLS/QUIC on 853, DNS-over-HTTPS to well-known public resolvers on
-#   any port but 53 — after the DNAT, port 53 goes to the filter, often listed —,
-#   plain DNS over IPv6, which the ip-only DNAT does not see)
+# write_state MODE FILE COMMAND...: replace FILE with the output of COMMAND,
+# with permissions MODE. The file is swapped in whole, so a failed COMMAND or
+# an interrupted write leaves the previous content.
+write_state() {
+    local tmp
+    tmp=$(mktemp "$2.XXXXXX") || return 1
+    if "${@:3}" > "$tmp" && chmod "$1" "$tmp" && mv -fT -- "$tmp" "$2"; then
+        return 0
+    fi
+    rm -f -- "$tmp"
+    return 1
+}
+
+# valid_time_field FIELD: one pam_time time field, which is day codes and
+# HHMM-HHMM terms joined by "|" or "&", each may be negated. pam_time drops a
+# rule with a malformed term, a term whose day codes cancel out ("MoMo") or a
+# field of 1000 bytes, and a ";" or a newline would add fields or rules.
+valid_time_field() {
+    local LC_ALL=C field=$1 term mask bit
+    local day='([Mm][Oo]|[Tt][Uu]|[Ww][Ee]|[Tt][Hh]|[Ff][Rr]|[Ss][Aa]|[Ss][Uu]|[Ww][Kk]|[Ww][Dd]|[Aa][Ll])'
+    local one="!*$day+[0-9]{1,4}-[0-9]{4}"
+    local re="^$one([|&]$one)*\$"
+    [[ $field =~ $re ]] && (( ${#field} < 1000 )) || return 1
+    for term in ${field//[|&]/ }; do
+        term=${term//!/}
+        mask=0
+        while [[ $term =~ ^([A-Za-z]{2})(.*)$ ]]; do
+            case ${BASH_REMATCH[1],,} in
+                su) bit=1 ;; mo) bit=2 ;; tu) bit=4 ;; we) bit=8 ;; th) bit=16 ;;
+                fr) bit=32 ;; sa) bit=64 ;; wk) bit=62 ;; wd) bit=65 ;; al) bit=127 ;;
+            esac
+            (( mask ^= bit ))
+            term=${BASH_REMATCH[2]}
+        done
+        (( mask )) || return 1
+    done
+}
+
+# replace_time_rule USER [TIMESPEC]: drop the user's "*;*;USER;" rule from
+# time.conf and add the new one if given. pam_time reads that file at every
+# login, so it is replaced whole and one change at a time: an interrupted or
+# concurrent edit must never leave the user without a rule or with two, and
+# every other line is kept byte for byte. Any failure leaves the file as it
+# was and returns non-zero.
+replace_time_rule() {
+    python3 -I - "$STATE_DIR/time-conf.lock" "$1" "${2-}" << 'TIMEEOF'
+import fcntl, os, sys, tempfile
+
+lock_path, user, spec = sys.argv[1:]
+conf = "/etc/security/time.conf"
+with open(lock_path, "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    try:
+        with open(conf, "rb") as f:
+            lines = f.read().splitlines(keepends=True)
+        st = os.stat(conf)
+        mode, uid, gid = st.st_mode & 0o7777, st.st_uid, st.st_gid
+    except FileNotFoundError:
+        lines, mode, uid, gid = [], 0o644, 0, 0
+    # A backslash before the newline joins the next line to this one,
+    # outside a comment.
+    def continues(line):
+        return line.endswith(b"\\\n") and b"#" not in line
+
+    # pam_time drops spaces and tabs around a field, so "*; *; kid ;" is
+    # also this user's rule; a rule shared with other users is kept.
+    def users_rule(line):
+        fields = [field.strip(b" \t") for field in line.split(b";")]
+        return len(fields) >= 4 and fields[:3] == [b"*", b"*", user.encode()]
+
+    kept = [
+        line for i, line in enumerate(lines)
+        if not users_rule(line) or (i > 0 and continues(lines[i - 1]))
+    ]
+    if spec:
+        # pam_time ignores a last rule without a newline: the new rule goes
+        # before that rule's first line, so it stays ignored.
+        at = len(kept)
+        if kept and not kept[-1].endswith(b"\n"):
+            at -= 1
+            while at > 0 and continues(kept[at - 1]):
+                at -= 1
+        kept.insert(at, f"*;*;{user};{spec}\n".encode())
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(conf), prefix=".time.conf.")
+    try:
+        with os.fdopen(fd, "wb") as out:
+            out.writelines(kept)
+            out.flush()
+            os.fchmod(out.fileno(), mode)
+            os.fchown(out.fileno(), uid, gid)
+            os.fsync(out.fileno())
+        os.replace(tmp, conf)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+TIMEEOF
+}
+
+# Launcher overrides live in the supervised user's home, which that user
+# controls: every file operation there runs as the user, so a link planted in
+# it cannot turn a root write, chown or delete onto a system file. The user can
+# also stop or block such a process, so each one is killed after 10 seconds,
+# and callers run it only after their root-side work.
+
+# as_user USER COMMAND...
+as_user() {
+    timeout --signal=KILL 10 runuser -u "$1" -- "${@:2}"
+}
+
+# own_apps_dir USER: earlier versions created ~/.local/share/applications and
+# its parents as root, where the user cannot write; give the ones root still
+# owns back to the user. Each one is opened without following links and
+# changed through its fd.
+own_apps_dir() {
+    python3 - "$1" << 'PYEOF'
+import os, pwd, sys
+user = pwd.getpwnam(sys.argv[1])
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+try:
+    fd = os.open(user.pw_dir, flags)
+    for name in (".local", "share", "applications"):
+        try:
+            child = os.open(name, flags, dir_fd=fd)
+        except FileNotFoundError:
+            break
+        os.close(fd)
+        fd = child
+        if os.fstat(fd).st_uid == 0:
+            os.fchown(fd, user.pw_uid, user.pw_gid)
+    os.close(fd)
+except OSError as error:
+    print(f"Warning: applications directory of {user.pw_name} left as is: {error}", file=sys.stderr)
+PYEOF
+}
+
+# validate_desktop_id ID: a plain file name inside the applications directory
+validate_desktop_id() {
+    [[ "$1" == *.desktop && "$1" != */* ]] || { echo "Invalid desktop id" >&2; exit 1; }
+}
+
+# hide_launcher USER APPS_DIR DESKTOP_ID
+# The override is renamed over the launcher name, so a FIFO left there is
+# replaced, not opened.
+hide_launcher() {
+    own_apps_dir "$1"
+    as_user "$1" sh -c '
+        mkdir -p -- "$1" || exit 1
+        tmp=$(mktemp "$1/.bpc-override.XXXXXX") || exit 1
+        if printf "[Desktop Entry]\nNoDisplay=true\n" > "$tmp" && mv -fT -- "$tmp" "$1/$2"; then
+            exit 0
+        fi
+        rm -f -- "$tmp"
+        exit 1' sh "$2" "$3"
+}
+
+# unhide_launcher USER APPS_DIR DESKTOP_ID
+unhide_launcher() {
+    own_apps_dir "$1"
+    as_user "$1" rm -f -- "$2/$3"
+}
+
+# remove_launcher_overrides USER APPS_DIR: ours are at most 3 lines and set NoDisplay=true
+remove_launcher_overrides() {
+    own_apps_dir "$1"
+    as_user "$1" bash -c '
+        status=0
+        for f in "$1"/*.desktop; do
+            [[ -f $f && ! -L $f ]] || continue
+            lines=$(wc -l < "$f" 2>/dev/null) || { status=1; continue; }
+            (( lines <= 3 )) || continue
+            grep -q "NoDisplay=true" -- "$f"
+            case $? in
+                0) rm -f -- "$f" || status=1 ;;
+                1) ;;
+                *) status=1 ;;
+            esac
+        done
+        exit "$status"' bash "$2"
+}
+
+# Per-user DNS redirect: an nftables nat rule pair per uid, tagged with it.
+DNS_DIR="/etc/big-parental-controls/dns"
 NFT_TABLE="big_parental"
 NFT_CHAIN="dns_redirect"
-GUARD_TABLE="big_parental_guard"
-GUARD_CHAIN="output"
-DNS_DIR="/etc/big-parental-controls/dns"
-DOH_SERVERS="/usr/share/big-parental-controls/doh-servers.txt"
 
-# nft_delete_tagged FAMILY TABLE CHAIN TAG — delete rules whose comment is TAG
-nft_delete_tagged() {
-    local line handle
-    while IFS= read -r line; do
-        # exact match on the quoted comment: "bpc-uid-1000" must not hit 10001
-        if [[ "$line" == *"comment \"$4\""* ]]; then
-            handle=$(grep -oP '(?<=# handle )\d+' <<<"$line")
-            [[ -n "$handle" ]] && nft delete rule "$1" "$2" "$3" handle "$handle" 2>/dev/null || true
-        fi
-    done < <(nft -a list chain "$1" "$2" "$3" 2>/dev/null)
+# The dns1 of a DNS config on stdin, in the form the redirect takes.
+dns_address() {
+    python3 -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
 }
 
-# Create the guard table and (re)load the DoH server sets from DOH_SERVERS.
-dns_guard_setup() {
-    local v4 v6
-    v4=$(grep -oE '^[0-9]+(\.[0-9]+){3}(/[0-9]+)?' "$DOH_SERVERS" 2>/dev/null | paste -sd, -)
-    v6=$(grep -oiE '^[0-9a-f]*:[0-9a-f:]+(/[0-9]+)?' "$DOH_SERVERS" 2>/dev/null | paste -sd, -)
-    nft -f - <<EOF || echo "Warning: could not set up $GUARD_TABLE" >&2
-add table inet $GUARD_TABLE
-add chain inet $GUARD_TABLE $GUARD_CHAIN { type filter hook output priority 0 ; policy accept ; }
-add set inet $GUARD_TABLE doh4 { type ipv4_addr ; flags interval ; auto-merge ; }
-add set inet $GUARD_TABLE doh6 { type ipv6_addr ; flags interval ; auto-merge ; }
-flush set inet $GUARD_TABLE doh4
-flush set inet $GUARD_TABLE doh6
-$([[ -n "$v4" ]] && echo "add element inet $GUARD_TABLE doh4 { $v4 }")
-$([[ -n "$v6" ]] && echo "add element inet $GUARD_TABLE doh6 { $v6 }")
-EOF
+# The lock files are in a directory only root can enter, so no other account
+# can hold them; the restore unit gets that directory as its RuntimeDirectory.
+LOCK_DIR="/run/big-parental-controls"
+
+# saved_dns_address UID: the address of the saved web filter of UID, empty when
+# it has none or it cannot be read.
+saved_dns_address() {
+    if [[ -f $DNS_DIR/$1.json ]]; then
+        dns_address <"$DNS_DIR/$1.json" || true
+    fi
 }
 
-# Create the guard table and sets only if they are missing (keeps the loaded
-# lists; dns-restore at daemon start reloads them after a package upgrade).
-dns_guard_ensure() {
-    nft list set inet "$GUARD_TABLE" doh4 >/dev/null 2>&1 || dns_guard_setup
-}
-
-# valid_ipv4 ADDR — the DNAT lives in an "ip" table: IPv4 only
-valid_ipv4() {
-    local IFS=. octet
-    [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
-    for octet in $1; do
-        (( 10#$octet <= 255 )) || return 1
-    done
-}
-
-# dns_rules_present UID — both the redirect and the bypass rules are loaded
-dns_rules_present() {
-    local tag="comment \"bpc-uid-$1\""
-    [[ $(nft list chain ip "$NFT_TABLE" "$NFT_CHAIN" 2>/dev/null | grep -cF "$tag") -eq 2 ]] &&
-        [[ $(nft list chain inet "$GUARD_TABLE" "$GUARD_CHAIN" 2>/dev/null | grep -cF "$tag") -eq 4 ]]
-}
-
-# dns_apply UID DNS1 — redirect the user's DNS to DNS1 and block bypasses.
-# Fails as soon as nft does (nftables missing, rule refused): the filter
-# would not be enforced, and the caller must not report it as active.
-# "add table/chain" succeed when they already exist.
-dns_apply() {
-    local uid="$1" dns1="$2" tag="bpc-uid-$1" proto
-    valid_ipv4 "$dns1" || { echo "Invalid IPv4 DNS server for UID $uid: $dns1" >&2; return 1; }
-    nft add table ip "$NFT_TABLE" || return 1
-    nft add chain ip "$NFT_TABLE" "$NFT_CHAIN" '{ type nat hook output priority -100 ; }' || return 1
-    nft_delete_tagged ip "$NFT_TABLE" "$NFT_CHAIN" "$tag"
-    for proto in udp tcp; do
-        nft add rule ip "$NFT_TABLE" "$NFT_CHAIN" \
-            meta skuid "$uid" "$proto" dport 53 dnat to "$dns1" \
-            comment "\"$tag\"" || return 1
-    done
-    dns_guard_ensure
-    nft_delete_tagged inet "$GUARD_TABLE" "$GUARD_CHAIN" "$tag"
-    nft -f - <<EOF || { echo "Could not add the bypass rules for UID $uid" >&2; return 1; }
-add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid meta l4proto { tcp, udp } th dport 853 reject comment "$tag"
-add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid ip daddr @doh4 meta l4proto { tcp, udp } th dport != 53 reject comment "$tag"
-add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid ip6 daddr @doh6 meta l4proto { tcp, udp } th dport != 53 reject comment "$tag"
-add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid meta nfproto ipv6 meta l4proto { tcp, udp } th dport 53 reject comment "$tag"
-EOF
-}
-
-# dns_lock — serialise dns-set, dns-remove, dns-restore and the DNS part of
-# remove-full: a restore must never re-apply a config read before it was
-# changed or removed. Held until the helper exits.
-dns_lock() {
-    exec 9> "$STATE_DIR/dns.lock"
+# lock_dns: one web filter change at a time, so the redirect and the saved
+# config of a change are never interleaved with another's.
+lock_dns() {
+    install -d -m 0700 "$LOCK_DIR" || return 1
+    exec 9>>"$LOCK_DIR/dns.lock" || return 1
     flock 9
 }
 
-# dns_unapply UID — remove every DNS rule of the user
-dns_unapply() {
-    nft_delete_tagged ip "$NFT_TABLE" "$NFT_CHAIN" "bpc-uid-$1"
-    nft_delete_tagged inet "$GUARD_TABLE" "$GUARD_CHAIN" "bpc-uid-$1"
+# with_supervision_lock CMD...: run CMD holding the supervision lock, so the
+# group and namespace block changes of two helper runs never interleave. The
+# lock is released when CMD returns: later steps run programs as the
+# supervised user, which must not inherit it.
+with_supervision_lock() {
+    local fd status=0
+    install -d -m 0700 "$LOCK_DIR" || return 1
+    exec {fd}>>"$LOCK_DIR/supervision.lock" || return 1
+    if flock "$fd"; then
+        "$@" || status=$?
+    else
+        status=1
+    fi
+    exec {fd}>&-
+    return "$status"
+}
+
+# Redirect the DNS queries of uid $1 to address $2, or with no $2 stop
+# redirecting them. One nft transaction replaces the uid's rules, so a failure
+# leaves the rules that were there. Without nft there is nothing to stop.
+set_dns_redirect() {
+    local uid=$1 address=${2-} tag="bpc-uid-$1" tables table="" listing line proto batch=""
+    if [[ -z $address ]] && ! command -v nft >/dev/null; then
+        return 0
+    fi
+    tables=$(nft list tables ip) || return 1
+    if [[ $'\n'$tables$'\n' == *$'\n'"table ip $NFT_TABLE"$'\n'* ]]; then
+        table=$(nft list table ip "$NFT_TABLE") || return 1
+    fi
+    # A missing table or chain holds no redirect.
+    if [[ $table != *"chain $NFT_CHAIN "* ]]; then
+        [[ -n $address ]] || return 0
+        if [[ -z $table ]]; then
+            batch+="add table ip $NFT_TABLE"$'\n'
+        fi
+        batch+="add chain ip $NFT_TABLE $NFT_CHAIN { type nat hook output priority -100 ; }"$'\n'
+    else
+        listing=$(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN") || return 1
+        while IFS= read -r line; do
+            if [[ $line == *"\"$tag\""* && $line =~ \#\ handle\ ([0-9]+) ]]; then
+                batch+="delete rule ip $NFT_TABLE $NFT_CHAIN handle ${BASH_REMATCH[1]}"$'\n'
+            fi
+        done <<<"$listing"
+    fi
+    if [[ -n $address ]]; then
+        for proto in udp tcp; do
+            batch+="add rule ip $NFT_TABLE $NFT_CHAIN meta skuid $uid $proto dport 53 dnat to $address comment \"$tag\""$'\n'
+        done
+    fi
+    [[ -z $batch ]] || nft -f - <<<"$batch"
+}
+
+# Supervised accounts get no subordinate id mapping: their rules are tied to
+# the account's own ids.
+ID_MAP_TOOLS=(/usr/bin/newuidmap /usr/bin/newgidmap)
+
+set_id_maps_access() {
+    local user=$1 access=$2 tool status=0
+    for tool in "${ID_MAP_TOOLS[@]}"; do
+        [[ -e $tool ]] || continue
+        if [[ $access == blocked ]]; then
+            setfacl -m "u:$user:---" "$tool" || status=1
+        else
+            setfacl -x "u:$user" "$tool" || status=1
+        fi
+    done
+    return "$status"
+}
+
+# in_supervised USER: 0 when USER is in the supervised group, 1 when not, 2
+# when its groups could not be read (grep -w would also match a group such as
+# "supervised-extra").
+in_supervised() {
+    local groups
+    groups=$(id -nG "$1") || return 2
+    [[ " $groups " == *" $GROUP "* ]]
+}
+
+# supervise USER: apply the namespace block, then join the supervised group, so
+# a supervised account never goes without the block. When a step fails, the
+# block is lifted again only from an account confirmed outside the group.
+supervise() {
+    local membership=0
+    in_supervised "$1" || membership=$?
+    if ((membership == 2)); then
+        return 1
+    fi
+    if set_id_maps_access "$1" blocked; then
+        groupadd -r "$GROUP" 2>/dev/null || true
+        if usermod -aG "$GROUP" "$1"; then
+            # The daemon enforces the account's limits from now on.
+            systemctl start --no-block big-parental-daemon.service 2>/dev/null || true
+            return 0
+        fi
+    fi
+    membership=0
+    in_supervised "$1" || membership=$?
+    if ((membership == 1)); then
+        set_id_maps_access "$1" allowed || true
+    fi
+    return 1
+}
+
+# leave_supervision USER: lift the namespace block, then leave the supervised
+# group; the block comes back when leaving fails, so a member of the group
+# keeps it. Fails while the account is still supervised.
+leave_supervision() {
+    local membership=0
+    if ! set_id_maps_access "$1" allowed; then
+        set_id_maps_access "$1" blocked || true
+        return 1
+    fi
+    in_supervised "$1" || membership=$?
+    if ((membership == 0)); then
+        gpasswd -d "$1" "$GROUP" >/dev/null || true
+        # The account stays supervised when the group is also its primary one.
+        membership=0
+        in_supervised "$1" || membership=$?
+    fi
+    if ((membership != 1)); then
+        set_id_maps_access "$1" blocked || true
+        return 1
+    fi
+}
+
+# end_supervision USER: delete the program use recorded for USER, then leave
+# the supervised group. A failed deletion keeps the account supervised.
+end_supervision() {
+    # A minute the daemon writes during the walk fails it once.
+    { rm -rf -- "$STATE_DIR/activity/$1" || rm -rf -- "$STATE_DIR/activity/$1"; } &&
+        leave_supervision "$1"
+}
+
+# block_members: apply the namespace block to every member of the supervised
+# group, as after an upgrade replaced the id map tools.
+block_members() {
+    local user status=0
+    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+        if ! set_id_maps_access "$user" blocked; then
+            echo "Warning: could not block user namespaces for $user" >&2
+            status=1
+        fi
+    done
+    return "$status"
 }
 
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
-        groupadd -r "$GROUP" 2>/dev/null || true
-        usermod -aG "$GROUP" "$2"
+        with_supervision_lock supervise "$2" || exit 1
         ;;
     create-full)
         # Usage: create-full USERNAME FULLNAME PWFILE
@@ -142,7 +409,7 @@ case "$1" in
         # The file is deleted immediately after reading.
         # Creates user + adds to supervised + applies all default enforcement
         [[ -z "$2" || -z "$3" || -z "$4" ]] && { echo "Usage: create-full USERNAME FULLNAME PWFILE" >&2; exit 1; }
-        validate_username "$2"
+        validate_new_username "$2"
         USERNAME="$2"
         FULLNAME="$3"
         PWFILE="$4"
@@ -158,8 +425,7 @@ case "$1" in
         printf '%s:%s' "$USERNAME" "$PASSWORD" | chpasswd || exit 1
 
         # Add to supervised group
-        groupadd -r "$GROUP" 2>/dev/null || true
-        usermod -aG "$GROUP" "$USERNAME"
+        with_supervision_lock supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -179,41 +445,20 @@ case "$1" in
         done
 
         # Save ACL state
-        if [[ -f "$ACL_STATE" ]]; then
+        if [[ -s "$ACL_STATE" ]]; then
             CURRENT=$(cat "$ACL_STATE")
         else
             CURRENT="{}"
         fi
-        BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
-' > "$ACL_STATE" 2>/dev/null || true
-        chmod 644 "$ACL_STATE"
+' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
 
         HOME_DIR=$(get_home "$USERNAME")
-
-        # Hide blocked apps from desktop menu
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            # Find .desktop files that reference this binary
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    DESKTOP_NAME=$(basename "$desktop")
-                    cat > "$APPS_DIR/$DESKTOP_NAME" << DEOF
-[Desktop Entry]
-NoDisplay=true
-DEOF
-                    chown "${USERNAME}:${USERNAME}" "$APPS_DIR/$DESKTOP_NAME"
-                fi
-            done
-        done
 
         # Enable noexec on /tmp and /dev/shm
         mkdir -p /etc/systemd/system/tmp.mount.d
@@ -229,11 +474,21 @@ SEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
         mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
-        ;;
-    remove)
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        gpasswd -d "$2" "$GROUP"
+
+        # Hide blocked apps from desktop menu
+        APPS_DIR="$HOME_DIR/.local/share/applications"
+        for path in "${DEFAULT_BLOCKS[@]}"; do
+            [[ -e "$path" ]] || continue
+            BINARY=$(basename "$path")
+            # Find .desktop files that reference this binary
+            for desktop in /usr/share/applications/*.desktop; do
+                [[ -f "$desktop" ]] || continue
+                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
+                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
+                        echo "Warning: could not hide $desktop for $USERNAME" >&2
+                fi
+            done
+        done
         ;;
     enforce-defaults)
         # Usage: enforce-defaults USERNAME
@@ -244,8 +499,7 @@ SEOF
         USERNAME="$2"
 
         # Add to supervised group
-        groupadd -r "$GROUP" 2>/dev/null || true
-        usermod -aG "$GROUP" "$USERNAME"
+        with_supervision_lock supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -265,40 +519,20 @@ SEOF
         done
 
         # Save ACL state
-        if [[ -f "$ACL_STATE" ]]; then
+        if [[ -s "$ACL_STATE" ]]; then
             CURRENT=$(cat "$ACL_STATE")
         else
             CURRENT="{}"
         fi
-        BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
-' > "$ACL_STATE" 2>/dev/null || true
-        chmod 644 "$ACL_STATE"
+' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
 
         HOME_DIR=$(get_home "$USERNAME")
-
-        # Hide blocked apps from desktop menu
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    DESKTOP_NAME=$(basename "$desktop")
-                    cat > "$APPS_DIR/$DESKTOP_NAME" << DEOF
-[Desktop Entry]
-NoDisplay=true
-DEOF
-                    chown "${USERNAME}:${USERNAME}" "$APPS_DIR/$DESKTOP_NAME"
-                fi
-            done
-        done
 
         # Enable noexec on /tmp and /dev/shm
         mkdir -p /etc/systemd/system/tmp.mount.d
@@ -314,6 +548,20 @@ SEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
         mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+
+        # Hide blocked apps from desktop menu
+        APPS_DIR="$HOME_DIR/.local/share/applications"
+        for path in "${DEFAULT_BLOCKS[@]}"; do
+            [[ -e "$path" ]] || continue
+            BINARY=$(basename "$path")
+            for desktop in /usr/share/applications/*.desktop; do
+                [[ -f "$desktop" ]] || continue
+                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
+                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
+                        echo "Warning: could not hide $desktop for $USERNAME" >&2
+                fi
+            done
+        done
         ;;
     acl-apply)
         # Usage: acl-apply USERNAME PATH
@@ -334,22 +582,17 @@ SEOF
         [[ -z "$2" ]] && exit 1
         # Validate it's valid JSON before writing
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        echo "$2" > "$ACL_STATE"
-        chmod 644 "$ACL_STATE"
+        write_state 644 "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
-        # Re-apply all ACLs from state file (used by pacman hook)
-        [[ -f "$ACL_STATE" ]] || exit 0
+        # Re-apply all ACLs from state file (used by pacman hook), where the
+        # filesystem holds ACLs; u:root:r-x changes nothing.
+        setfacl -m u:root:r-x /usr/bin/true 2>/dev/null || exit 0
+        status=0
+        with_supervision_lock block_members || status=1
+        [[ -s "$ACL_STATE" ]] || exit "$status"
         BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
-
-# Quick check: does /usr/bin filesystem support ACLs?
-# Use a known binary as a probe — setfacl with no change (u:root:r-x is default).
-probe = "/usr/bin/true"
-if os.path.exists(probe):
-    r = subprocess.run(["setfacl", "-m", "u:root:r-x", probe], capture_output=True)
-    if r.returncode != 0:
-        sys.exit(0)  # filesystem does not support ACLs — skip silently
 
 with open(os.environ["BPC_ACL_FILE"]) as f:
     state = json.load(f)
@@ -364,30 +607,26 @@ for user, paths in state.items():
             except subprocess.CalledProcessError:
                 print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
 print(f"Re-applied {count} ACL(s)")
-'
+' || status=1
+        exit "$status"
         ;;
     desktop-hide)
         # Usage: desktop-hide USERNAME DESKTOP_ID
         [[ -z "$2" || -z "$3" ]] && exit 1
         validate_username "$2"
+        validate_desktop_id "$3"
         HOME_DIR=$(get_home "$2")
         [[ -d "$HOME_DIR" ]] || exit 1
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
-        # Write NoDisplay override
-        cat > "$APPS_DIR/$3" << EOF
-[Desktop Entry]
-NoDisplay=true
-EOF
-        chown "$2":"$2" "$APPS_DIR/$3"
+        hide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
         ;;
     desktop-unhide)
         # Usage: desktop-unhide USERNAME DESKTOP_ID
         [[ -z "$2" || -z "$3" ]] && exit 1
         validate_username "$2"
+        validate_desktop_id "$3"
         HOME_DIR=$(get_home "$2")
-        OVERRIDE="$HOME_DIR/.local/share/applications/$3"
-        [[ -f "$OVERRIDE" ]] && rm -f "$OVERRIDE"
+        [[ -d "$HOME_DIR" ]] || exit 1
+        unhide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
         ;;
     desktop-unhide-all)
         # Usage: desktop-unhide-all USERNAME
@@ -395,23 +634,15 @@ EOF
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
         HOME_DIR=$(get_home "$2")
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        [[ -d "$APPS_DIR" ]] || exit 0
-        for f in "$APPS_DIR"/*.desktop; do
-            [[ -f "$f" ]] || continue
-            # Only remove if it's our minimal NoDisplay override (2 lines)
-            lines=$(wc -l < "$f")
-            if [[ "$lines" -le 3 ]] && grep -q "NoDisplay=true" "$f"; then
-                rm -f "$f"
-            fi
-        done
+        [[ -d "$HOME_DIR" ]] || exit 0
+        remove_launcher_overrides "$2" "$HOME_DIR/.local/share/applications"
         ;;
     refresh-menu-cache)
         # Usage: refresh-menu-cache USERNAME
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
         if command -v kbuildsycoca6 &>/dev/null; then
-            su - "$2" -c "kbuildsycoca6 --noincremental" 2>/dev/null || true
+            as_user "$2" kbuildsycoca6 --noincremental 2>/dev/null || true
         fi
         ;;
     noexec-enable)
@@ -481,33 +712,31 @@ EOF
         # TIMESPEC format: "Wk0800-2000|Wd0900-1800" (pam_time format)
         [[ -z "$2" || -z "$3" ]] && exit 1
         validate_username "$2"
-        CONF="/etc/security/time.conf"
-        # Remove existing entry for this user
-        sed -i "/^\\*;\\*;$2;/d" "$CONF"
-        # Add new entry
-        echo "*;*;$2;$3" >> "$CONF"
+        if ! valid_time_field "$3"; then
+            echo "Invalid time specification" >&2
+            exit 1
+        fi
+        replace_time_rule "$2" "$3"
         ;;
     time-schedule-remove)
         # Usage: time-schedule-remove USERNAME
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
-        CONF="/etc/security/time.conf"
-        sed -i "/^\\*;\\*;$2;/d" "$CONF"
+        replace_time_rule "$2"
         ;;
     time-limit-save)
         # Usage: time-limit-save JSON_DATA
         [[ -z "$2" ]] && exit 1
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        echo "$2" > "$STATE_DIR/time-limits.json"
-        chmod 644 "$STATE_DIR/time-limits.json"
+        write_state 644 "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
         ;;
     time-timer-enable)
-        # Time enforcement is handled by big-parental-daemon (always running).
-        # Ensure the daemon is active.
+        # Time limits are enforced by big-parental-daemon, which runs while an
+        # account is supervised.
         systemctl start big-parental-daemon 2>/dev/null || true
         ;;
     time-timer-disable)
-        # No-op: daemon stays running; it only enforces limits if rules exist.
+        # No-op: the daemon only enforces limits where rules exist.
         ;;
     remove-full)
         # Usage: remove-full USERNAME
@@ -516,77 +745,96 @@ EOF
         validate_username "$2"
         USERNAME="$2"
         HOME_DIR=$(get_home "$USERNAME")
+        # A cleanup step that fails is reported and the others still run; the
+        # exit status says whether all of them did their part.
+        failed=0
+        incomplete() {
+            echo "Warning: could not remove $1 of $USERNAME" >&2
+            failed=1
+        }
 
         # 1. Remove all ACLs from state
-        if [[ -f "$ACL_STATE" ]]; then
-            BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+        if [[ -s "$ACL_STATE" ]]; then
+            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
 with open(acl_file) as f:
     state = json.load(f)
-if username in state:
-    for path in state[username]:
-        if os.path.exists(path):
-            subprocess.run(["setfacl", "-x", f"u:{username}", path], check=False)
-    del state[username]
-    with open(acl_file, "w") as f:
-        json.dump(state, f, indent=2)
-' 2>/dev/null || true
+failed = False
+for path in state.pop(username, []):
+    if os.path.exists(path):
+        result = subprocess.run(["setfacl", "-x", f"u:{username}", path], check=False, stdout=subprocess.DEVNULL)
+        failed |= result.returncode != 0
+# The state keeps the entry until every block is gone, so a retry finishes it.
+if failed:
+    raise SystemExit(1)
+print(json.dumps(state, indent=2))
+' || incomplete "the blocked apps"
         fi
 
-        # 2. Remove desktop NoDisplay overrides
-        if [[ -d "$HOME_DIR/.local/share/applications" ]]; then
-            for f in "$HOME_DIR/.local/share/applications"/*.desktop; do
-                [[ -f "$f" ]] || continue
-                lines=$(wc -l < "$f")
-                if [[ "$lines" -le 3 ]] && grep -q "NoDisplay=true" "$f"; then
-                    rm -f "$f"
-                fi
-            done
-        fi
+        # 2. Remove time schedule
+        replace_time_rule "$USERNAME" || incomplete "the time rule"
 
-        # 3. Refresh menu cache
-        if command -v kbuildsycoca6 &>/dev/null; then
-            su - "$USERNAME" -c "kbuildsycoca6 --noincremental" 2>/dev/null || true
-        fi
-
-        # 4. Remove time schedule
-        CONF="/etc/security/time.conf"
-        sed -i "/^\\*;\\*;${USERNAME};/d" "$CONF" 2>/dev/null || true
-
-        # 5. Remove time limits from state
+        # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
-        if [[ -f "$LIMITS_FILE" ]]; then
-            BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
+        if [[ -s "$LIMITS_FILE" ]]; then
+            write_state 644 "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
 import json, os
 limits_file = os.environ["BPC_LIMITS_FILE"]
 username = os.environ["BPC_USER"]
 with open(limits_file) as f:
     data = json.load(f)
 data.pop(username, None)
-with open(limits_file, "w") as f:
-    json.dump(data, f, indent=2)
-' 2>/dev/null || true
+print(json.dumps(data, indent=2))
+' || incomplete "the time limits"
         fi
 
-        # 5b. Remove the DNS filter: its config would otherwise be restored at
-        # every boot by dns-restore (and a later account reusing the UID
-        # would inherit it)
-        USER_UID=$(id -u "$USERNAME" 2>/dev/null || true)
-        if [[ "$USER_UID" =~ ^[0-9]+$ ]]; then
-            dns_lock
-            rm -f "$DNS_DIR/$USER_UID.json" "/etc/profile.d/big-dns-$USER_UID.sh"
-            dns_unapply "$USER_UID"
+        # 4. Web filter and age group: an account no longer supervised keeps
+        # neither the redirected DNS nor a child's age range.
+        USER_UID=$(id -u "$USERNAME")
+        "$0" dns-remove "$USER_UID" || incomplete "the web filter"
+        PROFILES_FILE="$STATE_DIR/user-profiles.json"
+        if [[ -s "$PROFILES_FILE" ]]; then
+            write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
+import json, sys
+profiles_file, username = sys.argv[1:3]
+with open(profiles_file) as f:
+    profiles = json.load(f)
+profiles.pop(username, None)
+print(json.dumps(profiles, indent=2))
+PYEOF
+                incomplete "the age group"
         fi
 
-        # 6. Remove from supervised group
-        gpasswd -d "$USERNAME" "$GROUP" 2>/dev/null || true
-
-        # 7. Disable noexec on user home
+        # 5. Disable noexec on user home
         UNIT_NAME="home-${USERNAME}.mount"
-        systemctl disable --now "$UNIT_NAME" 2>/dev/null || true
-        rm -f "/etc/systemd/system/$UNIT_NAME"
+        if [[ -f /etc/systemd/system/$UNIT_NAME ]]; then
+            if systemctl disable --now "$UNIT_NAME"; then
+                rm -f "/etc/systemd/system/$UNIT_NAME"
+            else
+                incomplete "the noexec home mount"
+            fi
+        fi
+
+        # 6. Remove desktop NoDisplay overrides and refresh the menu cache;
+        # these run as the user (see as_user)
+        if [[ -d "$HOME_DIR" ]]; then
+            remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
+                incomplete "the menu overrides"
+            if command -v kbuildsycoca6 &>/dev/null; then
+                as_user "$USERNAME" kbuildsycoca6 --noincremental 2>/dev/null || true
+            fi
+        fi
+
+        # 7. Delete the recorded activity and leave the supervised group only
+        # once everything else is gone: after a failed step the account still
+        # shows as supervised, so removing supervision again reaches it. The
+        # parental daemon deletes a minute it records in between.
+        if ((failed == 0)); then
+            with_supervision_lock end_supervision "$USERNAME" ||
+                incomplete "the recorded activity or the supervised group"
+        fi
 
         # 8. Check if any supervised users remain
         if getent group "$GROUP" &>/dev/null; then
@@ -605,9 +853,9 @@ with open(limits_file, "w") as f:
             systemctl disable --now big-parental-time-check.timer 2>/dev/null || true
             rm -f /etc/systemd/system/big-parental-time-check.timer
             rm -f /etc/systemd/system/big-parental-time-check.service
-            # (daemon keeps running — it will find no rules and do nothing)
         fi
         systemctl daemon-reload
+        exit "$failed"
         ;;
     delete-user)
         # Usage: delete-user USERNAME
@@ -627,8 +875,10 @@ with open(limits_file, "w") as f:
             exit 1
         fi
 
-        # 1. Run the full parental-controls cleanup (same as remove-full)
-        "$0" remove-full "$USERNAME"
+        # 1. Run the full parental-controls cleanup (same as remove-full); the
+        # account goes even when a step of it fails, which the exit status says.
+        cleanup=0
+        "$0" remove-full "$USERNAME" || cleanup=$?
 
         # 2. Kill any remaining processes for this user
         pkill -KILL -u "$USERNAME" 2>/dev/null || true
@@ -644,6 +894,10 @@ with open(limits_file, "w") as f:
                 exit $STATUS
             fi
         fi
+        # The recorded activity goes with the account, also after a failed
+        # cleanup step left it in place.
+        rm -rf -- "$STATE_DIR/activity/$USERNAME" || cleanup=1
+        exit "$cleanup"
         ;;
     acl-batch)
         # Usage: acl-batch USERNAME BLOCK_CSV UNBLOCK_CSV
@@ -656,64 +910,19 @@ with open(limits_file, "w") as f:
         UNBLOCK_CSV="$4"
         HOME_DIR=$(get_home "$USERNAME")
         APPS_DIR="$HOME_DIR/.local/share/applications"
-        mkdir -p "$APPS_DIR"
+        HIDE_LAUNCHERS=()
+        UNHIDE_LAUNCHERS=()
 
         # Load current ACL state
-        if [[ -f "$ACL_STATE" ]]; then
+        if [[ -s "$ACL_STATE" ]]; then
             CURRENT_STATE=$(cat "$ACL_STATE")
         else
             CURRENT_STATE="{}"
         fi
-
-        # Parse current user blocks from state
-        EXISTING_BLOCKS=$(BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" python3 -c '
-import json, os
-state = json.loads(os.environ["BPC_STATE"])
-for p in state.get(os.environ["BPC_USER"], []):
-    print(p)
-' 2>/dev/null || true)
-
-        # Process blocks
-        if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
-            for path in "${BLOCK_PATHS[@]}"; do
-                [[ -e "$path" ]] || continue
-                setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                # Hide from desktop menu
-                BINARY=$(basename "$path")
-                for desktop in /usr/share/applications/*.desktop; do
-                    [[ -f "$desktop" ]] || continue
-                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        DESKTOP_NAME=$(basename "$desktop")
-                        cat > "$APPS_DIR/$DESKTOP_NAME" << DEOF
-[Desktop Entry]
-NoDisplay=true
-DEOF
-                        chown "${USERNAME}:${USERNAME}" "$APPS_DIR/$DESKTOP_NAME"
-                    fi
-                done
-            done
-        fi
-
-        # Process unblocks
-        if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
-            for path in "${UNBLOCK_PATHS[@]}"; do
-                setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                # Unhide from desktop menu
-                BINARY=$(basename "$path")
-                for desktop in /usr/share/applications/*.desktop; do
-                    [[ -f "$desktop" ]] || continue
-                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        DESKTOP_NAME=$(basename "$desktop")
-                        rm -f "$APPS_DIR/$DESKTOP_NAME"
-                    fi
-                done
-            done
-        fi
-
-        # Update ACL state JSON
-        BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
+        # Saved before any permission changes: a state that cannot be read or
+        # saved stops the command, and the app reports the failure.
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
+            BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 username = os.environ["BPC_USER"]
@@ -729,86 +938,117 @@ if unblock_csv:
         current.discard(p)
 state[username] = sorted(current)
 print(json.dumps(state, indent=2))
-' > "$ACL_STATE" 2>/dev/null || true
-        chmod 644 "$ACL_STATE"
+'
+
+        # Process blocks
+        if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
+            IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
+            for path in "${BLOCK_PATHS[@]}"; do
+                [[ -e "$path" ]] || continue
+                setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
+                BINARY=$(basename "$path")
+                for desktop in /usr/share/applications/*.desktop; do
+                    [[ -f "$desktop" ]] || continue
+                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
+                        HIDE_LAUNCHERS+=("$(basename "$desktop")")
+                    fi
+                done
+            done
+        fi
+
+        # Process unblocks
+        if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
+            IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
+            for path in "${UNBLOCK_PATHS[@]}"; do
+                setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
+                BINARY=$(basename "$path")
+                for desktop in /usr/share/applications/*.desktop; do
+                    [[ -f "$desktop" ]] || continue
+                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
+                        UNHIDE_LAUNCHERS+=("$(basename "$desktop")")
+                    fi
+                done
+            done
+        fi
+
+        # Menu entries of blocked and unblocked binaries
+        for name in "${HIDE_LAUNCHERS[@]}"; do
+            hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                echo "Warning: could not hide $name for $USERNAME" >&2
+        done
+        for name in "${UNHIDE_LAUNCHERS[@]}"; do
+            unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                echo "Warning: could not unhide $name for $USERNAME" >&2
+        done
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
-        # Write DNS config and apply nftables rules for a user UID
+        # Apply the nftables redirect for a user UID, then save its config
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: dns-set UID JSON_DATA" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
-        dns_lock
-        mkdir -p "$DNS_DIR"
-        # Validate JSON and extract dns1
-        DNS1=$(echo "$3" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['dns1'])" 2>/dev/null) || { echo "Invalid JSON" >&2; exit 1; }
-        valid_ipv4 "$DNS1" || { echo "Invalid IPv4 DNS server: $DNS1" >&2; exit 1; }
-        # Rules first, config only once they are loaded: a failure leaves
-        # the previous filter in place (or none), never a config that the
-        # page would report as active while nothing is filtered.
-        if ! dns_apply "$2" "$DNS1"; then
-            dns_unapply "$2"
-            OLD=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['dns1'])" \
-                "$DNS_DIR/$2.json" 2>/dev/null) && dns_apply "$2" "$OLD" || true
-            echo "Could not load the nftables rules for UID $2" >&2
+        DNS1=$(dns_address <<<"$3") || { echo "Invalid DNS config" >&2; exit 1; }
+        lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
+        PREVIOUS=$(saved_dns_address "$2")
+        # The saved config is what boot restores and the app shows. It is
+        # written beside its place before the redirect changes, so a failed
+        # write changes nothing, and swapped in once the redirect is applied;
+        # when the swap fails, the redirect goes back to the saved one.
+        staged=""
+        if ! mkdir -p "$DNS_DIR" || ! staged=$(mktemp "$DNS_DIR/$2.json.XXXXXX") ||
+            ! printf '%s\n' "$3" >"$staged" || ! chmod 644 "$staged"; then
+            [[ -z $staged ]] || rm -f -- "$staged" || true
+            echo "Could not save the web filter" >&2
             exit 1
         fi
-        echo "$3" > "$DNS_DIR/$2.json"
-        chmod 644 "$DNS_DIR/$2.json"
+        if ! set_dns_redirect "$2" "$DNS1"; then
+            rm -f -- "$staged" || true
+            echo "Could not apply the web filter" >&2
+            exit 1
+        fi
+        if ! mv -fT -- "$staged" "$DNS_DIR/$2.json"; then
+            if ! set_dns_redirect "$2" "$PREVIOUS"; then
+                echo "The web filter of uid $2 is applied but not saved; set it again" >&2
+            fi
+            rm -f -- "$staged" || true
+            echo "Could not save the web filter" >&2
+            exit 1
+        fi
         ;;
     dns-remove)
         # Usage: dns-remove UID
-        # Remove DNS config and nftables rules for a user UID
+        # Remove the nftables redirect for a user UID, then its config
         [[ -z "$2" ]] && { echo "Usage: dns-remove UID" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
-        dns_lock
-        rm -f "$DNS_DIR/$2.json"
-        # Remove login script hook
-        rm -f "/etc/profile.d/big-dns-$2.sh"
-        dns_unapply "$2"
+        lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
+        PREVIOUS=$(saved_dns_address "$2")
+        set_dns_redirect "$2" || { echo "Could not remove the web filter" >&2; exit 1; }
+        # A saved config that stays describes a filter that is on, so its
+        # redirect comes back.
+        if ! rm -f -- "$DNS_DIR/$2.json"; then
+            if [[ -n $PREVIOUS ]] && ! set_dns_redirect "$2" "$PREVIOUS"; then
+                echo "The web filter of uid $2 is saved but not applied; remove it again" >&2
+            fi
+            echo "Could not remove the web filter" >&2
+            exit 1
+        fi
+        rm -f -- "/etc/profile.d/big-dns-$2.sh"
         ;;
     dns-restore)
-        # Usage: dns-restore [--missing]
-        # Restore the nftables DNS rules of every supervised user from the
-        # saved configs; they only live in the kernel.
-        # - no option: run by big-parental-daemon.service (ExecStartPre) at
-        #   boot and after an upgrade: reload the DoH lists, rewrite all rules;
-        # - --missing: run every few minutes by big-parental-dns-check.timer:
-        #   recreate only what a "flush ruleset" (nftables restart, firewall
-        #   tools) removed, without touching rules still in place.
+        # Restore all nftables DNS redirect rules from saved config files.
+        # Called at boot by big-parental-dns-restore.service (no pkexec — runs as root).
         [[ -d "$DNS_DIR" ]] || exit 0
-        dns_lock
-        if [[ "${2:-}" == "--missing" ]]; then dns_guard_ensure; else dns_guard_setup; fi
+        lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
+        status=0
         for cfg in "$DNS_DIR"/*.json; do
             [[ -f "$cfg" ]] || continue
             uid=$(basename "$cfg" .json)
             [[ "$uid" =~ ^[0-9]+$ ]] || continue
-            # Leftover of a removed account or of removed supervision (older
-            # versions did not delete it): never filter a non-supervised user,
-            # and forget the config so that a later account reusing the UID
-            # does not inherit it. getent exits 2 only when the account does
-            # not exist; any other failure (directory service down) only
-            # skips the user for now and keeps the config. Same when the
-            # account is found but not its groups: not proof it left the group.
-            rc=0
-            pw=$(getent passwd "$uid") || rc=$?
-            user=${pw%%:*}
-            groups=""
-            if [[ -n "$user" ]] && ! groups=$(id -nG "$user" 2>/dev/null); then
-                continue
+            if ! dns1=$(dns_address <"$cfg") || ! set_dns_redirect "$uid" "$dns1"; then
+                echo "Warning: could not restore the web filter of uid $uid" >&2
+                status=1
             fi
-            if (( rc == 2 )) || { [[ -n "$user" ]] && ! tr ' ' '\n' <<<"$groups" | grep -qx "$GROUP"; }; then
-                rm -f "$cfg" "/etc/profile.d/big-dns-$uid.sh"
-                dns_unapply "$uid"
-                continue
-            fi
-            if [[ -z "$user" ]]; then
-                dns_unapply "$uid"
-                continue
-            fi
-            [[ "${2:-}" == "--missing" ]] && dns_rules_present "$uid" && continue
-            dns1=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['dns1'])" "$cfg" 2>/dev/null) || continue
-            dns_apply "$uid" "$dns1" || true
         done
+        exit "$status"
         ;;
     activity-sessions)
         # Usage: activity-sessions USERNAME DAYS
@@ -834,30 +1074,56 @@ print(json.dumps(state, indent=2))
         chmod 700 "$ACTIVITY_DIR"
         chown root:root "$ACTIVITY_DIR"
         ;;
+    supervision-pending)
+        # Succeeds while the parental daemon has work at boot: the supervised
+        # group lists members, a daily limit is set, or recorded activity waits
+        # to expire. A lookup that fails counts as work.
+        status=0
+        members=$(getent group "$GROUP") || status=$?
+        if ((status == 0)) && [[ -n ${members##*:} ]]; then exit 0; fi
+        if ((status != 0 && status != 2)); then exit 0; fi
+        if [[ -e $STATE_DIR/time-limits.json ]]; then
+            [[ -r $STATE_DIR/time-limits.json ]] || exit 0
+            if grep -Eq '"daily_minutes": *[1-9]' "$STATE_DIR/time-limits.json"; then exit 0; fi
+        fi
+        # A state folder that cannot be searched hides the activity folder.
+        [[ -x $STATE_DIR ]] || exit 0
+        [[ -e $STATE_DIR/activity ]] || exit 1
+        entries=$(ls -A -- "$STATE_DIR/activity") || exit 0
+        [[ -n $entries ]] && exit 0
+        exit 1
+        ;;
+    activity-delete)
+        # Usage: activity-delete USERNAME
+        # Delete the program use the daemon recorded for a user.
+        [[ -z "$2" ]] && { echo "Usage: activity-delete USERNAME" >&2; exit 1; }
+        validate_username "$2"
+        rm -rf -- "$STATE_DIR/activity/$2"
+        ;;
     set-age-profile)
         # Usage: set-age-profile USERNAME AGE_RANGE
-        # AGE_RANGE must be one of: 0-12, 13-15, 16-17, 18+
+        # AGE_RANGE is a minor's: 0-12, 13-15 or 16-17
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: set-age-profile USERNAME AGE_RANGE" >&2; exit 1; }
         validate_username "$2"
         USERNAME="$2"
         AGE_RANGE="$3"
         case "$AGE_RANGE" in
-            0-12|13-15|16-17|18+) ;;
+            0-12|13-15|16-17) ;;
             *) echo "Invalid age range: $AGE_RANGE" >&2; exit 1 ;;
         esac
+        # Only root reads the ranges; apps ask the daemon, which answers each
+        # account about itself.
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
-        python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
-import json, sys, os
-profiles_file, username, age_range = sys.argv[1], sys.argv[2], sys.argv[3]
+        write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
+import json, sys
+profiles_file, username, age_range = sys.argv[1:4]
 try:
     with open(profiles_file) as f:
-        profiles = json.load(f)
-except (FileNotFoundError, json.JSONDecodeError):
+        profiles = json.loads(f.read() or "{}")
+except FileNotFoundError:
     profiles = {}
 profiles.setdefault(username, {})["age_range"] = age_range
-with open(profiles_file, "w") as f:
-    json.dump(profiles, f, indent=2)
-os.chmod(profiles_file, 0o644)
+print(json.dumps(profiles, indent=2))
 PYEOF
         ;;
     age-defaults-save)

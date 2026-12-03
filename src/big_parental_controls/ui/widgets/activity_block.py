@@ -12,7 +12,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from big_parental_controls.services.activity_service import ActivityService
 from big_parental_controls.ui.widgets.usage_chart import (
@@ -49,8 +49,11 @@ class ActivityBlock(Gtk.Box):
         self._activity = ActivityService()
         self._username: str = ""
         self._daily_totals: dict[str, int] = {}
+        self._day_shown = ""
+        self._day_loading = False
         self._session_rows: list[Adw.ActionRow] = []
         self._week_offset: int = 0
+        self._detailed = False
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -118,13 +121,19 @@ class ActivityBlock(Gtk.Box):
         self.append(weekly_group)
 
         # ── Hourly detail ─────────────────────────────────────
-        hourly_group = Adw.PreferencesGroup()
-        hourly_group.set_title(_("Hours of the Day"))
+        self._hourly_group = Adw.PreferencesGroup()
+        self._hourly_group.set_title(_("Hours of the Day"))
 
         self._hourly_chart = HourlyBarChart()
         self._hourly_chart.set_size_request(-1, 140)
-        hourly_group.add(self._hourly_chart)
-        self.append(hourly_group)
+        self._hourly_group.add(self._hourly_chart)
+        self.append(self._hourly_group)
+
+        # ── Programs ──────────────────────────────────────────
+        self._programs_group = Adw.PreferencesGroup()
+        self._programs_group.set_title(_("Programs used"))
+        self._program_rows: list[Adw.ActionRow] = []
+        self.append(self._programs_group)
 
         # ── Sessions ──────────────────────────────────────────
         self._sessions_group = Adw.PreferencesGroup()
@@ -139,9 +148,14 @@ class ActivityBlock(Gtk.Box):
 
     # ── Public API ────────────────────────────────────────────
 
-    def load_user(self, username: str) -> None:
-        """Load activity data for a user."""
+    def load_user(self, username: str, detailed: bool) -> None:
+        """Load activity data for a user. Without `detailed` (monitoring off)
+        only the daily totals show: no hours of the day, no session times."""
         self._username = username
+        self._detailed = detailed
+        self._hourly_group.set_visible(detailed)
+        self._sessions_group.set_visible(detailed)
+        self._programs_group.set_visible(detailed)
         self._spinner.set_visible(True)
         self._spinner.start()
 
@@ -185,10 +199,12 @@ class ActivityBlock(Gtk.Box):
     def _on_day_selected(
         self, _chart: WeeklyBarChart, date_str: str,
     ) -> None:
+        self._day_shown = date_str
         total = self._daily_totals.get(date_str, 0)
         self._update_total(total, date_str)
         self._check_excess(total)
-        self._load_day_details(date_str)
+        if self._detailed:
+            self._load_day_details(date_str)
 
     def _update_total(self, total_minutes: int, date_str: str) -> None:
         self._total_label.set_label(_format_duration(total_minutes))
@@ -208,18 +224,63 @@ class ActivityBlock(Gtk.Box):
             self._excess_banner.set_visible(False)
 
     def _load_day_details(self, date_str: str) -> None:
+        # One day loads at a time: each read may wait for the administrator
+        # password, and several at once would ask for it several times. The
+        # day on screen loads once the pending one answered.
+        if self._day_loading:
+            return
+        self._day_loading = True
         username = self._username
 
         def fetch() -> dict:
             hourly = self._activity.get_daily_hourly(username, date_str)
             sessions = self._activity.get_day_sessions(username, date_str)
-            return {"hourly": hourly, "sessions": sessions}
+            try:
+                programs = self._activity.get_day_app_usage(username, date_str)
+            except PermissionError:
+                programs = _("Program use shows after the administrator password is entered")
+            except (GLib.Error, ValueError):
+                programs = _("The parental controls service did not answer.")
+            return {"hourly": hourly, "sessions": sessions, "programs": programs}
 
-        def on_done(data: dict) -> None:
+        def on_done(data: dict | None) -> None:
+            self._day_loading = False
+            if date_str != self._day_shown:
+                if self._detailed and self._day_shown:
+                    self._load_day_details(self._day_shown)
+                return
+            if data is None:
+                return
             self._hourly_chart.set_data(data["hourly"])
+            self._populate_programs(data["programs"])
             self._populate_sessions(data["sessions"])
 
-        run_async(fetch, on_done)
+        run_async(fetch, on_done, lambda _error: on_done(None))
+
+    # ── Programs list ─────────────────────────────────────────
+
+    def _populate_programs(self, programs: list | str) -> None:
+        """Rows for the programs of a day, or the reason they could not be read."""
+        for row in self._program_rows:
+            self._programs_group.remove(row)
+        self._program_rows.clear()
+        if isinstance(programs, str):
+            programs_row = Adw.ActionRow(title=programs)
+            programs_row.add_css_class("dim-label")
+            self._programs_group.add(programs_row)
+            self._program_rows.append(programs_row)
+            return
+        if not programs:
+            programs_row = Adw.ActionRow(title=_("No program use recorded on this day"))
+            programs_row.add_css_class("dim-label")
+            self._programs_group.add(programs_row)
+            self._program_rows.append(programs_row)
+            return
+        for program in programs:
+            row = Adw.ActionRow(title=program.display_name, use_markup=False)
+            row.add_suffix(Gtk.Label(label=_format_duration(program.minutes), css_classes=["dimmed", "numeric"]))
+            self._programs_group.add(row)
+            self._program_rows.append(row)
 
     # ── Sessions list ─────────────────────────────────────────
 
