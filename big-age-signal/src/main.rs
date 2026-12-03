@@ -26,11 +26,11 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
-use chrono::{Local, Timelike};
+use chrono::{DateTime, Local, Timelike};
 use nix::unistd::{Group, Uid, User};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
-use tokio::time::{interval, Duration};
+use tokio::time::{interval, Duration, MissedTickBehavior};
 use zbus::{fdo, interface, message::Header, Connection, Result};
 
 mod allowed_hours;
@@ -1164,9 +1164,10 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
     atomic_write(Path::new(TIME_USAGE_FILE), json.as_bytes());
 }
 
-fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
-    // One clock reading per tick: the schedule warnings compare whole minutes.
-    let now = Local::now();
+/// `now` is the time the tick fired: ticks are a minute apart, so each
+/// whole-minute schedule warning is reached in exactly one tick, however long
+/// the work before and during it takes.
+fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<String>) {
     let today = now.format("%Y-%m-%d").to_string();
     let limits = load_time_limits();
     let (state_date, mut usage) = load_time_state();
@@ -1271,12 +1272,16 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
 
 async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
     let mut tick = interval(Duration::from_secs(POLL_INTERVAL_SECS));
+    // A tick late behind slow work is not made up in a burst, which would
+    // count extra minutes of use and repeat the schedule warnings.
+    tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut active_sessions = HashSet::new();
     let mut purged_on = None;
 
     loop {
         tick.tick().await;
-        let today = Local::now().date_naive();
+        let now = Local::now();
+        let today = now.date_naive();
         if purged_on != Some(today) {
             purge_old_activity();
             purged_on = Some(today);
@@ -1306,7 +1311,7 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
             }
         }
 
-        enforce_time_limits(&mut active_sessions);
+        enforce_time_limits(now, &mut active_sessions);
     }
 }
 
