@@ -158,15 +158,15 @@ def test_resolve_invalid(shipped, spec: object) -> None:
             ("opendns", "adult"),
         ),
         ({"provider": "cloudflare", "dns1": "1.1.1.3", "dns2": "1.0.0.3"}, ("cloudflare", "adult")),
-        # a known provider typed by hand as custom (a real config, DNS4EU child)
+        # a known provider's address typed by hand as custom servers
         (
             {"provider": "custom", "dns1": "86.54.11.12", "dns2": "86.54.11.212"},
             ("dns4eu", "strict"),
         ),
         # current format
         (
-            {"provider": "adguard", "level": "security", "dns1": "94.140.14.14"},
-            ("adguard", "security"),
+            {"provider": "cloudflare", "level": "security", "dns1": "1.1.1.2"},
+            ("cloudflare", "security"),
         ),
         # really custom, removed provider, provider whose address changed
         ({"provider": "custom", "dns1": "10.0.0.53", "dns2": "10.0.0.54"}, None),
@@ -187,7 +187,9 @@ def test_identify_prefers_the_stored_provider(tmp_path: Path) -> None:
 
 
 def test_describe(shipped) -> None:
-    assert dp.describe(dp.resolve("dns4eu:strict", shipped), shipped) == "DNS4EU (Strict)"
+    assert dp.describe(dp.resolve("dns4eu:strict", shipped), shipped) == (
+        f"DNS4EU ({dp.level_label('strict')})"
+    )
     assert "10.0.0.1" in dp.describe({"provider": "custom", "dns1": "10.0.0.1"}, shipped)
 
 
@@ -199,6 +201,21 @@ def test_invalid_local_entry_keeps_the_shipped_provider(tmp_path: Path) -> None:
     )
     providers = dp.load(SHIPPED, local)
     assert providers["cleanbrowsing"] == dp.load(SHIPPED, NONE)["cleanbrowsing"]
+
+
+@pytest.mark.parametrize(
+    ("pid", "entry"),
+    [
+        ("isp", {"regions": 5, "levels": {"strict": ["10.0.0.53"]}}),
+        ("MyISP", {"levels": {"strict": ["10.0.0.53"]}}),
+        ("isp:office", {"levels": {"strict": ["10.0.0.53"]}}),
+        ("custom", {"levels": {"strict": ["10.0.0.53"]}}),
+    ],
+)
+def test_local_entry_ignored(tmp_path: Path, pid: str, entry: dict) -> None:
+    """An entry the app could not name as "provider:level" is left out."""
+    providers = dp.load(SHIPPED, _write(tmp_path / "l.json", {pid: entry}))
+    assert providers == dp.load(SHIPPED, NONE)
 
 
 def test_regions_given_as_a_string(tmp_path: Path) -> None:

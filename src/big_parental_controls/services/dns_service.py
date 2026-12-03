@@ -101,8 +101,3 @@ class DnsService:
             json.dump(config, f, indent=2)
         os.chmod(config_file, 0o644)
         return True
-
-    @staticmethod
-    def list_providers() -> dict[str, dns_providers.Provider]:
-        """Return the available DNS providers (dns-providers.json)."""
-        return dns_providers.load()

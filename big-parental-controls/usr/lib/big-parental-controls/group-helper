@@ -1188,21 +1188,42 @@ PYEOF
         # /etc/big-parental-controls/age-defaults.json (replaces that range).
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: age-defaults-save AGE_RANGE JSON" >&2; exit 1; }
         case "$2" in
-            0-12|13-15|16-17|18+) ;;
+            0-12|13-15|16-17) ;;
             *) echo "Invalid age range: $2" >&2; exit 1 ;;
         esac
         mkdir -p /etc/big-parental-controls
-        python3 - /etc/big-parental-controls/age-defaults.json "$2" "$3" << 'PYEOF'
-import ipaddress, json, os, re, sys
-path, age_range, raw = sys.argv[1], sys.argv[2], sys.argv[3]
+        write_state 644 /etc/big-parental-controls/age-defaults.json python3 -I - \
+            /etc/big-parental-controls/age-defaults.json "$2" "$3" \
+            /usr/share/big-parental-controls/dns-providers.json \
+            /etc/big-parental-controls/dns-providers.json << 'PYEOF'
+import ipaddress, json, re, sys
+path, age_range, raw, *provider_files = sys.argv[1:]
 entry = json.loads(raw)
-# Structural checks only (the app sends what age_defaults.load() accepts);
-# fullmatch: "$" would also accept a trailing newline.
-hhmm = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
-ok = isinstance(entry, dict) and set(entry) <= {"daily_minutes", "schedule", "dns"}
+# The checks of age_defaults.load(), so a saved range reads back whole.
+hhmm = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]", re.ASCII)
+providers = {}
+for provider_file in provider_files:
+    try:
+        with open(provider_file) as f:
+            providers.update(json.load(f))
+    except FileNotFoundError:
+        pass
+
+def ipv4(value):
+    try:
+        return isinstance(value, str) and ipaddress.IPv4Address(value) is not None
+    except ValueError:
+        return False
+
+def known_filter(spec):
+    provider_id, _, level = spec.partition(":")
+    levels = providers.get(provider_id, {}).get("levels")
+    return isinstance(levels, dict) and (not level or level in levels)
+
+ok = isinstance(entry, dict) and entry and set(entry) <= {"daily_minutes", "schedule", "dns"}
 if ok and "daily_minutes" in entry:
     m = entry["daily_minutes"]
-    ok = isinstance(m, int) and not isinstance(m, bool) and 0 < m <= 1440
+    ok = isinstance(m, int) and not isinstance(m, bool) and 15 <= m <= 720
 if ok and "schedule" in entry:
     s = entry["schedule"]
     ok = (isinstance(s, dict) and set(s) == {"start", "end"}
@@ -1211,30 +1232,21 @@ if ok and "schedule" in entry:
 if ok and "dns" in entry:
     d = entry["dns"]
     if isinstance(d, str):
-        ok = bool(re.fullmatch(r"[a-z0-9_-]+(:(strict|adult|security))?", d))
-    elif isinstance(d, dict) and set(d) <= {"dns1", "dns2"} and "dns1" in d:
-        try:
-            for v in d.values():
-                ipaddress.IPv4Address(v)
-        except (ValueError, TypeError):
-            ok = False
+        ok = known_filter(d)
     else:
-        ok = False
+        ok = isinstance(d, dict) and set(d) <= {"dns1", "dns2"} and "dns1" in d and all(map(ipv4, d.values()))
 if not ok:
     sys.exit("Invalid settings")
+# A file that does not parse holds the other ranges: it is not replaced.
 try:
     with open(path) as f:
         data = json.load(f)
-    if not isinstance(data, dict):
-        data = {}
-except (FileNotFoundError, ValueError):
+except FileNotFoundError:
     data = {}
+if not isinstance(data, dict):
+    sys.exit(f"{path} does not hold an object")
 data[age_range] = entry
-tmp = path + ".tmp"
-with open(tmp, "w") as f:
-    json.dump(data, f, indent=2)
-os.chmod(tmp, 0o644)
-os.replace(tmp, path)
+print(json.dumps(data, indent=2))
 PYEOF
         ;;
     *)

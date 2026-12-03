@@ -17,15 +17,15 @@ SHARE = REPO / "big-parental-controls/usr/share/big-parental-controls"
 HELPER = REPO / "big-parental-controls/usr/lib/big-parental-controls/group-helper"
 PROVIDERS = dns_providers.load(SHARE / "dns-providers.json", Path("/nonexistent"))
 
-# Lana's real settings on the test laptop (written by earlier versions)
-LANA_LIMITS = {
+# A child's settings as the app stores them: one range, every day.
+CHILD_LIMITS = {
     "schedule": {
         "ranges": [{"start_hour": 9, "start_min": 0, "end_hour": 21, "end_min": 0}],
         "days": None,
     },
     "daily_minutes": 120,
 }
-LANA_DNS = {"provider": "custom", "dns1": "86.54.11.12", "dns2": "86.54.11.212"}
+CHILD_DNS = {"provider": "custom", "dns1": "86.54.11.12", "dns2": "86.54.11.212"}
 
 
 @pytest.fixture
@@ -48,7 +48,7 @@ def current():
 
 
 def test_from_current_lana(current) -> None:
-    current.update(minutes=120, schedule=LANA_LIMITS["schedule"], dns=LANA_DNS)
+    current.update(minutes=120, schedule=CHILD_LIMITS["schedule"], dns=CHILD_DNS)
     entry, skipped = age_defaults.from_current("lana", 1001)
     assert entry == {
         "daily_minutes": 120,
@@ -104,17 +104,32 @@ def _helper_save_script() -> str:
 
 
 def _helper_save(path: Path, age_range: str, entry: object) -> int:
+    """Run the helper's code as write_state does: the new file on stdout."""
     raw = entry if isinstance(entry, str) else json.dumps(entry)
-    return subprocess.run(
-        [sys.executable, "-c", _helper_save_script(), str(path), age_range, raw],
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            _helper_save_script(),
+            str(path),
+            age_range,
+            raw,
+            str(SHARE / "dns-providers.json"),
+            str(path.parent / "no-local-providers.json"),
+        ],
         capture_output=True,
+        text=True,
         check=False,
-    ).returncode
+    )
+    if result.returncode == 0:
+        path.write_text(result.stdout)
+    return result.returncode
 
 
 def test_saved_recommendation_is_offered_back(current, tmp_path: Path) -> None:
-    """from_current -> group-helper -> load(): Lana's settings come back."""
-    current.update(minutes=120, schedule=LANA_LIMITS["schedule"], dns=LANA_DNS)
+    """from_current -> group-helper -> load(): the child's settings come back."""
+    current.update(minutes=120, schedule=CHILD_LIMITS["schedule"], dns=CHILD_DNS)
     entry, _skipped = age_defaults.from_current("lana", 1001)
     local = tmp_path / "age-defaults.json"
     assert _helper_save(local, "0-12", entry) == 0
@@ -151,6 +166,12 @@ def test_helper_merges_ranges(tmp_path: Path) -> None:
         {"dns": "cleanbrowsing\n"},
         {"schedule": {"start": "09:00\n", "end": "21:00"}},
         {"unknown": 1},
+        {"daily_minutes": 10},
+        {"dns": {"dns1": 16843011}},
+        {"dns": "cloudflare:strict"},
+        {"dns": "nosuchprovider"},
+        {"schedule": {"start": "08:09", "end": "08:\uff11\uff10"}},
+        {},
         "not json",
         [],
     ],
@@ -169,3 +190,12 @@ def test_save_local_calls_helper() -> None:
     assert args[2:4] == ["age-defaults-save", "0-12"]
     assert json.loads(args[4]) == {"daily_minutes": 60}
     assert age_defaults.save_local("12", {}) is False
+
+
+@pytest.mark.parametrize("existing", ["{\"0-12\": {\"daily_minutes\": 60},}", "[]"])
+def test_helper_keeps_a_file_it_cannot_read(tmp_path: Path, existing: str) -> None:
+    """Guards: persisted data: an override that does not parse keeps its ranges."""
+    local = tmp_path / "age-defaults.json"
+    local.write_text(existing)
+    assert _helper_save(local, "16-17", {"daily_minutes": 90}) != 0
+    assert local.read_text() == existing

@@ -23,8 +23,7 @@
     "url": "https://adguard-dns.io/en/public-dns.html",
     "regions": ["global"],
     "levels": {
-      "strict": ["94.140.14.15", "94.140.15.16"],
-      "security": ["94.140.14.14", "94.140.15.15"]
+      "strict": ["94.140.14.15", "94.140.15.16"]
     }
   },
   "cloudflare": {

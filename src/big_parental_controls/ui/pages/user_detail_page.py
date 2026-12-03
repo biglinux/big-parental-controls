@@ -9,7 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
 from big_parental_controls.daemon_client.client import DaemonClient
-from big_parental_controls.services import age_defaults, time_service
+from big_parental_controls.services import age_defaults, dns_providers, time_service
 from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
@@ -184,7 +184,9 @@ class UserDetailPage(Gtk.Box):
             dialog.present(self._window)
 
         def save_age(row: Adw.ComboRow, selected: int, recommended: dict) -> None:
+            # The recommendation is saved for the age group in force.
             row.set_sensitive(False)
+            recommend_row.set_sensitive(False)
 
             def save() -> list[str]:
                 rating_error = None
@@ -209,6 +211,7 @@ class UserDetailPage(Gtk.Box):
                 else:
                     row.set_subtitle(_("ECA Digital classification"))
                 row.set_sensitive(True)
+                recommend_row.set_sensitive(True)
 
             def on_failed(error: Exception) -> None:
                 nonlocal saved
@@ -220,6 +223,7 @@ class UserDetailPage(Gtk.Box):
                     row.set_selected(saved)
                 row.set_subtitle(str(error))
                 row.set_sensitive(True)
+                recommend_row.set_sensitive(True)
 
             run_async(save, on_saved, on_failed)
 
@@ -232,6 +236,7 @@ class UserDetailPage(Gtk.Box):
             saved = AGE_GROUPS.index(current)
             age_row.set_selected(saved)
             age_row.set_sensitive(True)
+            recommend_row.set_sensitive(True)
             age_row.connect("notify::selected", _on_age_changed)
 
         def show_refused(_error: Exception) -> None:
@@ -239,6 +244,20 @@ class UserDetailPage(Gtk.Box):
 
         run_async(lambda: self._daemon.get_age_group(self._uid), show_age, show_refused)
         group.add(age_row)
+
+        # This child's settings become the recommendation for its age group.
+        recommend_row = Adw.ActionRow(
+            title=_("Use as recommended settings"),
+            subtitle=_(
+                "Offer this user's daily limit, allowed hours and web filter "
+                "for new accounts and age changes in the same age group."
+            ),
+            activatable=True,
+            sensitive=False,
+        )
+        recommend_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        recommend_row.connect("activated", lambda _row: self._on_use_as_recommended(AGE_GROUPS[saved]))
+        group.add(recommend_row)
 
         # Delete Activity Data
         delete_row = Adw.ActionRow()
@@ -460,16 +479,74 @@ class UserDetailPage(Gtk.Box):
 
     def _apply_would_loosen(self, recommended: dict) -> bool:
         """Whether applying *recommended* relaxes one of this child's settings."""
-        try:
-            dns = DnsService().get_dns_for_user(self._uid) or {}
-        except (OSError, ValueError):
-            dns = {}
+        config = DnsService().get_dns_for_user(self._uid)
+        current = None
+        if config:
+            identified = dns_providers.identify(config, dns_providers.load())
+            current = age_defaults.filter_key(config, identified)
         return age_defaults.would_loosen(
             recommended,
             time_service.get_daily_limit(self._username),
             time_service.get_schedule(self._username),
-            dns.get("provider"),
+            current,
         )
+
+    def _on_use_as_recommended(self, age_range: str) -> None:
+        current, skipped = age_defaults.from_current(self._username, self._uid)
+        if not current:
+            self._window.show_error(_("This user has no limit or filter to recommend."))
+            return
+        # Saving replaces the whole range: what this user does not have keeps
+        # the current recommendation instead of disappearing.
+        entry, kept = age_defaults.merge_recommendation(
+            current, age_defaults.to_spec(age_defaults.load()[age_range])
+        )
+        lines = age_defaults.describe(age_defaults.resolve_entry(entry))
+        body = _("Recommended for this age group:") + "\n\n" + "\n".join(lines)
+        if kept:
+            names = {
+                "daily_minutes": _("daily limit"),
+                "schedule": _("allowed hours"),
+                "dns": _("web filter"),
+            }
+            body += "\n\n" + _("Kept from the current recommendation: %s.") % ", ".join(
+                names[key] for key in kept if key in names
+            )
+        if "schedule" in skipped and "schedule" not in kept:
+            body += "\n\n" + _(
+                "Allowed hours are not included: they differ between days or "
+                "have several ranges."
+            )
+        if "dns" in skipped and "dns" not in kept:
+            body += "\n\n" + _(
+                "The web filter is not included: its server address cannot be used "
+                "as a recommendation."
+            )
+        dialog = Adw.AlertDialog(heading=_("Use as recommended settings?"), body=body)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("save", _("Save"))
+        dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("save")
+        dialog.set_close_response("cancel")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response != "save":
+                return
+
+            def done(saved: bool) -> None:
+                if saved:
+                    self._window.show_toast(_("Recommended settings saved."))
+                else:
+                    self._window.show_error(_("Could not save the recommended settings."))
+
+            run_async(
+                lambda: age_defaults.save_local(age_range, entry),
+                done,
+                lambda _exc: done(False),
+            )
+
+        dialog.connect("response", on_response)
+        dialog.present(self._window)
 
     def _on_remove_supervision(self, _row: Adw.ActionRow) -> None:
         dialog = Adw.AlertDialog()

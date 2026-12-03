@@ -16,6 +16,7 @@ import ipaddress
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -95,7 +96,13 @@ def _ipv4(value: object) -> str | None:
         return None
 
 
+# An id names a filter as "provider:level"; "custom" names typed servers.
+_PROVIDER_ID = re.compile(r"[a-z0-9_-]+", re.ASCII)
+
+
 def _provider(pid: str, raw: object) -> Provider | None:
+    if not _PROVIDER_ID.fullmatch(pid) or pid == "custom":
+        return None
     if not isinstance(raw, dict) or not isinstance(raw.get("levels"), dict):
         return None
     levels = {}
@@ -111,6 +118,8 @@ def _provider(pid: str, raw: object) -> Provider | None:
     regions = raw.get("regions") or ["global"]
     if isinstance(regions, str):  # "eu" instead of ["eu"]
         regions = [regions]
+    if not isinstance(regions, list):
+        return None
     return Provider(
         id=pid,
         name=str(raw.get("name") or pid),
@@ -196,7 +205,7 @@ def identify(config: dict, providers: dict[str, Provider]) -> tuple[str, str] | 
     """(provider, level) of a stored user config, None for custom servers.
 
     Matched on the address actually applied (dns1), whatever the config
-    says: configs written before levels existed have no "level", servers
+    says: a config may have no "level", servers
     typed as "custom" may be a known provider (DNS4EU entered by hand),
     and a provider removed or changed in the data must not be shown as
     filtering when its old address is still the one in use.
