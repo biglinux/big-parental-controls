@@ -725,37 +725,50 @@ fn scan_user_processes(uid: u32) -> Vec<String> {
 
 // ── Storage ──────────────────────────────────────────────────
 
+/// The saved monitored list; an empty one when there is no file.
+fn read_monitored_users() -> std::result::Result<Vec<MonitoredUser>, String> {
+    match fs::read(MONITORED_FILE) {
+        Ok(data) => serde_json::from_slice::<MonitoredUsersFile>(&data)
+            .map(|file| file.monitored)
+            .map_err(|e| e.to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// Moves an unreadable monitored list aside, keeping the consent records it
+/// may hold for someone to recover.
+fn set_aside_monitored_users(reason: &str) -> std::io::Result<()> {
+    let path = Path::new(MONITORED_FILE);
+    let aside = path.with_extension("json.damaged");
+    fs::rename(path, &aside)?;
+    eprintln!(
+        "{MONITORED_FILE} could not be read ({reason}); kept as {}",
+        aside.display()
+    );
+    Ok(())
+}
+
 /// The monitored list. A file that cannot be read is moved aside rather than
 /// read as empty, so the next save does not erase its consent records; the
 /// accounts in it are no longer tracked until tracking is turned on again.
 fn load_monitored_users() -> Vec<MonitoredUser> {
-    let path = Path::new(MONITORED_FILE);
-    let parsed = match fs::read(path) {
-        Ok(data) => serde_json::from_slice::<MonitoredUsersFile>(&data).map_err(|e| e.to_string()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Vec::new(),
-        Err(e) => Err(e.to_string()),
-    };
-    match parsed {
-        Ok(file) => file.monitored,
-        Err(e) => {
-            let aside = path.with_extension("json.damaged");
-            match fs::rename(path, &aside) {
-                Ok(()) => eprintln!(
-                    "{MONITORED_FILE} could not be read ({e}); kept as {}",
-                    aside.display()
-                ),
-                Err(move_error) => eprintln!(
-                    "{MONITORED_FILE} could not be read ({e}) nor moved aside: {move_error}"
-                ),
-            }
-            Vec::new()
+    read_monitored_users().unwrap_or_else(|reason| {
+        if let Err(e) = set_aside_monitored_users(&reason) {
+            eprintln!("{MONITORED_FILE} could not be read ({reason}) nor moved aside: {e}");
         }
-    }
+        Vec::new()
+    })
 }
 
 /// Replaces the monitored list whole and durably, readable by root only: it
 /// holds who turned tracking on and when.
 fn save_monitored_users(users: &[MonitoredUser]) -> std::io::Result<()> {
+    // An unreadable list that could not be moved aside at start is never
+    // replaced: the save waits until it is moved.
+    if let Err(reason) = read_monitored_users() {
+        set_aside_monitored_users(&reason)?;
+    }
     let file = MonitoredUsersFile {
         monitored: users.to_vec(),
     };
