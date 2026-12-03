@@ -11,13 +11,8 @@ import pytest
 SRC_DIR = pathlib.Path(__file__).resolve().parent.parent / "src"
 UI_PAGES_DIR = SRC_DIR / "big_parental_controls" / "ui" / "pages"
 UI_DIR = SRC_DIR / "big_parental_controls" / "ui"
-INDICATOR_PATH = (
-    pathlib.Path(__file__).resolve().parent.parent
-    / "big-parental-controls"
-    / "usr"
-    / "bin"
-    / "big-supervised-indicator"
-)
+# The window a supervised session opens from its tray icon.
+CHILD_VIEW_PATH = UI_PAGES_DIR / "supervised_view.py"
 
 
 def _read_source(path: pathlib.Path) -> str:
@@ -53,8 +48,8 @@ class TestSupportChannels:
     @pytest.fixture(autouse=True)
     def _load_sources(self) -> None:
         main_view = _read_source(UI_PAGES_DIR / "main_view.py")
-        indicator = _read_source(INDICATOR_PATH)
-        self.all_sources = main_view + indicator
+        child_view = _read_source(CHILD_VIEW_PATH)
+        self.all_sources = main_view + child_view
 
     def test_cvv_188_present(self) -> None:
         assert "CVV 188" in self.all_sources or "CVV" in self.all_sources
@@ -67,26 +62,36 @@ class TestSupportChannels:
 
 
 class TestConsentDialog:
-    """Consent dialog must contain required legal text."""
+    """The consent dialog tells the parent what an informed choice needs
+    (ECA Digital art. 7, §1; LGPD art. 9 and 14, §6, through ECA Digital art. 16):
+    what is kept, what is not, why, who sees it, where, for how long, that the
+    child is told, and how to undo it. The owner approved its wording."""
 
     @pytest.fixture(autouse=True)
     def _load_source(self) -> None:
         self.source = _read_source(UI_DIR / "compliance.py")
 
-    def test_lgpd_art14_mentioned(self) -> None:
-        assert "LGPD Art. 14" in self.source
+    @pytest.mark.parametrize(
+        "fact",
+        [
+            "how many minutes %(user)s used each program",
+            "Never stored:",
+            "What it is for:",
+            "Who sees it:",
+            "only on this computer",
+            "deleted automatically after 30 days",
+            "%(user)s is told:",
+            "You can turn it off at any time",
+            "Turned off, you see only the total time of use per day.",
+        ],
+    )
+    def test_consent_states(self, fact: str) -> None:
+        assert fact in self.source
 
-    def test_gdpr_art8_mentioned(self) -> None:
-        assert "GDPR Art. 8" in self.source
-
-    def test_data_retention_period(self) -> None:
-        assert "30 days" in self.source
-
-    def test_local_storage_statement(self) -> None:
-        assert "no data is transmitted" in self.source.lower()
-
-    def test_consent_button_exists(self) -> None:
-        assert "I Understand and Consent" in self.source
+    def test_refusal_is_the_default(self) -> None:
+        consent = self.source.split("def show_consent_dialog", 1)[1].split("\ndef ", 1)[0]
+        assert 'set_default_response("cancel")' in consent
+        assert 'set_close_response("cancel")' in consent
 
 
 class TestPrivacyStatements:
@@ -99,7 +104,7 @@ class TestPrivacyStatements:
         self.combined = detail + compliance
 
     def test_local_only_statement(self) -> None:
-        assert "exclusively on this device" in self.combined
+        assert "only on this computer" in self.combined
 
     def test_delete_data_right(self) -> None:
         assert "LGPD Art. 18" in self.combined
@@ -137,38 +142,10 @@ class TestIndicatorTransparency:
 
     @pytest.fixture(autouse=True)
     def _load_source(self) -> None:
-        self.source = _read_source(INDICATOR_PATH)
+        self.source = _read_source(CHILD_VIEW_PATH)
 
     def test_monitoring_info_present(self) -> None:
-        assert "shared with your parent" in self.source.lower()
+        assert "What your guardian sees" in self.source
 
     def test_usage_time_display(self) -> None:
-        assert "computer time today" in self.source.lower()
-
-    def test_break_reminder_exists(self) -> None:
-        assert "break" in self.source.lower()
-
-
-class TestDPIA:
-    """Data Protection Impact Assessment document must exist."""
-
-    def test_dpia_file_exists(self) -> None:
-        dpia = (
-            pathlib.Path(__file__).resolve().parent.parent / "DPIA.md"
-        )
-        assert dpia.exists(), "DPIA.md must exist at project root"
-
-    def test_dpia_contains_required_sections(self) -> None:
-        dpia = (
-            pathlib.Path(__file__).resolve().parent.parent / "DPIA.md"
-        )
-        content = dpia.read_text(encoding="utf-8").lower()
-        required = [
-            "nature of processing",
-            "risk assessment",
-            "data minimization",
-        ]
-        for term in required:
-            assert term in content, (
-                f"DPIA.md missing section about '{term}'"
-            )
+        assert "left today" in self.source

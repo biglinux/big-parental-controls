@@ -95,35 +95,6 @@ OARS_PRESETS: dict[str, dict[str, Malcontent.AppFilterOarsValue]] = {
         "money-purchasing": _V.MILD,
         "money-gambling": _V.NONE,
     },
-    "young-adult": {
-        "violence-cartoon": _V.INTENSE,
-        "violence-fantasy": _V.INTENSE,
-        "violence-realistic": _V.MODERATE,
-        "violence-bloodshed": _V.MODERATE,
-        "violence-sexual": _V.MILD,
-        "violence-desecration": _V.MILD,
-        "violence-slavery": _V.MODERATE,
-        "violence-worship": _V.MODERATE,
-        "drugs-alcohol": _V.MODERATE,
-        "drugs-narcotics": _V.MILD,
-        "drugs-tobacco": _V.MODERATE,
-        "sex-nudity": _V.MILD,
-        "sex-themes": _V.MODERATE,
-        "sex-homosexuality": _V.INTENSE,
-        "sex-prostitution": _V.MILD,
-        "sex-adultery": _V.MILD,
-        "sex-appearance": _V.INTENSE,
-        "language-profanity": _V.INTENSE,
-        "language-humor": _V.INTENSE,
-        "language-discrimination": _V.MODERATE,
-        "social-chat": _V.INTENSE,
-        "social-info": _V.INTENSE,
-        "social-audio": _V.INTENSE,
-        "social-location": _V.MODERATE,
-        "social-contacts": _V.INTENSE,
-        "money-purchasing": _V.MODERATE,
-        "money-gambling": _V.MILD,
-    },
 }
 
 
@@ -198,7 +169,18 @@ class MalcontentService:
     ) -> None:
         """Set daily session schedule for a user UID."""
         builder = Malcontent.SessionLimitsBuilder.new()
-        builder.set_daily_schedule(daily_start_secs, daily_end_secs)
+        # libmalcontent 0.14 added a leading `enforced` argument:
+        # set_daily_schedule(enforced, start, end). Older versions take
+        # (start, end) only, so check the introspected signature.
+        try:
+            args = Malcontent.SessionLimitsBuilder.set_daily_schedule.get_arguments()
+            has_enforced = len(args) == 3
+        except AttributeError:
+            has_enforced = False
+        if has_enforced:
+            builder.set_daily_schedule(True, daily_start_secs, daily_end_secs)
+        else:
+            builder.set_daily_schedule(daily_start_secs, daily_end_secs)
         limits = builder.end()
         self._manager.set_session_limits(
             uid,
@@ -239,14 +221,19 @@ class MalcontentService:
         return blocked
 
     def clear_app_filter(self, uid: int) -> None:
-        """Remove all app filter restrictions for a user."""
+        """Remove all app filter restrictions for a user. Nothing changes when
+        malcontent's accountsservice extension is not set up; raises GLib.Error
+        when the filter could not be cleared."""
         builder = Malcontent.AppFilterBuilder.new()
         builder.set_allow_user_installation(True)
         builder.set_allow_system_installation(True)
-        app_filter = builder.end()
-        self._manager.set_app_filter(
-            uid,
-            app_filter,
-            Malcontent.ManagerSetValueFlags.INTERACTIVE,
-            None,
-        )
+        try:
+            self._manager.set_app_filter(
+                uid,
+                builder.end(),
+                Malcontent.ManagerSetValueFlags.INTERACTIVE,
+                None,
+            )
+        except GLib.Error as error:
+            if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
+                raise

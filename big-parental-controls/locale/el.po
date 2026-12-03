@@ -6,1031 +6,1585 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
-"Report-Msgid-Bugs-To: \n"
+"Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: el\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: attranslate\n"
-#: src/big_parental_controls/app.py:95
+
+#: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
-#: src/big_parental_controls/ui/compliance.py:28
-msgid "Enable Activity Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:31
+"Κρατήστε τα παιδιά ασφαλή σε αυτόν τον υπολογιστή.\n"
+"Σχεδιάστηκε λαμβάνοντας υπόψη το ECA Digital (νόμος 15.211/2025), τον LGPD "
+"και τον ΓΚΠΔ."
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
-"\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
-"\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
-"\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
-msgstr ""
+msgid "%s left today"
+msgstr "Απομένουν %s σήμερα"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "Επιτρέπεται έως τις %s"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "Κάνε κλικ για να δεις τους κανόνες"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py:53
-#: src/big_parental_controls/ui/compliance.py:87
-#: src/big_parental_controls/ui/pages/user_detail_page.py:374
-#: src/big_parental_controls/ui/pages/user_detail_page.py:414
-#: src/big_parental_controls/ui/pages/user_detail_page.py:437
-#: src/big_parental_controls/ui/pages/users_page.py:169
-#: src/big_parental_controls/ui/pages/users_page.py:293
-msgid "Cancel"
-msgstr "Ακύρωση"
-#: src/big_parental_controls/ui/compliance.py:54
-msgid "I Understand and Consent"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:78
-#: src/big_parental_controls/ui/pages/user_detail_page.py:172
-#: src/big_parental_controls/ui/pages/user_detail_page.py:226
-msgid "Delete Activity Data"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:81
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "Ο γονικός έλεγχος είναι ενεργός"
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
-"\n"
-"This action cannot be undone."
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py:88
-msgid "Delete All Data"
-msgstr "Διαγραφή Λογαριασμού"
-#: src/big_parental_controls/ui/compliance.py:116
+"Η εποπτεία καταργήθηκε για τον χρήστη %(user)s. Ορισμένοι κανόνες παύουν να "
+"ισχύουν μόνο αφού ο χρήστης %(user)s συνδεθεί ξανά."
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
-msgid "Activity data deleted for %s"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:130
-#: src/big_parental_controls/ui/pages/user_detail_page.py:184
-#: src/big_parental_controls/ui/pages/user_detail_page.py:239
-msgid "Export Activity Data"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:179
+msgid "Supervision removed from %s."
+msgstr "Η εποπτεία καταργήθηκε για τον χρήστη %s."
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
-msgid "Data exported to %s"
-msgstr ""
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/activity_page.py:47
-#: src/big_parental_controls/ui/pages/app_filter_page.py:52
-msgid "User"
-msgstr "Χρήστες"
-#: src/big_parental_controls/ui/pages/activity_page.py:56
-msgid "Monitored Users"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:59
 msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
+"Supervision was removed, but app stores still limit what %s can install."
 msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:68
-#: src/big_parental_controls/ui/pages/app_filter_page.py:62
-msgid "Select a User"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:70
-msgid "Choose a supervised user to view activity."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py:76
-msgid "Daily Usage"
-msgstr "Ημερήσιο Όριο Χρήσης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py:77
-msgid "Minutes of screen time per day"
-msgstr "Λεπτά ανά ημέρα"
-#: src/big_parental_controls/ui/pages/activity_page.py:87
-msgid "Time of Day"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:88
-msgid "When this user is most active"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:98
-msgid "Recent Sessions"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:207
+"Η εποπτεία αφαιρέθηκε, αλλά τα καταστήματα εφαρμογών εξακολουθούν να "
+"περιορίζουν τι μπορεί να εγκαταστήσει ο λογαριασμός %s."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της ηλικιακής ομάδας."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Τα καταστήματα εφαρμογών δεν έλαβαν την ηλικιακή ομάδα."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
 #, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:221
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:232
-#: src/big_parental_controls/ui/widgets/activity_block.py:243
-msgid "still active"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:237
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
+msgid "%d min"
+msgstr "%d λεπ."
+
+#: src/big_parental_controls/supervision.py
 #, python-format
 msgid "%dh %dmin"
+msgstr "%d ώρ. %d λεπ."
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d ώρ."
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Να παρακολουθείται η χρήση του υπολογιστή από τον χρήστη %(user)s;"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
+"\n"
+"Turned off, you see only the total time of use per day.\n"
+"\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
+"\n"
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py:239
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
-#, fuzzy, python-format
-msgid "%d min"
-msgstr "Τέλος λεπτού"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:63
-msgid "Choose a supervised user to manage app access."
+"Αν το ενεργοποιήσετε, ο Γονικός έλεγχος θα σας δείχνει:\n"
+"• πόσα λεπτά χρησιμοποιήθηκε κάθε πρόγραμμα από τον χρήστη %(user)s κάθε "
+"ημέρα (ο υπολογιστής ελέγχει μία φορά το λεπτό ποια προγράμματα είναι "
+"ανοιχτά)·\n"
+"• τις ώρες σύνδεσης και αποσύνδεσης του χρήστη %(user)s, που προέρχονται από "
+"τα ίδια τα αρχεία καταγραφής του υπολογιστή.\n"
+"\n"
+"Όταν είναι απενεργοποιημένο, βλέπετε μόνο τη συνολική διάρκεια χρήσης ανά "
+"ημέρα.\n"
+"\n"
+"Δεν αποθηκεύονται ποτέ: ιστότοποι, συνομιλίες και μηνύματα, το περιεχόμενο "
+"της οθόνης, ό,τι πληκτρολογείται, τοποθεσία, κάμερα ή μικρόφωνο.\n"
+"\n"
+"<b>Σκοπός:</b> η παρακολούθηση και καθοδήγηση της χρήσης του υπολογιστή από "
+"τον χρήστη %(user)s.\n"
+"<b>Ποιος το βλέπει:</b> εσείς και όποιος γνωρίζει τον κωδικό διαχειριστή "
+"αυτού του υπολογιστή. Ο χρήστης %(user)s βλέπει επίσης τη δική του χρήση.\n"
+"<b>Πού αποθηκεύεται:</b> μόνο σε αυτόν τον υπολογιστή. Ο Γονικός έλεγχος δεν "
+"στέλνει τίποτα μέσω διαδικτύου.\n"
+"<b>Για πόσο καιρό:</b> τα δεδομένα χρήσης προγραμμάτων διαγράφονται αυτόματα "
+"μετά από 30 ημέρες.\n"
+"<b>Ο χρήστης %(user)s ενημερώνεται:</b> ένα εικονίδιο δίπλα στο ρολόι "
+"δηλώνει ότι ο γονικός έλεγχος είναι ενεργός και δείχνει ό,τι βλέπετε εσείς.\n"
+"\n"
+"Μπορείτε να το απενεργοποιήσετε οποιαδήποτε στιγμή στη σελίδα του χρήστη "
+"%(user)s, καθώς και να διαγράψετε τα δεδομένα ή να αποθηκεύσετε ένα "
+"αντίγραφο σε αρχείο."
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Keep off"
+msgstr "Να μείνει απενεργοποιημένο"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Ενεργοποίηση παρακολούθησης"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Activity Data"
+msgstr "Διαγραφή δεδομένων δραστηριότητας"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
+"\n"
+"This cannot be undone."
 msgstr ""
-#
+"Η χρήση προγραμμάτων που κατέγραψε ο Γονικός έλεγχος για τον χρήστη %(user)s "
+"θα διαγραφεί οριστικά. Τα ημερήσια σύνολα και οι ώρες σύνδεσης προέρχονται "
+"από τις καταγραφές του ίδιου του υπολογιστή και παραμένουν.\n"
+"\n"
+"Αυτή η ενέργεια δεν αναιρείται."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/ui/pages/app_filter_page.py:68
-msgid "Installed Apps"
-msgstr "Επιτρεπόμενες Εφαρμογές"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:73
-msgid "Apply Changes"
-msgstr ""
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Activity data deleted for %s"
+msgstr "Τα δεδομένα δραστηριότητας του χρήστη %s διαγράφηκαν"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Δεν ήταν δυνατή η διαγραφή των δεδομένων δραστηριότητας."
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Export Activity Data"
+msgstr "Εξαγωγή δεδομένων δραστηριότητας"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Data exported to %s"
+msgstr "Τα δεδομένα εξήχθησαν στο %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Δεν ήταν δυνατή η εξαγωγή των δεδομένων δραστηριότητας."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 232
-#: src/big_parental_controls/ui/pages/app_filter_page.py:192
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "User"
+msgstr "Χρήστης"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Select a User"
+msgstr "Επιλέξτε χρήστη"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Choose a supervised user to manage app access."
+msgstr ""
+"Επιλέξτε έναν εποπτευόμενο χρήστη για να διαχειριστείτε την πρόσβαση σε "
+"εφαρμογές."
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Filter apps…"
+msgstr "Φιλτράρισμα εφαρμογών…"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Installed Apps"
+msgstr "Εγκατεστημένες εφαρμογές"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Apply Changes"
+msgstr "Εφαρμογή αλλαγών"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "App access updated."
-msgstr "Οι άδειες της εφαρμογής ενημερώθηκαν."
-#: src/big_parental_controls/ui/pages/dns_page.py:30
+msgstr "Η πρόσβαση σε εφαρμογές ενημερώθηκε."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Blocks adult content, gambling, and phishing websites. One of the most "
 "widely used free family filters."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:41
+"Αποκλείει ιστότοπους με περιεχόμενο για ενηλίκους, τυχερά παιχνίδια και "
+"ηλεκτρονικό ψάρεμα. Ένα από τα πιο διαδεδομένα δωρεάν οικογενειακά φίλτρα."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cisco. Automatically blocks adult content on all devices. No account or "
 "configuration needed."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:52
+"Από τη Cisco. Αποκλείει αυτόματα το περιεχόμενο για ενηλίκους σε όλες τις "
+"συσκευές. Δεν απαιτείται λογαριασμός ή ρύθμιση."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
 "privacy-focused."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:91
+"Από την Cloudflare (1.1.1.3). Αποκλείει το κακόβουλο λογισμικό και το "
+"περιεχόμενο για ενηλίκους. Πολύ γρήγορο και με έμφαση στην ιδιωτικότητα."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "What is web filtering?"
-msgstr "Ενεργοποίηση φίλτρου ιστού"
-#: src/big_parental_controls/ui/pages/dns_page.py:94
+msgstr "Τι είναι το φιλτράρισμα ιστού;"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Web filtering uses special DNS servers to block access to inappropriate "
 "websites such as adult content, gambling, and known malicious pages. It "
 "works transparently — no software is installed on the child's session; the "
 "system's firewall redirects their internet lookups to a protective server."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
-#: src/big_parental_controls/ui/pages/dns_page.py:108
-#, fuzzy, python-format
+"Το φιλτράρισμα ιστού χρησιμοποιεί ειδικούς διακομιστές DNS για να αποκλείει "
+"την πρόσβαση σε ακατάλληλους ιστότοπους, όπως περιεχόμενο για ενηλίκους, "
+"τυχερά παιχνίδια και γνωστές κακόβουλες σελίδες. Λειτουργεί αθόρυβα — δεν "
+"εγκαθίσταται κανένα λογισμικό στη συνεδρία του παιδιού· το τείχος προστασίας "
+"του συστήματος ανακατευθύνει τις αναζητήσεις του στο διαδίκτυο σε έναν "
+"διακομιστή προστασίας."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+#, python-format
 msgid "Filtering for %s"
-msgstr "Ρυθμίσεις Φίλτρου"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:112
+msgstr "Φιλτράρισμα για τον χρήστη %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enable web filtering"
-msgstr "Ενεργοποίηση φίλτρου ιστού"
-#: src/big_parental_controls/ui/pages/dns_page.py:115
+msgstr "Ενεργοποίηση φιλτραρίσματος ιστού"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "When enabled, all web requests from this user are redirected through the "
 "chosen DNS provider."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
-#: src/big_parental_controls/ui/pages/dns_page.py:125
+"Όταν είναι ενεργοποιημένο, όλα τα αιτήματα ιστού αυτού του χρήστη "
+"ανακατευθύνονται μέσω του επιλεγμένου παρόχου DNS."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Choose a provider"
-msgstr "Πάροχος φίλτρου"
-#: src/big_parental_controls/ui/pages/dns_page.py:128
+msgstr "Επιλέξτε πάροχο"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Each provider maintains a list of blocked sites. All options below are free "
 "and privacy-respecting."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:154
+"Κάθε πάροχος διατηρεί μια λίστα αποκλεισμένων ιστότοπων. Όλες οι παρακάτω "
+"επιλογές είναι δωρεάν και σέβονται την ιδιωτικότητα."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:165
+msgstr "Μάθετε περισσότερα"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Custom DNS server"
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:167
+msgstr "Προσαρμοσμένος διακομιστής DNS"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:182
+msgstr "Εισαγάγετε τις δικές σας διευθύνσεις DNS για προχωρημένες ρυθμίσεις."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
-#: src/big_parental_controls/ui/pages/dns_page.py:186
+msgstr "Προσαρμοσμένες διευθύνσεις DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS"
-msgstr "Πρωτεύων DNS"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
-#: src/big_parental_controls/ui/pages/dns_page.py:190
+msgstr "Κύριος DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Secondary DNS (optional)"
-msgstr "Δευτερεύων DNS"
-#
+msgstr "Δευτερεύων DNS (προαιρετικός)"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 80
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 129
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
-#: src/big_parental_controls/ui/pages/dns_page.py:196
-#: src/big_parental_controls/ui/pages/time_limits_page.py:113
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 80
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 129
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Apply"
 msgstr "Εφαρμογή"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:275
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering disabled."
-msgstr "Ο φίλτρο ιστού είναι απενεργοποιημένο."
-#: src/big_parental_controls/ui/pages/dns_page.py:282
+msgstr "Το φιλτράρισμα ιστού απενεργοποιήθηκε."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Please select a DNS provider."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
-#: src/big_parental_controls/ui/pages/dns_page.py:289
+msgstr "Επιλέξτε έναν πάροχο DNS."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS address is required."
-msgstr "Απαιτείται κύρια DNS."
-#: src/big_parental_controls/ui/pages/dns_page.py:300
+msgstr "Απαιτείται η κύρια διεύθυνση DNS."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr ""
+"Εισαγάγετε τις διευθύνσεις DNS ως διευθύνσεις IPv4, για παράδειγμα 1.1.1.3."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:311
+msgstr "Το προσαρμοσμένο DNS εφαρμόστηκε."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
-msgstr "Ο φίλτρο ιστού είναι απενεργοποιημένο."
-#: src/big_parental_controls/ui/pages/main_view.py:17
+msgstr "Το φιλτράρισμα ιστού ενεργοποιήθηκε."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "Δεν ήταν δυνατή η αλλαγή του φίλτρου ιστού."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:18
+msgstr "Συναισθηματική υποστήριξη, όλο το 24ωρο"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Online safety for children"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:19
+msgstr "Ασφάλεια των παιδιών στο διαδίκτυο"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Human rights violations"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:40
+msgstr "Παραβιάσεις ανθρωπίνων δικαιωμάτων"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Main Menu"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:70
+msgstr "Κύριο μενού"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Manage screen time, apps and web filters for supervised users."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
-#: src/big_parental_controls/ui/pages/main_view.py:81
+"Διαχειριστείτε τον χρόνο οθόνης, τις εφαρμογές και τα φίλτρα ιστού των "
+"εποπτευόμενων χρηστών."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Supervised Users"
-msgstr "Επιτηρούμενη"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/main_view.py:86
+msgstr "Εποπτευόμενοι χρήστες"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Add Supervised User"
-msgstr "Προσθήκη Εποπτευόμενου Λογαριασμού"
-#: src/big_parental_controls/ui/pages/main_view.py:95
-#: src/big_parental_controls/ui/pages/supervised_view.py:157
+msgstr "Προσθήκη εποπτευόμενου χρήστη"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Help and Support"
-msgstr ""
-#
+msgstr "Βοήθεια και υποστήριξη"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/main_view.py:120
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "About Parental Controls"
-msgstr "Γονικοί Έλεγχοι"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 125
-#: src/big_parental_controls/ui/pages/main_view.py:145
+msgstr "Σχετικά με τον Γονικό έλεγχο"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 125
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "No supervised users yet"
-msgstr "Χωρίς επιτηρούμενους λογαριασμούς"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 63
-#: src/big_parental_controls/ui/pages/main_view.py:147
+msgstr "Δεν υπάρχουν ακόμη εποπτευόμενοι χρήστες"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 63
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Create a supervised account to get started."
-msgstr "Δημιουργήστε ένα στη σελίδα Χρηστών για να ξεκινήσετε."
-#: src/big_parental_controls/ui/pages/main_view.py:184
+msgstr "Δημιουργήστε έναν εποπτευόμενο λογαριασμό για να ξεκινήσετε."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Legal Framework"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:188
+msgstr "Νομικό πλαίσιο"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "ECA Digital — Brazil"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:190
+msgstr "ECA Digital — Βραζιλία"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:198
+"Νόμος 15.211/2025, το Ψηφιακό Καταστατικό Παιδιών και Εφήβων. Σχεδιάστηκε "
+"λαμβάνοντας υπόψη το άρθρο 17 (περιορισμός και παρακολούθηση του χρόνου "
+"χρήσης), το άρθρο 18 (γονική εποπτεία: ρυθμίσεις, συνολικός χρόνος χρήσης, "
+"ενεργοποίηση και απενεργοποίηση των προστασιών) και το άρθρο 19 (η "
+"παρακολούθηση παραμένει ιδιωτική και το παιδί ενημερώνεται γι’ αυτήν)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:200
+msgstr "LGPD — Βραζιλία"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:207
+"Νόμος 13.709/2018, ο Γενικός Νόμος για την Προστασία Δεδομένων. Σχεδιάστηκε "
+"λαμβάνοντας υπόψη το άρθρο 14 (τα δεδομένα των παιδιών υποβάλλονται σε "
+"επεξεργασία προς το βέλτιστο συμφέρον τους, με τη συναίνεση γονέα ή "
+"κηδεμόνα) και το άρθρο 18 (προβολή και διαγραφή των δεδομένων)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:209
+msgstr "ΓΚΠΔ — Ευρωπαϊκή Ένωση"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 15 (a copy "
+"of the data), Art. 17 (erasure), Art. 20 (the data in a format other "
+"programs read) and Art. 25 (data protection by design and by default)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:217
+"Κανονισμός 2016/679, ο Γενικός Κανονισμός για την Προστασία Δεδομένων. "
+"Σχεδιάστηκε λαμβάνοντας υπόψη το άρθρο 12 (σαφής ενημέρωση, και για τα "
+"παιδιά), το άρθρο 15 (αντίγραφο των δεδομένων), το άρθρο 17 (διαγραφή), το "
+"άρθρο 20 (τα δεδομένα σε μορφή που μπορούν να διαβάσουν άλλα προγράμματα) "
+"και το άρθρο 25 (προστασία των δεδομένων ήδη από τον σχεδιασμό και εξ "
+"ορισμού)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:219
+msgstr "Κώδικας για τα παιδιά του Ηνωμένου Βασιλείου"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:226
+"Age Appropriate Design Code. Σχεδιάστηκε λαμβάνοντας υπόψη τα πρότυπά του "
+"για την προστασία της ιδιωτικότητας εξ ορισμού, την ενημέρωση του παιδιού "
+"όταν η παρακολούθηση είναι ενεργή και τον γονικό έλεγχο."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:228
+msgstr "Πράξη για τις ψηφιακές υπηρεσίες της ΕΕ"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
+"Κανονισμός 2022/2065. Το άρθρο 28 του κανονισμού δεσμεύει τις επιγραμμικές "
+"πλατφόρμες· ως σημείο αναφοράς χρησιμοποιήθηκαν οι κατευθυντήριες γραμμές "
+"της Ευρωπαϊκής Επιτροπής για τα εργαλεία γονέων και κηδεμόνων, όπως η "
+"ενημέρωση του παιδιού όταν η παρακολούθηση είναι ενεργή."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "0 έως 12 ετών"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "13 έως 15 ετών"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "16 έως 17 ετών"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Installing programs"
+msgstr "Εγκατάσταση προγραμμάτων"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "Απομακρυσμένη πρόσβαση (SSH)"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "Καμία"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "Οι κανόνες αυτού του λογαριασμού άλλαξαν."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/supervised_view.py:96
-msgid "My Screen Time"
-msgstr "Χρόνος Οθόνης"
-#: src/big_parental_controls/ui/pages/supervised_view.py:136
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Γονικός έλεγχος"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "Δοκίμασε ξανά"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των κανόνων"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "The parental controls service did not answer."
+msgstr "Η υπηρεσία γονικού ελέγχου δεν απάντησε."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "Αυτός ο λογαριασμός έχει γονικό έλεγχο"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr ""
+"Ο κηδεμόνας σου διάλεξε αυτούς τους κανόνες. Εδώ μπορείς να τους δεις όλους."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Αποθήκευσε ό,τι κάνεις. Μετά, ο υπολογιστής θα σε αποσυνδέσει."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "Χρόνος"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid "Hello, %s"
+msgid "Limit of %s per day"
+msgstr "Όριο %s την ημέρα"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "Χρόνος που απομένει σήμερα"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "Χωρίς ημερήσιο όριο χρόνου"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "Μπορείς να χρησιμοποιείς τον υπολογιστή όποτε θέλεις"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "Επιτρεπόμενες ώρες"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "Τις υπόλοιπες ώρες, ο υπολογιστής σε αποσυνδέει"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "Καμία σήμερα"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "Δες τη χρήση σου μέρα με τη μέρα"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
 msgstr ""
-#: src/big_parental_controls/ui/pages/supervised_view.py:142
-msgid "Here you can see your screen time and application usage."
+"Πότε μπαίνεις και βγαίνεις από τον λογαριασμό, ποιες εφαρμογές ανοίγεις και "
+"για πόση ώρα. Δεν βλέπει τους ιστότοπους, τις συζητήσεις ούτε τι υπάρχει "
+"στην οθόνη. Αυτά μένουν μόνο σε αυτόν τον υπολογιστή."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
 msgstr ""
+"Πόση ώρα χρησιμοποιείς τον υπολογιστή κάθε μέρα. Δεν βλέπει ποιες εφαρμογές "
+"χρησιμοποιείς, τους ιστότοπους, τις συζητήσεις ούτε τι υπάρχει στην οθόνη. "
+"Αυτά μένουν μόνο σε αυτόν τον υπολογιστή."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "Τι βλέπει ο κηδεμόνας σου"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "Αποκλεισμοί"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr ""
+"Για να ξεκλειδώσεις μια εφαρμογή ή να πάρεις περισσότερο χρόνο, μίλα με τον "
+"κηδεμόνα σου."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "Αποκλεισμένες εφαρμογές"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr ""
+"Οι ιστότοποι για ενηλίκους και άλλοι ακατάλληλοι ιστότοποι δεν ανοίγουν"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "Ανενεργό"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "Φίλτρο ιστότοπων"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "Ηλικία που δίνεται στις εφαρμογές"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr ""
+"Οι εφαρμογές τη χρησιμοποιούν για να κρύβουν ό,τι δεν ταιριάζει στην ηλικία "
+"σου. Αν είναι λάθος, ζήτα από τον κηδεμόνα σου να τη διορθώσει."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "Χρειάζεσαι βοήθεια;"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"Μίλα με έναν ενήλικα που εμπιστεύεσαι, από την οικογένειά σου ή το σχολείο. "
+"Αυτές οι συζητήσεις δεν εμφανίζονται σε όσα βλέπει ο κηδεμόνας σου."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Ο χρόνος σου σήμερα τελειώνει σε %s"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your use"
+msgstr "Η χρήση σου"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 16
-#: src/big_parental_controls/ui/pages/support_page.py:16
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 16
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Centro de Valorização da Vida — emotional support by phone or chat"
 msgstr ""
-"Κέντρο Αξιοποίησης της Ζωής — συναισθηματική υποστήριξη μέσω τηλεφώνου ή "
+"Centro de Valorização da Vida — συναισθηματική υποστήριξη μέσω τηλεφώνου ή "
 "συνομιλίας"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 22
-#: src/big_parental_controls/ui/pages/support_page.py:22
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report and get help with online safety issues"
-msgstr ""
-"Αναφέρετε και ζητήστε βοήθεια σχετικά με ζητήματα διαδικτυακής ασφάλειας"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 27
-#: src/big_parental_controls/ui/pages/support_page.py:27
+msgstr "Αναφέρετε ζητήματα ασφάλειας στο διαδίκτυο και λάβετε βοήθεια"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Disque 100"
-msgstr "Δίσκος 100"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 28
-#: src/big_parental_controls/ui/pages/support_page.py:28
+msgstr "Disque 100"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report violations of children's and adolescents' rights"
-msgstr "Αναφέρετε παραβιάσεις των δικαιωμάτων των παιδιών και των εφήβων."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 34
-#: src/big_parental_controls/ui/pages/support_page.py:34
+msgstr "Αναφέρετε παραβιάσεις των δικαιωμάτων παιδιών και εφήβων"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 34
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Internet security guides and best practices"
-msgstr "Οδηγίες και βέλτιστες πρακτικές για την ασφάλεια του διαδικτύου"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 65
-#: src/big_parental_controls/ui/pages/support_page.py:64
+msgstr "Οδηγοί ασφάλειας στο διαδίκτυο και βέλτιστες πρακτικές"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 65
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid ""
 "If you or someone you know needs help, you are not alone. These "
 "organizations provide free, confidential support — no one will judge you."
 msgstr ""
-"Αν εσείς ή κάποιος που γνωρίζετε χρειάζεται βοήθεια, δεν είστε μόνοι. Αυτές "
-"οι οργανώσεις παρέχουν δωρεάν, εμπιστευτική υποστήριξη — κανείς δεν θα σας "
+"Αν εσείς ή κάποιος που γνωρίζετε χρειάζεται βοήθεια, δεν είστε μόνοι. Αυτοί "
+"οι οργανισμοί παρέχουν δωρεάν, εμπιστευτική υποστήριξη — κανείς δεν θα σας "
 "κρίνει."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 99
-#: src/big_parental_controls/ui/pages/support_page.py:103
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 99
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Emergency"
 msgstr "Έκτακτη ανάγκη"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 102
-#: src/big_parental_controls/ui/pages/support_page.py:106
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 102
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "In case of immediate danger, call 190 (Police) or 192 (SAMU)"
 msgstr ""
 "Σε περίπτωση άμεσου κινδύνου, καλέστε το 190 (Αστυνομία) ή το 192 (SAMU)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 103
-#: src/big_parental_controls/ui/pages/support_page.py:107
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 103
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "These numbers are free and available 24/7"
-msgstr "Αυτοί οι αριθμοί είναι δωρεάν και διαθέσιμοι 24/7."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 72
-#: src/big_parental_controls/ui/pages/time_limits_page.py:61
+msgstr "Αυτοί οι αριθμοί είναι δωρεάν και διαθέσιμοι 24/7"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Allowed Hours"
-msgstr "Επιτρεπόμενες Ώρες"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:63
+msgstr "Επιτρεπόμενες ώρες"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "When this user is allowed to log in."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/time_limits_page.py:68
+msgstr "Πότε επιτρέπεται σε αυτόν τον χρήστη να συνδεθεί."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable schedule"
-msgstr "Ενεργοποίηση φίλτρου ιστού"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 90
-#: src/big_parental_controls/ui/pages/time_limits_page.py:82
+msgstr "Ενεργοποίηση ωραρίου"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 90
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Add Time Range"
-msgstr "Προσθέστε εύρος χρόνου"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/time_limits_page.py:92
+msgstr "Προσθήκη χρονικού διαστήματος"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Daily Usage Limit"
-msgstr "Ημερήσιο Όριο Χρήσης"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:94
+msgstr "Ημερήσιο όριο χρήσης"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Maximum time this user can stay logged in per day."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 104
-#: src/big_parental_controls/ui/pages/time_limits_page.py:99
+"Μέγιστος χρόνος ανά ημέρα που μπορεί να παραμένει συνδεδεμένος αυτός ο "
+"χρήστης."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable daily limit"
-msgstr "Ενεργοποίηση ημερήσιου ορίου χρόνου"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/time_limits_page.py:104
+msgstr "Ενεργοποίηση ημερήσιου ορίου"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Minutes per day"
 msgstr "Λεπτά ανά ημέρα"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 175
-#: src/big_parental_controls/ui/pages/time_limits_page.py:185
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 175
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start hour"
 msgstr "Ώρα έναρξης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 192
-#: src/big_parental_controls/ui/pages/time_limits_page.py:195
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 192
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start minute"
-msgstr "Έναρξη λεπτού"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 211
-#: src/big_parental_controls/ui/pages/time_limits_page.py:205
+msgstr "Λεπτό έναρξης"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 211
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End hour"
-msgstr "Τέλος ώρας"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/time_limits_page.py:215
+msgstr "Ώρα λήξης"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End minute"
-msgstr "Τέλος λεπτού"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/time_limits_page.py:229
+msgstr "Λεπτό λήξης"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete range"
-msgstr "Διαγραφή Λογαριασμού"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 240
-#: src/big_parental_controls/ui/pages/time_limits_page.py:231
+msgstr "Διαγραφή διαστήματος"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 240
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete time range"
-msgstr "Αφαιρέστε αυτό το χρονικό διάστημα"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 377
-#: src/big_parental_controls/ui/pages/time_limits_page.py:288
+msgstr "Διαγραφή χρονικού διαστήματος"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 377
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End time must be after start time in all ranges."
-msgstr ""
-"Ο χρόνος λήξης πρέπει να είναι μετά τον χρόνο έναρξης σε όλες τις περιοχές."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 420
-#: src/big_parental_controls/ui/pages/time_limits_page.py:322
+msgstr "Η ώρα λήξης πρέπει να είναι μετά την ώρα έναρξης σε όλα τα διαστήματα."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 420
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Time settings applied."
-msgstr "Οι ρυθμίσεις ώρας εφαρμόστηκαν."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:138
-msgid "Account"
-msgstr "Διαγραφή Λογαριασμού"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:149
-msgid "Profile"
+msgstr "Οι ρυθμίσεις χρόνου εφαρμόστηκαν."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
-#: src/big_parental_controls/ui/pages/user_detail_page.py:153
-#: src/big_parental_controls/ui/pages/users_page.py:159
+"Λεπτά ανά πρόγραμμα και ώρες σύνδεσης. Όταν είναι απενεργοποιημένο, μόνο το "
+"ημερήσιο σύνολο."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Account"
+msgstr "Λογαριασμός"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Profile"
+msgstr "Προφίλ"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Age Group"
 msgstr "Ηλικιακή ομάδα"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:154
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "ECA Digital classification"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Κατάταξη κατά το ECA Digital"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Child (0–12)"
-msgstr "Παιδί (κάτω των 10)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Παιδί (0–12)"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (13–15)"
-msgstr "Έφηβος (13–16)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Έφηβος (13–15)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (16–17)"
+msgstr "Έφηβος (16–17)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
+msgstr "Απαιτείται πιστοποίηση διαχειριστή για την αλλαγή των ρυθμίσεων."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
-msgid "Adult (18+)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:174
-#: src/big_parental_controls/ui/pages/user_detail_page.py:228
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:186
-#: src/big_parental_controls/ui/pages/user_detail_page.py:241
+"Οριστική διαγραφή της καταγεγραμμένης χρήσης προγραμμάτων (LGPD άρθρο 18)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:198
-msgid "Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:200
-msgid "Track which programs are used and for how long."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:204
-msgid "Activity Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:207
-msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:219
-msgid "Enable monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:221
-msgid "Checks running programs every minute"
-msgstr ""
-#
+msgstr "Λήψη των δεδομένων ως αρχείο JSON (GDPR άρθρο 20)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Track program use"
+msgstr "Παρακολούθηση χρήσης προγραμμάτων"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Δεν ήταν δυνατή η αλλαγή της παρακολούθησης χρήσης προγραμμάτων."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/user_detail_page.py:306
-#: src/big_parental_controls/ui/pages/welcome_page.py:57
-#: src/big_parental_controls/window.py:193
-#: src/big_parental_controls/data/window.ui:132
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
 msgid "Screen Time"
-msgstr "Χρόνος Οθόνης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 74
-#: src/big_parental_controls/ui/pages/user_detail_page.py:308
+msgstr "Χρόνος οθόνης"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 74
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Time Limits"
-msgstr "Ενεργοποίηση χρονικών περιορισμών"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:310
+msgstr "Επεξεργασία χρονικών ορίων"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Set allowed hours and daily duration"
-msgstr ""
-#
+msgstr "Ορισμός επιτρεπόμενων ωρών και ημερήσιας διάρκειας"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "App Access"
+msgstr "Πρόσβαση σε εφαρμογές"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:324
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
-#: src/big_parental_controls/window.py:205
-#: src/big_parental_controls/data/window.ui:160
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Manage Allowed Apps"
+msgstr "Διαχείριση επιτρεπόμενων εφαρμογών"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Choose which applications this user can run"
+msgstr "Επιλογή των εφαρμογών που μπορεί να εκτελεί αυτός ο χρήστης"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
 msgid "Web Filter"
-msgstr "Φίλτρο Ιστού"
-#
+msgstr "Φίλτρο ιστού"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:326
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Web Filter"
-msgstr "Φίλτρο Ιστού"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:328
+msgstr "Επεξεργασία φίλτρου ιστού"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose DNS provider to block inappropriate content"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:342
+msgstr "Επιλογή παρόχου DNS για τον αποκλεισμό ακατάλληλου περιεχομένου"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Account Actions"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:345
-#: src/big_parental_controls/ui/pages/users_page.py:289
+msgstr "Ενέργειες λογαριασμού"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove Supervision"
-msgstr "Αφαίρεση Εποπτευόμενου Λογαριασμού"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:347
+msgstr "Κατάργηση εποπτείας"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Keep the account but remove parental controls"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:355
+msgstr "Διατήρηση του λογαριασμού με κατάργηση του γονικού ελέγχου"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete User"
-msgstr "Διαγραφή Λογαριασμού"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:357
+msgstr "Διαγραφή χρήστη"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:368
+msgstr "Οριστική διαγραφή του λογαριασμού και όλων των δεδομένων"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Remove Supervision?"
-msgstr "Αφαίρεση Εποπτευόμενου Λογαριασμού"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:370
+msgstr "Κατάργηση εποπτείας;"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:375
-#: src/big_parental_controls/ui/pages/users_page.py:294
+"Ο γονικός έλεγχος για τον χρήστη %(user)s τερματίζεται και η καταγεγραμμένη "
+"χρήση προγραμμάτων του χρήστη %(user)s διαγράφεται. Ο λογαριασμός παραμένει, "
+"χωρίς περιορισμούς. Αυτή η ενέργεια δεν αναιρείται."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:401
-#: src/big_parental_controls/ui/pages/users_page.py:318
-#, python-format
-msgid "Supervision removed from %s."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:409
+msgstr "Κατάργηση"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Δεν ήταν δυνατή η αφαίρεση της εποπτείας."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "Delete User '%s'?"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:411
+msgstr "Διαγραφή του χρήστη «%s»;"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "This will permanently delete the account and the home folder with all files. "
 "This action cannot be undone."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:415
+"Ο λογαριασμός και ο προσωπικός φάκελος με όλα τα αρχεία θα διαγραφούν "
+"οριστικά. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete Permanently"
-msgstr "Διαγραφή Λογαριασμού"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:431
+msgstr "Οριστική διαγραφή"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Are you sure?"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:433
+msgstr "Είστε βέβαιοι;"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid ""
 "ALL data of user '%s' will be permanently erased, including documents, "
 "photos and settings. This action CANNOT be undone."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:438
+"ΟΛΑ τα δεδομένα του χρήστη «%s» θα διαγραφούν οριστικά, συμπεριλαμβανομένων "
+"των εγγράφων, των φωτογραφιών και των ρυθμίσεων. Αυτή η ενέργεια ΔΕΝ μπορεί "
+"να αναιρεθεί."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Yes, delete everything"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:465
+msgstr "Ναι, διαγραφή όλων"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "User '%s' has been deleted."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/user_detail_page.py:469
-#, fuzzy, python-format
+msgstr "Ο χρήστης «%s» διαγράφηκε."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
 msgid "Failed to delete user '%s'."
-msgstr "Αποτυχία δημιουργίας λογαριασμού χρήστη: %s"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:69
-#: src/big_parental_controls/ui/pages/users_page.py:134
+msgstr "Αποτυχία διαγραφής του χρήστη «%s»."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create Supervised User"
-msgstr "Δημιουργία Εποπτευόμενου Λογαριασμού"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:72
+msgstr "Δημιουργία εποπτευόμενου χρήστη"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create supervised user"
-msgstr "Δημιουργία Εποπτευόμενου Λογαριασμού"
-#
+msgstr "Δημιουργία εποπτευόμενου χρήστη"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/users_page.py:79
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Other Users"
-msgstr "Χρήστες"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/users_page.py:80
+msgstr "Άλλοι χρήστες"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision to an existing account."
-msgstr "Προσθήκη Εποπτευόμενου Λογαριασμού"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:120
+msgstr "Προσθέστε εποπτεία σε έναν υπάρχοντα λογαριασμό."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision"
-msgstr "Προσθήκη Επίβλεψης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:123
-#, fuzzy, python-format
+msgstr "Προσθήκη εποπτείας"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Add supervision to %s"
-msgstr "Προσθήκη Επίβλεψης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
-#: src/big_parental_controls/ui/pages/users_page.py:135
+msgstr "Προσθήκη εποπτείας στον χρήστη %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Set up a new supervised account on this computer."
-msgstr ""
-"Δημιουργήστε έναν εποπτευόμενο λογαριασμό ώστε ένα παιδί να μπορεί να "
-"χρησιμοποιεί αυτόν τον υπολογιστή με ασφάλεια."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
-#: src/big_parental_controls/ui/pages/users_page.py:143
+msgstr "Ρυθμίστε έναν νέο εποπτευόμενο λογαριασμό σε αυτόν τον υπολογιστή."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username"
 msgstr "Όνομα χρήστη"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
-#: src/big_parental_controls/ui/pages/users_page.py:147
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Full Name"
-msgstr "Πλήρες Όνομα"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
-#: src/big_parental_controls/ui/pages/users_page.py:151
+msgstr "Πλήρες όνομα"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Password"
 msgstr "Κωδικός πρόσβασης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
-#: src/big_parental_controls/ui/pages/users_page.py:155
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Confirm Password"
-msgstr "Επιβεβαίωση Κωδικού Πρόσβασης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
-#: src/big_parental_controls/ui/pages/users_page.py:170
+msgstr "Επιβεβαίωση κωδικού πρόσβασης"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create"
 msgstr "Δημιουργία"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
-#: src/big_parental_controls/ui/pages/users_page.py:241
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username and password are required."
 msgstr "Απαιτούνται όνομα χρήστη και κωδικός πρόσβασης."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
-#: src/big_parental_controls/ui/pages/users_page.py:251
-#, fuzzy, python-format
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Creating user %s…"
-msgstr "Δημιουργία λογαριασμού…"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py:257
+msgstr "Δημιουργία του χρήστη %s…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Failed to create user."
-msgstr "Αποτυχία δημιουργίας λογαριασμού χρήστη: %s"
-#: src/big_parental_controls/ui/pages/users_page.py:273
-#: src/big_parental_controls/ui/pages/users_page.py:276
+msgstr "Αποτυχία δημιουργίας χρήστη."
+
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "User %s created."
-msgstr ""
-#: src/big_parental_controls/ui/pages/users_page.py:291
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:328
+msgstr "Ο χρήστης %s δημιουργήθηκε."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
-msgstr "Προσθήκη Επίβλεψης"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
-#: src/big_parental_controls/ui/pages/users_page.py:340
-#: src/big_parental_controls/ui/pages/users_page.py:343
-#, fuzzy, python-format
+msgstr "Προσθήκη εποπτείας…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Ο χρήστης %(user)s είναι πλέον υπό εποπτεία. Ορισμένοι κανόνες ισχύουν μόνο "
+"αφού ο χρήστης %(user)s συνδεθεί ξανά."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "%s is now supervised."
-msgstr "Κάντε επιτηρούμενη"
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/welcome_page.py:38
-#: src/big_parental_controls/window.py:29
-#: src/big_parental_controls/window.py:67
-#: src/big_parental_controls/window.py:154
-#: src/big_parental_controls/window.py:178
-#: src/big_parental_controls/data/window.ui:15
-msgid "Parental Controls"
-msgstr "Γονικοί Έλεγχοι"
-#: src/big_parental_controls/ui/pages/welcome_page.py:40
+msgstr "Ο χρήστης %s είναι πλέον υπό εποπτεία."
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 96
-#: src/big_parental_controls/ui/pages/welcome_page.py:46
+"Προστατέψτε τα παιδιά στο διαδίκτυο — διαχειριστείτε εφαρμογές, χρόνο οθόνης "
+"και φιλτράρισμα ιστού."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 96
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Features"
-msgstr "Χαρακτηριστικά"
-#
+msgstr "Δυνατότητες"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 61
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 63
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 61
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 63
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Supervised Accounts"
-msgstr "Χωρίς Εποπτευόμενους Λογαριασμούς"
-#
+msgstr "Εποπτευόμενοι λογαριασμοί"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 65
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 65
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Create protected user profiles"
-msgstr "Δημιουργήστε ένα πρώτα στη σελίδα Χρηστών."
-#: src/big_parental_controls/ui/pages/welcome_page.py:52
-msgid "App Access"
-msgstr ""
-#: src/big_parental_controls/ui/pages/welcome_page.py:53
+msgstr "Δημιουργία προστατευμένων προφίλ χρηστών"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Control which apps each child can use"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 28
-#: src/big_parental_controls/ui/pages/welcome_page.py:58
+msgstr "Έλεγχος των εφαρμογών που μπορεί να χρησιμοποιεί κάθε παιδί"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Set allowed hours and daily usage limits"
-msgstr "Ορίστε ημερήσια όρια χρήσης"
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
+msgstr "Ορισμός επιτρεπόμενων ωρών και ημερήσιων ορίων χρήσης"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Block inappropriate web content via DNS"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 115
-#: src/big_parental_controls/ui/pages/welcome_page.py:78
+msgstr "Αποκλεισμός ακατάλληλου περιεχομένου ιστού μέσω DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 115
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Privacy"
-msgstr "Η Ιδιωτικότητά σας"
-#: src/big_parental_controls/ui/pages/welcome_page.py:81
+msgstr "Ιδιωτικότητα"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Data stays on this computer"
+msgstr "Τα δεδομένα παραμένουν σε αυτόν τον υπολογιστή"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
-#: src/big_parental_controls/ui/pages/welcome_page.py:83
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:68
+"Τίποτα από όσα καταγράφει ο Γονικός έλεγχος δεν αποστέλλεται μέσω του "
+"διαδικτύου."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:88
+msgstr "Χωρίς δεδομένα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Previous week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:99
+msgstr "Προηγούμενη εβδομάδα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Next week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:122
+msgstr "Επόμενη εβδομάδα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Hours of the Day"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:131
+msgstr "Ώρες της ημέρας"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Προγράμματα που χρησιμοποιήθηκαν"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:174
+msgstr "Συνεδρίες"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "This week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:176
+msgstr "Αυτή η εβδομάδα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Last week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:179
+msgstr "Περασμένη εβδομάδα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%d weeks ago"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:201
+msgstr "Πριν από %d εβδομάδες"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Extended usage detected"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:203
+msgstr "Εντοπίστηκε παρατεταμένη χρήση"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:233
+"Σήμερα ο χρήστης %(user)s χρησιμοποίησε τον υπολογιστή για %(hours)d ώρ. "
+"%(mins)d λεπ."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr ""
+"Η χρήση των προγραμμάτων εμφανίζεται αφού δοθεί ο κωδικός πρόσβασης του "
+"διαχειριστή"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Δεν καταγράφηκε χρήση προγραμμάτων αυτή την ημέρα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:249
+msgstr "Καμία συνεδρία αυτή την ημέρα"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "ακόμη ενεργή"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/widgets/activity_block.py:250
+msgstr "Γραφική συνεδρία"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Remote session"
-msgstr "Αφαίρεση Εποπτευόμενου Λογαριασμού"
-#: src/big_parental_controls/ui/widgets/activity_block.py:251
+msgstr "Απομακρυσμένη συνεδρία"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Console session"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:252
+msgstr "Συνεδρία κονσόλας"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Session"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:58
+msgstr "Συνεδρία"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Καμία δραστηριότητα"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Mon"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Δευ"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Tue"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Τρί"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Wed"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Τετ"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Thu"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Πέμ"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Fri"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Παρ"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sat"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Σάβ"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sun"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:331
+msgstr "Κυρ"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity on this day"
-msgstr ""
-#: src/big_parental_controls/window.py:72
-msgid "Administrator authentication is required to change settings."
-msgstr ""
-#: src/big_parental_controls/window.py:89
+msgstr "Καμία δραστηριότητα αυτή την ημέρα"
+
+#: src/big_parental_controls/window.py
 msgid "Authenticate"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
-#: src/big_parental_controls/window.py:130
+msgstr "Πιστοποίηση"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
+#: src/big_parental_controls/window.py
 msgid "Authentication failed. Try again."
-msgstr "Η αυθεντικοποίηση ακυρώθηκε."
-#
+msgstr "Η πιστοποίηση απέτυχε. Δοκιμάστε ξανά."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/window.py:217
-#: src/big_parental_controls/data/window.ui:76
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/window.py
 msgid "Users"
 msgstr "Χρήστες"
-#: src/big_parental_controls/window.py:252
-#: src/big_parental_controls/window.py:265
+
+#: src/big_parental_controls/window.py
 msgid "OK"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 214
-#: src/big_parental_controls/window.py:263
+msgstr "Εντάξει"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 214
+#: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "Σφάλμα"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui:48
-#: src/big_parental_controls/data/window.ui:235
-msgid "Home"
-msgstr "Αρχική"
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/data/window.ui:104
-msgid "Allowed Apps"
-msgstr "Επιτρεπόμενες Εφαρμογές"
-#: src/big_parental_controls/data/window.ui:188
-msgid "Activity"
-msgstr ""
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 37
-#: src/big_parental_controls/data/window.ui:216
-msgid "Help"
-msgstr "Βοήθεια"
-#: src/big_parental_controls/data/window.ui:245
-msgid "Main menu"
-msgstr ""
-#: src/big_parental_controls/data/window.ui:270
-msgid "About"
-msgstr ""

@@ -19,12 +19,8 @@ class DnsService:
         return os.path.abspath(DNS_CONFIG_DIR) == _SYSTEM_CONFIG_DIR
 
     @staticmethod
-    def _validate_ip(addr: str) -> bool:
-        """Validate that addr is an IPv4 address.
-
-        The per-user redirect is an IPv4 DNAT (group-helper dns-set refuses
-        anything else), so an IPv6 server could not be applied.
-        """
+    def is_valid_address(addr: str) -> bool:
+        """Whether addr is an address the helper's redirect accepts."""
         try:
             ipaddress.IPv4Address(addr)
             return True
@@ -51,7 +47,6 @@ class DnsService:
 
         if provider is None:
             if self._use_privileged_helper():
-                # A cancelled password dialog (pkexec 126) removed nothing
                 result = subprocess.run(
                     ["pkexec", GROUP_HELPER, "dns-remove", str(uid)],
                     check=False,
@@ -59,17 +54,16 @@ class DnsService:
                     timeout=30,
                 )
                 return result.returncode == 0
-            else:
-                if os.path.isfile(config_file):
-                    os.remove(config_file)
+            if os.path.isfile(config_file):
+                os.remove(config_file)
             return True
 
         if provider == "custom":
             if not custom_dns1:
                 return False
-            if not self._validate_ip(custom_dns1):
+            if not self.is_valid_address(custom_dns1):
                 return False
-            if custom_dns2 and not self._validate_ip(custom_dns2):
+            if custom_dns2 and not self.is_valid_address(custom_dns2):
                 return False
             config = {
                 "provider": "custom",
@@ -102,19 +96,6 @@ class DnsService:
             json.dump(config, f, indent=2)
         os.chmod(config_file, 0o644)
         return True
-
-    def _apply_dns_reset(self, uid: int) -> None:
-        """Remove any DNS overrides for a user."""
-        config_file = os.path.join(DNS_CONFIG_DIR, f"{uid}.json")
-        if self._use_privileged_helper():
-            subprocess.run(
-                ["pkexec", GROUP_HELPER, "dns-remove", str(uid)],
-                check=False,
-                capture_output=True,
-                timeout=30,
-            )
-        elif os.path.isfile(config_file):
-            os.remove(config_file)
 
     @staticmethod
     def list_providers() -> dict:

@@ -1,20 +1,8 @@
 """Tests for user creation validation and error handling."""
 
-import os
 import re
-import sys
 import unittest
 from unittest.mock import MagicMock, patch
-
-SRC_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "big-parental-controls",
-    "usr",
-    "share",
-    "biglinux",
-    "parental-controls",
-)
-sys.path.insert(0, SRC_DIR)
 
 # The username regex used in users_page.py
 USERNAME_REGEX = re.compile(r"^[a-z][a-z0-9_-]*$")
@@ -129,8 +117,13 @@ class TestCreateFullSubprocess(unittest.TestCase):
         )
 
         result = subprocess.run(
-            ["pkexec", "/usr/lib/big-parental-controls/group-helper",
-             "create-full", "test", "Test"],
+            [
+                "pkexec",
+                "/usr/lib/big-parental-controls/group-helper",
+                "create-full",
+                "test",
+                "Test",
+            ],
             input="password",
             capture_output=True,
             text=True,
@@ -149,8 +142,13 @@ class TestCreateFullSubprocess(unittest.TestCase):
         mock_run.return_value = MagicMock(returncode=0, stderr="")
 
         subprocess.run(
-            ["pkexec", "/usr/lib/big-parental-controls/group-helper",
-             "create-full", "child1", "Child One"],
+            [
+                "pkexec",
+                "/usr/lib/big-parental-controls/group-helper",
+                "create-full",
+                "child1",
+                "Child One",
+            ],
             input="pass123",
             capture_output=True,
             text=True,
@@ -170,8 +168,13 @@ class TestCreateFullSubprocess(unittest.TestCase):
 
         # Should NOT raise
         result = subprocess.run(
-            ["pkexec", "/usr/lib/big-parental-controls/group-helper",
-             "create-full", "test", "Test"],
+            [
+                "pkexec",
+                "/usr/lib/big-parental-controls/group-helper",
+                "create-full",
+                "test",
+                "Test",
+            ],
             input="pass",
             capture_output=True,
             text=True,

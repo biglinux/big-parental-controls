@@ -6,7 +6,7 @@ Redesigned with:
   - Custom DNS option
 """
 
-import ipaddress
+from collections.abc import Callable
 
 import gi
 
@@ -17,16 +17,6 @@ from gi.repository import Adw, Gtk
 from big_parental_controls.services.dns_service import DnsService
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
-
-
-def _is_ipv4(addr: str) -> bool:
-    """The filter redirects IPv4 DNS only (see group-helper dns-set)."""
-    try:
-        ipaddress.IPv4Address(addr)
-    except ValueError:
-        return False
-    return True
-
 
 _ = setup_i18n()
 
@@ -279,17 +269,10 @@ class DnsPage(Gtk.Box):
         uid = self._selected_uid
 
         if not self._enable_row.get_active():
-            def do_disable() -> bool:
-                return self._dns.set_dns_for_user(uid, provider=None)
-
-            def on_done(result: object) -> None:
-                if not result:
-                    self._show_error(_("Could not apply the web filter settings."))
-                    return
-                self._apply_btn.set_sensitive(False)
-                self._show_success(_("Web filtering disabled."))
-
-            run_async(do_disable, on_done, lambda e: self._show_error(str(e)))
+            self._apply(
+                lambda: self._dns.set_dns_for_user(uid, provider=None),
+                _("Web filtering disabled."),
+            )
             return
 
         provider = self._get_selected_provider()
@@ -303,43 +286,37 @@ class DnsPage(Gtk.Box):
             if not dns1:
                 self._show_error(_("Primary DNS address is required."))
                 return
-            if not all(_is_ipv4(a) for a in (dns1, dns2) if a):
-                self._show_error(_("DNS addresses must be IPv4, for example 1.1.1.3."))
+            if not all(DnsService.is_valid_address(address) for address in (dns1, dns2) if address):
+                self._show_error(_("Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."))
                 return
-
-            def do_set_custom() -> bool:
-                return self._dns.set_dns_for_user(
-                    uid, provider="custom",
-                    custom_dns1=dns1, custom_dns2=dns2,
-                )
-
-            def on_done(result: object) -> None:
-                if not result:
-                    self._show_error(_("Could not apply the web filter settings."))
-                    return
-                self._apply_btn.set_sensitive(False)
-                self._show_success(_("Custom DNS applied."))
-
-            run_async(
-                do_set_custom, on_done, lambda e: self._show_error(str(e)),
+            self._apply(
+                lambda: self._dns.set_dns_for_user(
+                    uid, provider="custom", custom_dns1=dns1, custom_dns2=dns2
+                ),
+                _("Custom DNS applied."),
             )
         else:
-            def do_set() -> bool:
-                return self._dns.set_dns_for_user(uid, provider=provider)
+            self._apply(
+                lambda: self._dns.set_dns_for_user(uid, provider=provider),
+                _("Web filtering enabled."),
+            )
 
-            def on_done(result: object) -> None:
-                if not result:
-                    self._show_error(_("Could not apply the web filter settings."))
-                    return
-                self._apply_btn.set_sensitive(False)
-                self._show_success(_("Web filtering enabled."))
-
-            run_async(do_set, on_done, lambda e: self._show_error(str(e)))
-
-    def _show_success(self, message: str) -> None:
+    def _apply(self, change: Callable[[], bool], message: str) -> None:
+        # The page waits for the helper: a second change sent meanwhile could
+        # finish first and leave the controls showing the wrong state. The
+        # outcome goes to the window, which stays when the page is closed.
         window = self.get_root()
-        if hasattr(window, "show_toast"):
-            window.show_toast(message)
+        self.set_sensitive(False)
+
+        def done(ok: bool) -> None:
+            self.set_sensitive(True)
+            if ok:
+                self._apply_btn.set_sensitive(False)
+                window.show_toast(message)
+            else:
+                window.show_error(_("The web filter could not be changed."))
+
+        run_async(change, done, lambda _error: done(False))
 
     def _show_error(self, message: str) -> None:
         window = self.get_root()

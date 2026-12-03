@@ -2,19 +2,25 @@
 
 Sources:
 - `last` command: session history (login/logout) from wtmp
-- Daemon snapshot files: per-process usage from /var/lib/big-parental-controls/activity/
+- The daemon: minutes per program, from its root-only activity folder
 """
 
 from __future__ import annotations
 
-import json
+import itertools
 import os
+import shlex
 import subprocess
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from dataclasses import dataclass, field, replace
+from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
-from big_parental_controls.core.constants import ACTIVITY_DIR
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio
+
+from big_parental_controls.daemon_client.client import DaemonClient
 
 if TYPE_CHECKING:
     pass
@@ -56,7 +62,50 @@ class ActivitySummary:
     sessions: list[SessionEntry] = field(default_factory=list)
     daily_totals: dict[str, int] = field(default_factory=dict)  # date -> minutes
     hourly_distribution: list[int] = field(default_factory=lambda: [0] * 24)
-    app_usage: list[AppUsageEntry] = field(default_factory=list)
+
+
+# The kernel keeps 15 bytes of a process name; the daemon reports that.
+_COMM_LENGTH = 15
+
+
+# A launcher or interpreter process may run any program, so it names none.
+_LAUNCHERS = frozenset(
+    {"sh", "bash", "flatpak", "xdg-open", "gio", "python", "python3", "perl", "gjs", "java"}
+)
+
+
+def _menu_names() -> dict[str, str]:
+    """Process names of the installed programs, mapped to their menu names. An
+    executable behind several menu entries names none of them."""
+    names: dict[str, str] = {}
+    shared: set[str] = set()
+    for app in Gio.AppInfo.get_all():
+        if not app.should_show():
+            continue
+        try:
+            argv = shlex.split(app.get_commandline() or "")
+        except ValueError:
+            continue
+        # "env VAR=value program" starts the program after the assignments; an
+        # env option may take an operand, so a command line with one names none.
+        if argv and os.path.basename(argv[0]) == "env":
+            argv = list(itertools.dropwhile(lambda arg: "=" in arg, argv[1:]))
+        if not argv or argv[0].startswith("-"):
+            continue
+        process = os.path.basename(argv[0])[:_COMM_LENGTH]
+        if process in _LAUNCHERS:
+            continue
+        if names.setdefault(process, app.get_name()) != app.get_name():
+            shared.add(process)
+    for process in shared:
+        del names[process]
+    return names
+
+
+def _full_minutes(origin: datetime, moment: datetime) -> int:
+    """Whole minutes from `origin` to `moment`. Counting a session's parts this
+    way from its start makes them add up to its duration."""
+    return int((moment - origin).total_seconds() // 60)
 
 
 class ActivityService:
@@ -89,7 +138,6 @@ class ActivityService:
             sessions=merged,
             daily_totals=self._aggregate_daily(merged, days),
             hourly_distribution=self._aggregate_hourly(merged),
-            app_usage=self.get_app_usage(username, days),
         )
 
     def get_daily_hourly(self, username: str, date_str: str) -> list[int]:
@@ -99,98 +147,31 @@ class ActivityService:
             username: User to query.
             date_str: Date in YYYY-MM-DD format.
         """
-        sessions = self._parse_last_output(username, days=30)
-        merged = self._merge_overlapping(sessions)
-        day_sessions = [s for s in merged if s.start.date().isoformat() == date_str]
-        return self._aggregate_hourly(day_sessions)
+        return self._aggregate_hourly(self.get_day_sessions(username, date_str))
 
     def get_day_sessions(self, username: str, date_str: str) -> list[SessionEntry]:
-        """Return merged sessions for a specific date."""
+        """Return merged sessions for a specific date, each cut to the part
+        that ran on that day, as the daily totals count them."""
         sessions = self._parse_last_output(username, days=30)
-        merged = self._merge_overlapping(sessions)
-        return [s for s in merged if s.start.date().isoformat() == date_str]
+        return self._sessions_on(self._merge_overlapping(sessions), date_str)
 
-    # ── App usage from daemon snapshots ───────────────────────────
-
-    def get_app_usage(self, username: str, days: int = 7) -> list[AppUsageEntry]:
-        """Return per-app usage in minutes, sorted by most used.
-
-        Reads the daemon's snapshot files from ACTIVITY_DIR/{username}/*.json.
-        Each snapshot records which processes were running; each snapshot
-        represents ~1 minute of usage.
-        """
-        snapshots = self._load_snapshots(username, days)
-        usage: dict[str, int] = {}
-        for snap in snapshots:
-            for proc in snap:
-                usage[proc] = usage.get(proc, 0) + 1
-
-        entries = [
-            AppUsageEntry(
-                app=app,
-                display_name=self._prettify_app_name(app),
-                minutes=minutes,
-            )
-            for app, minutes in usage.items()
-        ]
-        entries.sort(key=lambda e: e.minutes, reverse=True)
-        return entries
+    # ── App usage, from the daemon (the activity folder is root-only) ──
 
     def get_day_app_usage(self, username: str, date_str: str) -> list[AppUsageEntry]:
-        """Return per-app usage for a specific date."""
-        user_dir = os.path.join(ACTIVITY_DIR, username)
-        path = os.path.join(user_dir, f"{date_str}.json")
-        snapshots = self._load_snapshot_file(path)
-        usage: dict[str, int] = {}
-        for snap in snapshots:
-            for proc in snap:
-                usage[proc] = usage.get(proc, 0) + 1
-
-        entries = [
-            AppUsageEntry(
-                app=app,
-                display_name=self._prettify_app_name(app),
-                minutes=minutes,
-            )
-            for app, minutes in usage.items()
+        """Minutes per program on one day, most used first. Only programs with a
+        menu entry count: the rest (session services, shells) mean nothing to a
+        parent, and the menu gives the name the parent knows. Raises
+        PermissionError when the administrator password is not given."""
+        names = _menu_names()
+        minutes: dict[str, int] = {}
+        for item in DaemonClient().get_day_app_usage(username, date_str):
+            name = names.get(item["app"])
+            if name:
+                minutes[name] = max(minutes.get(name, 0), item["minutes"])
+        return [
+            AppUsageEntry(app=name, display_name=name, minutes=total)
+            for name, total in sorted(minutes.items(), key=lambda pair: -pair[1])
         ]
-        entries.sort(key=lambda e: e.minutes, reverse=True)
-        return entries
-
-    def _load_snapshots(self, username: str, days: int) -> list[list[str]]:
-        """Load process lists from daemon snapshot files."""
-        user_dir = os.path.join(ACTIVITY_DIR, username)
-        if not os.path.isdir(user_dir):
-            return []
-
-        today = datetime.now().date()
-        all_procs: list[list[str]] = []
-        for i in range(days):
-            d = today - timedelta(days=i)
-            path = os.path.join(user_dir, f"{d.isoformat()}.json")
-            all_procs.extend(self._load_snapshot_file(path))
-        return all_procs
-
-    @staticmethod
-    def _load_snapshot_file(path: str) -> list[list[str]]:
-        """Load snapshots from a single daily JSON file.
-
-        File format: {"date": "YYYY-MM-DD", "snapshots": [{"t": "HH:MM", "p": [...]}]}
-        """
-        if not os.path.isfile(path):
-            return []
-        try:
-            with open(path) as f:
-                data = json.load(f)
-            return [snap["p"] for snap in data.get("snapshots", []) if snap.get("p")]
-        except (OSError, json.JSONDecodeError, KeyError, TypeError):
-            return []
-
-    @staticmethod
-    def _prettify_app_name(comm: str) -> str:
-        """Convert a process comm name to a human-readable label."""
-        name = comm.replace("-", " ").replace("_", " ")
-        return name.capitalize() if name else comm
 
     # ── Internal parsers ──────────────────────────────────────────
 
@@ -250,6 +231,10 @@ class ActivityService:
         parts = line.split()
         if len(parts) < 3:
             return None
+        # The login process went without a logout record: last knows neither
+        # its end nor its length.
+        if "no logout" in line:
+            return None
 
         tty = parts[1]
         session_type = self._infer_session_type(tty, parts)
@@ -265,9 +250,8 @@ class ActivityService:
 
         end_dt: datetime | None = None
         still_logged_in = "still logged in" in line or "still running" in line
-        is_crash = "crash" in line
 
-        if len(timestamps) >= 2 and not still_logged_in and not is_crash:
+        if len(timestamps) >= 2 and not still_logged_in:
             end_dt = self._parse_iso(timestamps[1])
 
         # Compute duration from parenthesized value or from timestamps
@@ -279,8 +263,9 @@ class ActivityService:
             delta = datetime.now().astimezone() - start_dt
             duration = max(0, int(delta.total_seconds() / 60))
 
-        # For crash sessions, derive end from start + duration
-        if is_crash and end_dt is None and duration > 0:
+        # A session that ended with the system ("down", "crash") has no end
+        # time: it ended after its duration, not now.
+        if end_dt is None and not still_logged_in:
             end_dt = start_dt + timedelta(minutes=duration)
 
         return SessionEntry(
@@ -412,8 +397,33 @@ class ActivityService:
     # ── Aggregation helpers ───────────────────────────────────────
 
     @staticmethod
+    def _day_parts(s: SessionEntry) -> list[tuple[str, datetime, datetime, int]]:
+        """The part of a session on each local calendar day it ran: the day
+        (YYYY-MM-DD), its start, its end and its minutes. Days follow the
+        system's time zone with its clock changes, and minutes are counted from
+        the session's start, so the parts add up to its duration."""
+        begin = s.start.astimezone()
+        # A finished session ends when it was recorded to, seconds included;
+        # one still running, after the minutes counted so far.
+        end = (s.end or begin + timedelta(minutes=s.duration_minutes)).astimezone()
+
+        if end <= begin:
+            # Started less than a minute ago: shown on its day, counting nothing.
+            return [(begin.date().isoformat(), begin, begin, 0)]
+        parts = []
+        cursor, day = begin, begin.date()
+        while cursor < end:
+            midnight = datetime.combine(day + timedelta(days=1), time()).astimezone()
+            stop = min(end, midnight)
+            minutes = _full_minutes(begin, stop) - _full_minutes(begin, cursor)
+            parts.append((day.isoformat(), cursor, stop, minutes))
+            cursor, day = stop, day + timedelta(days=1)
+        return parts
+
+    @staticmethod
     def _aggregate_daily(sessions: list[SessionEntry], days: int) -> dict[str, int]:
-        """Aggregate session durations by day."""
+        """Aggregate session durations by day; a session past midnight counts on
+        each day for the minutes it ran that day."""
         totals: dict[str, int] = {}
 
         # Pre-fill with zeros for the requested date range
@@ -423,35 +433,46 @@ class ActivityService:
             totals[d.isoformat()] = 0
 
         for s in sessions:
-            date_key = s.start.date().isoformat()
-            if date_key in totals:
-                totals[date_key] += s.duration_minutes
+            for day, _start, _stop, minutes in ActivityService._day_parts(s):
+                if day in totals:
+                    totals[day] += minutes
 
         return totals
 
     @staticmethod
+    def _sessions_on(sessions: list[SessionEntry], date_str: str) -> list[SessionEntry]:
+        """The part of each session that ran on the day `date_str`, with the
+        minutes its daily total counts; a session still running keeps no end."""
+        cut = []
+        for s in sessions:
+            parts = ActivityService._day_parts(s)
+            for day, start, stop, minutes in parts:
+                if day == date_str:
+                    still_running = s.end is None and stop == parts[-1][2]
+                    cut.append(
+                        replace(
+                            s,
+                            start=start,
+                            end=None if still_running else stop,
+                            duration_minutes=minutes,
+                        )
+                    )
+        return cut
+
+    @staticmethod
     def _aggregate_hourly(sessions: list[SessionEntry]) -> list[int]:
-        """Aggregate total minutes per hour-of-day slot (0-23)."""
+        """Aggregate total minutes per hour of the local clock (0-23), with its
+        clock changes: a repeated hour counts twice, a skipped one not at all.
+        Minutes are counted from each session's start, so they add up to its
+        duration."""
         hours = [0] * 24
         for s in sessions:
-            if s.duration_minutes <= 0:
-                continue
-
-            start_hour = s.start.hour
-            start_min = s.start.minute
-
-            remaining = s.duration_minutes
-            current_hour = start_hour
-            # Minutes remaining in the starting hour
-            first_chunk = min(remaining, 60 - start_min)
-            hours[current_hour % 24] += first_chunk
-            remaining -= first_chunk
-            current_hour += 1
-
-            while remaining > 0:
-                chunk = min(remaining, 60)
-                hours[current_hour % 24] += chunk
-                remaining -= chunk
-                current_hour += 1
-
+            begin = s.start.astimezone()
+            end = (begin + timedelta(minutes=s.duration_minutes)).astimezone()
+            cursor = begin
+            while cursor < end:
+                top = cursor.replace(minute=0, second=0, microsecond=0)
+                stop = min(end, (top + timedelta(hours=1)).astimezone())
+                hours[cursor.hour] += _full_minutes(begin, stop) - _full_minutes(begin, cursor)
+                cursor = stop
         return hours

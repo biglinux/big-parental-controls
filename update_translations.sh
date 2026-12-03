@@ -24,6 +24,7 @@ xgettext \
     --package-version="1.0" \
     --copyright-holder="BigLinux Team" \
     --msgid-bugs-address="biglinux@biglinux.com.br" \
+    --add-location=file \
     --add-comments=Note:
 
 # Merge strings from .ui templates (translatable="yes" attributes)
@@ -34,6 +35,10 @@ find "$SRC_DIR" -name '*.ui' | sort | while read -r ui_file; do
         --language=Glade \
         --output="$POT_FILE" \
         --from-code=UTF-8 \
+        --package-name="$DOMAIN" \
+        --package-version="1.0" \
+        --msgid-bugs-address="biglinux@biglinux.com.br" \
+        --add-location=file \
         "$ui_file"
 done
 
@@ -44,7 +49,7 @@ echo "Updating PO files..."
 for po_file in "$LOCALE_DIR"/*.po; do
     [ -f "$po_file" ] || continue
     echo "  Merging $po_file..."
-    msgmerge --update --backup=none "$po_file" "$POT_FILE"
+    msgmerge --update --backup=none --add-location=file "$po_file" "$POT_FILE"
     msgattrib --no-obsolete -o "$po_file" "$po_file"
 done
 
@@ -57,7 +62,7 @@ for po_file in "$LOCALE_DIR"/*.po; do
     lang=$(basename "$po_file" .po)
     mo_dir="$MO_BASE/$lang/LC_MESSAGES"
     mkdir -p "$mo_dir"
-    msgfmt -o "$mo_dir/$DOMAIN.mo" "$po_file"
+    msgfmt --check -o "$mo_dir/$DOMAIN.mo" "$po_file"
     echo "  $lang → $mo_dir/$DOMAIN.mo"
 done
 

@@ -2,17 +2,48 @@ post_install() {
     # Create supervised accounts group
     groupadd -r supervised 2>/dev/null || true
 
-    # Enable the daemon (handles activity monitoring + time enforcement)
-    systemctl enable --now big-parental-daemon.service 2>/dev/null || true
+    # The daemon (activity monitoring, time limits) starts at boot while an
+    # account is supervised, and when a program calls it. A removal in this
+    # boot left it masked.
+    systemctl unmask --runtime big-parental-daemon.service 2>/dev/null || true
+    systemctl enable --now big-parental-daemon-boot.service 2>/dev/null || true
+
+    # nftables rules do not survive a reboot; this puts the web filter back.
+    systemctl enable --now big-parental-dns-restore.service 2>/dev/null || true
 }
 
 post_upgrade() {
+    # An older version saved custom DNS addresses the redirect cannot take;
+    # such a filter never applied, so it goes and the page shows it off. The
+    # helper's web filter lock keeps a filter saved meanwhile from going too.
+    install -d -m 0700 /run/big-parental-controls
+    (
+        flock 9 || exit 0
+        for cfg in /etc/big-parental-controls/dns/*.json; do
+            [[ -f "$cfg" ]] || continue
+            if ! python3 -c 'import ipaddress, json, sys; ipaddress.IPv4Address(json.load(open(sys.argv[1]))["dns1"])' "$cfg" 2>/dev/null; then
+                echo "Web filter of uid $(basename "$cfg" .json) removed: its DNS address cannot be applied; choose it again." >&2
+                rm -f "$cfg"
+            fi
+        done
+    ) 9>>/run/big-parental-controls/dns.lock
+
+    # An older version started the daemon at every boot.
+    systemctl disable big-parental-daemon.service 2>/dev/null || true
     post_install
-    # "enable --now" does not restart a running daemon: restart it so the
-    # new version runs and its ExecStartPre (dns-restore) brings the DNS
-    # rules of existing supervised users up to date without a reboot.
-    # pacman reloads systemd only after the transaction (hook), so reload
-    # first, or the restart would use the old unit (without ExecStartPre).
+
+    # Only root reads the age ranges; apps ask the daemon about their own account.
+    chmod 600 /var/lib/big-parental-controls/user-profiles.json 2>/dev/null || true
+
+    # A supervised account is a minor's: an adult range stored by an older
+    # version becomes the most protective one.
+    for user in $(python3 -c 'import json; print(*(n for n, p in json.load(open("/var/lib/big-parental-controls/user-profiles.json")).items() if p.get("age_range") == "18+"))' 2>/dev/null); do
+        case " $(id -nG "$user" 2>/dev/null) " in
+        *" supervised "*) /usr/lib/big-parental-controls/group-helper set-age-profile "$user" 0-12 || true ;;
+        esac
+    done
+
+    # A running daemon keeps the replaced executable until it restarts.
     systemctl daemon-reload 2>/dev/null || true
     systemctl try-restart big-parental-daemon.service 2>/dev/null || true
 }
@@ -51,14 +82,12 @@ except Exception:
     rm -f /etc/systemd/system/big-parental-time-check.service
 
     # Disable daemon
-    systemctl disable --now big-parental-daemon.service 2>/dev/null || true
-    systemctl stop big-parental-dns-check.timer 2>/dev/null || true
-    # a check already running would recreate the tables deleted below
-    systemctl stop big-parental-dns-check.service 2>/dev/null || true
-
-    # Remove the per-user DNS filter rules (nothing restores them any more)
+    systemctl disable big-parental-daemon-boot.service 2>/dev/null || true
+    # Masked until the next boot, so a call cannot start it again while the
+    # files go.
+    systemctl mask --runtime --now big-parental-daemon.service 2>/dev/null || true
+    systemctl disable big-parental-dns-restore.service 2>/dev/null || true
     nft delete table ip big_parental 2>/dev/null || true
-    nft delete table inet big_parental_guard 2>/dev/null || true
 
     rm -rf /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
     rm -rf /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
@@ -67,19 +96,19 @@ except Exception:
 
     systemctl daemon-reload 2>/dev/null || true
 
-    # Remove pam_time entries for supervised users
-    if [[ -f /etc/security/time.conf ]]; then
-        # Remove lines matching our pattern: *;*;USERNAME;...
-        # Only remove entries for users in supervised group
-        if getent group supervised &>/dev/null; then
-            for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
-                sed -i "/^\\*;\\*;${user};/d" /etc/security/time.conf 2>/dev/null || true
-            done
-        fi
-    fi
+    # Remove the pam_time rules of supervised users
+    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+        /usr/lib/big-parental-controls/group-helper time-schedule-remove "$user" ||
+            echo ">>> Some allowed hours stay in /etc/security/time.conf."
+    done
 
     # Remove polkit rules
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules
+
+    # Give user namespaces back to every supervised account.
+    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+        setfacl -x "u:$user" /usr/bin/newuidmap /usr/bin/newgidmap 2>/dev/null || true
+    done
 
     # Remove state directory
     rm -rf /var/lib/big-parental-controls

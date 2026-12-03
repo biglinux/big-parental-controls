@@ -1,7 +1,10 @@
 """Wrapper around AccountsService GIR bindings for user management."""
 
 import contextlib
+import grp
+import json
 import os
+import pwd
 import subprocess
 import tempfile
 import time
@@ -16,6 +19,79 @@ from big_parental_controls.core.constants import (
     MIN_HUMAN_UID,
     SUPERVISED_GROUP,
 )
+from big_parental_controls.daemon_client.client import DaemonClient
+from big_parental_controls.services.malcontent_service import OARS_PRESETS, MalcontentService
+from big_parental_controls.utils.i18n import setup_i18n
+
+_ = setup_i18n()
+
+# ECA Digital age groups, in the order the age selectors list them.
+AGE_GROUPS = ("0-12", "13-15", "16-17")
+_OARS_PRESET = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
+
+
+def in_supervised_group(username: str) -> bool | None:
+    """Whether the account is supervised now, by the group database rather than
+    a process's groups: supervision may start or end after a session did. None
+    when the database could not answer."""
+    try:
+        account = pwd.getpwnam(username)
+    except KeyError:
+        return False
+    except OSError:
+        return None
+    try:
+        supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
+    except KeyError:
+        return False
+    except OSError:
+        return None
+    try:
+        return supervised_gid in os.getgrouplist(username, account.pw_gid)
+    except OSError:
+        return None
+
+
+class AppStoreRatingError(RuntimeError):
+    """The age group was saved, but the app stores kept their old rating."""
+
+
+class AppStoreFilterError(RuntimeError):
+    """Supervision was removed, but the app stores kept their content filter."""
+
+
+def has_open_session(username: str) -> bool:
+    """Whether `username` is signed in. Processes keep the groups they
+    started with, so a change of supervision reaches an open session only
+    at the next sign-in. Background and service-manager sessions are no
+    sign-in. When loginctl cannot tell, the answer is yes."""
+    try:
+        sessions = json.loads(
+            subprocess.run(
+                ["loginctl", "list-sessions", "--json=short"],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=10,
+            ).stdout
+        )
+        if not isinstance(sessions, list):
+            return True
+        return any(
+            session["user"] == username and session["class"].startswith("user")
+            for session in sessions
+        )
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, AttributeError):
+        return True
+
+
+def supervision_removed_notice(username: str) -> str:
+    """What a parent reads once supervision of `username` is removed."""
+    if has_open_session(username):
+        return _("Supervision removed from %(user)s. Some rules end only after %(user)s signs in again.") % {
+            "user": username
+        }
+    return _("Supervision removed from %s.") % username
 
 
 class AccountsServiceWrapper:
@@ -77,10 +153,8 @@ class AccountsServiceWrapper:
     def is_current_user_supervised(self) -> bool:
         """Check if the user running this process is supervised."""
         try:
-            import grp
-            supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
-            return supervised_gid in os.getgroups()
-        except (KeyError, OSError):
+            return in_supervised_group(pwd.getpwuid(os.getuid()).pw_name) is True
+        except KeyError:
             return False
 
     def create_supervised_user(
@@ -118,22 +192,59 @@ class AccountsServiceWrapper:
             GLib.MainContext.default().iteration(True)
         return None
 
-    def remove_supervised_status(self, user: AccountsService.User) -> None:
-        """Remove a user from the supervised group."""
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "remove", user.get_user_name()],
-            check=False,
-            timeout=30,
-        )
-
-    def remove_from_supervised(self, username: str) -> bool:
-        """Remove a user from the supervised group by username."""
+    def remove_supervision(self, username: str, uid: int) -> bool:
+        """End supervision completely: blocks, limits, web filter, age group,
+        group membership, activity tracking and the app-store content filter.
+        Raises AppStoreFilterError when only the app-store filter is left."""
         result = subprocess.run(
-            ["pkexec", GROUP_HELPER, "remove", username],
+            ["pkexec", GROUP_HELPER, "remove-full", username],
             check=False,
-            timeout=30,
+            timeout=60,
         )
-        return result.returncode == 0
+        if result.returncode != 0:
+            return False
+        # Tracking and its consent record end only once supervision is gone.
+        # When the daemon refuses or rejects the call, it still stops tracking
+        # an account that is no longer supervised within a minute.
+        with contextlib.suppress(PermissionError, RuntimeError):
+            DaemonClient().disable_user(username)
+        # The filter goes last: left behind, it restricts an account that is
+        # no longer supervised, never a supervised one left without it. The
+        # wait for the password above lets another administrator supervise the
+        # account again meanwhile, with its own filter: unless the account is
+        # known to be unsupervised, the filter stays.
+        if in_supervised_group(username) is not False:
+            raise AppStoreFilterError(
+                _("Supervision was removed, but app stores still limit what %s can install.")
+                % username
+            )
+        try:
+            MalcontentService().clear_app_filter(uid)
+        except GLib.Error as error:
+            raise AppStoreFilterError(
+                _("Supervision was removed, but app stores still limit what %s can install.")
+                % username
+            ) from error
+        return True
+
+    def set_age_group(self, username: str, uid: int, age_group: str) -> None:
+        """Store the age group the age signal reports, and give app stores the
+        matching content rating. Raises RuntimeError when the age group is not
+        saved, and AppStoreRatingError when only the app stores missed it."""
+        try:
+            result = subprocess.run(
+                ["pkexec", GROUP_HELPER, "set-age-profile", username, age_group],
+                check=False,
+                timeout=60,
+            )
+        except (subprocess.TimeoutExpired, OSError) as error:
+            raise RuntimeError(_("The age group could not be saved.")) from error
+        if result.returncode != 0:
+            raise RuntimeError(_("The age group could not be saved."))
+        try:
+            MalcontentService().set_app_filter(uid, oars_values=OARS_PRESETS[_OARS_PRESET[age_group]])
+        except GLib.Error as error:
+            raise AppStoreRatingError(_("App stores did not receive the age group.")) from error
 
     def add_supervised_status(self, user: AccountsService.User) -> None:
         """Add a user to the supervised group."""
