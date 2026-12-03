@@ -65,6 +65,23 @@ class TestParseLastLine:
         assert entry is not None
         assert entry.duration_minutes == 678  # 11h18m
 
+    @pytest.mark.parametrize("ending", ["down", "crash"])
+    def test_session_ended_with_system(self, service: ActivityService, ending: str) -> None:
+        # As `last` prints a session that ended at a shutdown or a crash: no
+        # end time, only its length.
+        line = f"kid      tty7      2026-12-01T21:00:33-03:00 - {ending}      (12:30)"
+        entry = service._parse_last_line(line, "kid")
+        assert entry is not None
+        assert entry.end == datetime.fromisoformat("2026-12-02T09:30:33-03:00")
+        (merged,) = service._merge_overlapping([entry])
+        assert merged.end is not None
+        parts = [(day, minutes) for day, _start, _end, minutes in service._day_parts(merged)]
+        assert parts == [("2026-12-01", 179), ("2026-12-02", 571)]
+
+    def test_session_without_logout(self, service: ActivityService) -> None:
+        line = "kid      tty7      2026-12-01T21:00:33-03:00 - gone - no logout"
+        assert service._parse_last_line(line, "kid") is None
+
     def test_pts_with_display(self, service: ActivityService) -> None:
         line = (
             "bruno    pts/0        :0               "
@@ -226,6 +243,13 @@ class TestAggregatDaily:
         )
         hourly = service._aggregate_hourly([part])
         assert {hour: m for hour, m in enumerate(hourly) if m} == hours
+
+    def test_recorded_end_kept(self, service: ActivityService) -> None:
+        begin = datetime.fromisoformat("2026-03-17T10:00:50-03:00")
+        end = datetime.fromisoformat("2026-03-17T10:02:10-03:00")
+        session = SessionEntry(start=begin, end=end, duration_minutes=1, tty="tty2")
+        (part,) = service._sessions_on([session], "2026-03-17")
+        assert (part.end, part.duration_minutes) == (end, 1)
 
     def test_session_just_started(self, service: ActivityService) -> None:
         begin = datetime.fromisoformat("2026-03-17T10:00:20-03:00")

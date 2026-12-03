@@ -231,6 +231,10 @@ class ActivityService:
         parts = line.split()
         if len(parts) < 3:
             return None
+        # The login process went without a logout record: last knows neither
+        # its end nor its length.
+        if "no logout" in line:
+            return None
 
         tty = parts[1]
         session_type = self._infer_session_type(tty, parts)
@@ -246,9 +250,8 @@ class ActivityService:
 
         end_dt: datetime | None = None
         still_logged_in = "still logged in" in line or "still running" in line
-        is_crash = "crash" in line
 
-        if len(timestamps) >= 2 and not still_logged_in and not is_crash:
+        if len(timestamps) >= 2 and not still_logged_in:
             end_dt = self._parse_iso(timestamps[1])
 
         # Compute duration from parenthesized value or from timestamps
@@ -260,8 +263,9 @@ class ActivityService:
             delta = datetime.now().astimezone() - start_dt
             duration = max(0, int(delta.total_seconds() / 60))
 
-        # For crash sessions, derive end from start + duration
-        if is_crash and end_dt is None and duration > 0:
+        # A session that ended with the system ("down", "crash") has no end
+        # time: it ended after its duration, not now.
+        if end_dt is None and not still_logged_in:
             end_dt = start_dt + timedelta(minutes=duration)
 
         return SessionEntry(
@@ -399,7 +403,9 @@ class ActivityService:
         system's time zone with its clock changes, and minutes are counted from
         the session's start, so the parts add up to its duration."""
         begin = s.start.astimezone()
-        end = (begin + timedelta(minutes=s.duration_minutes)).astimezone()
+        # A finished session ends when it was recorded to, seconds included;
+        # one still running, after the minutes counted so far.
+        end = (s.end or begin + timedelta(minutes=s.duration_minutes)).astimezone()
 
         if end <= begin:
             # Started less than a minute ago: shown on its day, counting nothing.

@@ -170,14 +170,16 @@ struct AgeSignal {
 
 /// Check if a given UID belongs to the `supervised` group.
 fn is_uid_supervised(uid: Uid) -> bool {
-    uid_in_group(uid, SUPERVISED_GROUP)
+    uid_in_group(uid, SUPERVISED_GROUP) == Some(true)
 }
 
-/// Check if a given UID belongs to `group` (primary or supplementary).
-fn uid_in_group(uid: Uid, group: &str) -> bool {
+/// Whether a given UID belongs to `group` (primary or supplementary); None
+/// when the account or group database could not be read.
+fn uid_in_group(uid: Uid, group: &str) -> Option<bool> {
     match User::from_uid(uid) {
-        Ok(Some(user)) => user_in_group(&user, group) == Some(true),
-        _ => false,
+        Ok(Some(user)) => user_in_group(&user, group),
+        Ok(None) => Some(false),
+        Err(_) => None,
     }
 }
 
@@ -305,11 +307,15 @@ async fn caller_is_administrator(
     ask_everyone: bool,
     user: &str,
 ) -> bool {
-    let supervised = is_uid_supervised(caller);
+    // A supervised account is refused before polkit, so one that cannot be
+    // told apart is refused too.
+    let Some(supervised) = uid_in_group(caller, SUPERVISED_GROUP) else {
+        return false;
+    };
     match admin_gate(
         caller,
         supervised,
-        uid_in_group(caller, "wheel"),
+        uid_in_group(caller, "wheel") == Some(true),
         ask_everyone,
     ) {
         Gate::Allow => true,
