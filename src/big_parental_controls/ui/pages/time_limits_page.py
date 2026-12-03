@@ -1,18 +1,20 @@
 """Time limits page — manage per-user screen time schedules and duration limits."""
 
-import contextlib
+import logging
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gtk
 
-from big_parental_controls.services.malcontent_service import MalcontentService
+from big_parental_controls.services.malcontent_service import set_session_schedule
 from big_parental_controls.services import age_defaults, time_service
+from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
+log = logging.getLogger(__name__)
 
 
 class TimeLimitsPage(Gtk.Box):
@@ -20,10 +22,6 @@ class TimeLimitsPage(Gtk.Box):
 
     def __init__(self, user: object, **kwargs: object) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0, **kwargs)
-        try:
-            self._malcontent = MalcontentService()
-        except GLib.Error:
-            self._malcontent = None
         self._selected_uid: int = user.get_uid()
         self._selected_username: str = user.get_user_name()
         self._range_widgets: list[dict] = []
@@ -272,10 +270,10 @@ class TimeLimitsPage(Gtk.Box):
     def _on_apply(self, _button: Gtk.Button) -> None:
         """Apply time limits to the user."""
         username = self._selected_username
+        uid = self._selected_uid
 
-        # Schedule
-        if self._enable_row.get_active() and self._range_widgets:
-            ranges = []
+        ranges = []
+        if self._enable_row.get_active():
             for entry in self._range_widgets:
                 start_hour = int(entry["start_h"].get_value())
                 start_min = int(entry["start_m"].get_value())
@@ -298,36 +296,46 @@ class TimeLimitsPage(Gtk.Box):
                     "end_min": end_min,
                 })
 
-            time_service.set_schedule(username, ranges)
-
-            if self._malcontent and ranges:
-                with contextlib.suppress(GLib.Error):
-                    first = ranges[0]
-                    last = ranges[-1]
-                    start_sec = first["start_hour"] * 3600 + first.get("start_min", 0) * 60
-                    end_sec = last["end_hour"] * 3600 + last.get("end_min", 0) * 60
-                    self._malcontent.set_session_limits(self._selected_uid, start_sec, end_sec)
-        else:
-            time_service.remove_schedule(username)
-            if self._malcontent:
-                with contextlib.suppress(GLib.Error):
-                    self._malcontent.set_session_limits(self._selected_uid, 0, 86400)
-
-        # Daily duration limit
+        daily_minutes = 0
         if self._duration_enable_row.get_active():
-            minutes = int(self._duration_row.get_value())
-            time_service.set_daily_limit(username, minutes)
-        else:
-            time_service.remove_daily_limit(username)
+            daily_minutes = int(self._duration_row.get_value())
 
-        self._apply_btn.set_sensitive(False)
-        self._show_success(_("Time settings applied."))
-        self._load_current_limits()
+        def save() -> bool:
+            # Stops at the first failure: a cancelled password prompt asks no more.
+            if ranges:
+                if not time_service.set_schedule(username, ranges):
+                    return False
+                # malcontent keeps one daily window: the span of the ranges.
+                start_sec = min(r["start_hour"] * 3600 + r["start_min"] * 60 for r in ranges)
+                end_sec = max(r["end_hour"] * 3600 + r["end_min"] * 60 for r in ranges)
+            else:
+                if not time_service.remove_schedule(username):
+                    return False
+                start_sec, end_sec = 0, 86400
+            if daily_minutes:
+                if not time_service.set_daily_limit(username, daily_minutes):
+                    return False
+            else:
+                time_service.remove_daily_limit(username)
+            return set_session_schedule(uid, start_sec, end_sec)
 
-    def _show_success(self, message: str) -> None:
+        # The password prompt can take a while: wait for the helper off the main loop.
         window = self.get_root()
-        if hasattr(window, "show_toast"):
-            window.show_toast(message)
+        self.set_sensitive(False)
+
+        def done(saved: bool) -> None:
+            self.set_sensitive(True)
+            if saved:
+                self._load_current_limits()
+                window.show_toast(_("Time settings applied."))
+            else:
+                window.show_error(_("Some time settings could not be saved."))
+
+        def failed(error: Exception) -> None:
+            log.error("Time settings for %s were not saved", username, exc_info=error)
+            done(False)
+
+        run_async(save, done, failed)
 
     def _show_error(self, message: str) -> None:
         window = self.get_root()

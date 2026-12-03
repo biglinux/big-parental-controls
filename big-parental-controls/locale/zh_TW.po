@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: zh_TW\n"
@@ -1002,6 +1002,10 @@ msgstr "所有時段的結束時間都必須晚於開始時間。"
 msgid "Time settings applied."
 msgstr "已套用時間設定。"
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "部分時間設定無法儲存。"
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1444,13 +1448,6 @@ msgstr "已建立使用者 %s。"
 msgid "Adding supervision…"
 msgstr "正在加入監管…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr "%(user)s 現已受到監管。部分規則要在 %(user)s 重新登入後才會生效。"
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1459,6 +1456,13 @@ msgstr "%(user)s 現已受到監管。部分規則要在 %(user)s 重新登入�
 #, python-format
 msgid "%s is now supervised."
 msgstr "%s 現已受到監管。"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr "%(user)s 現已受到監管。部分規則要在 %(user)s 重新登入後才會生效。"
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

@@ -197,10 +197,13 @@ class TestTimeServiceSubprocessFailures(unittest.TestCase):
 
         with patch("big_parental_controls.services.time_service.subprocess.run") as mock_run:
             mock_run.side_effect = subprocess.CalledProcessError(1, "pkexec")
-            # remove_schedule logs a warning but still continues
-            with patch.object(time_service, "TIME_LIMITS_FILE", "/nonexistent/path.json"):
-                result = time_service.remove_schedule("testuser")
-                self.assertTrue(result)
+            saved = {"testuser": {"schedule": {"ranges": [], "days": None}}}
+            with (
+                patch.object(time_service, "_load_limits", return_value=saved),
+                patch.object(time_service, "_save_limits") as save,
+            ):
+                self.assertFalse(time_service.remove_schedule("testuser"))
+            save.assert_not_called()
 
 
 class TestAsyncRunner(unittest.TestCase):

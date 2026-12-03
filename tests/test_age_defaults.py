@@ -108,14 +108,15 @@ def services():
     dns_mod = ModuleType("big_parental_controls.services.dns_service")
     dns_mod.DnsService = dns.DnsService
     malcontent = MagicMock()
+    malcontent.set_session_schedule.return_value = True
     malcontent_mod = ModuleType("big_parental_controls.services.malcontent_service")
-    malcontent_mod.MalcontentService = malcontent.MalcontentService
+    malcontent_mod.set_session_schedule = malcontent.set_session_schedule
     fakes = {module.__name__: module for module in (time_mod, dns_mod, malcontent_mod)}
     with (
         patch.dict(sys.modules, fakes),
         patch.object(pkg, "time_service", time_mod, create=True),
     ):
-        yield time_service, dns.DnsService.return_value, malcontent.MalcontentService.return_value
+        yield time_service, dns.DnsService.return_value, malcontent
 
 
 def test_apply_all_settings(services) -> None:
@@ -132,7 +133,7 @@ def test_apply_all_settings(services) -> None:
     )
     dns.set_dns_for_user.assert_called_once_with(1001, "cleanbrowsing", level="adult")
     # 08:30 and 20:00 as seconds since midnight.
-    malcontent.set_session_limits.assert_called_once_with(1001, 30600, 72000)
+    malcontent.set_session_schedule.assert_called_once_with(1001, 30600, 72000)
 
 
 def test_apply_custom_dns(services) -> None:
@@ -168,12 +169,12 @@ def test_apply_skips_window_when_hours_fail(services) -> None:
     time_service.set_schedule.return_value = False
     entry = {"schedule": {"start": "08:00", "end": "20:00"}}
     assert age_defaults.apply("lana", 1001, entry) == ["schedule"]
-    malcontent.set_session_limits.assert_not_called()
+    malcontent.set_session_schedule.assert_not_called()
 
 
 def test_apply_reports_malcontent_window_failure(services) -> None:
     _time_service, _dns, malcontent = services
-    malcontent.set_session_limits.side_effect = RuntimeError("malcontent refused")
+    malcontent.set_session_schedule.return_value = False
     entry = {"schedule": {"start": "08:00", "end": "20:00"}}
     assert age_defaults.apply("lana", 1001, entry) == ["schedule"]
 

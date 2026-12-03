@@ -170,12 +170,13 @@ def apply(username: str, uid: int, entry: dict) -> list[str]:
     """Apply *entry* to the user. Blocking. Returns the settings that failed."""
     from big_parental_controls.services import time_service
     from big_parental_controls.services.dns_service import DnsService
-    from big_parental_controls.services.malcontent_service import MalcontentService
+    from big_parental_controls.services.malcontent_service import set_session_schedule
 
     failed = []
     if "daily_minutes" in entry:
         try:
-            time_service.set_daily_limit(username, entry["daily_minutes"])
+            if not time_service.set_daily_limit(username, entry["daily_minutes"]):
+                failed.append("daily_minutes")
         except Exception:  # noqa: BLE001 — pkexec cancelled or helper error
             failed.append("daily_minutes")
     if "schedule" in entry:
@@ -185,12 +186,11 @@ def apply(username: str, uid: int, entry: dict) -> list[str]:
         )
         ranges = [{"start_hour": sh, "start_min": sm, "end_hour": eh, "end_min": em}]
         try:
-            if time_service.set_schedule(username, ranges):
-                # malcontent keeps a copy of the allowed hours for the programs that read it.
-                MalcontentService().set_session_limits(
-                    uid, sh * 3600 + sm * 60, eh * 3600 + em * 60
-                )
-            else:
+            # malcontent keeps a copy of the allowed hours for the programs that read it.
+            if not (
+                time_service.set_schedule(username, ranges)
+                and set_session_schedule(uid, sh * 3600 + sm * 60, eh * 3600 + em * 60)
+            ):
                 failed.append("schedule")
         except Exception:  # noqa: BLE001
             failed.append("schedule")

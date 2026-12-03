@@ -20,7 +20,7 @@ from big_parental_controls.core.constants import (
     SUPERVISED_GROUP,
 )
 from big_parental_controls.daemon_client.client import DaemonClient
-from big_parental_controls.services.malcontent_service import OARS_PRESETS, MalcontentService
+from big_parental_controls.services.malcontent_service import clear_store_filter, set_store_rating
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
@@ -213,18 +213,11 @@ class AccountsServiceWrapper:
         # wait for the password above lets another administrator supervise the
         # account again meanwhile, with its own filter: unless the account is
         # known to be unsupervised, the filter stays.
-        if in_supervised_group(username) is not False:
+        if in_supervised_group(username) is not False or not clear_store_filter(uid):
             raise AppStoreFilterError(
                 _("Supervision was removed, but app stores still limit what %s can install.")
                 % username
             )
-        try:
-            MalcontentService().clear_app_filter(uid)
-        except GLib.Error as error:
-            raise AppStoreFilterError(
-                _("Supervision was removed, but app stores still limit what %s can install.")
-                % username
-            ) from error
         return True
 
     def set_age_group(self, username: str, uid: int, age_group: str) -> None:
@@ -241,10 +234,8 @@ class AccountsServiceWrapper:
             raise RuntimeError(_("The age group could not be saved.")) from error
         if result.returncode != 0:
             raise RuntimeError(_("The age group could not be saved."))
-        try:
-            MalcontentService().set_app_filter(uid, oars_values=OARS_PRESETS[_OARS_PRESET[age_group]])
-        except GLib.Error as error:
-            raise AppStoreRatingError(_("App stores did not receive the age group.")) from error
+        if not set_store_rating(uid, _OARS_PRESET[age_group]):
+            raise AppStoreRatingError(_("App stores did not receive the age group."))
 
     def add_supervised_status(self, user: AccountsService.User) -> None:
         """Add a user to the supervised group."""

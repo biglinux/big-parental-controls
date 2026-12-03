@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ja\n"
@@ -1038,6 +1038,10 @@ msgstr "すべての時間帯で、終了時刻を開始時刻より後にする
 msgid "Time settings applied."
 msgstr "時間の設定を適用しました。"
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "一部の時間設定を保存できませんでした。"
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1486,15 +1490,6 @@ msgstr "ユーザー %s を作成しました。"
 msgid "Adding supervision…"
 msgstr "管理対象に追加しています…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"%(user)s を管理対象にしました。一部のルールは %(user)s が次にサインインしたと"
-"きから適用されます。"
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1503,6 +1498,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "%s を管理対象にしました。"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s を管理対象にしました。一部のルールは %(user)s が次にサインインしたと"
+"きから適用されます。"
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

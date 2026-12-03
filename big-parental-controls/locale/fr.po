@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fr\n"
@@ -1064,6 +1064,10 @@ msgstr ""
 msgid "Time settings applied."
 msgstr "Paramètres horaires appliqués."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Certains paramètres horaires n’ont pas pu être enregistrés."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1519,15 +1523,6 @@ msgstr "Utilisateur %s créé."
 msgid "Adding supervision…"
 msgstr "Ajout de la supervision…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"%(user)s est maintenant supervisé. Certaines règles ne s’appliquent qu’à la "
-"prochaine connexion de %(user)s."
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1536,6 +1531,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "%s est maintenant supervisé."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s est maintenant supervisé. Certaines règles ne s’appliquent qu’à la "
+"prochaine connexion de %(user)s."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

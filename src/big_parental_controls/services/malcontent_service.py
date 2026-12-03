@@ -1,9 +1,14 @@
 """Wrapper around libmalcontent GIR bindings for managing app filters and session limits."""
 
+import subprocess
+import sys
+
 import gi
 
 gi.require_version("Malcontent", "0")
 from gi.repository import Gio, GLib, Malcontent
+
+from big_parental_controls.core.constants import GROUP_HELPER, PKEXEC_TIMEOUT
 
 _V = Malcontent.AppFilterOarsValue
 
@@ -105,15 +110,6 @@ class MalcontentService:
         self._connection = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
         self._manager = Malcontent.Manager.new(self._connection)
 
-    def is_available(self) -> bool:
-        """Check if malcontent is usable on this system."""
-        try:
-            Malcontent.Manager.new(self._connection)
-        except GLib.Error:
-            return False
-        else:
-            return True
-
     def get_app_filter(self, uid: int) -> Malcontent.AppFilter:
         """Get the app filter for a user UID."""
         return self._manager.get_app_filter(
@@ -153,14 +149,6 @@ class MalcontentService:
             None,
         )
 
-    def get_session_limits(self, uid: int) -> Malcontent.SessionLimits:
-        """Get session limits for a user UID."""
-        return self._manager.get_session_limits(
-            uid,
-            Malcontent.ManagerGetValueFlags.INTERACTIVE,
-            None,
-        )
-
     def set_session_limits(
         self,
         uid: int,
@@ -182,43 +170,16 @@ class MalcontentService:
         else:
             builder.set_daily_schedule(daily_start_secs, daily_end_secs)
         limits = builder.end()
-        self._manager.set_session_limits(
-            uid,
-            limits,
-            Malcontent.ManagerSetValueFlags.INTERACTIVE,
-            None,
-        )
-
-    def is_app_blocked(self, uid: int, app_path: str) -> bool:
-        """Check if a specific app path is blocked for a user."""
         try:
-            app_filter = self.get_app_filter(uid)
-            return not app_filter.is_path_allowed(app_path)
-        except GLib.Error:
-            return False
-
-    def is_appinfo_allowed(self, uid: int, app_info: Gio.AppInfo) -> bool:
-        """Check if an AppInfo is allowed by the user's OARS filter."""
-        try:
-            app_filter = self.get_app_filter(uid)
-            return app_filter.is_appinfo_allowed(app_info)
-        except GLib.Error:
-            return True
-
-    def get_oars_blocked_apps(self, uid: int) -> list[Gio.AppInfo]:
-        """Get all installed apps blocked by the user's OARS filter."""
-        try:
-            app_filter = self.get_app_filter(uid)
-        except GLib.Error:
-            return []
-        blocked = []
-        for app_info in Gio.AppInfo.get_all():
-            try:
-                if not app_filter.is_appinfo_allowed(app_info):
-                    blocked.append(app_info)
-            except GLib.Error:
-                continue
-        return blocked
+            self._manager.set_session_limits(
+                uid,
+                limits,
+                Malcontent.ManagerSetValueFlags.INTERACTIVE,
+                None,
+            )
+        except GLib.Error as error:
+            if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
+                raise
 
     def clear_app_filter(self, uid: int) -> None:
         """Remove all app filter restrictions for a user. Nothing changes when
@@ -237,3 +198,71 @@ class MalcontentService:
         except GLib.Error as error:
             if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
                 raise
+
+
+# The app changes and reads other accounts' malcontent settings through
+# group-helper, which runs _main below as root: the authorization the app holds
+# for the helper then covers them, where malcontent would ask again for each of
+# its own actions.
+
+
+def _as_root(*args: str) -> str | None:
+    """The helper's output, None when it failed or could not be run."""
+    try:
+        result = subprocess.run(
+            ["pkexec", GROUP_HELPER, *args],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=PKEXEC_TIMEOUT,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def set_store_rating(uid: int, preset: str) -> bool:
+    """Give app stores the OARS preset *preset* (OARS_PRESETS) for *uid*,
+    with installation forbidden."""
+    return _as_root("app-store-filter", str(uid), preset) is not None
+
+
+def clear_store_filter(uid: int) -> bool:
+    """Lift every app-store restriction of *uid*."""
+    return _as_root("app-store-filter", str(uid), "clear") is not None
+
+
+def read_store_filter(uid: int) -> Malcontent.AppFilter | None:
+    """The app-store filter of *uid*, None when it could not be read."""
+    output = _as_root("app-store-filter", str(uid), "show")
+    if output is None:
+        return None
+    try:
+        return Malcontent.AppFilter.deserialize(GLib.Variant.parse(None, output, None, None), uid)
+    except GLib.Error:
+        return None
+
+
+def set_session_schedule(uid: int, start_seconds: int, end_seconds: int) -> bool:
+    """Tell malcontent the daily hours *uid* may use the computer: a copy of
+    the PAM rule for the programs that read malcontent."""
+    return _as_root("session-schedule", str(uid), str(start_seconds), str(end_seconds)) is not None
+
+
+def _main(argv: list[str]) -> None:
+    """Root side of group-helper's app-store-filter and session-schedule,
+    which validate the arguments."""
+    service = MalcontentService()
+    command, uid = argv[0], int(argv[1])
+    if command == "clear":
+        service.clear_app_filter(uid)
+    elif command == "show":
+        print(service.get_app_filter(uid).serialize().print_(True))
+    elif command == "schedule":
+        service.set_session_limits(uid, int(argv[2]), int(argv[3]))
+    else:
+        service.set_app_filter(uid, oars_values=OARS_PRESETS[command])
+
+
+if __name__ == "__main__":
+    _main(sys.argv[1:])

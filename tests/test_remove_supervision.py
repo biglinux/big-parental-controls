@@ -26,11 +26,11 @@ def test_filter_cleared_only_when_unsupervised(
     wrapper = AccountsServiceWrapper.__new__(AccountsServiceWrapper)
     daemon = MagicMock()
     daemon.disable_user.side_effect = PermissionError("the password was not given")
-    malcontent = MagicMock()
+    clear = MagicMock(return_value=True)
     with (
         patch(f"{MODULE}.subprocess.run", return_value=MagicMock(returncode=0)),
         patch(f"{MODULE}.DaemonClient", return_value=daemon),
-        patch(f"{MODULE}.MalcontentService", return_value=malcontent),
+        patch(f"{MODULE}.clear_store_filter", clear),
         patch(f"{MODULE}.in_supervised_group", return_value=supervised_again),
     ):
         if cleared:
@@ -38,7 +38,7 @@ def test_filter_cleared_only_when_unsupervised(
         else:
             with pytest.raises(AppStoreFilterError):
                 wrapper.remove_supervision("kid", 1002)
-    assert malcontent.clear_app_filter.called is cleared
+    assert clear.called is cleared
 
 
 def test_group_database_decides(monkeypatch: pytest.MonkeyPatch) -> None:
