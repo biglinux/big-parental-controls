@@ -222,6 +222,14 @@ dns_address() {
 # can hold them; the restore unit gets that directory as its RuntimeDirectory.
 LOCK_DIR="/run/big-parental-controls"
 
+# saved_dns_address UID: the address of the saved web filter of UID, empty when
+# it has none or it cannot be read.
+saved_dns_address() {
+    if [[ -f $DNS_DIR/$1.json ]]; then
+        dns_address <"$DNS_DIR/$1.json" || true
+    fi
+}
+
 # lock_dns: one web filter change at a time, so the redirect and the saved
 # config of a change are never interleaved with another's.
 lock_dns() {
@@ -949,15 +957,28 @@ print(json.dumps(state, indent=2))
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
         DNS1=$(dns_address <<<"$3") || { echo "Invalid DNS config" >&2; exit 1; }
         lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
-        PREVIOUS=""
-        if [[ -f $DNS_DIR/$2.json ]]; then
-            PREVIOUS=$(dns_address <"$DNS_DIR/$2.json") || PREVIOUS=""
+        PREVIOUS=$(saved_dns_address "$2")
+        # The saved config is what boot restores and the app shows. It is
+        # written beside its place before the redirect changes, so a failed
+        # write changes nothing, and swapped in once the redirect is applied;
+        # when the swap fails, the redirect goes back to the saved one.
+        staged=""
+        if ! mkdir -p "$DNS_DIR" || ! staged=$(mktemp "$DNS_DIR/$2.json.XXXXXX") ||
+            ! printf '%s\n' "$3" >"$staged" || ! chmod 644 "$staged"; then
+            [[ -z $staged ]] || rm -f -- "$staged"
+            echo "Could not save the web filter" >&2
+            exit 1
         fi
-        set_dns_redirect "$2" "$DNS1" || { echo "Could not apply the web filter" >&2; exit 1; }
-        # The saved config is what boot restores and the app shows: when it
-        # cannot be written, the redirect goes back to the one it describes.
-        if ! { mkdir -p "$DNS_DIR" && write_state 644 "$DNS_DIR/$2.json" printf '%s\n' "$3"; }; then
-            set_dns_redirect "$2" "$PREVIOUS" || true
+        if ! set_dns_redirect "$2" "$DNS1"; then
+            rm -f -- "$staged"
+            echo "Could not apply the web filter" >&2
+            exit 1
+        fi
+        if ! mv -fT -- "$staged" "$DNS_DIR/$2.json"; then
+            rm -f -- "$staged"
+            if ! set_dns_redirect "$2" "$PREVIOUS"; then
+                echo "The web filter of uid $2 is applied but not saved; set it again" >&2
+            fi
             echo "Could not save the web filter" >&2
             exit 1
         fi
@@ -968,8 +989,17 @@ print(json.dumps(state, indent=2))
         [[ -z "$2" ]] && { echo "Usage: dns-remove UID" >&2; exit 1; }
         [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
         lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
+        PREVIOUS=$(saved_dns_address "$2")
         set_dns_redirect "$2" || { echo "Could not remove the web filter" >&2; exit 1; }
-        rm -f "$DNS_DIR/$2.json" "/etc/profile.d/big-dns-$2.sh"
+        # A saved config that stays describes a filter that is on, so its
+        # redirect comes back.
+        if ! rm -f -- "$DNS_DIR/$2.json" "/etc/profile.d/big-dns-$2.sh"; then
+            if [[ -n $PREVIOUS ]] && ! set_dns_redirect "$2" "$PREVIOUS"; then
+                echo "The web filter of uid $2 is saved but not applied; remove it again" >&2
+            fi
+            echo "Could not remove the web filter" >&2
+            exit 1
+        fi
         ;;
     dns-restore)
         # Restore all nftables DNS redirect rules from saved config files.
