@@ -1,7 +1,9 @@
 """Wrapper around AccountsService GIR bindings for user management."""
 
 import contextlib
+import grp
 import os
+import pwd
 import subprocess
 import tempfile
 import time
@@ -25,6 +27,17 @@ _ = setup_i18n()
 # ECA Digital age groups, in the order the age selectors list them.
 AGE_GROUPS = ("0-12", "13-15", "16-17")
 _OARS_PRESET = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
+
+
+def in_supervised_group(username: str) -> bool:
+    """Whether the account is supervised now, by the group database rather than
+    a process's groups: supervision may start or end after a session did."""
+    try:
+        account = pwd.getpwnam(username)
+        supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
+        return supervised_gid in os.getgrouplist(username, account.pw_gid)
+    except (KeyError, OSError):
+        return False
 
 
 class AppStoreRatingError(RuntimeError):
@@ -94,15 +107,8 @@ class AccountsServiceWrapper:
     def is_current_user_supervised(self) -> bool:
         """Check if the user running this process is supervised."""
         try:
-            import grp
-            import pwd
-
-            supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
-            # The group database, not this process's groups: supervision may
-            # start after the session did.
-            account = pwd.getpwuid(os.getuid())
-            return supervised_gid in os.getgrouplist(account.pw_name, account.pw_gid)
-        except (KeyError, OSError):
+            return in_supervised_group(pwd.getpwuid(os.getuid()).pw_name)
+        except KeyError:
             return False
 
     def create_supervised_user(
@@ -157,7 +163,11 @@ class AccountsServiceWrapper:
         with contextlib.suppress(PermissionError, RuntimeError):
             DaemonClient().disable_user(username)
         # The filter goes last: left behind, it restricts an account that is
-        # no longer supervised, never a supervised one left without it.
+        # no longer supervised, never a supervised one left without it. The
+        # wait for the password above lets another administrator supervise the
+        # account again meanwhile, with its own filter.
+        if in_supervised_group(username):
+            return True
         try:
             MalcontentService().clear_app_filter(uid)
         except GLib.Error as error:
