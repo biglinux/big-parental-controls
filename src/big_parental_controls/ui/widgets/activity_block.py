@@ -239,7 +239,7 @@ class ActivityBlock(Gtk.Box):
                 programs = self._activity.get_day_app_usage(username, date_str)
             except PermissionError:
                 programs = _("Program use shows after the administrator password is entered")
-            except GLib.Error:
+            except (GLib.Error, ValueError):
                 programs = _("The parental controls service did not answer.")
             return {"hourly": hourly, "sessions": sessions, "programs": programs}
 

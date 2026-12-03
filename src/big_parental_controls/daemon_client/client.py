@@ -71,16 +71,6 @@ def _command(interface: str, method: str, args: GLib.Variant) -> bool:
         return False
 
 
-def _json(reply: tuple | None, default: object) -> object:
-    """The JSON document a method returns as its one string."""
-    if reply is None:
-        return default
-    try:
-        return json.loads(reply[0])
-    except json.JSONDecodeError:
-        return default
-
-
 class DaemonClient:
     """Client for big-parental-daemon D-Bus interfaces."""
 
@@ -105,8 +95,8 @@ class DaemonClient:
         """Minutes per program on a day (YYYY-MM-DD), most used first. The
         daemon asks for the administrator password once polkit's answer for the
         window expired; raises PermissionError when it was not given, and
-        GLib.Error when the daemon did not answer, so that is never read as a
-        day without use."""
+        GLib.Error when the daemon did not answer and ValueError when its answer
+        is not the JSON list it sends, so neither is read as a day without use."""
         args = GLib.Variant("(ss)", (username, date_str))
         try:
             reply = _reply(MONITOR_IFACE, "GetDayAppUsage", args, timeout_ms=GLib.MAXINT32)
@@ -114,7 +104,7 @@ class DaemonClient:
             if refusal := _refusal(error):
                 raise refusal from error
             raise
-        return _json(reply, [])
+        return json.loads(reply[0])
 
     def get_age_group(self, uid: int) -> str | None:
         """The age range apps receive for `uid`; None when the daemon does not

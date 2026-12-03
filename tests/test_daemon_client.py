@@ -96,10 +96,12 @@ class TestJsonReads:
             {"app": "gimp", "display_name": "Edição", "minutes": 90}
         ]
 
+    @pytest.mark.parametrize("answer", ["{not json}", ""])
     @patch(REPLY)
-    def test_malformed_json_gives_default(self, mock_reply, client: DaemonClient) -> None:
-        mock_reply.return_value = ("{not json}",)
-        assert client.get_day_app_usage("minibruno", DAY) == []
+    def test_malformed_answer_raises(self, mock_reply, answer: str, client: DaemonClient) -> None:
+        mock_reply.return_value = (answer,)
+        with pytest.raises(ValueError):
+            client.get_day_app_usage("minibruno", DAY)
 
     @patch(REPLY)
     def test_app_usage(self, mock_reply, client: DaemonClient) -> None:
@@ -107,11 +109,6 @@ class TestJsonReads:
         assert client.get_day_app_usage("minibruno", DAY) == [{"app": "firefox", "minutes": 45}]
         args = mock_reply.call_args.args[2]
         assert (args.get_type_string(), args.unpack()) == ("(ss)", ("minibruno", DAY))
-
-    @patch(REPLY)
-    def test_empty_reply_gives_default(self, mock_reply, client: DaemonClient) -> None:
-        mock_reply.return_value = ("",)
-        assert client.get_day_app_usage("minibruno", DAY) == []
 
     @patch(REPLY)
     def test_empty_usage(self, mock_reply, client: DaemonClient) -> None:
