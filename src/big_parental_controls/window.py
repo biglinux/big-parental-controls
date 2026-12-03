@@ -9,6 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
+from big_parental_controls.core.constants import PKEXEC_TIMEOUT
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
@@ -115,7 +116,7 @@ class MainWindow(Adw.ApplicationWindow):
                         "--allow-user-interaction",
                     ],
                     check=True,
-                    timeout=120,
+                    timeout=PKEXEC_TIMEOUT,
                 )
                 return True
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):

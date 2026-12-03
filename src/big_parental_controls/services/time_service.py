@@ -4,7 +4,7 @@ import json
 import logging
 import subprocess
 
-from big_parental_controls.core.constants import GROUP_HELPER, TIME_LIMITS_FILE
+from big_parental_controls.core.constants import GROUP_HELPER, PKEXEC_TIMEOUT, TIME_LIMITS_FILE
 
 log = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ def _save_limits(data: dict) -> None:
     subprocess.run(
         ["pkexec", GROUP_HELPER, "time-limit-save", json.dumps(data, indent=2)],
         check=True,
-        timeout=30,
+        timeout=PKEXEC_TIMEOUT,
     )
 
 
@@ -64,7 +64,7 @@ def set_schedule(
         subprocess.run(
             ["pkexec", GROUP_HELPER, "time-schedule-set", username, timespec],
             check=True,
-            timeout=30,
+            timeout=PKEXEC_TIMEOUT,
         )
     except subprocess.CalledProcessError:
         log.error("Failed to set schedule for %s", username)
@@ -94,7 +94,7 @@ def remove_schedule(username: str) -> bool:
         subprocess.run(
             ["pkexec", GROUP_HELPER, "time-schedule-remove", username],
             check=True,
-            timeout=30,
+            timeout=PKEXEC_TIMEOUT,
         )
     except subprocess.CalledProcessError:
         log.error("Failed to remove schedule for %s", username)
@@ -188,7 +188,7 @@ def _enable_timer() -> bool:
         subprocess.run(
             ["pkexec", GROUP_HELPER, "time-timer-enable"],
             check=True,
-            timeout=30,
+            timeout=PKEXEC_TIMEOUT,
         )
     except subprocess.CalledProcessError:
         log.error("Failed to enable time check timer")
@@ -202,7 +202,7 @@ def _disable_timer() -> None:
         subprocess.run(
             ["pkexec", GROUP_HELPER, "time-timer-disable"],
             check=True,
-            timeout=30,
+            timeout=PKEXEC_TIMEOUT,
         )
     except subprocess.CalledProcessError:
         log.warning("Failed to disable time check timer")

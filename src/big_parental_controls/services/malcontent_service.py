@@ -8,7 +8,7 @@ import gi
 gi.require_version("Malcontent", "0")
 from gi.repository import Gio, GLib, Malcontent
 
-from big_parental_controls.core.constants import GROUP_HELPER
+from big_parental_controls.core.constants import GROUP_HELPER, PKEXEC_TIMEOUT
 
 _V = Malcontent.AppFilterOarsValue
 
@@ -214,7 +214,7 @@ def _as_root(*args: str) -> str | None:
             check=False,
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=PKEXEC_TIMEOUT,
         )
     except (OSError, subprocess.SubprocessError):
         return None
