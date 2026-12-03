@@ -1192,22 +1192,18 @@ PYEOF
             *) echo "Invalid age range: $2" >&2; exit 1 ;;
         esac
         mkdir -p /etc/big-parental-controls
-        write_state 644 /etc/big-parental-controls/age-defaults.json python3 -I - \
+        write_state 644 /etc/big-parental-controls/age-defaults.json python3 -I -B - \
             /etc/big-parental-controls/age-defaults.json "$2" "$3" \
             /usr/share/big-parental-controls/dns-providers.json \
             /etc/big-parental-controls/dns-providers.json << 'PYEOF'
 import ipaddress, json, re, sys
-path, age_range, raw, *provider_files = sys.argv[1:]
+from pathlib import Path
+from big_parental_controls.services.dns_providers import load
+path, age_range, raw, shipped_providers, local_providers = sys.argv[1:]
 entry = json.loads(raw)
 # The checks of age_defaults.load(), so a saved range reads back whole.
 hhmm = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]", re.ASCII)
-providers = {}
-for provider_file in provider_files:
-    try:
-        with open(provider_file) as f:
-            providers.update(json.load(f))
-    except FileNotFoundError:
-        pass
+providers = load(Path(shipped_providers), Path(local_providers))
 
 def ipv4(value):
     try:
@@ -1217,8 +1213,8 @@ def ipv4(value):
 
 def known_filter(spec):
     provider_id, _, level = spec.partition(":")
-    levels = providers.get(provider_id, {}).get("levels")
-    return isinstance(levels, dict) and (not level or level in levels)
+    provider = providers.get(provider_id)
+    return provider is not None and (not level or level in provider.levels)
 
 ok = isinstance(entry, dict) and entry and set(entry) <= {"daily_minutes", "schedule", "dns"}
 if ok and "daily_minutes" in entry:

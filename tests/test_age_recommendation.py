@@ -1,6 +1,7 @@
 """Tests for "use as recommended settings": current settings -> /etc file."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from big_parental_controls.services import age_defaults, dns_providers
 REPO = Path(__file__).resolve().parent.parent
 SHARE = REPO / "big-parental-controls/usr/share/big-parental-controls"
 HELPER = REPO / "big-parental-controls/usr/lib/big-parental-controls/group-helper"
+SRC = REPO / "src"
 PROVIDERS = dns_providers.load(SHARE / "dns-providers.json", Path("/nonexistent"))
 
 # A child's settings as the app stores them: one range, every day.
@@ -103,24 +105,26 @@ def _helper_save_script() -> str:
     return re.search(r"<< 'PYEOF'\n(.*?)\nPYEOF", block, re.S).group(1)
 
 
-def _helper_save(path: Path, age_range: str, entry: object) -> int:
+def _helper_save(
+    path: Path, age_range: str, entry: object, local_providers: Path | None = None
+) -> int:
     """Run the helper's code as write_state does: the new file on stdout."""
     raw = entry if isinstance(entry, str) else json.dumps(entry)
     result = subprocess.run(
         [
             sys.executable,
-            "-I",
             "-c",
             _helper_save_script(),
             str(path),
             age_range,
             raw,
             str(SHARE / "dns-providers.json"),
-            str(path.parent / "no-local-providers.json"),
+            str(local_providers or path.parent / "no-local-providers.json"),
         ],
         capture_output=True,
         text=True,
         check=False,
+        env={**os.environ, "PYTHONPATH": str(SRC)},
     )
     if result.returncode == 0:
         path.write_text(result.stdout)
@@ -190,6 +194,15 @@ def test_save_local_calls_helper() -> None:
     assert args[2:4] == ["age-defaults-save", "0-12"]
     assert json.loads(args[4]) == {"daily_minutes": 60}
     assert age_defaults.save_local("12", {}) is False
+
+
+def test_helper_ignores_an_invalid_local_provider(tmp_path: Path) -> None:
+    """The helper reads providers as the app does: a broken local entry keeps the shipped one."""
+    local_providers = tmp_path / "dns-providers.json"
+    local_providers.write_text('{"cleanbrowsing": null}')
+    local = tmp_path / "age-defaults.json"
+    assert _helper_save(local, "0-12", {"dns": "cleanbrowsing:strict"}, local_providers) == 0
+    assert json.loads(local.read_text())["0-12"] == {"dns": "cleanbrowsing:strict"}
 
 
 @pytest.mark.parametrize("existing", ["{\"0-12\": {\"daily_minutes\": 60},}", "[]"])
