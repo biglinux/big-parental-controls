@@ -102,6 +102,12 @@ def _menu_names() -> dict[str, str]:
     return names
 
 
+def _full_minutes(origin: datetime, moment: datetime) -> int:
+    """Whole minutes from `origin` to `moment`. Counting a session's parts this
+    way from its start makes them add up to its duration."""
+    return int((moment - origin).total_seconds() // 60)
+
+
 class ActivityService:
     """Collect and aggregate usage data for supervised users.
 
@@ -393,17 +399,18 @@ class ActivityService:
         system's time zone with its clock changes, and minutes are counted from
         the session's start, so the parts add up to its duration."""
         begin = s.start.astimezone()
-        end = begin + timedelta(minutes=s.duration_minutes)
+        end = (begin + timedelta(minutes=s.duration_minutes)).astimezone()
 
-        def elapsed(moment: datetime) -> int:
-            return int((moment - begin).total_seconds() // 60)
-
+        if end <= begin:
+            # Started less than a minute ago: shown on its day, counting nothing.
+            return [(begin.date().isoformat(), begin, begin, 0)]
         parts = []
         cursor, day = begin, begin.date()
         while cursor < end:
             midnight = datetime.combine(day + timedelta(days=1), time()).astimezone()
             stop = min(end, midnight)
-            parts.append((day.isoformat(), cursor, stop, elapsed(stop) - elapsed(cursor)))
+            minutes = _full_minutes(begin, stop) - _full_minutes(begin, cursor)
+            parts.append((day.isoformat(), cursor, stop, minutes))
             cursor, day = stop, day + timedelta(days=1)
         return parts
 
@@ -448,27 +455,18 @@ class ActivityService:
 
     @staticmethod
     def _aggregate_hourly(sessions: list[SessionEntry]) -> list[int]:
-        """Aggregate total minutes per hour-of-day slot (0-23)."""
+        """Aggregate total minutes per hour of the local clock (0-23), with its
+        clock changes: a repeated hour counts twice, a skipped one not at all.
+        Minutes are counted from each session's start, so they add up to its
+        duration."""
         hours = [0] * 24
         for s in sessions:
-            if s.duration_minutes <= 0:
-                continue
-
-            start_hour = s.start.hour
-            start_min = s.start.minute
-
-            remaining = s.duration_minutes
-            current_hour = start_hour
-            # Minutes remaining in the starting hour
-            first_chunk = min(remaining, 60 - start_min)
-            hours[current_hour % 24] += first_chunk
-            remaining -= first_chunk
-            current_hour += 1
-
-            while remaining > 0:
-                chunk = min(remaining, 60)
-                hours[current_hour % 24] += chunk
-                remaining -= chunk
-                current_hour += 1
-
+            begin = s.start.astimezone()
+            end = (begin + timedelta(minutes=s.duration_minutes)).astimezone()
+            cursor = begin
+            while cursor < end:
+                top = cursor.replace(minute=0, second=0, microsecond=0)
+                stop = min(end, (top + timedelta(hours=1)).astimezone())
+                hours[cursor.hour] += _full_minutes(begin, stop) - _full_minutes(begin, cursor)
+                cursor = stop
         return hours

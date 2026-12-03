@@ -14,14 +14,16 @@ from big_parental_controls.services.activity_service import (
 )
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def local_zone(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], None]]:
-    """Sets the process time zone for one test, as the system's would be."""
+    """Sets the process time zone, as the system's would be: Sao Paulo (no
+    clock changes) unless a test asks for another."""
 
     def set_zone(name: str) -> None:
         monkeypatch.setenv("TZ", name)
         time.tzset()
 
+    set_zone("America/Sao_Paulo")
     yield set_zone
     monkeypatch.undo()
     time.tzset()
@@ -193,6 +195,43 @@ class TestAggregatDaily:
         session = SessionEntry(start=begin, end=None, duration_minutes=1500, tty="tty2")
         totals = service._aggregate_daily([session], 4000)
         assert (totals["2026-11-01"], totals["2026-11-02"]) == (1500, 0)
+
+    @pytest.mark.parametrize(
+        ("start", "minutes", "end", "hours"),
+        [
+            # Falling back: 00:30 EDT for 120 minutes ends at 01:30 EST, and
+            # hour 1 runs twice.
+            ("2026-11-01T00:30:00-04:00", 120, "2026-11-01T01:30:00-05:00", {0: 30, 1: 90}),
+            # Springing forward: 01:30 EST for 60 minutes ends at 03:30 EDT,
+            # and hour 2 never runs.
+            ("2026-03-08T01:30:00-05:00", 60, "2026-03-08T03:30:00-04:00", {1: 30, 3: 30}),
+        ],
+    )
+    def test_day_details_on_clock_change(
+        self,
+        service: ActivityService,
+        local_zone: Callable[[str], None],
+        start: str,
+        minutes: int,
+        end: str,
+        hours: dict[int, int],
+    ) -> None:
+        local_zone("America/New_York")
+        begin, finish = datetime.fromisoformat(start), datetime.fromisoformat(end)
+        session = SessionEntry(start=begin, end=finish, duration_minutes=minutes, tty="tty2")
+        (part,) = service._sessions_on([session], begin.date().isoformat())
+        assert (part.end.strftime("%H:%M"), part.end.utcoffset()) == (
+            finish.strftime("%H:%M"),
+            finish.utcoffset(),
+        )
+        hourly = service._aggregate_hourly([part])
+        assert {hour: m for hour, m in enumerate(hourly) if m} == hours
+
+    def test_session_just_started(self, service: ActivityService) -> None:
+        begin = datetime.fromisoformat("2026-03-17T10:00:20-03:00")
+        session = SessionEntry(start=begin, end=None, duration_minutes=0, tty="tty2")
+        (part,) = service._sessions_on([session], "2026-03-17")
+        assert (part.start, part.end, part.duration_minutes) == (begin, None, 0)
 
 
 class TestAggregateHourly:
