@@ -4,9 +4,22 @@ post_install() {
 
     # Enable the daemon (handles activity monitoring + time enforcement)
     systemctl enable --now big-parental-daemon.service 2>/dev/null || true
+
+    # nftables rules do not survive a reboot; this puts the web filter back.
+    systemctl enable --now big-parental-dns-restore.service 2>/dev/null || true
 }
 
 post_upgrade() {
+    # An older version saved custom DNS addresses the redirect cannot take;
+    # such a filter never applied, so it goes and the page shows it off.
+    for cfg in /etc/big-parental-controls/dns/*.json; do
+        [[ -f "$cfg" ]] || continue
+        if ! python3 -c 'import ipaddress, json, sys; ipaddress.IPv4Address(json.load(open(sys.argv[1]))["dns1"])' "$cfg" 2>/dev/null; then
+            echo "Web filter of uid $(basename "$cfg" .json) removed: its DNS address cannot be applied; choose it again." >&2
+            rm -f "$cfg"
+        fi
+    done
+
     post_install
 
     # Only root reads the age ranges; apps ask the daemon about their own account.
@@ -60,6 +73,8 @@ except Exception:
 
     # Disable daemon
     systemctl disable --now big-parental-daemon.service 2>/dev/null || true
+    systemctl disable big-parental-dns-restore.service 2>/dev/null || true
+    nft delete table ip big_parental 2>/dev/null || true
 
     rm -rf /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
     rm -rf /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf

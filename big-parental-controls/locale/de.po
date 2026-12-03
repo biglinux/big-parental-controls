@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:11-0300\n"
+"POT-Creation-Date: 2026-12-02 15:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: de\n"
@@ -393,6 +393,11 @@ msgid "Primary DNS address is required."
 msgstr "Die primäre DNS-Adresse ist erforderlich."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr ""
+"Geben Sie die DNS-Adressen als IPv4-Adressen ein, zum Beispiel 1.1.1.3."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
 msgstr "Eigener DNS angewendet."
 
@@ -401,6 +406,10 @@ msgstr "Eigener DNS angewendet."
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
 msgstr "Webfilterung aktiviert."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "Der Webfilter konnte nicht geändert werden."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"

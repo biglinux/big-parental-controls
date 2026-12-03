@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:11-0300\n"
+"POT-Creation-Date: 2026-12-02 15:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -386,6 +386,10 @@ msgid "Primary DNS address is required."
 msgstr "기본 DNS 주소를 입력해야 합니다."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr "DNS 주소를 1.1.1.3과 같은 IPv4 주소로 입력하세요."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
 msgstr "사용자 지정 DNS를 적용했습니다."
 
@@ -394,6 +398,10 @@ msgstr "사용자 지정 DNS를 적용했습니다."
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
 msgstr "웹 필터링을 활성화했습니다."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "웹 필터를 변경할 수 없습니다."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"

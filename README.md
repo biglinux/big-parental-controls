@@ -238,6 +238,9 @@ cargo build --release
 pytest tests
 ```
 
+`systemd-exposure.json` pins the `systemd-analyze security --offline=yes`
+exposure of each system service; a change may not raise it.
+
 The test suite covers:
 
 - i18n configuration and locale sync

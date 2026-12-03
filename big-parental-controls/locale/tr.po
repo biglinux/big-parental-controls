@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 09:11-0300\n"
+"POT-Creation-Date: 2026-12-02 15:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: tr\n"
@@ -389,6 +389,10 @@ msgid "Primary DNS address is required."
 msgstr "Birincil DNS adresi gereklidir."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr "DNS adreslerini 1.1.1.3 gibi IPv4 adresleri olarak girin."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
 msgstr "Özel DNS uygulandı."
 
@@ -397,6 +401,10 @@ msgstr "Özel DNS uygulandı."
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
 msgstr "Web süzgeci etkinleştirildi."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "Web süzgeci değiştirilemedi."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"
