@@ -993,13 +993,14 @@ print(json.dumps(state, indent=2))
         set_dns_redirect "$2" || { echo "Could not remove the web filter" >&2; exit 1; }
         # A saved config that stays describes a filter that is on, so its
         # redirect comes back.
-        if ! rm -f -- "$DNS_DIR/$2.json" "/etc/profile.d/big-dns-$2.sh"; then
+        if ! rm -f -- "$DNS_DIR/$2.json"; then
             if [[ -n $PREVIOUS ]] && ! set_dns_redirect "$2" "$PREVIOUS"; then
                 echo "The web filter of uid $2 is saved but not applied; remove it again" >&2
             fi
             echo "Could not remove the web filter" >&2
             exit 1
         fi
+        rm -f -- "/etc/profile.d/big-dns-$2.sh"
         ;;
     dns-restore)
         # Restore all nftables DNS redirect rules from saved config files.
