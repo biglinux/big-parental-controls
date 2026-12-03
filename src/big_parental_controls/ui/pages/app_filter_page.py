@@ -31,6 +31,7 @@ class AppFilterPage(Gtk.Box):
         self._pending_changes: dict[str, bool] = {}
         self._app_rows: dict[str, Adw.SwitchRow] = {}
         self._filter_text: str = ""
+        self._load_serial = 0
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -149,9 +150,23 @@ class AppFilterPage(Gtk.Box):
 
         self._app_rows.clear()
 
-        if self._selected_uid is None:
+        # The filter is read through pkexec, which can wait for the password;
+        # only the answer for the latest selection fills the list.
+        self._load_serial += 1
+        serial = self._load_serial
+        uid = self._selected_uid
+        if uid is None:
             return
 
+        def show(store_filter: object) -> None:
+            if serial == self._load_serial:
+                self._fill_apps(store_filter)
+
+        run_async(lambda: read_store_filter(uid), show)
+
+    def _fill_apps(self, store_filter: object) -> None:
+        """Add a row per installed app, allowed unless blocked by ACL or by
+        *store_filter*, the user's app-store filter (None: unknown)."""
         # Read ACL state so filesystem-blocked apps show correctly
         acl_blocked: set[str] = set()
         try:
@@ -163,7 +178,6 @@ class AppFilterPage(Gtk.Box):
 
         shown_paths: set[str] = set()
 
-        store_filter = read_store_filter(self._selected_uid)
         for app_info in Gio.AppInfo.get_all():
             if not app_info.should_show():
                 continue

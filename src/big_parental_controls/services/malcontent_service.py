@@ -170,12 +170,16 @@ class MalcontentService:
         else:
             builder.set_daily_schedule(daily_start_secs, daily_end_secs)
         limits = builder.end()
-        self._manager.set_session_limits(
-            uid,
-            limits,
-            Malcontent.ManagerSetValueFlags.INTERACTIVE,
-            None,
-        )
+        try:
+            self._manager.set_session_limits(
+                uid,
+                limits,
+                Malcontent.ManagerSetValueFlags.INTERACTIVE,
+                None,
+            )
+        except GLib.Error as error:
+            if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
+                raise
 
     def clear_app_filter(self, uid: int) -> None:
         """Remove all app filter restrictions for a user. Nothing changes when
@@ -239,11 +243,10 @@ def read_store_filter(uid: int) -> Malcontent.AppFilter | None:
         return None
 
 
-def set_session_schedule(uid: int, start_seconds: int, end_seconds: int) -> None:
-    """Tell malcontent the daily hours *uid* may use the computer. The PAM
-    rule enforces them; this copy is what other programs read, so a failure
-    changes no limit."""
-    _as_root("session-schedule", str(uid), str(start_seconds), str(end_seconds))
+def set_session_schedule(uid: int, start_seconds: int, end_seconds: int) -> bool:
+    """Tell malcontent the daily hours *uid* may use the computer: a copy of
+    the PAM rule for the programs that read malcontent."""
+    return _as_root("session-schedule", str(uid), str(start_seconds), str(end_seconds)) is not None
 
 
 def _main(argv: list[str]) -> None:

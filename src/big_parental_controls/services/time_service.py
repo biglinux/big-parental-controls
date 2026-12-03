@@ -85,8 +85,7 @@ def set_schedule(
         "days": days,
     }
     _save_limits(limits)
-    _enable_timer()
-    return True
+    return _enable_timer()
 
 
 def remove_schedule(username: str) -> bool:
@@ -98,7 +97,8 @@ def remove_schedule(username: str) -> bool:
             timeout=30,
         )
     except subprocess.CalledProcessError:
-        log.warning("Failed to remove schedule for %s", username)
+        log.error("Failed to remove schedule for %s", username)
+        return False
 
     limits = _load_limits()
     if username in limits:
@@ -119,8 +119,7 @@ def set_daily_limit(username: str, minutes: int) -> bool:
     user_cfg = limits.setdefault(username, {})
     user_cfg["daily_minutes"] = minutes
     _save_limits(limits)
-    _enable_timer()
-    return True
+    return _enable_timer()
 
 
 def remove_daily_limit(username: str) -> bool:
@@ -183,7 +182,7 @@ def _has_any_restriction(limits: dict) -> bool:
     )
 
 
-def _enable_timer() -> None:
+def _enable_timer() -> bool:
     """Enable the systemd timer for time checking."""
     try:
         subprocess.run(
@@ -193,6 +192,8 @@ def _enable_timer() -> None:
         )
     except subprocess.CalledProcessError:
         log.error("Failed to enable time check timer")
+        return False
+    return True
 
 
 def _disable_timer() -> None:
