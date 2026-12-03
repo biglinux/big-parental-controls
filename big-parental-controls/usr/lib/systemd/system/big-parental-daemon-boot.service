@@ -3,11 +3,11 @@ Description=Start the parental controls daemon for supervised accounts
 
 [Service]
 Type=oneshot
-# While the supervised group has members, or recorded activity waits to
-# expire. The daemon is started apart: a condition on its own unit would also
-# refuse the start a D-Bus call asks for. An account joined to the group
-# outside the app is enforced from the next boot.
-ExecCondition=/bin/sh -c 'getent group supervised | grep -q "[^:]$" || [ -n "$(ls -A /var/lib/big-parental-controls/activity)" ]'
+# While the supervised group has members, a daily limit is set or recorded
+# activity waits to expire. The daemon is started apart: a condition on its
+# own unit would also refuse the start a D-Bus call asks for. An account joined
+# to the group outside the app is enforced from the next boot.
+ExecCondition=/usr/lib/big-parental-controls/group-helper supervision-pending
 ExecStart=/usr/bin/systemctl start --no-block big-parental-daemon.service
 CapabilityBoundingSet=
 NoNewPrivileges=yes

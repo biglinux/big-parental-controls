@@ -1045,6 +1045,23 @@ print(json.dumps(state, indent=2))
         chmod 700 "$ACTIVITY_DIR"
         chown root:root "$ACTIVITY_DIR"
         ;;
+    supervision-pending)
+        # Succeeds while the parental daemon has work at boot: the supervised
+        # group lists members, a daily limit is set, or recorded activity waits
+        # to expire. A lookup that fails counts as work.
+        status=0
+        members=$(getent group "$GROUP") || status=$?
+        if ((status == 0)) && [[ -n ${members##*:} ]]; then exit 0; fi
+        if ((status != 0 && status != 2)); then exit 0; fi
+        if [[ -e $STATE_DIR/time-limits.json ]]; then
+            [[ -r $STATE_DIR/time-limits.json ]] || exit 0
+            if grep -Eq '"daily_minutes": *[1-9]' "$STATE_DIR/time-limits.json"; then exit 0; fi
+        fi
+        [[ -e $STATE_DIR/activity ]] || exit 1
+        entries=$(ls -A -- "$STATE_DIR/activity") || exit 0
+        [[ -n $entries ]] && exit 0
+        exit 1
+        ;;
     activity-delete)
         # Usage: activity-delete USERNAME
         # Delete the program use the daemon recorded for a user.

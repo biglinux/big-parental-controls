@@ -170,8 +170,8 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 
 | Service | Purpose |
 | --- | --- |
-| `big-parental-daemon.service` | Rust D-Bus daemon: time limits, activity tracking, age signal. Started by D-Bus when a program calls it; stops when no account is supervised or tracked, no recorded activity waits to expire, and a minute passed without calls |
-| `big-parental-daemon-boot.service` | Starts the daemon at boot while the `supervised` group has members or recorded activity waits to expire |
+| `big-parental-daemon.service` | Rust D-Bus daemon: time limits, activity tracking, age signal. Started by D-Bus when a program calls it; stops when no account is supervised or tracked, no daily limit is set, no recorded activity waits to expire, and a minute passed without calls |
+| `big-parental-daemon-boot.service` | Starts the daemon at boot while the `supervised` group has members, a daily limit is set, or recorded activity waits to expire |
 | `big-parental-dns-restore.service` | Restore nftables DNS rules at boot |
 
 ## User Detail Page Layout

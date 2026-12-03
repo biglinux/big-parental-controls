@@ -937,19 +937,39 @@ fn purge_old_activity() {
     }
 }
 
-/// Whether the daemon has nothing left to do: no account supervised and no
-/// recorded activity waiting to expire. A lookup that fails says no.
+/// Whether the daemon has nothing left to do: no account supervised, no daily
+/// limit set (an account supervised through its primary group is not in the
+/// member list) and no recorded activity waiting to expire. A lookup that
+/// fails says no.
 fn nothing_to_watch() -> bool {
-    let nobody_supervised = match Group::from_name(SUPERVISED_GROUP) {
-        Ok(Some(group)) => group.mem.is_empty(),
-        Ok(None) => true,
-        Err(_) => false,
-    };
-    let no_activity = match fs::read_dir(ACTIVITY_DIR) {
-        Ok(mut users) => users.next().is_none(),
+    match Group::from_name(SUPERVISED_GROUP) {
+        Ok(Some(group)) if group.mem.is_empty() => {}
+        Ok(None) => {}
+        _ => return false,
+    }
+    match fs::read_to_string(TIME_LIMITS_FILE) {
+        Ok(data) => {
+            let limits: HashMap<String, serde_json::Value> =
+                serde_json::from_str(&data).unwrap_or_default();
+            if limits.values().any(|cfg| {
+                cfg.get("daily_minutes")
+                    .and_then(serde_json::Value::as_u64)
+                    .is_some_and(|minutes| minutes > 0)
+            }) {
+                return false;
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => return false,
+    }
+    // An account folder left empty (tracking turned on and off before a
+    // sample) goes now rather than at the next daily purge.
+    match fs::read_dir(ACTIVITY_DIR) {
+        Ok(mut users) => {
+            users.all(|user| user.is_ok_and(|user| fs::remove_dir(user.path()).is_ok()))
+        }
         Err(e) => e.kind() == std::io::ErrorKind::NotFound,
-    };
-    nobody_supervised && no_activity
+    }
 }
 
 fn app_usage_json(usage: HashMap<String, u32>) -> String {
