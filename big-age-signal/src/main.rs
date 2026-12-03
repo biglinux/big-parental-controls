@@ -24,7 +24,7 @@ use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use chrono::{DateTime, Local, Timelike};
@@ -342,10 +342,33 @@ fn age_range_for(supervised: bool, stored: Option<String>) -> String {
     }
 }
 
+/// Method calls started since the daemon began, and those still running: the
+/// daemon leaves only while neither moves.
+static CALLS_STARTED: AtomicU64 = AtomicU64::new(0);
+static CALLS_RUNNING: AtomicUsize = AtomicUsize::new(0);
+
+/// Held for the length of one method call.
+struct CallInProgress;
+
+impl CallInProgress {
+    fn start() -> Self {
+        CALLS_STARTED.fetch_add(1, Ordering::Relaxed);
+        CALLS_RUNNING.fetch_add(1, Ordering::Relaxed);
+        Self
+    }
+}
+
+impl Drop for CallInProgress {
+    fn drop(&mut self) {
+        CALLS_RUNNING.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
 #[interface(name = "br.com.biglinux.AgeSignal1")]
 impl AgeSignal {
     /// Returns "child" or "adult" based on the calling process user.
     async fn get_age_range(&self, #[zbus(header)] header: Header<'_>) -> String {
+        let _call = CallInProgress::start();
         match get_caller_uid(&self.connection, &header).await {
             Some(uid) if is_uid_supervised(uid) => "child".into(),
             _ => "adult".into(),
@@ -354,6 +377,7 @@ impl AgeSignal {
 
     /// Returns true if the calling user is supervised (under 18).
     async fn is_minor(&self, #[zbus(header)] header: Header<'_>) -> bool {
+        let _call = CallInProgress::start();
         match get_caller_uid(&self.connection, &header).await {
             Some(uid) => is_uid_supervised(uid),
             None => false,
@@ -369,6 +393,7 @@ impl AgeSignal {
         uid: u32,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
+        let _call = CallInProgress::start();
         let Some(caller) = get_caller_uid(&self.connection, &header).await else {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
@@ -458,6 +483,7 @@ impl ParentalMonitor {
         notice: String,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<bool> {
+        let _call = CallInProgress::start();
         // The name becomes a directory under ACTIVITY_DIR: only an existing
         // supervised account whose uid matches is accepted.
         if !matches!(User::from_name(&username), Ok(Some(user)) if user.uid.as_raw() == uid)
@@ -527,6 +553,7 @@ impl ParentalMonitor {
         username: String,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<bool> {
+        let _call = CallInProgress::start();
         let monitored = {
             let state = self.state.lock().await;
             state.monitored_users.iter().any(|u| u.username == username)
@@ -564,6 +591,7 @@ impl ParentalMonitor {
 
     /// Get list of currently monitored usernames.
     async fn get_monitored_users(&self) -> Vec<String> {
+        let _call = CallInProgress::start();
         let state = self.state.lock().await;
         state
             .monitored_users
@@ -579,6 +607,7 @@ impl ParentalMonitor {
         days: u32,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
+        let _call = CallInProgress::start();
         self.check_activity_reader(&header, username).await?;
         let mut usage: HashMap<String, u32> = HashMap::new();
         for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
@@ -597,6 +626,7 @@ impl ParentalMonitor {
         date: &str,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
+        let _call = CallInProgress::start();
         self.check_activity_reader(&header, username).await?;
         let date = chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d")
             .ok()
@@ -619,6 +649,7 @@ impl ParentalMonitor {
         days: u32,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
+        let _call = CallInProgress::start();
         self.check_activity_reader(&header, username).await?;
         let totals: HashMap<String, u32> = load_days(username, days.min(MAX_HISTORY_DAYS))
             .into_iter()
@@ -634,6 +665,7 @@ impl ParentalMonitor {
         days: u32,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
+        let _call = CallInProgress::start();
         self.check_activity_reader(&header, username).await?;
         let mut hours = [0u32; 24];
         for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
@@ -650,6 +682,7 @@ impl ParentalMonitor {
         &self,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
+        let _call = CallInProgress::start();
         let Some(uid) = get_caller_uid(&self.connection, &header).await else {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
@@ -904,6 +937,44 @@ fn purge_old_activity() {
                 }
             }
         }
+        // An account's folder goes with its last day, so an empty activity
+        // folder means nothing is kept; recording creates it again.
+        let _ = fs::remove_dir(user.path());
+    }
+}
+
+/// Whether the daemon has nothing left to do: no account supervised, no daily
+/// limit set (an account supervised through its primary group is not in the
+/// member list) and no recorded activity waiting to expire. A lookup that
+/// fails says no.
+fn nothing_to_watch() -> bool {
+    match Group::from_name(SUPERVISED_GROUP) {
+        Ok(Some(group)) if group.mem.is_empty() => {}
+        Ok(None) => {}
+        _ => return false,
+    }
+    match fs::read_to_string(TIME_LIMITS_FILE) {
+        Ok(data) => {
+            let limits: HashMap<String, serde_json::Value> =
+                serde_json::from_str(&data).unwrap_or_default();
+            if limits.values().any(|cfg| {
+                cfg.get("daily_minutes")
+                    .and_then(serde_json::Value::as_u64)
+                    .is_some_and(|minutes| minutes > 0)
+            }) {
+                return false;
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => return false,
+    }
+    // An account folder left empty (tracking turned on and off before a
+    // sample) goes now rather than at the next daily purge.
+    match fs::read_dir(ACTIVITY_DIR) {
+        Ok(mut users) => {
+            users.all(|user| user.is_ok_and(|user| fs::remove_dir(user.path()).is_ok()))
+        }
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
     }
 }
 
@@ -1311,6 +1382,7 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
     tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut active_sessions = HashSet::new();
     let mut purged_on = None;
+    let mut idle_since: Option<(u64, std::time::Instant)> = None;
 
     loop {
         tick.tick().await;
@@ -1346,6 +1418,22 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
         }
 
         enforce_time_limits(now, &mut active_sessions);
+
+        // With nothing to do, the daemon leaves after a minute without calls,
+        // and the next call starts it again through D-Bus activation.
+        let calls = CALLS_STARTED.load(Ordering::Relaxed);
+        let idle = monitored.is_empty()
+            && nothing_to_watch()
+            && CALLS_RUNNING.load(Ordering::Relaxed) == 0;
+        idle_since = match idle_since {
+            Some((since_calls, since)) if idle && since_calls == calls => {
+                if since.elapsed() >= Duration::from_secs(POLL_INTERVAL_SECS) {
+                    return;
+                }
+                Some((since_calls, since))
+            }
+            _ => idle.then(|| (calls, std::time::Instant::now())),
+        };
     }
 }
 
@@ -1385,15 +1473,9 @@ async fn main() -> Result<()> {
         .request_name("br.com.biglinux.ParentalDaemon")
         .await?;
 
-    // Spawn the monitoring loop
-    let monitor_state = state.clone();
-    tokio::spawn(async move {
-        monitor_loop(monitor_state).await;
-    });
-
-    // Run forever — D-Bus messages handled by zbus in the background.
-    std::future::pending::<()>().await;
-
+    // D-Bus calls are served in the background until the loop finds nothing
+    // left to watch.
+    monitor_loop(state).await;
     Ok(())
 }
 

@@ -328,6 +328,8 @@ supervise() {
     if set_id_maps_access "$1" blocked; then
         groupadd -r "$GROUP" 2>/dev/null || true
         if usermod -aG "$GROUP" "$1"; then
+            # The daemon enforces the account's limits from now on.
+            systemctl start --no-block big-parental-daemon.service 2>/dev/null || true
             return 0
         fi
     fi
@@ -703,12 +705,12 @@ EOF
         write_state 644 "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
         ;;
     time-timer-enable)
-        # Time enforcement is handled by big-parental-daemon (always running).
-        # Ensure the daemon is active.
+        # Time limits are enforced by big-parental-daemon, which runs while an
+        # account is supervised.
         systemctl start big-parental-daemon 2>/dev/null || true
         ;;
     time-timer-disable)
-        # No-op: daemon stays running; it only enforces limits if rules exist.
+        # No-op: the daemon only enforces limits where rules exist.
         ;;
     remove-full)
         # Usage: remove-full USERNAME
@@ -1042,6 +1044,25 @@ print(json.dumps(state, indent=2))
         mkdir -p "$ACTIVITY_DIR"
         chmod 700 "$ACTIVITY_DIR"
         chown root:root "$ACTIVITY_DIR"
+        ;;
+    supervision-pending)
+        # Succeeds while the parental daemon has work at boot: the supervised
+        # group lists members, a daily limit is set, or recorded activity waits
+        # to expire. A lookup that fails counts as work.
+        status=0
+        members=$(getent group "$GROUP") || status=$?
+        if ((status == 0)) && [[ -n ${members##*:} ]]; then exit 0; fi
+        if ((status != 0 && status != 2)); then exit 0; fi
+        if [[ -e $STATE_DIR/time-limits.json ]]; then
+            [[ -r $STATE_DIR/time-limits.json ]] || exit 0
+            if grep -Eq '"daily_minutes": *[1-9]' "$STATE_DIR/time-limits.json"; then exit 0; fi
+        fi
+        # A state folder that cannot be searched hides the activity folder.
+        [[ -x $STATE_DIR ]] || exit 0
+        [[ -e $STATE_DIR/activity ]] || exit 1
+        entries=$(ls -A -- "$STATE_DIR/activity") || exit 0
+        [[ -n $entries ]] && exit 0
+        exit 1
         ;;
     activity-delete)
         # Usage: activity-delete USERNAME

@@ -1,6 +1,8 @@
 [Unit]
 Description=BigLinux Parental Controls Daemon
 After=dbus.service
+# Started by big-parental-daemon-boot.service while an account is supervised,
+# and by D-Bus when a program calls it; it stops when neither holds.
 
 [Service]
 Type=dbus
@@ -15,6 +17,3 @@ ReadWritePaths=/var/lib/big-parental-controls
 PrivateTmp=true
 NoNewPrivileges=false
 CapabilityBoundingSet=CAP_DAC_READ_SEARCH
-
-[Install]
-WantedBy=multi-user.target
