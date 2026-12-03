@@ -123,6 +123,20 @@ class TestAggregatDaily:
         assert result[start.date().isoformat()] == 60
         assert result[today.date().isoformat()] == 90
 
+    def test_day_details_match_split(self, service: ActivityService) -> None:
+        # The same 23:00 to 01:30 session: each day's sessions and hours hold
+        # the minutes its total counts.
+        today = datetime.now().astimezone().replace(hour=1, minute=30, second=0, microsecond=0)
+        start = today - timedelta(hours=2, minutes=30)
+        session = SessionEntry(start=start, end=today, duration_minutes=150, tty="tty2")
+        before = service._sessions_on([session], start.date().isoformat())
+        after = service._sessions_on([session], today.date().isoformat())
+        midnight = today.replace(hour=0, minute=0)
+        assert [(s.start, s.end, s.duration_minutes) for s in before] == [(start, midnight, 60)]
+        assert [(s.start, s.end, s.duration_minutes) for s in after] == [(midnight, today, 90)]
+        assert sum(service._aggregate_hourly(after)) == 90
+        assert service._sessions_on([session], (today + timedelta(days=1)).date().isoformat()) == []
+
 
 class TestAggregateHourly:
     """Tests for hourly distribution."""

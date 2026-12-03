@@ -11,7 +11,7 @@ import itertools
 import os
 import shlex
 import subprocess
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
@@ -141,16 +141,13 @@ class ActivityService:
             username: User to query.
             date_str: Date in YYYY-MM-DD format.
         """
-        sessions = self._parse_last_output(username, days=30)
-        merged = self._merge_overlapping(sessions)
-        day_sessions = [s for s in merged if s.start.date().isoformat() == date_str]
-        return self._aggregate_hourly(day_sessions)
+        return self._aggregate_hourly(self.get_day_sessions(username, date_str))
 
     def get_day_sessions(self, username: str, date_str: str) -> list[SessionEntry]:
-        """Return merged sessions for a specific date."""
+        """Return merged sessions for a specific date, each cut to the part
+        that ran on that day, as the daily totals count them."""
         sessions = self._parse_last_output(username, days=30)
-        merged = self._merge_overlapping(sessions)
-        return [s for s in merged if s.start.date().isoformat() == date_str]
+        return self._sessions_on(self._merge_overlapping(sessions), date_str)
 
     # ── App usage, from the daemon (the activity folder is root-only) ──
 
@@ -412,6 +409,29 @@ class ActivityService:
                 start, left = next_day, left - minutes
 
         return totals
+
+    @staticmethod
+    def _sessions_on(sessions: list[SessionEntry], date_str: str) -> list[SessionEntry]:
+        """The part of each session that ran on the day `date_str`; a session
+        still running keeps no end."""
+        day = datetime.fromisoformat(date_str).date()
+        cut = []
+        for s in sessions:
+            day_start = datetime.combine(day, time(), s.start.tzinfo)
+            day_end = day_start + timedelta(days=1)
+            end = s.start + timedelta(minutes=s.duration_minutes)
+            start, stop = max(s.start, day_start), min(end, day_end)
+            if stop <= start:
+                continue
+            cut.append(
+                replace(
+                    s,
+                    start=start,
+                    end=None if s.end is None and stop == end else stop,
+                    duration_minutes=int((stop - start).total_seconds() // 60),
+                )
+            )
+        return cut
 
     @staticmethod
     def _aggregate_hourly(sessions: list[SessionEntry]) -> list[int]:
