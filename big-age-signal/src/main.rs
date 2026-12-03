@@ -24,6 +24,7 @@ use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use chrono::{DateTime, Local, Timelike};
@@ -736,12 +737,19 @@ fn read_monitored_users() -> std::result::Result<Vec<MonitoredUser>, String> {
     }
 }
 
+/// Set while the list on disk was never read and is still in place: the
+/// daemon runs with an empty list, which must not replace it.
+static MONITORED_FILE_UNREAD: AtomicBool = AtomicBool::new(false);
+
 /// Moves an unreadable monitored list aside, keeping the consent records it
 /// may hold for someone to recover.
 fn set_aside_monitored_users(reason: &str) -> std::io::Result<()> {
     let path = Path::new(MONITORED_FILE);
     let aside = path.with_extension("json.damaged");
-    fs::rename(path, &aside)?;
+    match fs::rename(path, &aside) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        result => result?,
+    }
     eprintln!(
         "{MONITORED_FILE} could not be read ({reason}); kept as {}",
         aside.display()
@@ -756,6 +764,7 @@ fn load_monitored_users() -> Vec<MonitoredUser> {
     read_monitored_users().unwrap_or_else(|reason| {
         if let Err(e) = set_aside_monitored_users(&reason) {
             eprintln!("{MONITORED_FILE} could not be read ({reason}) nor moved aside: {e}");
+            MONITORED_FILE_UNREAD.store(true, Ordering::Relaxed);
         }
         Vec::new()
     })
@@ -764,9 +773,12 @@ fn load_monitored_users() -> Vec<MonitoredUser> {
 /// Replaces the monitored list whole and durably, readable by root only: it
 /// holds who turned tracking on and when.
 fn save_monitored_users(users: &[MonitoredUser]) -> std::io::Result<()> {
-    // An unreadable list that could not be moved aside at start is never
-    // replaced: the save waits until it is moved.
-    if let Err(reason) = read_monitored_users() {
+    // A list the daemon could not read at start, or cannot read now, is moved
+    // aside before the save, never replaced.
+    if MONITORED_FILE_UNREAD.load(Ordering::Relaxed) {
+        set_aside_monitored_users("not read at start")?;
+        MONITORED_FILE_UNREAD.store(false, Ordering::Relaxed);
+    } else if let Err(reason) = read_monitored_users() {
         set_aside_monitored_users(&reason)?;
     }
     let file = MonitoredUsersFile {
