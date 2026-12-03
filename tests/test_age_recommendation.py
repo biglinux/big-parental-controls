@@ -113,6 +113,10 @@ def _helper_save(
     result = subprocess.run(
         [
             sys.executable,
+            # The helper's -I without -E, which would drop PYTHONPATH.
+            "-s",
+            "-P",
+            "-B",
             "-c",
             _helper_save_script(),
             str(path),
