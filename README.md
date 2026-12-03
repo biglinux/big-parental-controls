@@ -215,6 +215,21 @@ Build:
 
 See `pkgbuild/PKGBUILD` for the full list.
 
+### systemd is required
+
+The project targets systemd distributions (BigLinux, Manjaro, Arch). Without systemd and logind, most enforcement does not work:
+
+| Feature | Needs |
+| --- | --- |
+| Screen time (daily limit, warnings, ending the session) | `big-parental-daemon.service`, logind |
+| Allowed hours | PAM `pam_time` (works without systemd); ending an open session needs logind |
+| Age signal over D-Bus | `big-parental-daemon.service`, started by D-Bus activation |
+| Activity (program use, sign-in times) | `big-parental-daemon.service`; sign-in times from `wtmp` |
+| Web filter | nftables; restored at boot by `big-parental-dns-restore.service` |
+| App blocking (ACL), creating users | no systemd dependency |
+
+Non-systemd init systems (OpenRC, runit, s6…) are not supported or tested.
+
 ## Build and Install
 
 ### Package Build (recommended)
