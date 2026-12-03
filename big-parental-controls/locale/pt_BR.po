@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 13:33-0300\n"
+"POT-Creation-Date: 2026-12-03 18:51-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pt_BR\n"
@@ -954,6 +954,10 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Time settings applied."
 msgstr "Configurações de horário aplicadas."
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Não foi possível salvar algumas configurações de horário."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
