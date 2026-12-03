@@ -358,13 +358,13 @@ class UsersPage(Gtk.Box):
             acl_service.apply_default_blocks(username)
             # Supervision is in force from here on: a failure is reported beside it.
             age_error = self._set_age_and_recommendation(user, age_range, recommended)
-            if has_open_session(username):
-                message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
-                    "user": username
-                }
-            else:
-                message = _("%s is now supervised.") % username
-            return message, age_error
+            if not has_open_session(username):
+                return _("%s is now supervised.") % username, age_error
+            message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
+                "user": username
+            }
+            # The error replaces the success message; the sign-in notice must stay.
+            return message, age_error and f"{age_error}\n{message}"
 
         def on_done(result: tuple[str, str | None]) -> None:
             self._hide_loading_overlay(loading)
