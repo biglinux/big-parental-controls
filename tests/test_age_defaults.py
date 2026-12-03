@@ -107,15 +107,19 @@ def services():
     time_mod.set_schedule = time_service.set_schedule
     dns_mod = ModuleType("big_parental_controls.services.dns_service")
     dns_mod.DnsService = dns.DnsService
+    malcontent = MagicMock()
+    malcontent_mod = ModuleType("big_parental_controls.services.malcontent_service")
+    malcontent_mod.MalcontentService = malcontent.MalcontentService
+    fakes = {module.__name__: module for module in (time_mod, dns_mod, malcontent_mod)}
     with (
-        patch.dict(sys.modules, {time_mod.__name__: time_mod, dns_mod.__name__: dns_mod}),
+        patch.dict(sys.modules, fakes),
         patch.object(pkg, "time_service", time_mod, create=True),
     ):
-        yield time_service, dns.DnsService.return_value
+        yield time_service, dns.DnsService.return_value, malcontent.MalcontentService.return_value
 
 
 def test_apply_all_settings(services) -> None:
-    time_service, dns = services
+    time_service, dns, malcontent = services
     entry = {
         "daily_minutes": 90,
         "schedule": {"start": "08:30", "end": "20:00"},
@@ -127,10 +131,12 @@ def test_apply_all_settings(services) -> None:
         "lana", [{"start_hour": 8, "start_min": 30, "end_hour": 20, "end_min": 0}]
     )
     dns.set_dns_for_user.assert_called_once_with(1001, "cleanbrowsing", level="adult")
+    # 08:30 and 20:00 as seconds since midnight.
+    malcontent.set_session_limits.assert_called_once_with(1001, 30600, 72000)
 
 
 def test_apply_custom_dns(services) -> None:
-    _time_service, dns = services
+    _time_service, dns, _malcontent = services
     entry = {"dns": dns_providers.resolve({"dns1": "86.54.11.12", "dns2": "86.54.11.212"}, {})}
     assert age_defaults.apply("lana", 1001, entry) == []
     dns.set_dns_for_user.assert_called_once_with(
@@ -139,14 +145,14 @@ def test_apply_custom_dns(services) -> None:
 
 
 def test_apply_only_given_settings(services) -> None:
-    time_service, dns = services
+    time_service, dns, _malcontent = services
     assert age_defaults.apply("lana", 1001, {"daily_minutes": 60}) == []
     time_service.set_schedule.assert_not_called()
     dns.set_dns_for_user.assert_not_called()
 
 
 def test_apply_reports_failures(services) -> None:
-    time_service, dns = services
+    time_service, dns, _malcontent = services
     time_service.set_daily_limit.side_effect = RuntimeError("pkexec cancelled")
     dns.set_dns_for_user.return_value = False
     entry = {
@@ -155,6 +161,21 @@ def test_apply_reports_failures(services) -> None:
         "dns": dns_providers.resolve("cloudflare", PROVIDERS),
     }
     assert age_defaults.apply("lana", 1001, entry) == ["daily_minutes", "dns"]
+
+
+def test_apply_skips_window_when_hours_fail(services) -> None:
+    time_service, _dns, malcontent = services
+    time_service.set_schedule.return_value = False
+    entry = {"schedule": {"start": "08:00", "end": "20:00"}}
+    assert age_defaults.apply("lana", 1001, entry) == ["schedule"]
+    malcontent.set_session_limits.assert_not_called()
+
+
+def test_apply_reports_malcontent_window_failure(services) -> None:
+    _time_service, _dns, malcontent = services
+    malcontent.set_session_limits.side_effect = RuntimeError("malcontent refused")
+    entry = {"schedule": {"start": "08:00", "end": "20:00"}}
+    assert age_defaults.apply("lana", 1001, entry) == ["schedule"]
 
 
 REC = {

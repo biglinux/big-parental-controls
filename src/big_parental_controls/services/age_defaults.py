@@ -169,6 +169,7 @@ def apply(username: str, uid: int, entry: dict) -> list[str]:
     """Apply *entry* to the user. Blocking. Returns the settings that failed."""
     from big_parental_controls.services import time_service
     from big_parental_controls.services.dns_service import DnsService
+    from big_parental_controls.services.malcontent_service import MalcontentService
 
     failed = []
     if "daily_minutes" in entry:
@@ -183,7 +184,12 @@ def apply(username: str, uid: int, entry: dict) -> list[str]:
         )
         ranges = [{"start_hour": sh, "start_min": sm, "end_hour": eh, "end_min": em}]
         try:
-            if not time_service.set_schedule(username, ranges):
+            if time_service.set_schedule(username, ranges):
+                # malcontent keeps a copy of the allowed hours for the programs that read it.
+                MalcontentService().set_session_limits(
+                    uid, sh * 3600 + sm * 60, eh * 3600 + em * 60
+                )
+            else:
                 failed.append("schedule")
         except Exception:  # noqa: BLE001
             failed.append("schedule")
