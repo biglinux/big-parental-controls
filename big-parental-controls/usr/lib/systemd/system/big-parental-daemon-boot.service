@@ -1,0 +1,36 @@
+[Unit]
+Description=Start the parental controls daemon for supervised accounts
+
+[Service]
+Type=oneshot
+# While the supervised group has members, or recorded activity waits to
+# expire. The daemon is started apart: a condition on its own unit would also
+# refuse the start a D-Bus call asks for. An account joined to the group
+# outside the app is enforced from the next boot.
+ExecCondition=/bin/sh -c 'getent group supervised | grep -q "[^:]$" || [ -n "$(ls -A /var/lib/big-parental-controls/activity)" ]'
+ExecStart=/usr/bin/systemctl start --no-block big-parental-daemon.service
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

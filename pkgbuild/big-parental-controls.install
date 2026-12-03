@@ -2,8 +2,11 @@ post_install() {
     # Create supervised accounts group
     groupadd -r supervised 2>/dev/null || true
 
-    # Enable the daemon (handles activity monitoring + time enforcement)
-    systemctl enable --now big-parental-daemon.service 2>/dev/null || true
+    # The daemon (activity monitoring, time limits) starts at boot while an
+    # account is supervised, and when a program calls it. A removal in this
+    # boot left it masked.
+    systemctl unmask --runtime big-parental-daemon.service 2>/dev/null || true
+    systemctl enable --now big-parental-daemon-boot.service 2>/dev/null || true
 
     # nftables rules do not survive a reboot; this puts the web filter back.
     systemctl enable --now big-parental-dns-restore.service 2>/dev/null || true
@@ -25,6 +28,8 @@ post_upgrade() {
         done
     ) 9>>/run/big-parental-controls/dns.lock
 
+    # An older version started the daemon at every boot.
+    systemctl disable big-parental-daemon.service 2>/dev/null || true
     post_install
 
     # Only root reads the age ranges; apps ask the daemon about their own account.
@@ -77,7 +82,10 @@ except Exception:
     rm -f /etc/systemd/system/big-parental-time-check.service
 
     # Disable daemon
-    systemctl disable --now big-parental-daemon.service 2>/dev/null || true
+    systemctl disable big-parental-daemon-boot.service 2>/dev/null || true
+    # Masked until the next boot, so a call cannot start it again while the
+    # files go.
+    systemctl mask --runtime --now big-parental-daemon.service 2>/dev/null || true
     systemctl disable big-parental-dns-restore.service 2>/dev/null || true
     nft delete table ip big_parental 2>/dev/null || true
 
