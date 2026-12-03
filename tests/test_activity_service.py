@@ -1,5 +1,7 @@
 """Tests for the activity_service module."""
 
+import time
+from collections.abc import Callable, Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -10,6 +12,19 @@ from big_parental_controls.services.activity_service import (
     ActivityService,
     SessionEntry,
 )
+
+
+@pytest.fixture
+def local_zone(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], None]]:
+    """Sets the process time zone for one test, as the system's would be."""
+
+    def set_zone(name: str) -> None:
+        monkeypatch.setenv("TZ", name)
+        time.tzset()
+
+    yield set_zone
+    monkeypatch.undo()
+    time.tzset()
 
 
 @pytest.fixture
@@ -136,6 +151,48 @@ class TestAggregatDaily:
         assert [(s.start, s.end, s.duration_minutes) for s in after] == [(midnight, today, 90)]
         assert sum(service._aggregate_hourly(after)) == 90
         assert service._sessions_on([session], (today + timedelta(days=1)).date().isoformat()) == []
+
+    @pytest.mark.parametrize(
+        ("start", "minutes", "first_day", "second_day"),
+        [
+            # 23:59:30 for 2 minutes: the first full minute ends after midnight.
+            ("2026-03-17T23:59:30", 2, 0, 2),
+            # 23:30:30 for 120 minutes: 29 full minutes before midnight.
+            ("2026-03-17T23:30:30", 120, 29, 91),
+        ],
+    )
+    def test_day_details_match_totals(
+        self,
+        service: ActivityService,
+        local_zone: Callable[[str], None],
+        start: str,
+        minutes: int,
+        first_day: int,
+        second_day: int,
+    ) -> None:
+        local_zone("America/Sao_Paulo")
+        session = SessionEntry(
+            start=datetime.fromisoformat(start).astimezone(),
+            end=None,
+            duration_minutes=minutes,
+            tty="tty2",
+        )
+        totals = service._aggregate_daily([session], 4000)
+        assert (totals["2026-03-17"], totals["2026-03-18"]) == (first_day, second_day)
+        for day in ("2026-03-17", "2026-03-18"):
+            on_day = service._sessions_on([session], day)
+            assert sum(s.duration_minutes for s in on_day) == totals[day]
+
+    def test_day_with_clock_change(
+        self, service: ActivityService, local_zone: Callable[[str], None]
+    ) -> None:
+        # US Eastern falls back on 2026-11-01, a 25-hour day: a session from
+        # its midnight to the next one counts all 1500 minutes on that day.
+        local_zone("America/New_York")
+        begin = datetime.fromisoformat("2026-11-01T00:00:00-04:00")
+        session = SessionEntry(start=begin, end=None, duration_minutes=1500, tty="tty2")
+        totals = service._aggregate_daily([session], 4000)
+        assert (totals["2026-11-01"], totals["2026-11-02"]) == (1500, 0)
 
 
 class TestAggregateHourly:

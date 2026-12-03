@@ -387,6 +387,27 @@ class ActivityService:
     # ── Aggregation helpers ───────────────────────────────────────
 
     @staticmethod
+    def _day_parts(s: SessionEntry) -> list[tuple[str, datetime, datetime, int]]:
+        """The part of a session on each local calendar day it ran: the day
+        (YYYY-MM-DD), its start, its end and its minutes. Days follow the
+        system's time zone with its clock changes, and minutes are counted from
+        the session's start, so the parts add up to its duration."""
+        begin = s.start.astimezone()
+        end = begin + timedelta(minutes=s.duration_minutes)
+
+        def elapsed(moment: datetime) -> int:
+            return int((moment - begin).total_seconds() // 60)
+
+        parts = []
+        cursor, day = begin, begin.date()
+        while cursor < end:
+            midnight = datetime.combine(day + timedelta(days=1), time()).astimezone()
+            stop = min(end, midnight)
+            parts.append((day.isoformat(), cursor, stop, elapsed(stop) - elapsed(cursor)))
+            cursor, day = stop, day + timedelta(days=1)
+        return parts
+
+    @staticmethod
     def _aggregate_daily(sessions: list[SessionEntry], days: int) -> dict[str, int]:
         """Aggregate session durations by day; a session past midnight counts on
         each day for the minutes it ran that day."""
@@ -399,38 +420,30 @@ class ActivityService:
             totals[d.isoformat()] = 0
 
         for s in sessions:
-            start, left = s.start, s.duration_minutes
-            while left > 0:
-                next_day = datetime.combine(start.date() + timedelta(days=1), time(), start.tzinfo)
-                minutes = min(left, int((next_day - start).total_seconds() // 60))
-                date_key = start.date().isoformat()
-                if date_key in totals:
-                    totals[date_key] += minutes
-                start, left = next_day, left - minutes
+            for day, _start, _stop, minutes in ActivityService._day_parts(s):
+                if day in totals:
+                    totals[day] += minutes
 
         return totals
 
     @staticmethod
     def _sessions_on(sessions: list[SessionEntry], date_str: str) -> list[SessionEntry]:
-        """The part of each session that ran on the day `date_str`; a session
-        still running keeps no end."""
-        day = datetime.fromisoformat(date_str).date()
+        """The part of each session that ran on the day `date_str`, with the
+        minutes its daily total counts; a session still running keeps no end."""
         cut = []
         for s in sessions:
-            day_start = datetime.combine(day, time(), s.start.tzinfo)
-            day_end = day_start + timedelta(days=1)
-            end = s.start + timedelta(minutes=s.duration_minutes)
-            start, stop = max(s.start, day_start), min(end, day_end)
-            if stop <= start:
-                continue
-            cut.append(
-                replace(
-                    s,
-                    start=start,
-                    end=None if s.end is None and stop == end else stop,
-                    duration_minutes=int((stop - start).total_seconds() // 60),
-                )
-            )
+            parts = ActivityService._day_parts(s)
+            for day, start, stop, minutes in parts:
+                if day == date_str:
+                    still_running = s.end is None and stop == parts[-1][2]
+                    cut.append(
+                        replace(
+                            s,
+                            start=start,
+                            end=None if still_running else stop,
+                            duration_minutes=minutes,
+                        )
+                    )
         return cut
 
     @staticmethod
