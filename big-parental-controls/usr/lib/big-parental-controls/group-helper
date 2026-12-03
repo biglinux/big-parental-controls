@@ -312,12 +312,9 @@ guard_setup() {
 
 # Filter the DNS of uid $1 through address $2, or with no $2 stop filtering it.
 # One nft transaction replaces the uid's rules, so a failure leaves the rules
-# that were there. Without nft there is nothing to stop.
+# that were there.
 set_dns_redirect() {
     local uid=$1 address=${2-} tag="bpc-uid-$1" commands batch="" proto
-    if [[ -z $address ]] && ! command -v nft >/dev/null; then
-        return 0
-    fi
     if [[ -n $address ]]; then
         batch+="add table ip $NFT_TABLE"$'\n'
         batch+="add chain ip $NFT_TABLE $NFT_CHAIN { type nat hook output priority -100 ; }"$'\n'
@@ -1073,8 +1070,9 @@ print(json.dumps(state, indent=2))
         rm -f -- "/etc/profile.d/big-dns-$2.sh"
         ;;
     dns-restore)
-        # Restore all nftables DNS redirect rules from saved config files.
-        # Called at boot by big-parental-dns-restore.service (no pkexec — runs as root).
+        # Restore the web filter rules from the saved configs: at boot by
+        # big-parental-dns-restore.service, and after nftables.service loads
+        # its ruleset.
         [[ -d "$DNS_DIR" ]] || exit 0
         lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         status=0
@@ -1082,6 +1080,25 @@ print(json.dumps(state, indent=2))
             [[ -f "$cfg" ]] || continue
             uid=$(basename "$cfg" .json)
             [[ "$uid" =~ ^[0-9]+$ ]] || continue
+            # Only a supervised account is filtered: a config left for an
+            # account that is gone or no longer supervised would filter
+            # whoever takes its uid. An account getent cannot find counts as
+            # gone; a failed group lookup keeps the filter.
+            lookup=0
+            account=$(getent passwd "$uid") || lookup=$?
+            membership=0
+            if ((lookup == 2)); then
+                membership=1
+            elif ((lookup == 0)); then
+                in_supervised "${account%%:*}" || membership=$?
+            fi
+            if ((membership == 1)); then
+                if ! set_dns_redirect "$uid"; then
+                    echo "Warning: could not remove the web filter of uid $uid" >&2
+                    status=1
+                fi
+                continue
+            fi
             if ! dns1=$(dns_address <"$cfg") || ! set_dns_redirect "$uid" "$dns1"; then
                 echo "Warning: could not restore the web filter of uid $uid" >&2
                 status=1

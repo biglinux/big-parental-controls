@@ -1,10 +1,10 @@
-# Public DNS resolvers that also answer DNS-over-HTTPS on port 443.
-# For users with a DNS filter, group-helper blocks ports 443 and 853 towards
-# these addresses (plain DNS on port 53 is redirected to the filter anyway).
+# Public DNS resolvers that also answer DNS over HTTPS. For an account with a
+# web filter, group-helper refuses every port but 53 towards these addresses
+# (plain DNS on port 53 is redirected to the filter).
 #
 # Only addresses dedicated to DNS service: shared CDN addresses would break
 # ordinary websites. These are the resolvers offered in browser settings and
-# used by "bypass the filter" tutorials (DoH by IP address).
+# used by "bypass the filter" tutorials (DNS over HTTPS by address).
 # One address or CIDR per line; text after "#" is ignored.
 
 # Cloudflare (1.1.1.1, malware and families variants)
