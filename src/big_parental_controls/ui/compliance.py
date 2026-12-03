@@ -17,6 +17,9 @@ from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
 
+# Recorded with each consent; change it whenever the consent text changes.
+CONSENT_NOTICE_VERSION = "2026-12"
+
 
 def show_consent_dialog(
     window: object,
@@ -120,11 +123,9 @@ def confirm_delete_data(
     dialog.present(window)
 
 
-def start_export_data(
-    window: object, username: str, detailed: bool
-) -> None:
-    """Export activity data as JSON (GDPR Art. 20). Without `detailed`
-    (monitoring off) only the daily totals go out, as the parent sees them."""
+def start_export_data(window: object, username: str) -> None:
+    """Export activity data as JSON (GDPR Art. 20). With tracking off only the
+    daily totals go out, as the parent sees them."""
     file_dialog = Gtk.FileDialog()
     file_dialog.set_title(_("Export Activity Data"))
     file_dialog.set_initial_name(f"{username}_activity.json")
@@ -142,15 +143,17 @@ def start_export_data(
             activity = ActivityService()
 
             def do_export() -> str:
-                # Monitoring may have been turned off since the dialog opened.
-                still_detailed = detailed and username in DaemonClient().get_monitored_users()
+                monitored = DaemonClient().get_monitored_users()
+                if monitored is None:
+                    raise ConnectionError("the parental controls service did not answer")
+                detailed = username in monitored
                 summary = activity.get_summary(username, days=30)
                 data = {
                     "username": username,
                     "period_days": 30,
                     "daily_totals": summary.daily_totals,
                 }
-                if still_detailed:
+                if detailed:
                     data["hourly_distribution"] = summary.hourly_distribution
                     data["program_minutes_per_day"] = {
                         day: {
@@ -186,6 +189,12 @@ def start_export_data(
                     _("Data exported to %s") % saved_path
                 )
 
-            run_async(do_export, on_done)
+            # A copy without the program use the password would have shown
+            # is not written.
+            run_async(
+                do_export,
+                on_done,
+                lambda _error: window.show_error(_("Activity data could not be exported.")),
+            )
 
     file_dialog.save(window, None, on_save)

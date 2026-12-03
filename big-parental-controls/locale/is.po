@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:33-0300\n"
+"POT-Creation-Date: 2026-12-02 15:43-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: is\n"
@@ -19,10 +19,10 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Haltu börnum öruggum á þessari tölvu.\n"
-"Samræmist ECA Digital (Lei 15.211/2025), LGPD og GDPR."
+"Hannað með hliðsjón af ECA Digital (lögum 15.211/2025), LGPD og GDPR."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +56,14 @@ msgstr "Smelltu til að sjá reglurnar"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Foreldraeftirlit er virkt"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Eftirlitið var fjarlægt, en forritaverslanir takmarka enn hvað %s getur sett "
+"upp."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -202,6 +210,10 @@ msgstr "Flytja út virknigögn"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Gögn flutt út í %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Ekki tókst að flytja út virknigögn."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -481,15 +493,16 @@ msgstr "ECA Digital – Brasilía"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"Lög 15.211/2025 – Öryggi, persónuvernd og foreldraeftirlit fyrir börn í "
-"stafrænu umhverfi. Þetta forrit innleiðir 12. gr. (aldursstaðfesting), 13. "
-"gr. (lágmörkun gagna), 17. gr. (verndarráðstafanir) og 18. gr. "
-"(virknivöktun)."
+"Lög 15.211/2025, stafrænn lagabálkur um börn og ungmenni. Hannað með "
+"hliðsjón af 17. gr. (takmörkun og vöktun notkunartíma), 18. gr. (eftirlit "
+"foreldra: stillingar, heildarnotkunartími, að kveikja og slökkva á vörnum) "
+"og 19. gr. (farið er með vöktunina sem trúnaðarmál og barninu er sagt frá "
+"henni)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -497,13 +510,13 @@ msgstr "LGPD – Brasilía"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"Lög 13.709/2018 – Almenn persónuverndarlög. Samræmist 14. gr. (gögn barna "
-"krefjast sérstaks samþykkis foreldra), 18. gr. (réttur til aðgangs að gögnum "
-"og eyðingar þeirra), 46. gr. (öryggi)."
+"Lög 13.709/2018, almennu persónuverndarlögin. Hannað með hliðsjón af 14. gr. "
+"(unnið er með gögn barna með hagsmuni þeirra að leiðarljósi og með samþykki "
+"foreldris eða forráðamanns) og 18. gr. (að sjá gögnin og eyða þeim)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -511,15 +524,14 @@ msgstr "GDPR – Evrópusambandið"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"Reglugerð 2016/679 – Almenna persónuverndarreglugerðin. Samræmist 8. gr. "
-"(samþykki barns í gegnum foreldri), 13. gr. (gagnsæjar upplýsingar), 17. gr. "
-"(réttur til eyðingar), 20. gr. (réttur til að flytja eigin gögn), 25. gr. "
-"(innbyggð persónuvernd)."
+"Reglugerð 2016/679, almenna persónuverndarreglugerðin. Hannað með hliðsjón "
+"af 12. gr. (skýrar upplýsingar, einnig fyrir börn), 17. gr. (eyðing), 20. "
+"gr. (afrit af gögnunum) og 25. gr. (innbyggð og sjálfgefin persónuvernd)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -527,11 +539,13 @@ msgstr "UK Children's Code"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Age Appropriate Design Code – 15 viðmið fyrir örugga stafræna þjónustu fyrir "
-"börn, þar á meðal lágmörkun gagna, sjálfgefin vernd og foreldraeftirlit."
+"Age Appropriate Design Code. Hannað með hliðsjón af viðmiðum þessara reglna "
+"um sjálfgefna persónuvernd, um að láta barnið vita þegar vöktun er virk og "
+"um foreldraeftirlit."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -539,11 +553,14 @@ msgstr "Lög ESB um stafræna þjónustu"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"Reglugerð 2022/2065 – Gagnsæi, öryggi notenda og vernd ólögráða einstaklinga "
-"á stafrænum vettvöngum."
+"Reglugerð 2022/2065. 28. gr. hennar leggur skyldur á netvettvanga; "
+"leiðbeiningar framkvæmdastjórnar Evrópusambandsins um verkfæri fyrir "
+"forráðamenn voru hafðar til hliðsjónar, til dæmis að láta barnið vita þegar "
+"vöktun er virk."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -609,6 +626,7 @@ msgstr "Ekki tókst að lesa reglurnar"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Foreldraeftirlitsþjónustan svaraði ekki."
 
@@ -1007,6 +1025,10 @@ msgstr "Sækja gögn sem JSON-skrá (GDPR 20. gr.)"
 msgid "Track program use"
 msgstr "Fylgjast með notkun forrita"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Ekki tókst að breyta því hvort fylgst er með notkun forrita."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1385,10 +1407,8 @@ msgid "Data stays on this computer"
 msgstr "Gögnin haldast á þessari tölvu"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr ""
-"Samræmist ECA Digital, LGPD og GDPR – engin gögn fara út af þessu tæki."
+msgid "Nothing Parental Controls records is sent over the internet."
+msgstr "Ekkert sem Foreldraeftirlit skráir er sent um netið."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1435,6 +1455,11 @@ msgstr "Langvarandi notkun greind"
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "%(user)s notaði tölvuna í %(hours)d klst. %(mins)d mín. í dag."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr ""
+"Notkun forrita birtist þegar lykilorð stjórnanda hefur verið slegið inn"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

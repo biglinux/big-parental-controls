@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:33-0300\n"
+"POT-Creation-Date: 2026-12-02 15:43-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: tr\n"
@@ -19,10 +19,11 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Çocukları bu bilgisayarda güvende tutun.\n"
-"ECA Digital (Lei 15.211/2025), LGPD ve GDPR ile uyumludur."
+"ECA Digital (15.211/2025 Sayılı Kanun), LGPD ve GDPR göz önünde "
+"bulundurularak tasarlanmıştır."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +57,14 @@ msgstr "Kuralları görmek için tıkla"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Ebeveyn denetimleri açık"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Gözetim kaldırıldı ancak uygulama mağazaları %s kullanıcısının neler "
+"yükleyebileceğini hâlâ sınırlıyor."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -202,6 +211,10 @@ msgstr "Etkinlik Verilerini Dışa Aktar"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Veriler şuraya dışa aktarıldı: %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Etkinlik verileri dışa aktarılamadı."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -482,15 +495,16 @@ msgstr "ECA Digital — Brezilya"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"15.211/2025 Sayılı Kanun — Dijital Ortamda Çocuklar için Güvenlik, Gizlilik "
-"ve Ebeveyn Denetimi. Bu uygulama Madde 12 (yaş doğrulama), Madde 13 (veri en "
-"aza indirme), Madde 17 (koruyucu önlemler) ve Madde 18 (etkinlik izleme) "
-"hükümlerini uygular."
+"15.211/2025 Sayılı Kanun, Çocuk ve Ergenlerin Dijital Statüsü. Madde 17 "
+"(kullanım süresinin sınırlandırılması ve izlenmesi), Madde 18 (ebeveyn "
+"gözetimi: ayarlar, toplam kullanım süresi, korumaların açılıp kapatılması) "
+"ve Madde 19 (izleme bilgilerinin mahrem tutulması ve çocuğa bildirilmesi) "
+"göz önünde bulundurularak tasarlanmıştır."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -498,13 +512,14 @@ msgstr "LGPD — Brezilya"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"13.709/2018 Sayılı Kanun — Genel Veri Koruma Kanunu. Madde 14 (çocukların "
-"verileri için özel ebeveyn onayı gerekir), Madde 18 (verilere erişim ve "
-"verileri silme hakkı) ve Madde 46 (güvenlik) ile uyumludur."
+"13.709/2018 Sayılı Kanun, Genel Veri Koruma Kanunu. Madde 14 (çocukların "
+"verilerinin, ebeveyn veya vasi onayıyla, çocuğun üstün yararına uygun "
+"şekilde işlenmesi) ve Madde 18 (verilerin görüntülenmesi ve silinmesi) göz "
+"önünde bulundurularak tasarlanmıştır."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -512,15 +527,15 @@ msgstr "GDPR — Avrupa Birliği"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"2016/679 Sayılı Tüzük — Genel Veri Koruma Tüzüğü. Madde 8 (ebeveyn "
-"aracılığıyla çocuk onayı), Madde 13 (şeffaf bilgilendirme), Madde 17 (silme "
-"hakkı), Madde 20 (veri taşınabilirliği) ve Madde 25 (tasarım yoluyla "
-"gizlilik) ile uyumludur."
+"2016/679 Sayılı Tüzük, Genel Veri Koruma Tüzüğü. Madde 12 (çocuklar için de "
+"açık bilgilendirme), Madde 17 (silme), Madde 20 (verilerin bir kopyası) ve "
+"Madde 25 (tasarımda ve varsayılan olarak veri koruma) göz önünde "
+"bulundurularak tasarlanmıştır."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -528,12 +543,13 @@ msgstr "Birleşik Krallık Çocuk Kodu"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Yaşa Uygun Tasarım Kodu — Veri en aza indirme, varsayılan korumalar ve "
-"ebeveyn denetimleri dahil olmak üzere, çocuklar için güvenli dijital "
-"hizmetlere yönelik 15 standart."
+"Age Appropriate Design Code. Bu kodun varsayılan gizlilik, izleme açıkken "
+"çocuğun bilgilendirilmesi ve ebeveyn denetimleriyle ilgili standartları göz "
+"önünde bulundurularak tasarlanmıştır."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -541,11 +557,14 @@ msgstr "AB Dijital Hizmetler Yasası"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"2022/2065 Sayılı Tüzük — Dijital platformlarda şeffaflık, kullanıcı "
-"güvenliği ve küçüklerin korunması."
+"2022/2065 Sayılı Tüzük. Bu tüzüğün 28. maddesi çevrim içi platformları "
+"bağlar; izleme açıkken çocuğun bilgilendirilmesi gibi konularda Avrupa "
+"Komisyonu'nun ebeveynlere ve vasilere yönelik araçlar hakkındaki yönergeleri "
+"referans alınmıştır."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -611,6 +630,7 @@ msgstr "Kurallar okunamadı"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Ebeveyn denetimleri hizmeti yanıt vermedi."
 
@@ -1006,6 +1026,10 @@ msgstr "Verileri JSON dosyası olarak indir (GDPR Madde 20)"
 msgid "Track program use"
 msgstr "Program kullanımını izle"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Program kullanımı izleme ayarı değiştirilemedi."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1386,9 +1410,9 @@ msgid "Data stays on this computer"
 msgstr "Veriler bu bilgisayarda kalır"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
-msgstr "ECA Digital, LGPD ve GDPR ile uyumlu — hiçbir veri bu cihazdan çıkmaz."
+msgid "Nothing Parental Controls records is sent over the internet."
+msgstr ""
+"Ebeveyn Denetimleri'nin kaydettiği hiçbir şey internet üzerinden gönderilmez."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1435,6 +1459,10 @@ msgstr "Uzun süreli kullanım algılandı"
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "%(user)s bugün bilgisayarı %(hours)d sa %(mins)d dk kullandı."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr "Program kullanımı, yönetici parolası girildikten sonra gösterilir"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

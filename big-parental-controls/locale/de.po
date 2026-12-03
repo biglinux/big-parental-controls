@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:33-0300\n"
+"POT-Creation-Date: 2026-12-02 15:43-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: de\n"
@@ -19,10 +19,10 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Sicherheit für Kinder an diesem Computer.\n"
-"Konform mit ECA Digital (Lei 15.211/2025), LGPD und GDPR."
+"Entwickelt in Anlehnung an ECA Digital (Gesetz 15.211/2025), LGPD und DSGVO."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +56,14 @@ msgstr "Klicken, um die Regeln zu sehen"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Kindersicherung ist aktiv"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Die Beaufsichtigung wurde aufgehoben, aber App-Stores schränken weiterhin "
+"ein, was %s installieren kann."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -204,6 +212,10 @@ msgstr "Aktivitätsdaten exportieren"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Daten nach %s exportiert"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Die Aktivitätsdaten konnten nicht exportiert werden."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -486,15 +498,16 @@ msgstr "ECA Digital – Brasilien"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"Gesetz 15.211/2025 – Sicherheit, Datenschutz und elterliche Kontrolle für "
-"Kinder im digitalen Umfeld. Diese App setzt Art. 12 (Altersüberprüfung), "
-"Art. 13 (Datenminimierung), Art. 17 (Schutzmaßnahmen) und Art. 18 "
-"(Aktivitätsüberwachung) um."
+"Gesetz 15.211/2025, das Digitale Kinder- und Jugendstatut. Entwickelt in "
+"Anlehnung an Art. 17 (Begrenzung und Aufzeichnung der Nutzungszeit), Art. 18 "
+"(elterliche Aufsicht: Einstellungen, Gesamtnutzungszeit, Ein- und "
+"Ausschalten von Schutzfunktionen) und Art. 19 (vertrauliche Aufzeichnung, "
+"über die das Kind informiert wird)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -502,29 +515,30 @@ msgstr "LGPD – Brasilien"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"Gesetz 13.709/2018 – Allgemeines Datenschutzgesetz. Konform mit Art. 14 "
-"(Daten von Kindern erfordern eine spezifische Einwilligung der Eltern), Art. "
-"18 (Recht auf Auskunft und Löschung von Daten), Art. 46 (Sicherheit)."
+"Gesetz 13.709/2018, das Allgemeine Datenschutzgesetz. Entwickelt in "
+"Anlehnung an Art. 14 (Verarbeitung von Kinderdaten im besten Interesse des "
+"Kindes, mit Einwilligung eines Elternteils oder Erziehungsberechtigten) und "
+"Art. 18 (Einsicht in die Daten und ihre Löschung)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
-msgstr "GDPR – Europäische Union"
+msgstr "DSGVO – Europäische Union"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"Verordnung 2016/679 – Datenschutz-Grundverordnung. Konform mit Art. 8 "
-"(Einwilligung für Kinder durch die Eltern), Art. 13 (transparente "
-"Information), Art. 17 (Recht auf Löschung), Art. 20 (Datenübertragbarkeit), "
-"Art. 25 (Datenschutz durch Technikgestaltung)."
+"Verordnung 2016/679, die Datenschutz-Grundverordnung. Entwickelt in "
+"Anlehnung an Art. 12 (klare Informationen, auch für Kinder), Art. 17 "
+"(Löschung), Art. 20 (eine Kopie der Daten) und Art. 25 (Datenschutz durch "
+"Technikgestaltung und durch datenschutzfreundliche Voreinstellungen)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -532,12 +546,13 @@ msgstr "UK Children's Code"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Age Appropriate Design Code – 15 Standards für sichere digitale Dienste für "
-"Kinder, darunter Datenminimierung, standardmäßige Schutzvorkehrungen und "
-"Kindersicherung."
+"Age Appropriate Design Code. Entwickelt in Anlehnung an seine Standards zu "
+"datenschutzfreundlichen Voreinstellungen, zum Hinweis an das Kind, wenn die "
+"Aufzeichnung aktiv ist, und zu elterlichen Kontrollfunktionen."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -545,11 +560,14 @@ msgstr "EU-Gesetz über digitale Dienste"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"Verordnung 2022/2065 – Transparenz, Sicherheit der Nutzer und Schutz "
-"Minderjähriger auf digitalen Plattformen."
+"Verordnung 2022/2065. Ihr Art. 28 verpflichtet Online-Plattformen; als "
+"Referenz dienten die Leitlinien der Europäischen Kommission zu Werkzeugen "
+"für Erziehungsberechtigte, etwa der Hinweis an das Kind, wenn die "
+"Aufzeichnung aktiv ist."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -615,6 +633,7 @@ msgstr "Die Regeln konnten nicht gelesen werden"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Der Kindersicherungsdienst hat nicht geantwortet."
 
@@ -625,8 +644,8 @@ msgstr "Dieses Konto hat eine Kindersicherung"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
-"Deine Erziehungsberechtigten haben diese Regeln festgelegt. Hier siehst du "
-"alle."
+"Die erwachsene Person, die sich um dich kümmert, hat diese Regeln "
+"festgelegt. Hier siehst du alle."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -685,7 +704,7 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Wann du dich an- und abmeldest, welche Apps du öffnest und wie lange. Sie "
-"sehen weder Websites noch Unterhaltungen noch das, was auf dem Bildschirm "
+"sieht weder Websites noch Unterhaltungen noch das, was auf dem Bildschirm "
 "ist. Das wird nur auf diesem Computer gespeichert."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -694,13 +713,13 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Wie lange du den Computer jeden Tag benutzt. Sie sehen nicht, welche Apps du "
+"Wie lange du den Computer jeden Tag benutzt. Sie sieht nicht, welche Apps du "
 "nutzt, und auch nicht die Websites, die Unterhaltungen oder das, was auf dem "
 "Bildschirm ist. Das wird nur auf diesem Computer gespeichert."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Das sehen deine Erziehungsberechtigten"
+msgstr "Das sieht die erwachsene Person, die sich um dich kümmert"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -710,7 +729,7 @@ msgstr "Sperren"
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
 "Wenn eine App freigegeben werden soll oder du mehr Zeit möchtest, sprich mit "
-"deinen Erziehungsberechtigten."
+"der erwachsenen Person, die sich um dich kümmert."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -746,7 +765,8 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Apps nutzen es, um zu verbergen, was nicht für dein Alter ist. Wenn es "
-"falsch ist, bitte deine Erziehungsberechtigten, es zu korrigieren."
+"falsch ist, bitte die erwachsene Person, die sich um dich kümmert, es zu "
+"korrigieren."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -757,9 +777,9 @@ msgid ""
 "Talk to a trusted adult, from your family or school. These conversations do "
 "not show up in what your guardian sees."
 msgstr ""
-"Sprich mit einer erwachsenen Person, der du vertraust, aus deiner Familie "
-"oder der Schule. Diese Gespräche erscheinen nicht in dem, was deine "
-"Erziehungsberechtigten sehen."
+"Sprich mit einer erwachsenen Person aus deiner Familie oder der Schule, der "
+"du vertraust. Diese Gespräche erscheinen nicht in dem, was die erwachsene "
+"Person sieht, die sich um dich kümmert."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
@@ -1016,6 +1036,10 @@ msgstr "Daten als JSON-Datei herunterladen (GDPR Art. 20)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Programmnutzung aufzeichnen"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Die Aufzeichnung der Programmnutzung konnte nicht geändert werden."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1398,10 +1422,9 @@ msgid "Data stays on this computer"
 msgstr "Daten bleiben auf diesem Computer"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
-"Konform mit ECA Digital, LGPD und GDPR – keine Daten verlassen dieses Gerät."
+"Nichts, was die Kindersicherung aufzeichnet, wird über das Internet gesendet."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1448,6 +1471,12 @@ msgstr "Längere Nutzung erkannt"
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "%(user)s hat den Computer heute %(hours)d h %(mins)d min genutzt."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr ""
+"Die Programmnutzung wird angezeigt, sobald das Administratorpasswort "
+"eingegeben ist"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

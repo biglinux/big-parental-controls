@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:33-0300\n"
+"POT-Creation-Date: 2026-12-02 15:43-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ro\n"
@@ -19,10 +19,10 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Protejați copiii pe acest calculator.\n"
-"În conformitate cu ECA Digital (Lei 15.211/2025), LGPD și GDPR."
+"Conceput având ca referință ECA Digital (Legea 15.211/2025), LGPD și GDPR."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +56,14 @@ msgstr "Dă clic pentru a vedea regulile"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Controlul parental este activat"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Supravegherea a fost eliminată, dar magazinele de aplicații încă limitează "
+"ce poate instala %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -202,6 +210,10 @@ msgstr "Exportă datele despre activitate"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Datele au fost exportate în %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Datele despre activitate nu au putut fi exportate."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -484,15 +496,16 @@ msgstr "ECA Digital — Brazilia"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"Legea 15.211/2025 — Siguranța, confidențialitatea și controlul parental "
-"pentru copii în mediul digital. Această aplicație implementează Art. 12 "
-"(verificarea vârstei), Art. 13 (minimizarea datelor), Art. 17 (măsuri de "
-"protecție) și Art. 18 (monitorizarea activității)."
+"Legea 15.211/2025, Statutul digital al copilului și adolescentului. Conceput "
+"având ca referință art. 17 (limitarea și urmărirea timpului de utilizare), "
+"art. 18 (supravegherea parentală: setări, timpul total de utilizare, "
+"activarea și dezactivarea protecțiilor) și art. 19 (urmărirea rămâne privată "
+"și este adusă la cunoștința copilului)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -500,14 +513,14 @@ msgstr "LGPD — Brazilia"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"Legea 13.709/2018 — Legea generală privind protecția datelor. În "
-"conformitate cu Art. 14 (datele copiilor necesită consimțământul specific al "
-"părinților), Art. 18 (dreptul de acces la date și de ștergere a acestora) și "
-"Art. 46 (securitate)."
+"Legea 13.709/2018, Legea generală privind protecția datelor. Conceput având "
+"ca referință art. 14 (datele copiilor sunt prelucrate în interesul lor "
+"superior, cu consimțământul unui părinte sau tutore) și art. 18 (accesul la "
+"date și ștergerea lor)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
@@ -515,16 +528,15 @@ msgstr "GDPR — Uniunea Europeană"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"Regulamentul 2016/679 — Regulamentul general privind protecția datelor. În "
-"conformitate cu Art. 8 (consimțământul copilului prin intermediul "
-"părintelui), Art. 13 (informare transparentă), Art. 17 (dreptul la "
-"ștergere), Art. 20 (portabilitatea datelor) și Art. 25 (protecția datelor "
-"începând cu momentul conceperii)."
+"Regulamentul 2016/679, Regulamentul general privind protecția datelor. "
+"Conceput având ca referință art. 12 (informații clare, inclusiv pentru "
+"copii), art. 17 (ștergerea), art. 20 (o copie a datelor) și art. 25 "
+"(protecția datelor începând cu momentul conceperii și în mod implicit)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -532,12 +544,13 @@ msgstr "Codul pentru copii din Regatul Unit"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Codul de proiectare adecvată vârstei — 15 standarde pentru servicii digitale "
-"sigure pentru copii, inclusiv minimizarea datelor, protecții implicite și "
-"control parental."
+"Age Appropriate Design Code. Conceput având ca referință standardele acestui "
+"cod privind confidențialitatea implicită, informarea copilului când "
+"urmărirea este activă și controlul parental."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -545,11 +558,14 @@ msgstr "Regulamentul UE privind serviciile digitale"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"Regulamentul 2022/2065 — Transparență, siguranța utilizatorilor și protecția "
-"minorilor pe platformele digitale."
+"Regulamentul 2022/2065. Art. 28 al acestuia impune obligații platformelor "
+"online; ca referință au fost folosite orientările Comisiei Europene privind "
+"instrumentele pentru părinți și tutori, precum informarea copilului când "
+"urmărirea este activă."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -615,6 +631,7 @@ msgstr "Regulile nu au putut fi citite"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Serviciul de control parental nu a răspuns."
 
@@ -625,7 +642,8 @@ msgstr "Acest cont are control parental"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
-"Părintele sau tutorele tău a ales aceste reguli. Aici le poți vedea pe toate."
+"Adultul care are grijă de tine a ales aceste reguli. Aici le poți vedea pe "
+"toate."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Save what you are doing. After that, the computer leaves your account."
@@ -699,7 +717,7 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
-msgstr "Ce vede părintele sau tutorele tău"
+msgstr "Ce vede adultul care are grijă de tine"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocks"
@@ -709,7 +727,7 @@ msgstr "Blocări"
 msgid "To unblock an app or get more time, talk to your guardian."
 msgstr ""
 "Ca să deblochezi o aplicație sau să primești mai mult timp, vorbește cu "
-"părintele sau tutorele tău."
+"adultul care are grijă de tine."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
@@ -744,7 +762,7 @@ msgid ""
 "guardian to fix it."
 msgstr ""
 "Aplicațiile o folosesc ca să ascundă ce nu este potrivit pentru vârsta ta. "
-"Dacă este greșită, roagă-l pe părintele sau tutorele tău să o corecteze."
+"Dacă este greșită, roagă-l pe adultul care are grijă de tine să o corecteze."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Need help?"
@@ -756,7 +774,7 @@ msgid ""
 "not show up in what your guardian sees."
 msgstr ""
 "Vorbește cu un adult de încredere, din familie sau de la școală. Aceste "
-"conversații nu apar în ce vede părintele sau tutorele tău."
+"conversații nu apar în ce vede adultul care are grijă de tine."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
@@ -1013,6 +1031,10 @@ msgstr "Descarcă datele ca fișier JSON (GDPR Art. 20)"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track program use"
 msgstr "Urmărește utilizarea programelor"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Urmărirea utilizării programelor nu a putut fi modificată."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1394,11 +1416,9 @@ msgid "Data stays on this computer"
 msgstr "Datele rămân pe acest calculator"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
-"În conformitate cu ECA Digital, LGPD și GDPR — nicio dată nu părăsește acest "
-"dispozitiv."
+"Nimic din ce înregistrează Control parental nu este trimis prin internet."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1446,6 +1466,11 @@ msgstr "Utilizare prelungită detectată"
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr ""
 "%(user)s a folosit calculatorul timp de %(hours)d h %(mins)d min astăzi."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr ""
+"Utilizarea programelor se afișează după introducerea parolei de administrator"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"

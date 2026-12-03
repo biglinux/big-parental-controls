@@ -9,7 +9,11 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
 from big_parental_controls.services import acl_service
-from big_parental_controls.services.accounts_service import AGE_GROUPS, AccountsServiceWrapper
+from big_parental_controls.services.accounts_service import (
+    AGE_GROUPS,
+    AccountsServiceWrapper,
+    AppStoreFilterError,
+)
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
@@ -273,14 +277,22 @@ class UsersPage(Gtk.Box):
         username = user.get_user_name()
         uid = user.get_uid()
 
-        def do_remove() -> str:
-            if not self._accounts.remove_supervision(username, uid):
+        def do_remove() -> str | None:
+            """Removes supervision; the warning to show when part is left."""
+            try:
+                removed = self._accounts.remove_supervision(username, uid)
+            except AppStoreFilterError as error:
+                return str(error)
+            if not removed:
                 raise RuntimeError(_("Supervision could not be removed."))
-            return username
+            return None
 
-        def on_done(result: str) -> None:
+        def on_done(warning: str | None) -> None:
             self._refresh_users()
-            self._show_success(_("Supervision removed from %s.") % result)
+            if warning:
+                self._show_error(warning)
+            else:
+                self._show_success(_("Supervision removed from %s.") % username)
 
         def on_error(exc: Exception) -> None:
             self._show_error(str(exc))

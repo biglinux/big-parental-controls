@@ -1,7 +1,9 @@
 """Wrapper around AccountsService GIR bindings for user management."""
 
 import contextlib
+import grp
 import os
+import pwd
 import subprocess
 import tempfile
 import time
@@ -27,8 +29,34 @@ AGE_GROUPS = ("0-12", "13-15", "16-17")
 _OARS_PRESET = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
 
 
+def in_supervised_group(username: str) -> bool | None:
+    """Whether the account is supervised now, by the group database rather than
+    a process's groups: supervision may start or end after a session did. None
+    when the database could not answer."""
+    try:
+        account = pwd.getpwnam(username)
+    except KeyError:
+        return False
+    except OSError:
+        return None
+    try:
+        supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
+    except KeyError:
+        return False
+    except OSError:
+        return None
+    try:
+        return supervised_gid in os.getgrouplist(username, account.pw_gid)
+    except OSError:
+        return None
+
+
 class AppStoreRatingError(RuntimeError):
     """The age group was saved, but the app stores kept their old rating."""
+
+
+class AppStoreFilterError(RuntimeError):
+    """Supervision was removed, but the app stores kept their content filter."""
 
 
 class AccountsServiceWrapper:
@@ -90,15 +118,8 @@ class AccountsServiceWrapper:
     def is_current_user_supervised(self) -> bool:
         """Check if the user running this process is supervised."""
         try:
-            import grp
-            import pwd
-
-            supervised_gid = grp.getgrnam(SUPERVISED_GROUP).gr_gid
-            # The group database, not this process's groups: supervision may
-            # start after the session did.
-            account = pwd.getpwuid(os.getuid())
-            return supervised_gid in os.getgrouplist(account.pw_name, account.pw_gid)
-        except (KeyError, OSError):
+            return in_supervised_group(pwd.getpwuid(os.getuid()).pw_name) is True
+        except KeyError:
             return False
 
     def create_supervised_user(
@@ -138,7 +159,8 @@ class AccountsServiceWrapper:
 
     def remove_supervision(self, username: str, uid: int) -> bool:
         """End supervision completely: blocks, limits, web filter, age group,
-        group membership, activity tracking and the app-store content filter."""
+        group membership, activity tracking and the app-store content filter.
+        Raises AppStoreFilterError when only the app-store filter is left."""
         result = subprocess.run(
             ["pkexec", GROUP_HELPER, "remove-full", username],
             check=False,
@@ -146,9 +168,28 @@ class AccountsServiceWrapper:
         )
         if result.returncode != 0:
             return False
-        DaemonClient().disable_user(username)
-        with contextlib.suppress(Exception):  # malcontent D-Bus is optional
+        # Tracking and its consent record end only once supervision is gone.
+        # When the daemon refuses or rejects the call, it still stops tracking
+        # an account that is no longer supervised within a minute.
+        with contextlib.suppress(PermissionError, RuntimeError):
+            DaemonClient().disable_user(username)
+        # The filter goes last: left behind, it restricts an account that is
+        # no longer supervised, never a supervised one left without it. The
+        # wait for the password above lets another administrator supervise the
+        # account again meanwhile, with its own filter: unless the account is
+        # known to be unsupervised, the filter stays.
+        if in_supervised_group(username) is not False:
+            raise AppStoreFilterError(
+                _("Supervision was removed, but app stores still limit what %s can install.")
+                % username
+            )
+        try:
             MalcontentService().clear_app_filter(uid)
+        except GLib.Error as error:
+            raise AppStoreFilterError(
+                _("Supervision was removed, but app stores still limit what %s can install.")
+                % username
+            ) from error
         return True
 
     def set_age_group(self, username: str, uid: int, age_group: str) -> None:

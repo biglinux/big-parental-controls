@@ -35,67 +35,107 @@ class TestGetMonitoredUsers:
     @patch(CALL)
     def test_daemon_unavailable(self, mock_call, client: DaemonClient) -> None:
         mock_call.return_value = None
-        assert client.get_monitored_users() == []
+        assert client.get_monitored_users() is None
+
+
+ACCESS_DENIED = "GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: no"
 
 
 class TestEnableDisable:
-    @patch(CALL)
-    def test_enable_success(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = (True,)
-        assert client.enable_user("minibruno", 1002) is True
-        args = mock_call.call_args.args[2]
-        assert (args.get_type_string(), args.unpack()) == ("(su)", ("minibruno", 1002))
+    @patch(REPLY)
+    def test_enable_success(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.return_value = (True,)
+        assert client.enable_user("minibruno", 1002, "2026-12") is True
+        args = mock_reply.call_args.args[2]
+        assert (args.get_type_string(), args.unpack()) == ("(sus)", ("minibruno", 1002, "2026-12"))
 
-    @patch(CALL)
-    def test_enable_failure(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = None
-        assert client.enable_user("minibruno", 1002) is False
+    @patch(REPLY)
+    def test_enable_failure(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error("unreachable")
+        assert client.enable_user("minibruno", 1002, "2026-12") is False
 
-    @patch(CALL)
-    def test_disable_success(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = (True,)
+    @patch(REPLY)
+    def test_enable_password_refused(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error.new_literal(Gio.dbus_error_quark(), ACCESS_DENIED, 9)
+        with pytest.raises(PermissionError):
+            client.enable_user("minibruno", 1002, "2026-12")
+
+    @patch(REPLY)
+    def test_enable_rejected(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error.new_literal(
+            Gio.dbus_error_quark(), "GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: no", 1
+        )
+        with pytest.raises(RuntimeError):
+            client.enable_user("minibruno", 1002, "2026-12")
+
+    @patch(REPLY)
+    def test_disable_success(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.return_value = (True,)
         assert client.disable_user("minibruno") is True
 
-    @patch(CALL)
-    def test_disable_refused(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = (False,)
+    @patch(REPLY)
+    def test_disable_refused(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.return_value = (False,)
         assert client.disable_user("minibruno") is False
+
+    @patch(REPLY)
+    def test_disable_not_administrator(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error.new_literal(Gio.dbus_error_quark(), ACCESS_DENIED, 9)
+        with pytest.raises(PermissionError):
+            client.disable_user("minibruno")
+
+
+DAY = "2026-12-02"
 
 
 class TestJsonReads:
-    @patch(CALL)
-    def test_app_usage_keeps_accents(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = ('[{"app": "gimp", "display_name": "Edição", "minutes": 90}]',)
-        assert client.get_app_usage("minibruno") == [
+    @patch(REPLY)
+    def test_app_usage_keeps_accents(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.return_value = ('[{"app": "gimp", "display_name": "Edição", "minutes": 90}]',)
+        assert client.get_day_app_usage("minibruno", DAY) == [
             {"app": "gimp", "display_name": "Edição", "minutes": 90}
         ]
 
-    @patch(CALL)
-    def test_malformed_json_gives_default(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = ("{not json}",)
-        assert client.get_app_usage("minibruno") == []
+    @pytest.mark.parametrize(
+        "answer",
+        [
+            "{not json}",
+            "",
+            "{}",
+            '[{"app": "gimp"}]',
+            '[{"app": 1, "minutes": 5}]',
+            '[{"app": "gimp", "minutes": true}]',
+        ],
+    )
+    @patch(REPLY)
+    def test_malformed_answer_raises(self, mock_reply, answer: str, client: DaemonClient) -> None:
+        mock_reply.return_value = (answer,)
+        with pytest.raises(ValueError):
+            client.get_day_app_usage("minibruno", DAY)
 
-    @patch(CALL)
-    def test_app_usage(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = ('[{"app": "firefox", "minutes": 45}]',)
-        assert client.get_app_usage("minibruno", 2) == [{"app": "firefox", "minutes": 45}]
-        args = mock_call.call_args.args[2]
-        assert (args.get_type_string(), args.unpack()) == ("(su)", ("minibruno", 2))
+    @patch(REPLY)
+    def test_app_usage(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.return_value = ('[{"app": "firefox", "minutes": 45}]',)
+        assert client.get_day_app_usage("minibruno", DAY) == [{"app": "firefox", "minutes": 45}]
+        args = mock_reply.call_args.args[2]
+        assert (args.get_type_string(), args.unpack()) == ("(ss)", ("minibruno", DAY))
 
-    @patch(CALL)
-    def test_empty_reply_gives_default(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = ("",)
-        assert client.get_app_usage("minibruno") == []
+    @patch(REPLY)
+    def test_empty_usage(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.return_value = ("[]",)
+        assert client.get_day_app_usage("minibruno", DAY) == []
 
-    @patch(CALL)
-    def test_empty_usage(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = ("[]",)
-        assert client.get_app_usage("minibruno") == []
+    @patch(REPLY)
+    def test_daemon_down_raises(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error("unreachable")
+        with pytest.raises(GLib.Error):
+            client.get_day_app_usage("minibruno", DAY)
 
-    @patch(CALL)
-    def test_daemon_down_gives_default(self, mock_call, client: DaemonClient) -> None:
-        mock_call.return_value = None
-        assert client.get_app_usage("minibruno") == []
+    @patch(REPLY)
+    def test_password_refused(self, mock_reply, client: DaemonClient) -> None:
+        mock_reply.side_effect = GLib.Error.new_literal(Gio.dbus_error_quark(), ACCESS_DENIED, 9)
+        with pytest.raises(PermissionError):
+            client.get_day_app_usage("minibruno", DAY)
 
 
 class TestAgeGroup:
@@ -108,9 +148,7 @@ class TestAgeGroup:
 
     @patch(REPLY)
     def test_refused(self, mock_reply, client: DaemonClient) -> None:
-        mock_reply.side_effect = GLib.Error.new_literal(
-            Gio.dbus_error_quark(), "GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: no", 9
-        )
+        mock_reply.side_effect = GLib.Error.new_literal(Gio.dbus_error_quark(), ACCESS_DENIED, 9)
         with pytest.raises(PermissionError):
             client.get_age_group(1002)
 

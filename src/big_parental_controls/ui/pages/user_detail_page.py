@@ -12,9 +12,11 @@ from big_parental_controls.daemon_client.client import DaemonClient
 from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
+    AppStoreFilterError,
     AppStoreRatingError,
 )
 from big_parental_controls.ui.compliance import (
+    CONSENT_NOTICE_VERSION,
     confirm_delete_data,
     show_consent_dialog,
     start_export_data,
@@ -39,7 +41,8 @@ class UserDetailPage(Gtk.Box):
         self._uid: int = user.get_uid()
         self._accounts = AccountsServiceWrapper()
         self._daemon = DaemonClient()
-        self._monitored = False
+        # Whether the activity shown has program detail; None before it loads.
+        self._monitored: bool | None = None
 
         session_user = self._accounts.get_user_by_uid(os.getuid())
         self._session_is_admin: bool = (
@@ -222,12 +225,15 @@ class UserDetailPage(Gtk.Box):
         self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE)
         group.add(self._monitor_switch)
 
-        def fetch() -> bool:
-            monitored = self._daemon.get_monitored_users()
-            return self._username in monitored
+        def fetch() -> list[str] | None:
+            return self._daemon.get_monitored_users()
 
-        def on_done(is_monitored: bool) -> None:
-            self._monitor_switch.set_active(is_monitored)
+        def on_done(monitored: list[str] | None) -> None:
+            if monitored is None:
+                self._monitor_switch.set_sensitive(False)
+                self._monitor_switch.set_subtitle(_("The parental controls service did not answer."))
+                return
+            self._monitor_switch.set_active(self._username in monitored)
             if self._session_is_admin:
                 self._monitor_switch.connect(
                     "notify::active", self._on_monitor_toggled
@@ -256,32 +262,53 @@ class UserDetailPage(Gtk.Box):
         # pending could reach the daemon first and leave tracking on.
         self._monitor_switch.set_sensitive(False)
 
-        def change() -> bool:
-            if active:
-                self._daemon.enable_user(self._username, self._uid)
-            else:
-                self._daemon.disable_user(self._username)
+        def change() -> tuple[bool | None, str]:
+            subtitle = _("The parental controls service did not answer.")
+            try:
+                if active:
+                    self._daemon.enable_user(self._username, self._uid, CONSENT_NOTICE_VERSION)
+                else:
+                    self._daemon.disable_user(self._username)
+            except PermissionError:
+                # The person did not give the administrator password.
+                subtitle = _MONITOR_SUBTITLE
+            except RuntimeError:
+                subtitle = _("Program use tracking could not be changed.")
             # The daemon's list is what is in force, whatever the call answered.
-            return self._username in self._daemon.get_monitored_users()
+            monitored = self._daemon.get_monitored_users()
+            if monitored is None:
+                return None, _("The parental controls service did not answer.")
+            return self._username in monitored, subtitle
 
-        def show(monitored: bool) -> None:
+        def show(outcome: tuple[bool | None, str]) -> None:
+            monitored, subtitle = outcome
             self._monitor_switch.set_sensitive(True)
-            self._set_monitor_switch(monitored)
-            if monitored == active:
-                self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE)
-            else:
-                self._monitor_switch.set_subtitle(_("The parental controls service did not answer."))
+            # Unread, the state stays as it was before the change: an unanswered
+            # turn-off is never shown as done.
+            self._set_monitor_switch(not active if monitored is None else monitored)
+            self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE if monitored == active else subtitle)
             self._load_activity()
 
-        run_async(change, show, lambda _error: show(not active))
+        run_async(
+            change,
+            show,
+            lambda _error: show((None, _("The parental controls service did not answer."))),
+        )
 
     def _load_activity(self) -> None:
         """Show the activity in the detail monitoring allows."""
 
-        def fetch() -> bool:
-            return self._username in self._daemon.get_monitored_users()
+        def fetch() -> bool | None:
+            monitored = self._daemon.get_monitored_users()
+            return None if monitored is None else self._username in monitored
 
-        def show(monitored: bool) -> None:
+        def show(monitored: bool | None) -> None:
+            if monitored is None:
+                # Unread: shown activity stays; a first load shows the totals,
+                # which do not come from the daemon.
+                if self._monitored is not None:
+                    return
+                monitored = False
             self._monitored = monitored
             self._activity_block.load_user(self._username, detailed=monitored)
 
@@ -300,7 +327,7 @@ class UserDetailPage(Gtk.Box):
         confirm_delete_data(self._window, self._username)
 
     def _on_export_data(self, _row: Adw.ActionRow) -> None:
-        start_export_data(self._window, self._username, self._monitored)
+        start_export_data(self._window, self._username)
 
     def _build_time_block(self) -> Adw.PreferencesGroup:
         """Screen time limits — link to full editor."""
@@ -411,18 +438,23 @@ class UserDetailPage(Gtk.Box):
 
         username = self._username
 
-        def do_remove() -> bool:
-            return self._accounts.remove_supervision(username, self._uid)
+        def do_remove() -> tuple[bool, str | None]:
+            try:
+                return self._accounts.remove_supervision(username, self._uid), None
+            except AppStoreFilterError as error:
+                return True, str(error)
 
-        def on_done(ok: bool) -> None:
+        def on_done(outcome: tuple[bool, str | None]) -> None:
+            removed, warning = outcome
             self._hide_loading_overlay()
-            if not ok:
+            if not removed:
                 self._window.show_error(_("Supervision could not be removed."))
                 return
             self._window.refresh_main_and_pop()
-            self._window.show_toast(
-                _("Supervision removed from %s.") % username
-            )
+            if warning:
+                self._window.show_error(warning)
+            else:
+                self._window.show_toast(_("Supervision removed from %s.") % username)
 
         def on_error(_error: Exception) -> None:
             self._hide_loading_overlay()

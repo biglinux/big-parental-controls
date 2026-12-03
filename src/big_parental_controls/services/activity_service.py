@@ -11,8 +11,8 @@ import itertools
 import os
 import shlex
 import subprocess
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from dataclasses import dataclass, field, replace
+from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
 import gi
@@ -62,7 +62,6 @@ class ActivitySummary:
     sessions: list[SessionEntry] = field(default_factory=list)
     daily_totals: dict[str, int] = field(default_factory=dict)  # date -> minutes
     hourly_distribution: list[int] = field(default_factory=lambda: [0] * 24)
-    app_usage: list[AppUsageEntry] = field(default_factory=list)
 
 
 # The kernel keeps 15 bytes of a process name; the daemon reports that.
@@ -103,6 +102,12 @@ def _menu_names() -> dict[str, str]:
     return names
 
 
+def _full_minutes(origin: datetime, moment: datetime) -> int:
+    """Whole minutes from `origin` to `moment`. Counting a session's parts this
+    way from its start makes them add up to its duration."""
+    return int((moment - origin).total_seconds() // 60)
+
+
 class ActivityService:
     """Collect and aggregate usage data for supervised users.
 
@@ -133,7 +138,6 @@ class ActivityService:
             sessions=merged,
             daily_totals=self._aggregate_daily(merged, days),
             hourly_distribution=self._aggregate_hourly(merged),
-            app_usage=self.get_app_usage(username, days),
         )
 
     def get_daily_hourly(self, username: str, date_str: str) -> list[int]:
@@ -143,27 +147,21 @@ class ActivityService:
             username: User to query.
             date_str: Date in YYYY-MM-DD format.
         """
-        sessions = self._parse_last_output(username, days=30)
-        merged = self._merge_overlapping(sessions)
-        day_sessions = [s for s in merged if s.start.date().isoformat() == date_str]
-        return self._aggregate_hourly(day_sessions)
+        return self._aggregate_hourly(self.get_day_sessions(username, date_str))
 
     def get_day_sessions(self, username: str, date_str: str) -> list[SessionEntry]:
-        """Return merged sessions for a specific date."""
+        """Return merged sessions for a specific date, each cut to the part
+        that ran on that day, as the daily totals count them."""
         sessions = self._parse_last_output(username, days=30)
-        merged = self._merge_overlapping(sessions)
-        return [s for s in merged if s.start.date().isoformat() == date_str]
+        return self._sessions_on(self._merge_overlapping(sessions), date_str)
 
     # ── App usage, from the daemon (the activity folder is root-only) ──
-
-    def get_app_usage(self, username: str, days: int = 7) -> list[AppUsageEntry]:
-        """Per-program minutes over the last `days` days, most used first."""
-        return [self._entry(item) for item in DaemonClient().get_app_usage(username, days)]
 
     def get_day_app_usage(self, username: str, date_str: str) -> list[AppUsageEntry]:
         """Minutes per program on one day, most used first. Only programs with a
         menu entry count: the rest (session services, shells) mean nothing to a
-        parent, and the menu gives the name the parent knows."""
+        parent, and the menu gives the name the parent knows. Raises
+        PermissionError when the administrator password is not given."""
         names = _menu_names()
         minutes: dict[str, int] = {}
         for item in DaemonClient().get_day_app_usage(username, date_str):
@@ -174,12 +172,6 @@ class ActivityService:
             AppUsageEntry(app=name, display_name=name, minutes=total)
             for name, total in sorted(minutes.items(), key=lambda pair: -pair[1])
         ]
-
-    @staticmethod
-    def _entry(item: dict) -> AppUsageEntry:
-        return AppUsageEntry(
-            app=item["app"], display_name=item["display_name"], minutes=item["minutes"]
-        )
 
     # ── Internal parsers ──────────────────────────────────────────
 
@@ -401,8 +393,33 @@ class ActivityService:
     # ── Aggregation helpers ───────────────────────────────────────
 
     @staticmethod
+    def _day_parts(s: SessionEntry) -> list[tuple[str, datetime, datetime, int]]:
+        """The part of a session on each local calendar day it ran: the day
+        (YYYY-MM-DD), its start, its end and its minutes. Days follow the
+        system's time zone with its clock changes, and minutes are counted from
+        the session's start, so the parts add up to its duration."""
+        begin = s.start.astimezone()
+        # A finished session ends when it was recorded to, seconds included;
+        # one still running, after the minutes counted so far.
+        end = (s.end or begin + timedelta(minutes=s.duration_minutes)).astimezone()
+
+        if end <= begin:
+            # Started less than a minute ago: shown on its day, counting nothing.
+            return [(begin.date().isoformat(), begin, begin, 0)]
+        parts = []
+        cursor, day = begin, begin.date()
+        while cursor < end:
+            midnight = datetime.combine(day + timedelta(days=1), time()).astimezone()
+            stop = min(end, midnight)
+            minutes = _full_minutes(begin, stop) - _full_minutes(begin, cursor)
+            parts.append((day.isoformat(), cursor, stop, minutes))
+            cursor, day = stop, day + timedelta(days=1)
+        return parts
+
+    @staticmethod
     def _aggregate_daily(sessions: list[SessionEntry], days: int) -> dict[str, int]:
-        """Aggregate session durations by day."""
+        """Aggregate session durations by day; a session past midnight counts on
+        each day for the minutes it ran that day."""
         totals: dict[str, int] = {}
 
         # Pre-fill with zeros for the requested date range
@@ -412,35 +429,46 @@ class ActivityService:
             totals[d.isoformat()] = 0
 
         for s in sessions:
-            date_key = s.start.date().isoformat()
-            if date_key in totals:
-                totals[date_key] += s.duration_minutes
+            for day, _start, _stop, minutes in ActivityService._day_parts(s):
+                if day in totals:
+                    totals[day] += minutes
 
         return totals
 
     @staticmethod
+    def _sessions_on(sessions: list[SessionEntry], date_str: str) -> list[SessionEntry]:
+        """The part of each session that ran on the day `date_str`, with the
+        minutes its daily total counts; a session still running keeps no end."""
+        cut = []
+        for s in sessions:
+            parts = ActivityService._day_parts(s)
+            for day, start, stop, minutes in parts:
+                if day == date_str:
+                    still_running = s.end is None and stop == parts[-1][2]
+                    cut.append(
+                        replace(
+                            s,
+                            start=start,
+                            end=None if still_running else stop,
+                            duration_minutes=minutes,
+                        )
+                    )
+        return cut
+
+    @staticmethod
     def _aggregate_hourly(sessions: list[SessionEntry]) -> list[int]:
-        """Aggregate total minutes per hour-of-day slot (0-23)."""
+        """Aggregate total minutes per hour of the local clock (0-23), with its
+        clock changes: a repeated hour counts twice, a skipped one not at all.
+        Minutes are counted from each session's start, so they add up to its
+        duration."""
         hours = [0] * 24
         for s in sessions:
-            if s.duration_minutes <= 0:
-                continue
-
-            start_hour = s.start.hour
-            start_min = s.start.minute
-
-            remaining = s.duration_minutes
-            current_hour = start_hour
-            # Minutes remaining in the starting hour
-            first_chunk = min(remaining, 60 - start_min)
-            hours[current_hour % 24] += first_chunk
-            remaining -= first_chunk
-            current_hour += 1
-
-            while remaining > 0:
-                chunk = min(remaining, 60)
-                hours[current_hour % 24] += chunk
-                remaining -= chunk
-                current_hour += 1
-
+            begin = s.start.astimezone()
+            end = (begin + timedelta(minutes=s.duration_minutes)).astimezone()
+            cursor = begin
+            while cursor < end:
+                top = cursor.replace(minute=0, second=0, microsecond=0)
+                stop = min(end, (top + timedelta(hours=1)).astimezone())
+                hours[cursor.hour] += _full_minutes(begin, stop) - _full_minutes(begin, cursor)
+                cursor = stop
         return hours

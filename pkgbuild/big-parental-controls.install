@@ -11,14 +11,19 @@ post_install() {
 
 post_upgrade() {
     # An older version saved custom DNS addresses the redirect cannot take;
-    # such a filter never applied, so it goes and the page shows it off.
-    for cfg in /etc/big-parental-controls/dns/*.json; do
-        [[ -f "$cfg" ]] || continue
-        if ! python3 -c 'import ipaddress, json, sys; ipaddress.IPv4Address(json.load(open(sys.argv[1]))["dns1"])' "$cfg" 2>/dev/null; then
-            echo "Web filter of uid $(basename "$cfg" .json) removed: its DNS address cannot be applied; choose it again." >&2
-            rm -f "$cfg"
-        fi
-    done
+    # such a filter never applied, so it goes and the page shows it off. The
+    # helper's web filter lock keeps a filter saved meanwhile from going too.
+    install -d -m 0700 /run/big-parental-controls
+    (
+        flock 9 || exit 0
+        for cfg in /etc/big-parental-controls/dns/*.json; do
+            [[ -f "$cfg" ]] || continue
+            if ! python3 -c 'import ipaddress, json, sys; ipaddress.IPv4Address(json.load(open(sys.argv[1]))["dns1"])' "$cfg" 2>/dev/null; then
+                echo "Web filter of uid $(basename "$cfg" .json) removed: its DNS address cannot be applied; choose it again." >&2
+                rm -f "$cfg"
+            fi
+        done
+    ) 9>>/run/big-parental-controls/dns.lock
 
     post_install
 

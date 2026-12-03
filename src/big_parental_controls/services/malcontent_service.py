@@ -210,14 +210,19 @@ class MalcontentService:
         return blocked
 
     def clear_app_filter(self, uid: int) -> None:
-        """Remove all app filter restrictions for a user."""
+        """Remove all app filter restrictions for a user. Nothing changes when
+        malcontent's accountsservice extension is not set up; raises GLib.Error
+        when the filter could not be cleared."""
         builder = Malcontent.AppFilterBuilder.new()
         builder.set_allow_user_installation(True)
         builder.set_allow_system_installation(True)
-        app_filter = builder.end()
-        self._manager.set_app_filter(
-            uid,
-            app_filter,
-            Malcontent.ManagerSetValueFlags.INTERACTIVE,
-            None,
-        )
+        try:
+            self._manager.set_app_filter(
+                uid,
+                builder.end(),
+                Malcontent.ManagerSetValueFlags.INTERACTIVE,
+                None,
+            )
+        except GLib.Error as error:
+            if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
+                raise

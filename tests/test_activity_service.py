@@ -1,5 +1,7 @@
 """Tests for the activity_service module."""
 
+import time
+from collections.abc import Callable, Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -10,6 +12,21 @@ from big_parental_controls.services.activity_service import (
     ActivityService,
     SessionEntry,
 )
+
+
+@pytest.fixture(autouse=True)
+def local_zone(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], None]]:
+    """Sets the process time zone, as the system's would be: Sao Paulo (no
+    clock changes) unless a test asks for another."""
+
+    def set_zone(name: str) -> None:
+        monkeypatch.setenv("TZ", name)
+        time.tzset()
+
+    set_zone("America/Sao_Paulo")
+    yield set_zone
+    monkeypatch.undo()
+    time.tzset()
 
 
 @pytest.fixture
@@ -112,6 +129,116 @@ class TestAggregatDaily:
         result = service._aggregate_daily(sessions, 7)
         today_key = now.date().isoformat()
         assert result[today_key] == 120
+
+    def test_session_past_midnight_split(self, service: ActivityService) -> None:
+        # 23:00 to 01:30: 60 minutes before midnight and 90 after it, on the
+        # local clock the totals use.
+        today = datetime.now().astimezone().replace(hour=1, minute=30, second=0, microsecond=0)
+        start = today - timedelta(hours=2, minutes=30)
+        session = SessionEntry(start=start, end=today, duration_minutes=150, tty="tty2")
+        result = service._aggregate_daily([session], 7)
+        assert result[start.date().isoformat()] == 60
+        assert result[today.date().isoformat()] == 90
+
+    def test_day_details_match_split(self, service: ActivityService) -> None:
+        # The same 23:00 to 01:30 session: each day's sessions and hours hold
+        # the minutes its total counts.
+        today = datetime.now().astimezone().replace(hour=1, minute=30, second=0, microsecond=0)
+        start = today - timedelta(hours=2, minutes=30)
+        session = SessionEntry(start=start, end=today, duration_minutes=150, tty="tty2")
+        before = service._sessions_on([session], start.date().isoformat())
+        after = service._sessions_on([session], today.date().isoformat())
+        midnight = today.replace(hour=0, minute=0)
+        assert [(s.start, s.end, s.duration_minutes) for s in before] == [(start, midnight, 60)]
+        assert [(s.start, s.end, s.duration_minutes) for s in after] == [(midnight, today, 90)]
+        assert sum(service._aggregate_hourly(after)) == 90
+        assert service._sessions_on([session], (today + timedelta(days=1)).date().isoformat()) == []
+
+    @pytest.mark.parametrize(
+        ("start", "minutes", "first_day", "second_day"),
+        [
+            # 23:59:30 for 2 minutes: the first full minute ends after midnight.
+            ("2026-03-17T23:59:30", 2, 0, 2),
+            # 23:30:30 for 120 minutes: 29 full minutes before midnight.
+            ("2026-03-17T23:30:30", 120, 29, 91),
+        ],
+    )
+    def test_day_details_match_totals(
+        self,
+        service: ActivityService,
+        local_zone: Callable[[str], None],
+        start: str,
+        minutes: int,
+        first_day: int,
+        second_day: int,
+    ) -> None:
+        local_zone("America/Sao_Paulo")
+        session = SessionEntry(
+            start=datetime.fromisoformat(start).astimezone(),
+            end=None,
+            duration_minutes=minutes,
+            tty="tty2",
+        )
+        totals = service._aggregate_daily([session], 4000)
+        assert (totals["2026-03-17"], totals["2026-03-18"]) == (first_day, second_day)
+        for day in ("2026-03-17", "2026-03-18"):
+            on_day = service._sessions_on([session], day)
+            assert sum(s.duration_minutes for s in on_day) == totals[day]
+
+    def test_day_with_clock_change(
+        self, service: ActivityService, local_zone: Callable[[str], None]
+    ) -> None:
+        # US Eastern falls back on 2026-11-01, a 25-hour day: a session from
+        # its midnight to the next one counts all 1500 minutes on that day.
+        local_zone("America/New_York")
+        begin = datetime.fromisoformat("2026-11-01T00:00:00-04:00")
+        session = SessionEntry(start=begin, end=None, duration_minutes=1500, tty="tty2")
+        totals = service._aggregate_daily([session], 4000)
+        assert (totals["2026-11-01"], totals["2026-11-02"]) == (1500, 0)
+
+    @pytest.mark.parametrize(
+        ("start", "minutes", "end", "hours"),
+        [
+            # Falling back: 00:30 EDT for 120 minutes ends at 01:30 EST, and
+            # hour 1 runs twice.
+            ("2026-11-01T00:30:00-04:00", 120, "2026-11-01T01:30:00-05:00", {0: 30, 1: 90}),
+            # Springing forward: 01:30 EST for 60 minutes ends at 03:30 EDT,
+            # and hour 2 never runs.
+            ("2026-03-08T01:30:00-05:00", 60, "2026-03-08T03:30:00-04:00", {1: 30, 3: 30}),
+        ],
+    )
+    def test_day_details_on_clock_change(
+        self,
+        service: ActivityService,
+        local_zone: Callable[[str], None],
+        start: str,
+        minutes: int,
+        end: str,
+        hours: dict[int, int],
+    ) -> None:
+        local_zone("America/New_York")
+        begin, finish = datetime.fromisoformat(start), datetime.fromisoformat(end)
+        session = SessionEntry(start=begin, end=finish, duration_minutes=minutes, tty="tty2")
+        (part,) = service._sessions_on([session], begin.date().isoformat())
+        assert (part.end.strftime("%H:%M"), part.end.utcoffset()) == (
+            finish.strftime("%H:%M"),
+            finish.utcoffset(),
+        )
+        hourly = service._aggregate_hourly([part])
+        assert {hour: m for hour, m in enumerate(hourly) if m} == hours
+
+    def test_recorded_end_kept(self, service: ActivityService) -> None:
+        begin = datetime.fromisoformat("2026-03-17T10:00:50-03:00")
+        end = datetime.fromisoformat("2026-03-17T10:02:10-03:00")
+        session = SessionEntry(start=begin, end=end, duration_minutes=1, tty="tty2")
+        (part,) = service._sessions_on([session], "2026-03-17")
+        assert (part.end, part.duration_minutes) == (end, 1)
+
+    def test_session_just_started(self, service: ActivityService) -> None:
+        begin = datetime.fromisoformat("2026-03-17T10:00:20-03:00")
+        session = SessionEntry(start=begin, end=None, duration_minutes=0, tty="tty2")
+        (part,) = service._sessions_on([session], "2026-03-17")
+        assert (part.start, part.end, part.duration_minutes) == (begin, None, 0)
 
 
 class TestAggregateHourly:

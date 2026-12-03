@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:33-0300\n"
+"POT-Creation-Date: 2026-12-02 15:43-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -19,10 +19,11 @@ msgstr ""
 #: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
-"Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
 msgstr ""
 "Κρατήστε τα παιδιά ασφαλή σε αυτόν τον υπολογιστή.\n"
-"Συμμόρφωση με ECA Digital (Lei 15.211/2025), LGPD και GDPR."
+"Σχεδιάστηκε λαμβάνοντας υπόψη το ECA Digital (νόμος 15.211/2025), τον LGPD "
+"και τον ΓΚΠΔ."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -56,6 +57,14 @@ msgstr "Κάνε κλικ για να δεις τους κανόνες"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Ο γονικός έλεγχος είναι ενεργός"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr ""
+"Η εποπτεία αφαιρέθηκε, αλλά τα καταστήματα εφαρμογών εξακολουθούν να "
+"περιορίζουν τι μπορεί να εγκαταστήσει ο λογαριασμός %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "The age group could not be saved."
@@ -205,6 +214,10 @@ msgstr "Εξαγωγή δεδομένων δραστηριότητας"
 #, python-format
 msgid "Data exported to %s"
 msgstr "Τα δεδομένα εξήχθησαν στο %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "Δεν ήταν δυνατή η εξαγωγή των δεδομένων δραστηριότητας."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -489,15 +502,16 @@ msgstr "ECA Digital — Βραζιλία"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
-"Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
-"(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
-"monitoring)."
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
 msgstr ""
-"Νόμος 15.211/2025 — Ασφάλεια, ιδιωτικότητα και γονικός έλεγχος για τα παιδιά "
-"στο ψηφιακό περιβάλλον. Αυτή η εφαρμογή υλοποιεί το άρθρο 12 (επαλήθευση "
-"ηλικίας), το άρθρο 13 (ελαχιστοποίηση δεδομένων), το άρθρο 17 (μέτρα "
-"προστασίας) και το άρθρο 18 (παρακολούθηση δραστηριότητας)."
+"Νόμος 15.211/2025, το Ψηφιακό Καταστατικό Παιδιών και Εφήβων. Σχεδιάστηκε "
+"λαμβάνοντας υπόψη το άρθρο 17 (περιορισμός και παρακολούθηση του χρόνου "
+"χρήσης), το άρθρο 18 (γονική εποπτεία: ρυθμίσεις, συνολικός χρόνος χρήσης, "
+"ενεργοποίηση και απενεργοποίηση των προστασιών) και το άρθρο 19 (η "
+"παρακολούθηση παραμένει ιδιωτική και το παιδί ενημερώνεται γι’ αυτήν)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
@@ -505,31 +519,30 @@ msgstr "LGPD — Βραζιλία"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
-"(children's data requires specific parental consent), Art. 18 (right to "
-"access and delete data), Art. 46 (security)."
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
 msgstr ""
-"Νόμος 13.709/2018 — Γενικός νόμος για την προστασία δεδομένων. Συμμόρφωση με "
-"το άρθρο 14 (τα δεδομένα παιδιών απαιτούν ειδική γονική συναίνεση), το άρθρο "
-"18 (δικαίωμα πρόσβασης στα δεδομένα και διαγραφής τους), το άρθρο 46 "
-"(ασφάλεια)."
+"Νόμος 13.709/2018, ο Γενικός Νόμος για την Προστασία Δεδομένων. Σχεδιάστηκε "
+"λαμβάνοντας υπόψη το άρθρο 14 (τα δεδομένα των παιδιών υποβάλλονται σε "
+"επεξεργασία προς το βέλτιστο συμφέρον τους, με τη συναίνεση γονέα ή "
+"κηδεμόνα) και το άρθρο 18 (προβολή και διαγραφή των δεδομένων)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
-msgstr "GDPR — Ευρωπαϊκή Ένωση"
+msgstr "ΓΚΠΔ — Ευρωπαϊκή Ένωση"
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2016/679 — General Data Protection Regulation. Compliant with "
-"Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
-"17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
-"design)."
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 17 "
+"(erasure), Art. 20 (a copy of the data) and Art. 25 (data protection by "
+"design and by default)."
 msgstr ""
-"Κανονισμός 2016/679 — Γενικός κανονισμός για την προστασία δεδομένων. "
-"Συμμόρφωση με το άρθρο 8 (συναίνεση του παιδιού μέσω του γονέα), το άρθρο 13 "
-"(διαφανής ενημέρωση), το άρθρο 17 (δικαίωμα διαγραφής), το άρθρο 20 "
-"(δικαίωμα στη φορητότητα των δεδομένων), το άρθρο 25 (προστασία των "
-"δεδομένων ήδη από τον σχεδιασμό)."
+"Κανονισμός 2016/679, ο Γενικός Κανονισμός για την Προστασία Δεδομένων. "
+"Σχεδιάστηκε λαμβάνοντας υπόψη το άρθρο 12 (σαφής ενημέρωση, και για τα "
+"παιδιά), το άρθρο 17 (διαγραφή), το άρθρο 20 (αντίγραφο των δεδομένων) και "
+"το άρθρο 25 (προστασία των δεδομένων ήδη από τον σχεδιασμό και εξ ορισμού)."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
@@ -537,12 +550,13 @@ msgstr "Κώδικας για τα παιδιά του Ηνωμένου Βασι
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Age Appropriate Design Code — 15 standards for child-safe digital services, "
-"including data minimization, default protections, and parental controls."
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
 msgstr ""
-"Κώδικας σχεδιασμού κατάλληλου για την ηλικία — 15 πρότυπα για ψηφιακές "
-"υπηρεσίες ασφαλείς για τα παιδιά, μεταξύ των οποίων η ελαχιστοποίηση "
-"δεδομένων, οι προεπιλεγμένες προστασίες και ο γονικός έλεγχος."
+"Age Appropriate Design Code. Σχεδιάστηκε λαμβάνοντας υπόψη τα πρότυπά του "
+"για την προστασία της ιδιωτικότητας εξ ορισμού, την ενημέρωση του παιδιού "
+"όταν η παρακολούθηση είναι ενεργή και τον γονικό έλεγχο."
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
@@ -550,11 +564,14 @@ msgstr "Πράξη για τις ψηφιακές υπηρεσίες της ΕΕ
 
 #: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
-"Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
-"digital platforms."
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
 msgstr ""
-"Κανονισμός 2022/2065 — Διαφάνεια, ασφάλεια των χρηστών και προστασία των "
-"ανηλίκων στις ψηφιακές πλατφόρμες."
+"Κανονισμός 2022/2065. Το άρθρο 28 του κανονισμού δεσμεύει τις επιγραμμικές "
+"πλατφόρμες· ως σημείο αναφοράς χρησιμοποιήθηκαν οι κατευθυντήριες γραμμές "
+"της Ευρωπαϊκής Επιτροπής για τα εργαλεία γονέων και κηδεμόνων, όπως η "
+"ενημέρωση του παιδιού όταν η παρακολούθηση είναι ενεργή."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "0 to 12 years"
@@ -620,6 +637,7 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των κανόνων"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "The parental controls service did not answer."
 msgstr "Η υπηρεσία γονικού ελέγχου δεν απάντησε."
 
@@ -1023,6 +1041,10 @@ msgstr "Λήψη των δεδομένων ως αρχείο JSON (GDPR άρθρ
 msgid "Track program use"
 msgstr "Παρακολούθηση χρήσης προγραμμάτων"
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "Δεν ήταν δυνατή η αλλαγή της παρακολούθησης χρήσης προγραμμάτων."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
@@ -1405,11 +1427,10 @@ msgid "Data stays on this computer"
 msgstr "Τα δεδομένα παραμένουν σε αυτόν τον υπολογιστή"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
-msgid ""
-"Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
+msgid "Nothing Parental Controls records is sent over the internet."
 msgstr ""
-"Συμμόρφωση με ECA Digital, LGPD και GDPR — κανένα δεδομένο δεν φεύγει από "
-"αυτήν τη συσκευή."
+"Τίποτα από όσα καταγράφει ο Γονικός έλεγχος δεν αποστέλλεται μέσω του "
+"διαδικτύου."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
@@ -1458,6 +1479,12 @@ msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr ""
 "Σήμερα ο χρήστης %(user)s χρησιμοποίησε τον υπολογιστή για %(hours)d ώρ. "
 "%(mins)d λεπ."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr ""
+"Η χρήση των προγραμμάτων εμφανίζεται αφού δοθεί ο κωδικός πρόσβασης του "
+"διαχειριστή"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No program use recorded on this day"
