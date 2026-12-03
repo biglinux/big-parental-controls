@@ -6,11 +6,12 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
-from big_parental_controls.services import acl_service
+from big_parental_controls.services import acl_service, age_defaults
 from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
     AppStoreFilterError,
+    AppStoreRatingError,
     has_open_session,
     supervision_removed_notice,
 )
@@ -148,6 +149,8 @@ class UsersPage(Gtk.Box):
         )
         age_row.set_model(age_model)
         group.add(age_row)
+        recommended_row = self._recommended_row(age_row)
+        group.add(recommended_row)
 
         content.append(group)
         dialog.set_extra_child(content)
@@ -213,6 +216,7 @@ class UsersPage(Gtk.Box):
             password_row,
             confirm_row,
             age_row,
+            recommended_row,
         )
         dialog.present(self.get_root())
 
@@ -225,6 +229,7 @@ class UsersPage(Gtk.Box):
         password_row: Adw.PasswordEntryRow,
         confirm_row: Adw.PasswordEntryRow,
         age_row: Adw.ComboRow,
+        recommended_row: Adw.SwitchRow,
     ) -> None:
         if response != "create":
             return
@@ -239,6 +244,7 @@ class UsersPage(Gtk.Box):
             return
 
         age_range = AGE_GROUPS[age_row.get_selected()]
+        recommended = self._chosen_recommendation(recommended_row, age_range)
 
         loading = self._show_loading_overlay(_("Creating user %s…") % username)
         self._add_btn.set_sensitive(False)
@@ -248,11 +254,7 @@ class UsersPage(Gtk.Box):
             if user is None:
                 raise RuntimeError(_("Failed to create user."))
             # The account exists from here on: a failure is reported beside it.
-            try:
-                self._accounts.set_age_group(user.get_user_name(), user.get_uid(), age_range)
-            except RuntimeError as error:
-                return str(error)
-            return None
+            return self._set_age_and_recommendation(user, age_range, recommended)
 
         def on_done(age_error: str | None) -> None:
             self._hide_loading_overlay(loading)
@@ -327,8 +329,10 @@ class UsersPage(Gtk.Box):
                 [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)")]  # noqa: RUF001 the catalogs translate these with the en dash
             )
         )
+        recommended_row = self._recommended_row(age_row)
         rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
         rows.append(age_row)
+        rows.append(recommended_row)
         dialog = Adw.AlertDialog(heading=_("Add supervision to %s") % username, extra_child=rows)
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("add", _("Add supervision"))
@@ -337,12 +341,15 @@ class UsersPage(Gtk.Box):
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
             if response == "add":
-                self._add_supervision(user, AGE_GROUPS[age_row.get_selected()])
+                age_range = AGE_GROUPS[age_row.get_selected()]
+                self._add_supervision(
+                    user, age_range, self._chosen_recommendation(recommended_row, age_range)
+                )
 
         dialog.connect("response", on_response)
         dialog.present(self.get_root())
 
-    def _add_supervision(self, user: object, age_range: str) -> None:
+    def _add_supervision(self, user: object, age_range: str, recommended: dict) -> None:
         username = user.get_user_name()
         loading = self._show_loading_overlay(_("Adding supervision…"))
 
@@ -350,11 +357,7 @@ class UsersPage(Gtk.Box):
             self._accounts.add_supervised_status(user)
             acl_service.apply_default_blocks(username)
             # Supervision is in force from here on: a failure is reported beside it.
-            try:
-                self._accounts.set_age_group(username, user.get_uid(), age_range)
-                age_error = None
-            except RuntimeError as error:
-                age_error = str(error)
+            age_error = self._set_age_and_recommendation(user, age_range, recommended)
             if has_open_session(username):
                 message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
                     "user": username
@@ -372,6 +375,43 @@ class UsersPage(Gtk.Box):
             self._show_error(str(exc))
 
         run_async(do_add, on_done, on_error)
+
+    @staticmethod
+    def _recommended_row(age_row: Adw.ComboRow) -> Adw.SwitchRow:
+        """A switch offering the recommended settings of the age group the
+        row shows, listed in its subtitle; hidden for a group without any."""
+        defaults = age_defaults.load()
+        row = Adw.SwitchRow(title=_("Apply recommended settings"), active=True)
+
+        def show_recommendation(*_args: object) -> None:
+            entry = defaults[AGE_GROUPS[age_row.get_selected()]]
+            row.set_visible(bool(entry))
+            row.set_subtitle(" · ".join(age_defaults.describe(entry)))
+
+        age_row.connect("notify::selected", show_recommendation)
+        show_recommendation()
+        return row
+
+    @staticmethod
+    def _chosen_recommendation(row: Adw.SwitchRow, age_range: str) -> dict:
+        if row.get_visible() and row.get_active():
+            return age_defaults.load()[age_range]
+        return {}
+
+    def _set_age_and_recommendation(self, user: object, age_range: str, recommended: dict) -> str | None:
+        """Save the age group and apply the recommended settings; what failed,
+        for the outcome message."""
+        errors = []
+        try:
+            self._accounts.set_age_group(user.get_user_name(), user.get_uid(), age_range)
+        except AppStoreRatingError as error:
+            errors.append(str(error))
+        except RuntimeError as error:
+            # Another age group's settings would not match the one in force.
+            return str(error)
+        if age_defaults.apply(user.get_user_name(), user.get_uid(), recommended):
+            errors.append(_("Some recommended settings could not be applied."))
+        return "\n".join(errors) or None
 
     def _show_success(self, message: str) -> None:
         window = self.get_root()

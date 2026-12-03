@@ -62,6 +62,7 @@ def test_broken_local_file_is_ignored(tmp_path: Path) -> None:
     [
         {"daily_minutes": 0},
         {"daily_minutes": 2000},
+        {"daily_minutes": 10},
         {"daily_minutes": "90"},
         {"daily_minutes": True},
         {"schedule": {"start": "20:00", "end": "08:00"}},
@@ -78,13 +79,6 @@ def test_invalid_settings_are_dropped(tmp_path: Path, entry: object) -> None:
     assert age_defaults.load(shipped, tmp_path / "none.json")["0-12"] == {}
 
 
-@pytest.mark.parametrize(
-    ("minutes", "text"), [(45, "45 min"), (60, "1 h"), (90, "1 h 30"), (125, "2 h 05")]
-)
-def test_format_minutes(minutes: int, text: str) -> None:
-    assert age_defaults.format_minutes(minutes) == text
-
-
 def test_describe_lists_each_setting() -> None:
     entry = {
         "daily_minutes": 90,
@@ -93,7 +87,7 @@ def test_describe_lists_each_setting() -> None:
     }
     lines = age_defaults.describe(entry)
     assert len(lines) == 3
-    assert "1 h 30" in lines[0]
+    assert age_defaults.format_minutes(90) in lines[0]
     assert "08:00" in lines[1] and "20:00" in lines[1]
     assert "Cloudflare" in lines[2]
     assert age_defaults.describe({}) == []

@@ -9,6 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
 from big_parental_controls.daemon_client.client import DaemonClient
+from big_parental_controls.services import age_defaults, time_service
 from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
@@ -16,6 +17,7 @@ from big_parental_controls.services.accounts_service import (
     AppStoreRatingError,
     supervision_removed_notice,
 )
+from big_parental_controls.services.dns_service import DnsService
 from big_parental_controls.ui.compliance import (
     CONSENT_NOTICE_VERSION,
     confirm_delete_data,
@@ -151,12 +153,61 @@ class UserDetailPage(Gtk.Box):
             selected = row.get_selected()
             if selected == saved:
                 return
+            recommended = age_defaults.load()[AGE_GROUPS[selected]]
+            if not recommended:
+                save_age(row, selected, {})
+                return
+
+            dialog = Adw.AlertDialog(heading=_("Apply recommended settings?"))
+            dialog.set_body(
+                _("Recommended for this age group:")
+                + "\n\n"
+                + "\n".join(age_defaults.describe(recommended))
+                + "\n\n"
+                + _("They replace the current settings of this user.")
+            )
+            dialog.add_response("cancel", _("Cancel"))
+            dialog.add_response("age", _("Change Age Only"))
+            dialog.add_response("apply", _("Apply"))
+            dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
+            # Enter never relaxes what the parent already set.
+            dialog.set_default_response("age" if self._apply_would_loosen(recommended) else "apply")
+            dialog.set_close_response("cancel")
+
+            def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+                if response == "cancel":
+                    row.set_selected(saved)
+                else:
+                    save_age(row, selected, recommended if response == "apply" else {})
+
+            dialog.connect("response", on_response)
+            dialog.present(self._window)
+
+        def save_age(row: Adw.ComboRow, selected: int, recommended: dict) -> None:
             row.set_sensitive(False)
 
-            def on_saved(_result: None) -> None:
+            def save() -> list[str]:
+                rating_error = None
+                try:
+                    self._accounts.set_age_group(self._username, self._uid, AGE_GROUPS[selected])
+                except AppStoreRatingError as error:
+                    rating_error = error
+                failed = age_defaults.apply(self._username, self._uid, recommended)
+                if rating_error and failed:
+                    raise AppStoreRatingError(
+                        f"{rating_error}\n{_('Some recommended settings could not be applied.')}"
+                    )
+                if rating_error:
+                    raise rating_error
+                return failed
+
+            def on_saved(failed: list[str]) -> None:
                 nonlocal saved
                 saved = selected
-                row.set_subtitle(_("ECA Digital classification"))
+                if failed:
+                    row.set_subtitle(_("Some recommended settings could not be applied."))
+                else:
+                    row.set_subtitle(_("ECA Digital classification"))
                 row.set_sensitive(True)
 
             def on_failed(error: Exception) -> None:
@@ -170,11 +221,7 @@ class UserDetailPage(Gtk.Box):
                 row.set_subtitle(str(error))
                 row.set_sensitive(True)
 
-            run_async(
-                lambda: self._accounts.set_age_group(self._username, self._uid, AGE_GROUPS[selected]),
-                on_saved,
-                on_failed,
-            )
+            run_async(save, on_saved, on_failed)
 
         def show_age(current: str | None) -> None:
             if current not in AGE_GROUPS:
@@ -410,6 +457,19 @@ class UserDetailPage(Gtk.Box):
         group.add(delete_row)
 
         return group
+
+    def _apply_would_loosen(self, recommended: dict) -> bool:
+        """Whether applying *recommended* relaxes one of this child's settings."""
+        try:
+            dns = DnsService().get_dns_for_user(self._uid) or {}
+        except (OSError, ValueError):
+            dns = {}
+        return age_defaults.would_loosen(
+            recommended,
+            time_service.get_daily_limit(self._username),
+            time_service.get_schedule(self._username),
+            dns.get("provider"),
+        )
 
     def _on_remove_supervision(self, _row: Adw.ActionRow) -> None:
         dialog = Adw.AlertDialog()

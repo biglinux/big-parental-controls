@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 
 from big_parental_controls.core.constants import DNS_PROVIDERS
+from big_parental_controls.supervision import format_minutes
 from big_parental_controls.services.accounts_service import AGE_GROUPS
 from big_parental_controls.utils.i18n import setup_i18n
 
@@ -26,6 +27,10 @@ log = logging.getLogger(__name__)
 
 SHIPPED_FILE = Path("/usr/share/big-parental-controls/age-defaults.json")
 LOCAL_FILE = Path("/etc/big-parental-controls/age-defaults.json")
+
+# The range the Screen Time page offers, so a recommendation reads back as set.
+MIN_DAILY_MINUTES = 15
+MAX_DAILY_MINUTES = 720
 
 _HHMM = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
@@ -41,7 +46,7 @@ def _clean_entry(entry: object) -> dict:
         return {}
     clean: dict = {}
     minutes = entry.get("daily_minutes")
-    if isinstance(minutes, int) and not isinstance(minutes, bool) and 0 < minutes <= 1440:
+    if isinstance(minutes, int) and not isinstance(minutes, bool) and MIN_DAILY_MINUTES <= minutes <= MAX_DAILY_MINUTES:
         clean["daily_minutes"] = minutes
     schedule = entry.get("schedule")
     if isinstance(schedule, dict):
@@ -69,13 +74,6 @@ def load(shipped: Path = SHIPPED_FILE, local: Path = LOCAL_FILE) -> dict[str, di
     """Settings per ECA range; a range in *local* replaces the shipped one."""
     merged = {**_read(shipped), **_read(local)}
     return {r: _clean_entry(merged.get(r)) for r in AGE_GROUPS}
-
-
-def format_minutes(minutes: int) -> str:
-    hours, mins = divmod(minutes, 60)
-    if not hours:
-        return _("%d min") % mins
-    return f"{hours} h {mins:02d}" if mins else f"{hours} h"
 
 
 def describe(entry: dict) -> list[str]:
