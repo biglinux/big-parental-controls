@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 13:33-0300\n"
+"POT-Creation-Date: 2026-12-03 14:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: bg\n"
@@ -87,6 +87,31 @@ msgstr "Възрастовата група не можа да бъде запа
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Магазините за приложения не получиха възрастовата група."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Дневно ограничение: %s"
+
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "Разрешени часове: от %(start)s до %(end)s"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Web filter: %s"
+msgstr "Уеб филтър: %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -396,6 +421,7 @@ msgstr "Вторичен DNS (по избор)"
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
 #: src/big_parental_controls/ui/pages/dns_page.py
 #: src/big_parental_controls/ui/pages/time_limits_page.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Apply"
 msgstr "Прилагане"
 
@@ -1030,6 +1056,27 @@ msgid "Adolescent (16–17)"
 msgstr "Юноша (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Apply recommended settings?"
+msgstr "Да се приложат ли препоръчаните настройки?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended for this age group:"
+msgstr "Препоръчано за тази възрастова група:"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "They replace the current settings of this user."
+msgstr "Те заменят текущите настройки на този потребител."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Change Age Only"
+msgstr "Промяна само на възрастта"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Some recommended settings could not be applied."
+msgstr "Някои от препоръчаните настройки не можаха да бъдат приложени."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
 msgstr ""
@@ -1351,6 +1398,10 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "Потребителят %s вече е под надзор."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Apply recommended settings"
+msgstr "Прилагане на препоръчаните настройки"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
