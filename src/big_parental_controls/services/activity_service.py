@@ -231,6 +231,10 @@ class ActivityService:
         parts = line.split()
         if len(parts) < 3:
             return None
+        # The login process went without a logout record: last knows neither
+        # its end nor its length.
+        if "no logout" in line:
+            return None
 
         tty = parts[1]
         session_type = self._infer_session_type(tty, parts)
@@ -246,9 +250,8 @@ class ActivityService:
 
         end_dt: datetime | None = None
         still_logged_in = "still logged in" in line or "still running" in line
-        is_crash = "crash" in line
 
-        if len(timestamps) >= 2 and not still_logged_in and not is_crash:
+        if len(timestamps) >= 2 and not still_logged_in:
             end_dt = self._parse_iso(timestamps[1])
 
         # Compute duration from parenthesized value or from timestamps
@@ -260,8 +263,9 @@ class ActivityService:
             delta = datetime.now().astimezone() - start_dt
             duration = max(0, int(delta.total_seconds() / 60))
 
-        # For crash sessions, derive end from start + duration
-        if is_crash and end_dt is None and duration > 0:
+        # A session that ended with the system ("down", "crash") has no end
+        # time: it ended after its duration, not now.
+        if end_dt is None and not still_logged_in:
             end_dt = start_dt + timedelta(minutes=duration)
 
         return SessionEntry(
