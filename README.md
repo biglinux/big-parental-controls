@@ -122,7 +122,7 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 | Age profile | Classify supervised users by ECA Digital age range (0–12, 13–15, 16–17) |
 | App restrictions | Allow or block access to selected applications via filesystem ACLs |
 | Screen time | Define daily usage limits and allowed time ranges |
-| Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables |
+| Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables, and refuse the usual bypasses (DNS over TLS or QUIC, DNS over HTTPS to public resolvers, DNS over IPv6) |
 | Activity history | View weekly screen time charts, hourly usage patterns, and login sessions |
 | Privacy controls | Delete or export collected activity data (LGPD Art. 18 / GDPR Art. 20) |
 
