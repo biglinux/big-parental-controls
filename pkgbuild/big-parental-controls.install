@@ -87,7 +87,14 @@ except Exception:
     # files go.
     systemctl mask --runtime --now big-parental-daemon.service 2>/dev/null || true
     systemctl disable big-parental-dns-restore.service 2>/dev/null || true
-    nft delete table ip big_parental 2>/dev/null || true
+    # Under the web filter lock, so a restore that already started does not
+    # put the rules back afterwards.
+    install -d -m 0700 /run/big-parental-controls
+    (
+        flock 9
+        nft delete table ip big_parental 2>/dev/null || true
+        nft delete table inet big_parental_guard 2>/dev/null || true
+    ) 9>>/run/big-parental-controls/dns.lock
 
     rm -rf /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
     rm -rf /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf

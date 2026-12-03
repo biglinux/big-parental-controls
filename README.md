@@ -122,7 +122,7 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 | Age profile | Classify supervised users by ECA Digital age range (0–12, 13–15, 16–17) |
 | App restrictions | Allow or block access to selected applications via filesystem ACLs |
 | Screen time | Define daily usage limits and allowed time ranges |
-| Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables |
+| Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables, and refuse the usual bypasses (DNS over TLS or QUIC, DNS over HTTPS to public resolvers by their address, DNS over IPv6) |
 | Activity history | View weekly screen time charts, hourly usage patterns, and login sessions |
 | Privacy controls | Delete or export collected activity data (LGPD Art. 18 / GDPR Art. 20) |
 
@@ -162,7 +162,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |
-| `dns-restore` | Restore all nftables DNS rules from saved configs (called at boot) |
+| `dns-restore` | Restore the web filter rules of supervised accounts from saved configs (at boot and after `nftables.service` loads its ruleset) |
 | `acl-batch USERNAME BLOCK CSV UNBLOCK CSV` | Apply/remove ACL entries in a single call |
 | `time-limit-save JSON` | Write screen time quota config |
 | `time-schedule-set/remove USERNAME` | Apply/remove PAM time rules |
@@ -173,7 +173,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | --- | --- |
 | `big-parental-daemon.service` | Rust D-Bus daemon: time limits, activity tracking, age signal. Started by D-Bus when a program calls it; stops when no account is supervised or tracked, no daily limit is set, no recorded activity waits to expire, and a minute passed without calls |
 | `big-parental-daemon-boot.service` | Starts the daemon at boot while the `supervised` group has members, a daily limit is set, or recorded activity waits to expire |
-| `big-parental-dns-restore.service` | Restore nftables DNS rules at boot |
+| `big-parental-dns-restore.service` | Restore nftables DNS rules at boot, and again after `nftables.service` loads a ruleset (drop-in) |
 
 ## User Detail Page Layout
 
