@@ -122,7 +122,7 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 | Age profile | Classify supervised users by ECA Digital age range (0–12, 13–15, 16–17) |
 | App restrictions | Allow or block access to selected applications via filesystem ACLs |
 | Screen time | Define daily usage limits and allowed time ranges |
-| Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables |
+| Web filter | Apply family-safe DNS providers at a chosen filtering level (`dns-providers.json`), or custom DNS servers, per user via nftables, and refuse the usual bypasses (DNS over TLS or QUIC, DNS over HTTPS to public resolvers by their address, DNS over IPv6) |
 | Activity history | View weekly screen time charts, hourly usage patterns, and login sessions |
 | Privacy controls | Delete or export collected activity data (LGPD Art. 18 / GDPR Art. 20) |
 
@@ -162,9 +162,10 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
 | `app-store-filter UID child\|preteen\|teen\|clear\|show` | Set, clear or read the app-store filter malcontent keeps for UID, as root |
 | `session-schedule UID START END` | Set the daily hours malcontent reports for UID (seconds since midnight) |
+| `age-defaults-save RANGE JSON` | Save a parent's recommended settings for an age group to `/etc/big-parental-controls/age-defaults.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |
-| `dns-restore` | Restore all nftables DNS rules from saved configs (called at boot) |
+| `dns-restore` | Restore the web filter rules of supervised accounts from saved configs (at boot and after `nftables.service` loads its ruleset) |
 | `acl-batch USERNAME BLOCK CSV UNBLOCK CSV` | Apply/remove ACL entries in a single call |
 | `time-limit-save JSON` | Write screen time quota config |
 | `time-schedule-set/remove USERNAME` | Apply/remove PAM time rules |
@@ -175,7 +176,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | --- | --- |
 | `big-parental-daemon.service` | Rust D-Bus daemon: time limits, activity tracking, age signal. Started by D-Bus when a program calls it; stops when no account is supervised or tracked, no daily limit is set, no recorded activity waits to expire, and a minute passed without calls |
 | `big-parental-daemon-boot.service` | Starts the daemon at boot while the `supervised` group has members, a daily limit is set, or recorded activity waits to expire |
-| `big-parental-dns-restore.service` | Restore nftables DNS rules at boot |
+| `big-parental-dns-restore.service` | Restore nftables DNS rules at boot, and again after `nftables.service` loads a ruleset (drop-in) |
 
 ## User Detail Page Layout
 
@@ -216,6 +217,22 @@ Build:
 - Rust, Cargo
 
 See `pkgbuild/PKGBUILD` for the full list.
+
+### systemd is required
+
+The project targets systemd distributions (BigLinux, Manjaro, Arch). Without systemd and logind, most enforcement does not work:
+
+| Feature | Needs |
+| --- | --- |
+| Screen time (daily limit, warnings, ending the session) | `big-parental-daemon.service`, logind |
+| Allowed hours | PAM `pam_time` (works without systemd); ending an open session needs logind |
+| Age signal over D-Bus | `big-parental-daemon.service`, started by D-Bus activation |
+| Activity (program use, sign-in times) | `big-parental-daemon.service`; sign-in times from `wtmp` |
+| Web filter | nftables; restored at boot by `big-parental-dns-restore.service` |
+| App blocking (ACL) | no systemd dependency |
+| Creating or supervising users | systemd: the helper adds mount drop-ins that keep `/tmp` and `/dev/shm` noexec, then reloads systemd |
+
+Non-systemd init systems (OpenRC, runit, s6…) are not supported or tested.
 
 ## Build and Install
 

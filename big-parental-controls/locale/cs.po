@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 18:51-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: cs\n"
@@ -86,6 +86,62 @@ msgstr "Věkovou skupinu se nepodařilo uložit."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Obchody s aplikacemi neobdržely věkovou skupinu."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Denní limit: %s"
+
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "Povolené hodiny: od %(start)s do %(end)s"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Web filter: %s"
+msgstr "Webový filtr: %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "Přísná"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "Obsah pro dospělé blokován"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "Pouze zabezpečení"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr ""
+"Pro malé děti: obsah pro dospělé a další, pokud to poskytovatel nabízí."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr "Blokuje obsah pro dospělé; většina ostatních webů zůstává otevřená."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "Blokuje pouze malware a phishing."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "Vlastní DNS (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -277,12 +333,18 @@ msgid "App access updated."
 msgstr "Přístup k aplikacím byl aktualizován."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
+msgid "One of the most widely used free family filters, with three levels."
 msgstr ""
-"Blokuje webové stránky s obsahem pro dospělé, hazardními hrami a phishingem. "
-"Jeden z nejpoužívanějších bezplatných rodinných filtrů."
+"Jeden z nejpoužívanějších bezplatných rodinných filtrů, se třemi úrovněmi."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "Veřejné DNS podporované Evropskou unií, s úrovní ochrany dětí."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr ""
+"Bezplatné veřejné DNS; jeho rodinná úroveň vynucuje i bezpečné vyhledávání."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -293,12 +355,8 @@ msgstr ""
 "zařízeních. Není potřeba účet ani nastavení."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"Od společnosti Cloudflare (1.1.1.3). Blokuje malware a obsah pro dospělé. "
-"Velmi rychlý a zaměřený na soukromí."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Od Cloudflare. Velmi rychlé a zaměřené na soukromí."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -355,6 +413,10 @@ msgstr ""
 "možnosti jsou bezplatné a respektují soukromí."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "Evropa"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "Další informace"
 
@@ -366,6 +428,12 @@ msgstr "Vlastní server DNS"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "Zadejte vlastní adresy DNS pro pokročilá nastavení."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "Úroveň filtrování"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -397,6 +465,7 @@ msgstr "Sekundární DNS (volitelné)"
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
 #: src/big_parental_controls/ui/pages/dns_page.py
 #: src/big_parental_controls/ui/pages/time_limits_page.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Apply"
 msgstr "Použít"
 
@@ -1028,9 +1097,42 @@ msgid "Adolescent (16–17)"
 msgstr "Dospívající (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Apply recommended settings?"
+msgstr "Použít doporučená nastavení?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended for this age group:"
+msgstr "Doporučeno pro tuto věkovou skupinu:"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "They replace the current settings of this user."
+msgstr "Nahradí současná nastavení tohoto uživatele."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Change Age Only"
+msgstr "Změnit jen věk"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Some recommended settings could not be applied."
+msgstr "Některá doporučená nastavení se nepodařilo použít."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
 msgstr "Ke změně nastavení je vyžadováno ověření správce."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "Použít jako doporučená nastavení"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"Nabízet denní limit, povolené hodiny a webový filtr tohoto uživatele pro "
+"nové účty a změny věku ve stejné věkové skupině."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
@@ -1145,6 +1247,70 @@ msgstr "Smazat uživatele"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "Trvale odstranit účet a všechna data"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "Tento uživatel nemá žádný limit ani filtr k doporučení."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "denní limit"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "povolené hodiny"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "webový filtr"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "Ponecháno ze současného doporučení: %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+"Povolené hodiny nejsou zahrnuty: liší se podle dne nebo mají více rozsahů."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+"Webový filtr není zahrnut: adresu jeho serveru nelze použít jako doporučení."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "Použít jako doporučená nastavení?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "Uložit"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "Doporučená nastavení byla uložena."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "Doporučená nastavení se nepodařilo uložit."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
@@ -1330,6 +1496,15 @@ msgstr "Uživatel %s byl vytvořen."
 msgid "Adding supervision…"
 msgstr "Přidává se dohled…"
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "%s is now supervised."
+msgstr "Uživatel %s je nyní pod dohledem."
+
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
@@ -1339,14 +1514,9 @@ msgstr ""
 "Uživatel %(user)s je nyní pod dohledem. Některá pravidla začnou platit až po "
 "dalším přihlášení uživatele %(user)s."
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
 #: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "%s is now supervised."
-msgstr "Uživatel %s je nyní pod dohledem."
+msgid "Apply recommended settings"
+msgstr "Použít doporučená nastavení"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."

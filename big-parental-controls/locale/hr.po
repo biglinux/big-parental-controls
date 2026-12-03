@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 18:51-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hr\n"
@@ -86,6 +86,61 @@ msgstr "Dobnu skupinu nije moguće spremiti."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Trgovine aplikacijama nisu primile dobnu skupinu."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Dnevno ograničenje: %s"
+
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "Dopušteni sati: od %(start)s do %(end)s"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Web filter: %s"
+msgstr "Web filtar: %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "Strogo"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "Sadržaj za odrasle blokiran"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "Samo sigurnost"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr "Za malu djecu: sadržaj za odrasle i više, ako to pružatelj nudi."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr "Blokira sadržaj za odrasle; većina ostalih stranica ostaje otvorena."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "Blokira samo zlonamjerni softver i krađu identiteta."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "Prilagođeni DNS (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -274,12 +329,18 @@ msgid "App access updated."
 msgstr "Pristup aplikacijama je ažuriran."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "Jedan od najkorištenijih besplatnih obiteljskih filtara, s tri razine."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "Javni DNS uz potporu Europske unije, s razinom zaštite djece."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
 msgstr ""
-"Blokira web stranice sa sadržajem za odrasle, kockanjem i phishingom. Jedan "
-"od najčešće korištenih besplatnih obiteljskih filtara."
+"Besplatni javni DNS; njegova obiteljska razina nameće i sigurno "
+"pretraživanje."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -290,12 +351,8 @@ msgstr ""
 "Nisu potrebni račun ni podešavanje."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"Od tvrtke Cloudflare (1.1.1.3). Blokira zlonamjerni softver i sadržaj za "
-"odrasle. Vrlo brz i usmjeren na privatnost."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Od Cloudflarea. Vrlo brz i usmjeren na privatnost."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -352,6 +409,10 @@ msgstr ""
 "besplatne su i poštuju privatnost."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "Europa"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "Saznajte više"
 
@@ -363,6 +424,12 @@ msgstr "Prilagođeni DNS poslužitelj"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "Unesite vlastite DNS adrese za napredna podešavanja."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "Razina filtriranja"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -394,6 +461,7 @@ msgstr "Sekundarni DNS (neobavezno)"
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
 #: src/big_parental_controls/ui/pages/dns_page.py
 #: src/big_parental_controls/ui/pages/time_limits_page.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Apply"
 msgstr "Primijeni"
 
@@ -1020,9 +1088,42 @@ msgid "Adolescent (16–17)"
 msgstr "Adolescent (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Apply recommended settings?"
+msgstr "Primijeniti preporučene postavke?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended for this age group:"
+msgstr "Preporučeno za ovu dobnu skupinu:"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "They replace the current settings of this user."
+msgstr "Zamjenjuju trenutne postavke ovog korisnika."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Change Age Only"
+msgstr "Promijeni samo dob"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Some recommended settings could not be applied."
+msgstr "Neke preporučene postavke nije bilo moguće primijeniti."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
 msgstr "Za promjenu postavki potrebna je administratorska ovjera."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "Koristi kao preporučene postavke"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"Ponudi dnevno ograničenje, dopuštene sate i web filtar ovog korisnika za "
+"nove račune i promjene dobi u istoj dobnoj skupini."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
@@ -1137,6 +1238,72 @@ msgstr "Izbriši korisnika"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "Trajno ukloni račun i sve podatke"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "Ovaj korisnik nema ograničenja ni filtra za preporuku."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "dnevno ograničenje"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "dopušteni sati"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "web filtar"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "Zadržano iz trenutne preporuke: %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+"Dopušteni sati nisu obuhvaćeni: razlikuju se po danima ili imaju više "
+"raspona."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+"Web filtar nije obuhvaćen: adresa njegova poslužitelja ne može se koristiti "
+"kao preporuka."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "Koristiti kao preporučene postavke?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "Spremi"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "Preporučene postavke spremljene."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "Preporučene postavke nije bilo moguće spremiti."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
@@ -1322,6 +1489,15 @@ msgstr "Korisnik %s je stvoren."
 msgid "Adding supervision…"
 msgstr "Dodavanje nadzora…"
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "%s is now supervised."
+msgstr "Korisnik %s je sada pod nadzorom."
+
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
@@ -1331,14 +1507,9 @@ msgstr ""
 "Korisnik %(user)s je sada pod nadzorom. Neka pravila počinju vrijediti tek "
 "nakon što se %(user)s ponovno prijavi."
 
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
 #: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "%s is now supervised."
-msgstr "Korisnik %s je sada pod nadzorom."
+msgid "Apply recommended settings"
+msgstr "Primijeni preporučene postavke"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."

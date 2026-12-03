@@ -1,6 +1,5 @@
 """Tests for corrupted config fallback, subprocess failures, and edge cases."""
 
-import json
 import os
 import shutil
 import tempfile
@@ -25,10 +24,8 @@ class TestDnsCorruptedConfig(unittest.TestCase):
             with open(config_file, "w") as f:
                 f.write("{this is not valid json!!!")
             dns = DnsService()
-            # Should raise or return broken data; the function just calls json.load
-            # which will raise JSONDecodeError — caller must handle
-            with self.assertRaises(json.JSONDecodeError):
-                dns.get_dns_for_user(1001)
+            # The restore applies no rule for it, so the page shows no filter.
+            self.assertIsNone(dns.get_dns_for_user(1001))
 
     def test_empty_file_returns_none(self):
         from big_parental_controls.services.dns_service import DnsService
@@ -38,8 +35,7 @@ class TestDnsCorruptedConfig(unittest.TestCase):
             with open(config_file, "w") as f:
                 f.write("")
             dns = DnsService()
-            with self.assertRaises(json.JSONDecodeError):
-                dns.get_dns_for_user(1001)
+            self.assertIsNone(dns.get_dns_for_user(1001))
 
     def test_malicious_ip_rejected_by_set_dns(self):
         from big_parental_controls.services.dns_service import DnsService
