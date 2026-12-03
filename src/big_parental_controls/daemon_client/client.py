@@ -108,7 +108,7 @@ class DaemonClient:
         if not isinstance(usage, list) or not all(
             isinstance(item, dict)
             and isinstance(item.get("app"), str)
-            and isinstance(item.get("minutes"), int)
+            and type(item.get("minutes")) is int
             for item in usage
         ):
             raise ValueError("the program-use answer is not a list of programs")
