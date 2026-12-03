@@ -379,9 +379,11 @@ class UsersPage(Gtk.Box):
     @staticmethod
     def _recommended_row(age_row: Adw.ComboRow) -> Adw.SwitchRow:
         """A switch offering the recommended settings of the age group the
-        row shows, listed in its subtitle; hidden for a group without any."""
+        row shows, listed in its subtitle; hidden for a group without any.
+        Its settings are read once, so the ones applied are the ones shown."""
         defaults = age_defaults.load()
         row = Adw.SwitchRow(title=_("Apply recommended settings"), active=True)
+        row.recommendations = defaults
 
         def show_recommendation(*_args: object) -> None:
             entry = defaults[AGE_GROUPS[age_row.get_selected()]]
@@ -395,7 +397,7 @@ class UsersPage(Gtk.Box):
     @staticmethod
     def _chosen_recommendation(row: Adw.SwitchRow, age_range: str) -> dict:
         if row.get_visible() and row.get_active():
-            return age_defaults.load()[age_range]
+            return row.recommendations[age_range]
         return {}
 
     def _set_age_and_recommendation(self, user: object, age_range: str, recommended: dict) -> str | None:
