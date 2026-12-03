@@ -1,14 +1,13 @@
 """Tests for the activity_service module."""
 
-import json
-import os
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
+from gi.repository import Gio
 
 from big_parental_controls.services.activity_service import (
     ActivityService,
-    AppUsageEntry,
     SessionEntry,
 )
 
@@ -34,10 +33,7 @@ class TestParseLastLine:
         assert entry.session_type in ("tty", "wayland")
 
     def test_still_logged_in(self, service: ActivityService) -> None:
-        line = (
-            "bruno    tty2                          "
-            "2026-03-17T17:55:53-03:00   still logged in"
-        )
+        line = "bruno    tty2                          2026-03-17T17:55:53-03:00   still logged in"
         entry = service._parse_last_line(line, "bruno")
         assert entry is not None
         assert entry.end is None
@@ -95,7 +91,8 @@ class TestAggregatDaily:
         assert all(v == 0 for v in result.values())
 
     def test_aggregates_by_day(self, service: ActivityService) -> None:
-        now = datetime.now(tz=timezone(timedelta(hours=-3)))
+        # Noon keeps all four hours of sessions on today at any time of day.
+        now = datetime.now(tz=timezone(timedelta(hours=-3))).replace(hour=12, minute=0)
         sessions = [
             SessionEntry(
                 start=now - timedelta(hours=2),
@@ -131,8 +128,11 @@ class TestAggregateHourly:
         end = datetime(2026, 3, 17, 10, 30, tzinfo=tz)
         sessions = [
             SessionEntry(
-                start=start, end=end,
-                duration_minutes=30, tty="tty2", session_type="tty",
+                start=start,
+                end=end,
+                duration_minutes=30,
+                tty="tty2",
+                session_type="tty",
             )
         ]
         result = service._aggregate_hourly(sessions)
@@ -145,12 +145,15 @@ class TestAggregateHourly:
         end = datetime(2026, 3, 17, 11, 30, tzinfo=tz)
         sessions = [
             SessionEntry(
-                start=start, end=end,
-                duration_minutes=120, tty="tty2", session_type="tty",
+                start=start,
+                end=end,
+                duration_minutes=120,
+                tty="tty2",
+                session_type="tty",
             )
         ]
         result = service._aggregate_hourly(sessions)
-        assert result[9] == 30   # 30 min remaining in hour 9
+        assert result[9] == 30  # 30 min remaining in hour 9
         assert result[10] == 60  # full hour 10
         assert result[11] == 30  # 30 min in hour 11
         assert sum(result) == 120
@@ -177,72 +180,58 @@ class TestExtractDuration:
 
 
 class TestAppUsage:
-    """Tests for per-application usage tracking."""
+    """Per-program minutes come from the daemon, which owns the activity folder."""
 
-    def test_load_snapshot_file_valid(self, tmp_path: object) -> None:
-        data = {
-            "date": "2026-03-17",
-            "snapshots": [
-                {"t": "10:00", "p": ["firefox", "code"]},
-                {"t": "10:01", "p": ["firefox"]},
-                {"t": "10:02", "p": ["firefox", "nautilus"]},
-            ],
-        }
-        path = str(tmp_path / "2026-03-17.json")
-        with open(path, "w") as f:
-            json.dump(data, f)
-
-        result = ActivityService._load_snapshot_file(path)
-        assert len(result) == 3
-        assert result[0] == ["firefox", "code"]
-        assert result[1] == ["firefox"]
-
-    def test_load_snapshot_file_missing(self) -> None:
-        result = ActivityService._load_snapshot_file("/nonexistent/file.json")
-        assert result == []
-
-    def test_load_snapshot_file_corrupt(self, tmp_path: object) -> None:
-        path = str(tmp_path / "bad.json")
-        with open(path, "w") as f:
-            f.write("not json{{{")
-        result = ActivityService._load_snapshot_file(path)
-        assert result == []
-
-    def test_get_day_app_usage(self, tmp_path: object, monkeypatch: object) -> None:
-        from big_parental_controls.core import constants
-        monkeypatch.setattr(constants, "ACTIVITY_DIR", str(tmp_path))
-
-        # Also patch the import in activity_service
+    def test_day_app_usage_from_daemon(self, monkeypatch: object) -> None:
         import big_parental_controls.services.activity_service as mod
-        monkeypatch.setattr(mod, "ACTIVITY_DIR", str(tmp_path))
 
-        user_dir = tmp_path / "testuser"
-        user_dir.mkdir()
-        data = {
-            "date": "2026-03-17",
-            "snapshots": [
-                {"t": "10:00", "p": ["firefox", "code"]},
-                {"t": "10:01", "p": ["firefox"]},
-                {"t": "10:02", "p": ["firefox", "code", "nautilus"]},
-            ],
-        }
-        with open(str(user_dir / "2026-03-17.json"), "w") as f:
-            json.dump(data, f)
+        rows = [
+            {"app": "dbus-broker-lau", "display_name": "Dbus broker lau", "minutes": 9},
+            {"app": "firefox", "display_name": "Firefox", "minutes": 3},
+            {"app": "code", "display_name": "Code", "minutes": 2},
+        ]
+        monkeypatch.setattr(mod.DaemonClient, "get_day_app_usage", lambda _self, user, day: rows)
+        monkeypatch.setattr(
+            mod,
+            "_menu_names",
+            lambda: {"firefox": "Firefox Web Browser", "code": "Visual Studio Code"},
+        )
+        entries = ActivityService().get_day_app_usage("testuser", "2026-03-17")
+        # A process without a menu entry is left out; the others take their menu name.
+        assert [(e.display_name, e.minutes) for e in entries] == [
+            ("Firefox Web Browser", 3),
+            ("Visual Studio Code", 2),
+        ]
 
-        svc = ActivityService()
-        entries = svc.get_day_app_usage("testuser", "2026-03-17")
-        assert len(entries) == 3
-        # firefox appears in all 3 snapshots → 3 minutes
-        assert entries[0].app == "firefox"
-        assert entries[0].minutes == 3
-        # code appears in 2 snapshots
-        assert entries[1].app == "code"
-        assert entries[1].minutes == 2
-        # nautilus in 1
-        assert entries[2].app == "nautilus"
-        assert entries[2].minutes == 1
 
-    def test_prettify_app_name(self) -> None:
-        assert ActivityService._prettify_app_name("firefox") == "Firefox"
-        assert ActivityService._prettify_app_name("gnome-terminal") == "Gnome terminal"
-        assert ActivityService._prettify_app_name("my_app") == "My app"
+def _desktop_entry(name: str, command: str) -> Gio.AppInfo:
+    import gi
+
+    gi.require_version("GioUnix", "2.0")
+    from gi.repository import GioUnix, GLib
+
+    keyfile = GLib.KeyFile()
+    data = f"[Desktop Entry]\nType=Application\nName={name}\nExec={command}\n"
+    keyfile.load_from_data(data, len(data.encode()), GLib.KeyFileFlags.NONE)
+    return GioUnix.DesktopAppInfo.new_from_keyfile(keyfile)
+
+
+def test_menu_names_by_process(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from big_parental_controls.services import activity_service
+
+    # GIO refuses an entry whose program is missing, so each one gets its own.
+    for name in ("kate", "libreoffice"):
+        program = tmp_path / name
+        program.write_text("#!/bin/sh\n")
+        program.chmod(0o755)
+    entries = [
+        _desktop_entry("Audacity", "env UBUNTU_MENUPROXY=0 audacity %F"),
+        _desktop_entry("Session", "env -u DISPLAY audacity %F"),
+        _desktop_entry("Kate", f"{tmp_path}/kate -b %U"),
+        _desktop_entry("Script", "sh -c 'echo hi'"),
+        _desktop_entry("Writer", f"{tmp_path}/libreoffice --writer %U"),
+        _desktop_entry("Calc", f"{tmp_path}/libreoffice --calc %U"),
+    ]
+    monkeypatch.setattr(Gio.AppInfo, "get_all", staticmethod(lambda: entries))
+    # A launcher, an env option and an executable two entries share name no program.
+    assert activity_service._menu_names() == {"audacity": "Audacity", "kate": "Kate"}

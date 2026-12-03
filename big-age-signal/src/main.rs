@@ -8,14 +8,22 @@
 //! Write methods (EnableUser/DisableUser) restricted to `wheel` group via D-Bus policy.
 //! Activity reads answer the monitored user themself, root and `wheel` only.
 
-use std::collections::{HashMap, HashSet};
-use std::ffi::CString;
+// A root service on the system bus: a silent wrap or an out-of-range index is a
+// privilege or availability bug, so each one is checked or justified.
+#![deny(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing
+)]
+
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
-use chrono::Local;
+use chrono::{Local, Timelike};
 use nix::unistd::{Group, Uid, User};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
@@ -88,16 +96,37 @@ struct MonitoredUser {
     uid: u32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// A minute-by-minute sample of an older version, read only to convert it.
+#[derive(Debug, Clone, Deserialize)]
 struct Snapshot {
-    t: String,         // "HH:MM"
-    p: Vec<String>,    // process names
+    t: String,
+    p: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-struct DailyLog {
+/// One day of a monitored user's activity: the minutes with any program open
+/// in each hour, and the minutes each program was open in the whole day.
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct DayUsage {
     date: String,
+    #[serde(default)]
+    minutes: [u32; 24],
+    #[serde(default)]
+    apps: BTreeMap<String, u32>,
+    #[serde(default, skip_serializing)]
     snapshots: Vec<Snapshot>,
+}
+
+impl DayUsage {
+    fn add_minute(&mut self, hour: usize, processes: &[String]) {
+        let Some(minutes) = self.minutes.get_mut(hour) else {
+            return;
+        };
+        *minutes = minutes.saturating_add(1);
+        for process in processes {
+            let app = self.apps.entry(process.clone()).or_default();
+            *app = app.saturating_add(1);
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -130,27 +159,34 @@ fn is_uid_supervised(uid: Uid) -> bool {
 
 /// Check if a given UID belongs to `group` (primary or supplementary).
 fn uid_in_group(uid: Uid, group: &str) -> bool {
-    let user = match User::from_uid(uid) {
-        Ok(Some(u)) => u,
-        _ => return false,
-    };
-
-    let gid = match Group::from_name(group) {
-        Ok(Some(g)) => g.gid,
-        _ => return false,
-    };
-
-    if user.gid == gid {
-        return true;
+    match User::from_uid(uid) {
+        Ok(Some(user)) => user_in_group(&user, group) == Some(true),
+        _ => false,
     }
+}
 
-    let cname = match CString::new(user.name.as_str()) {
-        Ok(c) => c,
-        Err(_) => return false,
-    };
-    match nix::unistd::getgrouplist(&cname, user.gid) {
-        Ok(groups) => groups.contains(&gid),
-        Err(_) => false,
+/// Whether `user` belongs to `group` (primary or supplementary); None when
+/// the group database could not be read.
+fn user_in_group(user: &User, group: &str) -> Option<bool> {
+    // The group's own member list, not getgrouplist: that answers a failed
+    // database read with the primary group alone, as if the user had no other.
+    match Group::from_name(group) {
+        Ok(Some(g)) => Some(user.gid == g.gid || g.mem.contains(&user.name)),
+        Ok(None) => Some(false),
+        Err(_) => None,
+    }
+}
+
+/// Whether a monitored account is still the supervised account it was when
+/// tracking was turned on; None when the account databases could not be
+/// read, so a passing lookup failure keeps the registration.
+fn still_supervised(user: &MonitoredUser) -> Option<bool> {
+    match User::from_name(&user.username) {
+        Ok(Some(account)) if account.uid.as_raw() == user.uid => {
+            user_in_group(&account, SUPERVISED_GROUP)
+        }
+        Ok(_) => Some(false),
+        Err(_) => None,
     }
 }
 
@@ -330,10 +366,7 @@ impl ParentalMonitor {
             return false;
         }
 
-        state.monitored_users.push(MonitoredUser {
-            username,
-            uid,
-        });
+        state.monitored_users.push(MonitoredUser { username, uid });
         save_monitored_users(&state.monitored_users);
         true
     }
@@ -353,10 +386,14 @@ impl ParentalMonitor {
     /// Get list of currently monitored usernames.
     async fn get_monitored_users(&self) -> Vec<String> {
         let state = self.state.lock().await;
-        state.monitored_users.iter().map(|u| u.username.clone()).collect()
+        state
+            .monitored_users
+            .iter()
+            .map(|u| u.username.clone())
+            .collect()
     }
 
-    /// Get app usage summary for a user (last N days). Returns JSON array.
+    /// Minutes per program over the last `days` days, most used first.
     async fn get_app_usage(
         &self,
         username: &str,
@@ -364,35 +401,39 @@ impl ParentalMonitor {
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
         self.check_activity_reader(&header, username).await?;
-        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
-        let mut usage: HashMap<String, u64> = HashMap::new();
-
-        for log in &logs {
-            for snap in &log.snapshots {
-                for proc in &snap.p {
-                    *usage.entry(proc.clone()).or_default() += 1;
-                }
+        let mut usage: HashMap<String, u32> = HashMap::new();
+        for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
+            for (app, minutes) in &day.apps {
+                let total = usage.entry(app.clone()).or_default();
+                *total = total.saturating_add(*minutes);
             }
         }
-
-        let mut apps: Vec<serde_json::Value> = usage
-            .into_iter()
-            .map(|(app, minutes)| {
-                serde_json::json!({
-                    "app": app,
-                    "display_name": prettify_app_name(&app),
-                    "minutes": minutes,
-                })
-            })
-            .collect();
-        apps.sort_by(|a, b| {
-            b["minutes"].as_u64().unwrap_or(0).cmp(&a["minutes"].as_u64().unwrap_or(0))
-        });
-
-        Ok(serde_json::to_string(&apps).unwrap_or_else(|_| "[]".into()))
+        Ok(app_usage_json(usage))
     }
 
-    /// Get daily usage totals (minutes per day). Returns JSON object.
+    /// Minutes per program on `date` (YYYY-MM-DD), most used first.
+    async fn get_day_app_usage(
+        &self,
+        username: &str,
+        date: &str,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let date = chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d")
+            .ok()
+            .filter(|parsed| parsed.format("%Y-%m-%d").to_string() == date)
+            .ok_or_else(|| fdo::Error::InvalidArgs("date must be YYYY-MM-DD".into()))?;
+        let mut usage: HashMap<String, u32> = HashMap::new();
+        if let Some(day) = load_day(username, date) {
+            for (app, minutes) in &day.apps {
+                let total = usage.entry(app.clone()).or_default();
+                *total = total.saturating_add(*minutes);
+            }
+        }
+        Ok(app_usage_json(usage))
+    }
+
+    /// Minutes of use per day. Returns a JSON object keyed by date.
     async fn get_daily_totals(
         &self,
         username: &str,
@@ -400,15 +441,14 @@ impl ParentalMonitor {
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
         self.check_activity_reader(&header, username).await?;
-        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
-        let totals: HashMap<String, usize> = logs
-            .iter()
-            .map(|log| (log.date.clone(), log.snapshots.len()))
+        let totals: HashMap<String, u32> = load_days(username, days.min(MAX_HISTORY_DAYS))
+            .into_iter()
+            .map(|day| (day.date, day.minutes.iter().sum()))
             .collect();
         Ok(serde_json::to_string(&totals).unwrap_or_else(|_| "{}".into()))
     }
 
-    /// Get hourly distribution (24 slots). Returns JSON array.
+    /// Minutes of use per hour of the day, summed over `days` days.
     async fn get_hourly_distribution(
         &self,
         username: &str,
@@ -416,89 +456,13 @@ impl ParentalMonitor {
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
         self.check_activity_reader(&header, username).await?;
-        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
-        let mut hours = [0u64; 24];
-
-        for log in &logs {
-            for snap in &log.snapshots {
-                if let Some(hour) = snap.t.split(':').next().and_then(|h| h.parse::<usize>().ok()) {
-                    if hour < 24 {
-                        hours[hour] += 1;
-                    }
-                }
+        let mut hours = [0u32; 24];
+        for day in load_days(username, days.min(MAX_HISTORY_DAYS)) {
+            for (total, minutes) in hours.iter_mut().zip(day.minutes) {
+                *total = total.saturating_add(minutes);
             }
         }
-
-        Ok(serde_json::to_string(&hours.to_vec()).unwrap_or_else(|_| "[]".into()))
-    }
-
-    /// Get recent sessions from the last log. Returns JSON array.
-    async fn get_recent_sessions(
-        &self,
-        username: &str,
-        limit: u32,
-        #[zbus(header)] header: Header<'_>,
-    ) -> fdo::Result<String> {
-        self.check_activity_reader(&header, username).await?;
-        let logs = load_daily_logs(username, 7);
-        let mut sessions: Vec<serde_json::Value> = Vec::new();
-
-        // Group consecutive snapshots into sessions (gap > 5 minutes = new session)
-        for log in logs.iter().rev() {
-            let mut prev_time: Option<(u8, u8)> = None;
-            let mut session_start: Option<String> = None;
-            let mut session_end: Option<String> = None;
-            let mut session_minutes = 0u32;
-
-            for snap in &log.snapshots {
-                let parts: Vec<&str> = snap.t.split(':').collect();
-                let cur = if parts.len() == 2 {
-                    (
-                        parts[0].parse::<u8>().unwrap_or(0),
-                        parts[1].parse::<u8>().unwrap_or(0),
-                    )
-                } else {
-                    continue;
-                };
-
-                let gap = if let Some((ph, pm)) = prev_time {
-                    (cur.0 as i16 - ph as i16) * 60 + (cur.1 as i16 - pm as i16)
-                } else {
-                    0
-                };
-
-                if gap > 5 || prev_time.is_none() {
-                    // Flush previous session
-                    if let (Some(start), Some(end)) = (&session_start, &session_end) {
-                        sessions.push(serde_json::json!({
-                            "date": log.date,
-                            "start": start,
-                            "end": end,
-                            "minutes": session_minutes,
-                        }));
-                    }
-                    session_start = Some(snap.t.clone());
-                    session_minutes = 0;
-                }
-
-                session_end = Some(snap.t.clone());
-                session_minutes += 1;
-                prev_time = Some(cur);
-            }
-
-            // Flush last session
-            if let (Some(start), Some(end)) = (&session_start, &session_end) {
-                sessions.push(serde_json::json!({
-                    "date": log.date,
-                    "start": start,
-                    "end": end,
-                    "minutes": session_minutes,
-                }));
-            }
-        }
-
-        sessions.truncate(limit as usize);
-        Ok(serde_json::to_string(&sessions).unwrap_or_else(|_| "[]".into()))
+        Ok(serde_json::to_string(&hours).unwrap_or_else(|_| "[]".into()))
     }
 
     /// What applies to the calling user's own account, as JSON, for the
@@ -617,54 +581,109 @@ fn save_monitored_users(users: &[MonitoredUser]) {
     atomic_write(path, json.as_bytes());
 }
 
-fn load_daily_logs(username: &str, days: u32) -> Vec<DailyLog> {
-    let base = PathBuf::from(ACTIVITY_DIR).join(username);
-    let mut logs = Vec::new();
+fn day_path(username: &str, date: chrono::NaiveDate) -> PathBuf {
+    PathBuf::from(ACTIVITY_DIR)
+        .join(username)
+        .join(format!("{}.json", date.format("%Y-%m-%d")))
+}
+
+/// A day of activity; a file from an older version, with one sample per
+/// minute, is read into totals.
+fn load_day(username: &str, date: chrono::NaiveDate) -> Option<DayUsage> {
+    parse_day(&fs::read(day_path(username, date)).ok()?)
+}
+
+fn parse_day(data: &[u8]) -> Option<DayUsage> {
+    let mut day: DayUsage = serde_json::from_slice(data).ok()?;
+    for snapshot in std::mem::take(&mut day.snapshots) {
+        if let Some(hour) = snapshot.t.split(':').next().and_then(|h| h.parse().ok()) {
+            day.add_minute(hour, &snapshot.p);
+        }
+    }
+    Some(day)
+}
+
+fn load_days(username: &str, days: u32) -> Vec<DayUsage> {
     let today = Local::now().date_naive();
+    (0..days)
+        .filter_map(|ago| {
+            today
+                .checked_sub_days(chrono::Days::new(u64::from(ago)))
+                .and_then(|date| load_day(username, date))
+        })
+        .collect()
+}
 
-    for i in 0..days {
-        let date = today - chrono::Duration::days(i as i64);
-        let date_str = date.format("%Y-%m-%d").to_string();
-        let path = base.join(format!("{date_str}.json"));
+fn record_minute(username: &str, processes: &[String]) {
+    let now = Local::now();
+    let date = now.date_naive();
+    let _ = fs::create_dir_all(PathBuf::from(ACTIVITY_DIR).join(username));
+    let mut day = load_day(username, date).unwrap_or_else(|| DayUsage {
+        date: date.format("%Y-%m-%d").to_string(),
+        ..DayUsage::default()
+    });
+    day.add_minute(now.hour() as usize, processes);
+    if let Ok(json) = serde_json::to_string(&day) {
+        atomic_write(&day_path(username, date), json.as_bytes());
+    }
+}
 
-        if let Ok(data) = fs::read_to_string(&path) {
-            if let Ok(log) = serde_json::from_str::<DailyLog>(&data) {
-                logs.push(log);
+/// Delete activity days older than MAX_HISTORY_DAYS, for every account: the
+/// consent dialog promises the records are gone after 30 days.
+fn purge_old_activity() {
+    let keep = chrono::Days::new(u64::from(MAX_HISTORY_DAYS - 1));
+    let Some(oldest) = Local::now().date_naive().checked_sub_days(keep) else {
+        return;
+    };
+    let Ok(users) = fs::read_dir(ACTIVITY_DIR) else {
+        return;
+    };
+    for user in users.flatten() {
+        let Ok(days) = fs::read_dir(user.path()) else {
+            continue;
+        };
+        for day in days.flatten() {
+            let path = day.path();
+            let date = path
+                .file_stem()
+                .and_then(|stem| stem.to_str())
+                .and_then(|stem| chrono::NaiveDate::parse_from_str(stem, "%Y-%m-%d").ok());
+            let Some(date) = date else {
+                continue;
+            };
+            if date < oldest {
+                if let Err(e) = fs::remove_file(&path) {
+                    eprintln!("Cannot delete {}: {e}", path.display());
+                }
+                continue;
+            }
+            // A day of the per-minute format keeps no minute times once read.
+            if let Ok(data) = fs::read(&path) {
+                if data.windows(11).any(|w| w == b"\"snapshots\"") {
+                    if let Some(day) = parse_day(&data) {
+                        if let Ok(json) = serde_json::to_string(&day) {
+                            atomic_write(&path, json.as_bytes());
+                        }
+                    }
+                }
             }
         }
     }
-    logs
 }
 
-fn append_snapshot(username: &str, processes: &[String]) {
-    let now = Local::now();
-    let date_str = now.format("%Y-%m-%d").to_string();
-    let time_str = now.format("%H:%M").to_string();
-
-    let user_dir = PathBuf::from(ACTIVITY_DIR).join(username);
-    let _ = fs::create_dir_all(&user_dir);
-    let path = user_dir.join(format!("{date_str}.json"));
-
-    let mut log = if let Ok(data) = fs::read_to_string(&path) {
-        serde_json::from_str::<DailyLog>(&data).unwrap_or(DailyLog {
-            date: date_str.clone(),
-            snapshots: Vec::new(),
+fn app_usage_json(usage: HashMap<String, u32>) -> String {
+    let mut apps: Vec<serde_json::Value> = usage
+        .into_iter()
+        .map(|(app, minutes)| {
+            serde_json::json!({
+                "app": app,
+                "display_name": prettify_app_name(&app),
+                "minutes": minutes,
+            })
         })
-    } else {
-        DailyLog {
-            date: date_str,
-            snapshots: Vec::new(),
-        }
-    };
-
-    log.snapshots.push(Snapshot {
-        t: time_str,
-        p: processes.to_vec(),
-    });
-
-    if let Ok(json) = serde_json::to_string(&log) {
-        atomic_write(&path, json.as_bytes());
-    }
+        .collect();
+    apps.sort_by_key(|app| std::cmp::Reverse(app["minutes"].as_u64().unwrap_or(0)));
+    serde_json::to_string(&apps).unwrap_or_else(|_| "[]".into())
 }
 
 /// Write atomically: temp file → rename.
@@ -775,7 +794,10 @@ fn web_filter_provider(config: &[u8]) -> std::result::Result<Option<String>, Str
     }
     let config: serde_json::Value =
         serde_json::from_slice(config).map_err(|e| format!("web filter: {e}"))?;
-    Ok(config.get("provider").and_then(|v| v.as_str()).map(str::to_string))
+    Ok(config
+        .get("provider")
+        .and_then(|v| v.as_str())
+        .map(str::to_string))
 }
 
 /// Whether `uid` runs the tray notice of a supervised session: a process of
@@ -906,13 +928,18 @@ fn load_time_state() -> (String, HashMap<String, u32>) {
     let Ok(val) = serde_json::from_str::<serde_json::Value>(&data) else {
         return (String::new(), HashMap::new());
     };
-    let date = val["_date"].as_str().unwrap_or("").to_string();
+    let date = val
+        .get("_date")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let mut usage = HashMap::new();
     if let Some(obj) = val.as_object() {
         for (k, v) in obj {
             if k != "_date" {
                 if let Some(n) = v.as_u64() {
-                    usage.insert(k.clone(), n as u32);
+                    // A count past u32 reads as spent, never as a fresh day.
+                    usage.insert(k.clone(), u32::try_from(n).unwrap_or(u32::MAX));
                 }
             }
         }
@@ -922,7 +949,10 @@ fn load_time_state() -> (String, HashMap<String, u32>) {
 
 fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
     let mut obj = serde_json::Map::new();
-    obj.insert("_date".to_string(), serde_json::Value::String(today.to_string()));
+    obj.insert(
+        "_date".to_string(),
+        serde_json::Value::String(today.to_string()),
+    );
     for (k, v) in usage {
         obj.insert(k.clone(), serde_json::Value::Number((*v).into()));
     }
@@ -948,7 +978,7 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
         let daily_minutes = cfg
             .get("daily_minutes")
             .and_then(|v| v.as_u64())
-            .unwrap_or(0) as u32;
+            .map_or(0, |minutes| u32::try_from(minutes).unwrap_or(u32::MAX));
         if daily_minutes == 0 {
             continue;
         }
@@ -956,7 +986,7 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
             continue;
         };
         let prev = usage.get(username).copied().unwrap_or(0);
-        let total = prev + 1;
+        let total = prev.saturating_add(1);
         usage.insert(username.clone(), total);
         changed = true;
 
@@ -966,7 +996,9 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
                 "Tempo diário esgotado",
                 &format!("Seu tempo de uso diário de {daily_minutes} min foi atingido."),
             );
-            if total > daily_minutes {
+            // `total` saturates at u32::MAX, so the limit is judged on the
+            // minutes counted before this one.
+            if prev >= daily_minutes {
                 terminate_session(
                     username,
                     &session_id,
@@ -974,7 +1006,7 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
                 );
             }
         } else {
-            let remaining = daily_minutes - total;
+            let remaining = daily_minutes.saturating_sub(total);
             if remaining == 5 || remaining == 1 {
                 notify_user(
                     username,
@@ -1038,19 +1070,34 @@ fn enforce_time_limits(active_sessions: &mut HashSet<String>) {
 async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
     let mut tick = interval(Duration::from_secs(POLL_INTERVAL_SECS));
     let mut active_sessions = HashSet::new();
+    let mut purged_on = None;
 
     loop {
         tick.tick().await;
+        let today = Local::now().date_naive();
+        if purged_on != Some(today) {
+            purge_old_activity();
+            purged_on = Some(today);
+        }
 
         let monitored = {
-            let state = state.lock().await;
+            let mut state = state.lock().await;
+            // An account deleted or no longer supervised is no longer tracked,
+            // also when a new account takes its uid.
+            let before = state.monitored_users.len();
+            state
+                .monitored_users
+                .retain(|user| still_supervised(user) != Some(false));
+            if state.monitored_users.len() != before {
+                save_monitored_users(&state.monitored_users);
+            }
             state.monitored_users.clone()
         };
 
         for user in &monitored {
             let processes = scan_user_processes(user.uid);
             if !processes.is_empty() {
-                append_snapshot(&user.username, &processes);
+                record_minute(&user.username, &processes);
             }
         }
 
@@ -1129,6 +1176,25 @@ mod tests {
                 "{supervised} {stored:?}"
             );
         }
+    }
+
+    /// Guards: persisted format: a day saved by the minute-by-minute format
+    /// reads as the same totals, and a day in the current format reads back.
+    #[test]
+    fn activity_day_formats() {
+        let old = br#"{"date":"2026-12-01","snapshots":[
+            {"t":"09:00","p":["firefox","kate"]},{"t":"09:01","p":["firefox"]},{"t":"13:30","p":[]}]}"#;
+        let day = parse_day(old).expect("old format");
+        assert_eq!(day.minutes[9], 2);
+        assert_eq!(day.minutes[13], 1);
+        assert_eq!(day.apps.get("firefox"), Some(&2));
+        assert_eq!(day.apps.get("kate"), Some(&1));
+
+        let saved = serde_json::to_vec(&day).expect("serialize");
+        let again = parse_day(&saved).expect("new format");
+        assert_eq!(again.minutes, day.minutes);
+        assert_eq!(again.apps, day.apps);
+        assert!(!String::from_utf8_lossy(&saved).contains("snapshots"));
     }
 
     /// Guards: security refusal: an account learns only its own age range.

@@ -67,6 +67,11 @@ class DaemonClient:
         reply = _call(MONITOR_IFACE, "GetAppUsage", GLib.Variant("(su)", (username, days)))
         return _json(reply, [])
 
+    def get_day_app_usage(self, username: str, date_str: str) -> list[dict]:
+        """Minutes per program on a day (YYYY-MM-DD), most used first."""
+        reply = _call(MONITOR_IFACE, "GetDayAppUsage", GLib.Variant("(ss)", (username, date_str)))
+        return _json(reply, [])
+
     def get_age_group(self, uid: int) -> str | None:
         """The age range apps receive for `uid`; None when the daemon does not
         answer. Raises PermissionError when it refuses this process."""

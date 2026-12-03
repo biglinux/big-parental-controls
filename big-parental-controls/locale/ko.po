@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -57,17 +57,23 @@ msgstr "눌러서 규칙 보기"
 msgid "Parental controls are on"
 msgstr "자녀 보호가 켜져 있어요"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "연령대를 저장할 수 없습니다."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "앱 스토어에 연령대가 전달되지 않았습니다."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d분"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d시간 %d분"
@@ -78,50 +84,87 @@ msgid "%dh"
 msgstr "%d시간"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "활동 모니터링 활성화"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "%(user)s 님의 컴퓨터 사용을 기록할까요?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"%(user)s 사용자의 모니터링을 활성화하면 다음 데이터가 수집되어 이 기기에만 저"
-"장됩니다.\n"
+"켜면 자녀 보호가 다음을 보여 드립니다.\n"
+"• %(user)s 님이 날마다 각 프로그램을 몇 분 사용했는지 (컴퓨터가 1분마다 열려 "
+"있는 프로그램을 확인합니다)\n"
+"• %(user)s 님이 로그인하고 로그아웃한 시각 (컴퓨터 자체 기록에서 가져옵니"
+"다)\n"
 "\n"
-"수집되는 데이터:\n"
-"• 사용한 앱 이름(60초마다 확인)\n"
-"• 앱별 사용 시간\n"
-"• 로그인 및 로그아웃 시간\n"
+"끄면 하루 총 사용 시간만 보입니다.\n"
 "\n"
-"데이터 처리 책임자: 귀하(기기 관리자).\n"
-"목적: 자녀 안전 모니터링.\n"
-"법적 근거: 보호자 동의(LGPD 제14조, GDPR 제8조, ECA Digital 제18조).\n"
-"보존 기간: 30일 후 자동으로 삭제됩니다.\n"
-"열람 권한: 상세 보고서는 귀하만 볼 수 있습니다.\n"
-"저장 위치: 로컬 전용이며 어떤 데이터도 전송되지 않습니다.\n"
+"다음은 절대 저장하지 않습니다: 웹사이트, 대화와 메시지, 화면 내용, 입력한 내"
+"용, 위치, 카메라, 마이크.\n"
 "\n"
-"권리: 언제든지 모니터링을 비활성화하거나, 데이터를 내보내거나, 모든 데이터를 "
-"삭제할 수 있습니다. 관리 대상 사용자에게는 시스템 트레이 표시기를 통해 모니터"
-"링이 활성화되어 있음이 알려집니다."
+"<b>목적:</b> %(user)s 님의 컴퓨터 사용을 살펴보고 지도하기 위해서입니다.\n"
+"<b>볼 수 있는 사람:</b> 보호자님과 이 컴퓨터의 관리자 암호를 아는 모든 사람입"
+"니다. %(user)s 님도 자신의 사용 내용을 볼 수 있습니다.\n"
+"<b>저장 위치:</b> 이 컴퓨터에만 저장됩니다. 자녀 보호는 인터넷으로 아무것도 "
+"보내지 않습니다.\n"
+"<b>보관 기간:</b> 프로그램 사용 데이터는 30일 후 자동으로 삭제됩니다.\n"
+"<b>%(user)s 님에게 알림:</b> 시계 옆 아이콘이 자녀 보호가 켜져 있음을 알리"
+"고, 보호자님이 보는 내용을 보여 줍니다.\n"
+"\n"
+"%(user)s 님의 페이지에서 언제든지 끌 수 있으며, 데이터를 삭제하거나 파일로 복"
+"사본을 저장할 수도 있습니다."
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Keep off"
+msgstr "끈 상태로 두기"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "기록 켜기"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Activity Data"
+msgstr "활동 데이터 삭제"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
+"\n"
+"This cannot be undone."
+msgstr ""
+"자녀 보호가 %(user)s 님에 대해 기록한 프로그램 사용 내역이 영구적으로 삭제됩"
+"니다. 일일 합계와 로그인 시간은 컴퓨터 자체 기록에서 가져오므로 그대로 남습니"
+"다.\n"
+"\n"
+"이 작업은 되돌릴 수 없습니다."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -140,37 +183,13 @@ msgid "Cancel"
 msgstr "취소"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "이해했으며 동의합니다"
-
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Delete Activity Data"
-msgstr "활동 데이터 삭제"
-
-#: src/big_parental_controls/ui/compliance.py
-#, python-format
-msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
-"\n"
-"This action cannot be undone."
-msgstr ""
-"%(user)s의 모든 활동 데이터가 영구적으로 삭제됩니다.\n"
-"여기에는 앱 사용 기록과 세션 기록이 포함됩니다.\n"
-"\n"
-"이 작업은 되돌릴 수 없습니다."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "모든 데이터 삭제"
-
-#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "%s의 활동 데이터를 삭제했습니다"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "활동 데이터를 삭제할 수 없습니다."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -189,72 +208,13 @@ msgstr "다음 위치로 데이터를 내보냈습니다: %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "사용자"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "모니터링 대상 사용자"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"활동을 추적할 관리 대상 계정을 선택하십시오. 시스템은 실행 중인 프로그램을 1"
-"분마다 확인합니다."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "사용자 선택"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "활동을 볼 관리 대상 사용자를 선택하십시오."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "일일 사용량"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "하루 화면 사용 시간(분)"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "시간대"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "이 사용자가 가장 활발하게 사용하는 시간대"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "최근 세션"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "막대 차트: 총 %d분, %d일간"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "시간별 차트: 활동이 가장 많은 시각 %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "사용 중"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -958,6 +918,11 @@ msgstr "모든 시간대에서 종료 시간은 시작 시간보다 늦어야 �
 msgid "Time settings applied."
 msgstr "시간 설정을 적용했습니다."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr "프로그램별 사용 시간(분)과 로그인 시각. 끄면 하루 총합만 보입니다."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -1006,42 +971,16 @@ msgid "Administrator authentication is required to change settings."
 msgstr "설정을 변경하려면 관리자 인증이 필요합니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "수집된 모든 데이터를 영구적으로 삭제합니다(LGPD 제18조)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "기록된 프로그램 사용 내역을 영구적으로 삭제합니다(LGPD 제18조)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "데이터를 JSON 파일로 다운로드합니다(GDPR 제20조)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "모니터링"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "어떤 프로그램을 얼마나 오래 사용하는지 추적합니다."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "활동 모니터링"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
-msgstr ""
-"사용 데이터는 이 기기에만 저장됩니다. ECA Digital, LGPD, 영국 아동 코드 및 "
-"EU DSA에 따라 보호자는 사용 패턴을 검토할 수 있습니다. 데이터는 외부로 전송되"
-"지 않습니다."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "모니터링 활성화"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "실행 중인 프로그램을 1분마다 확인합니다"
+msgid "Track program use"
+msgstr "프로그램 사용 기록"
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1160,6 +1099,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "해제"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "관리를 해제하지 못했습니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1328,6 +1272,15 @@ msgstr "%s의 모든 제한을 해제하시겠습니까? 이 작업은 되돌릴
 msgid "Adding supervision…"
 msgstr "관리 대상으로 추가하는 중…"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s 사용자가 이제 관리 대상입니다. 일부 규칙은 %(user)s 님이 다시 로그인"
+"한 후에 적용됩니다."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1429,6 +1382,10 @@ msgid "Hours of the Day"
 msgstr "하루 중 시간대"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "사용한 프로그램"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "세션"
 
@@ -1456,8 +1413,16 @@ msgstr ""
 "%(user)s 사용자가 오늘 %(hours)d시간 %(mins)d분 동안 컴퓨터를 사용했습니다."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "이날 기록된 프로그램 사용이 없습니다"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "이 날의 세션이 없습니다"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "사용 중"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

@@ -16,6 +16,19 @@ from big_parental_controls.core.constants import (
     MIN_HUMAN_UID,
     SUPERVISED_GROUP,
 )
+from big_parental_controls.daemon_client.client import DaemonClient
+from big_parental_controls.services.malcontent_service import OARS_PRESETS, MalcontentService
+from big_parental_controls.utils.i18n import setup_i18n
+
+_ = setup_i18n()
+
+# ECA Digital age groups, in the order the age selectors list them.
+AGE_GROUPS = ("0-12", "13-15", "16-17")
+_OARS_PRESET = {"0-12": "child", "13-15": "preteen", "16-17": "teen"}
+
+
+class AppStoreRatingError(RuntimeError):
+    """The age group was saved, but the app stores kept their old rating."""
 
 
 class AccountsServiceWrapper:
@@ -123,22 +136,39 @@ class AccountsServiceWrapper:
             GLib.MainContext.default().iteration(True)
         return None
 
-    def remove_supervised_status(self, user: AccountsService.User) -> None:
-        """Remove a user from the supervised group."""
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "remove", user.get_user_name()],
-            check=False,
-            timeout=30,
-        )
-
-    def remove_from_supervised(self, username: str) -> bool:
-        """Remove a user from the supervised group by username."""
+    def remove_supervision(self, username: str, uid: int) -> bool:
+        """End supervision completely: blocks, limits, web filter, age group,
+        group membership, activity tracking and the app-store content filter."""
         result = subprocess.run(
-            ["pkexec", GROUP_HELPER, "remove", username],
+            ["pkexec", GROUP_HELPER, "remove-full", username],
             check=False,
-            timeout=30,
+            timeout=60,
         )
-        return result.returncode == 0
+        if result.returncode != 0:
+            return False
+        DaemonClient().disable_user(username)
+        with contextlib.suppress(Exception):  # malcontent D-Bus is optional
+            MalcontentService().clear_app_filter(uid)
+        return True
+
+    def set_age_group(self, username: str, uid: int, age_group: str) -> None:
+        """Store the age group the age signal reports, and give app stores the
+        matching content rating. Raises RuntimeError when the age group is not
+        saved, and AppStoreRatingError when only the app stores missed it."""
+        try:
+            result = subprocess.run(
+                ["pkexec", GROUP_HELPER, "set-age-profile", username, age_group],
+                check=False,
+                timeout=60,
+            )
+        except (subprocess.TimeoutExpired, OSError) as error:
+            raise RuntimeError(_("The age group could not be saved.")) from error
+        if result.returncode != 0:
+            raise RuntimeError(_("The age group could not be saved."))
+        try:
+            MalcontentService().set_app_filter(uid, oars_values=OARS_PRESETS[_OARS_PRESET[age_group]])
+        except GLib.Error as error:
+            raise AppStoreRatingError(_("App stores did not receive the age group.")) from error
 
     def add_supervised_status(self, user: AccountsService.User) -> None:
         """Add a user to the supervised group."""

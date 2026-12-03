@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ro\n"
@@ -57,17 +57,23 @@ msgstr "Dă clic pentru a vedea regulile"
 msgid "Parental controls are on"
 msgstr "Controlul parental este activat"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "Grupa de vârstă nu a putut fi salvată."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Magazinele de aplicații nu au primit grupa de vârstă."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d min"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d h %d min"
@@ -78,51 +84,89 @@ msgid "%dh"
 msgstr "%d h"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Activează monitorizarea activității"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Urmăriți cum folosește %(user)s calculatorul?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"Dacă activați monitorizarea pentru %(user)s, următoarele date vor fi "
-"colectate și stocate exclusiv pe acest dispozitiv:\n"
+"Dacă activați această opțiune, Control parental vă arată:\n"
+"• câte minute a folosit %(user)s fiecare program în fiecare zi (calculatorul "
+"verifică o dată pe minut ce programe sunt deschise);\n"
+"• orele la care %(user)s s-a conectat și s-a deconectat, care provin din "
+"înregistrările calculatorului însuși.\n"
 "\n"
-"Date colectate:\n"
-"• Numele aplicațiilor utilizate (verificate la fiecare 60 de secunde)\n"
-"• Durata de utilizare a fiecărei aplicații\n"
-"• Orele de conectare și deconectare\n"
+"Dacă este dezactivată, vedeți doar timpul total de utilizare pe zi.\n"
 "\n"
-"Operator de date: dumneavoastră (administratorul dispozitivului).\n"
-"Scop: monitorizare pentru siguranța copiilor.\n"
-"Temei juridic: consimțământul părinților (LGPD Art. 14, GDPR Art. 8, ECA "
-"Digital Art. 18).\n"
-"Păstrare: 30 de zile, apoi ștergere automată.\n"
-"Acces: doar dumneavoastră puteți vedea rapoartele detaliate.\n"
-"Stocare: doar local — nu se transmite nicio dată.\n"
+"Nu se păstrează niciodată: site-urile web, conversațiile și mesajele, ce "
+"apare pe ecran, ce se tastează, locația, camera sau microfonul.\n"
 "\n"
-"Drepturi: puteți dezactiva monitorizarea, exporta datele sau șterge toate "
-"datele în orice moment. Utilizatorul supravegheat va fi informat că "
-"monitorizarea este activă prin indicatorul din zona de notificare."
+"<b>La ce folosește:</b> urmărirea și îndrumarea modului în care %(user)s "
+"folosește calculatorul.\n"
+"<b>Cine vede:</b> dumneavoastră și oricine are parola de administrator a "
+"acestui calculator. %(user)s își vede și propria utilizare.\n"
+"<b>Unde rămâne:</b> doar pe acest calculator. Control parental nu trimite "
+"nimic prin internet.\n"
+"<b>Cât timp:</b> datele despre utilizarea programelor se șterg automat după "
+"30 de zile.\n"
+"<b>%(user)s este informat:</b> o pictogramă de lângă ceas arată că controlul "
+"parental este activ și afișează ce vedeți dumneavoastră.\n"
+"\n"
+"Puteți dezactiva oricând opțiunea, din pagina lui %(user)s, și puteți și să "
+"ștergeți datele sau să salvați o copie într-un fișier."
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Keep off"
+msgstr "Lasă dezactivat"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Activează urmărirea"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Activity Data"
+msgstr "Șterge datele despre activitate"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
+"\n"
+"This cannot be undone."
+msgstr ""
+"Utilizarea programelor înregistrată de Control parental pentru %(user)s va "
+"fi ștearsă definitiv. Totalurile zilnice și orele de autentificare provin "
+"din înregistrările proprii ale calculatorului și rămân.\n"
+"\n"
+"Această acțiune nu poate fi anulată."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -141,39 +185,13 @@ msgid "Cancel"
 msgstr "Anulează"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Înțeleg și îmi dau consimțământul"
-
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Delete Activity Data"
-msgstr "Șterge datele despre activitate"
-
-#: src/big_parental_controls/ui/compliance.py
-#, python-format
-msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
-"\n"
-"This action cannot be undone."
-msgstr ""
-"Toate datele despre activitate ale utilizatorului %(user)s vor fi șterse "
-"definitiv.\n"
-"Acestea includ istoricul de utilizare a aplicațiilor și înregistrările "
-"sesiunilor.\n"
-"\n"
-"Această acțiune nu poate fi anulată."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Șterge toate datele"
-
-#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "Datele despre activitate ale utilizatorului %s au fost șterse"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "Datele despre activitate nu au putut fi șterse."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -192,72 +210,13 @@ msgstr "Datele au fost exportate în %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Utilizator"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "Utilizatori monitorizați"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Alegeți conturile supravegheate a căror activitate este urmărită. Sistemul "
-"verifică o dată pe minut programele care rulează."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Selectați un utilizator"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Alegeți un utilizator supravegheat pentru a-i vedea activitatea."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Utilizare zilnică"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Minute de utilizare a ecranului pe zi"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Momentul zilei"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Când este cel mai activ acest utilizator"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Sesiuni recente"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Grafic cu bare: %d minute în total în %d zile"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Grafic orar: vârf de activitate la ora %d:00"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "în desfășurare"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -981,6 +940,12 @@ msgstr ""
 msgid "Time settings applied."
 msgstr "Setările de timp au fost aplicate."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Minute pe program și orele de conectare. Dezactivat, doar totalul zilnic."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -1030,43 +995,16 @@ msgstr ""
 "Este necesară autentificarea ca administrator pentru a modifica setările."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Elimină definitiv toate datele colectate (LGPD Art. 18)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "Elimină definitiv evidența utilizării programelor (LGPD Art. 18)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Descarcă datele ca fișier JSON (GDPR Art. 20)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "Monitorizare"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Urmărește ce programe sunt folosite și cât timp."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Monitorizarea activității"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
-msgstr ""
-"Datele de utilizare rămân exclusiv pe acest dispozitiv. În conformitate cu "
-"ECA Digital, LGPD, Codul pentru copii din Regatul Unit și DSA al UE, "
-"părinții pot examina tiparele de utilizare. Nicio dată nu este transmisă în "
-"exterior."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "Activează monitorizarea"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Verifică o dată pe minut programele care rulează"
+msgid "Track program use"
+msgstr "Urmărește utilizarea programelor"
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1185,6 +1123,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Elimină"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "Supravegherea nu a putut fi eliminată."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1354,6 +1297,15 @@ msgstr ""
 msgid "Adding supervision…"
 msgstr "Se adaugă supravegherea…"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s este acum supravegheat. Unele reguli se aplică abia după ce "
+"%(user)s se autentifică din nou."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1457,6 +1409,10 @@ msgid "Hours of the Day"
 msgstr "Orele zilei"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Programe folosite"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Sesiuni"
 
@@ -1484,8 +1440,16 @@ msgstr ""
 "%(user)s a folosit calculatorul timp de %(hours)d h %(mins)d min astăzi."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Nicio utilizare de programe înregistrată în această zi"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "Nicio sesiune în această zi"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "în desfășurare"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 22:37-0300\n"
+"POT-Creation-Date: 2026-12-02 09:11-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hu\n"
@@ -57,17 +57,23 @@ msgstr "Kattints a szabályok megtekintéséhez"
 msgid "Parental controls are on"
 msgstr "A szülői felügyelet be van kapcsolva"
 
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "A korcsoportot nem sikerült menteni."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "Az alkalmazásboltok nem kapták meg a korcsoportot."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 228
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%d min"
 msgstr "%d perc"
 
 #: src/big_parental_controls/supervision.py
-#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "%dh %dmin"
 msgstr "%d ó %d perc"
@@ -78,51 +84,89 @@ msgid "%dh"
 msgstr "%d ó"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "Enable Activity Monitoring"
-msgstr "Tevékenységfigyelés engedélyezése"
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "Követni szeretné, hogyan használja %(user)s a számítógépet?"
 
 #: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
-"By enabling monitoring for %(user)s, the following data will be collected "
-"and stored exclusively on this device:\n"
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
 "\n"
-"Data collected:\n"
-"• Names of applications used (checked every 60 seconds)\n"
-"• Duration of use per application\n"
-"• Login and logout times\n"
+"Turned off, you see only the total time of use per day.\n"
 "\n"
-"Data controller: You (the device administrator).\n"
-"Purpose: Child safety monitoring.\n"
-"Legal basis: Parental consent (LGPD Art. 14, GDPR Art. 8, ECA Digital Art. "
-"18).\n"
-"Retention: 30 days, then automatically deleted.\n"
-"Access: Only you can view detailed reports.\n"
-"Storage: Local only — no data is transmitted.\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
 "\n"
-"Rights: You can disable monitoring, export data, or delete all data at any "
-"time. The supervised user will be informed that monitoring is active via the "
-"system tray indicator."
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
 msgstr ""
-"Ha engedélyezi %(user)s felhasználó figyelését, a következő adatok gyűjtése "
-"és tárolása kizárólag ezen az eszközön történik:\n"
+"Ha bekapcsolja, a Szülői felügyelet ezeket mutatja Önnek:\n"
+"• hány percet használt %(user)s egy-egy programot naponta (a számítógép "
+"percenként egyszer ellenőrzi, mely programok vannak megnyitva);\n"
+"• mikor jelentkezett be és ki %(user)s; ezek a számítógép saját naplóiból "
+"származnak.\n"
 "\n"
-"Gyűjtött adatok:\n"
-"• A használt alkalmazások neve (60 másodpercenként ellenőrizve)\n"
-"• Az egyes alkalmazások használatának időtartama\n"
-"• Be- és kijelentkezési időpontok\n"
+"Kikapcsolva csak a napi összes használati időt látja.\n"
 "\n"
-"Adatkezelő: Ön (az eszköz rendszergazdája).\n"
-"Cél: a gyermekek biztonságát szolgáló figyelés.\n"
-"Jogalap: szülői hozzájárulás (LGPD 14. cikk, GDPR 8. cikk, ECA Digital 18. "
-"cikk).\n"
-"Megőrzés: 30 nap, ezt követően automatikus törlés.\n"
-"Hozzáférés: a részletes jelentéseket csak Ön tekintheti meg.\n"
-"Tárolás: csak helyben — semmilyen adat nem kerül továbbításra.\n"
+"Soha nem tárolt adatok: weboldalak, beszélgetések és üzenetek, a képernyő "
+"tartalma, a begépelt szöveg, a tartózkodási hely, a kamera és a mikrofon.\n"
 "\n"
-"Jogok: Bármikor letilthatja a figyelést, exportálhatja az adatokat vagy "
-"törölheti az összes adatot. A felügyelt felhasználót a rendszertálcán "
-"megjelenő jelző tájékoztatja arról, hogy a figyelés aktív."
+"<b>Mire való:</b> annak követése és irányítása, hogyan használja %(user)s a "
+"számítógépet.\n"
+"<b>Ki látja:</b> Ön és mindenki, aki ismeri a számítógép rendszergazdai "
+"jelszavát. %(user)s a saját használatát is látja.\n"
+"<b>Hol marad:</b> csak ezen a számítógépen. A Szülői felügyelet semmit nem "
+"küld az interneten.\n"
+"<b>Meddig:</b> a programhasználati adatok 30 nap után automatikusan "
+"törlődnek.\n"
+"<b>%(user)s értesül róla:</b> az óra melletti ikon jelzi, hogy a szülői "
+"felügyelet be van kapcsolva, és megmutatja, mit lát Ön.\n"
+"\n"
+"Bármikor kikapcsolhatja %(user)s oldalán, és az adatokat törölheti is, vagy "
+"másolatot menthet fájlba."
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Keep off"
+msgstr "Maradjon kikapcsolva"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "Követés bekapcsolása"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Activity Data"
+msgstr "Tevékenységadatok törlése"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
+"\n"
+"This cannot be undone."
+msgstr ""
+"A Szülői felügyelet által %(user)s felhasználóról rögzített programhasználat "
+"végleg törlődik. A napi összesítések és a bejelentkezési idők a számítógép "
+"saját nyilvántartásából származnak, és megmaradnak.\n"
+"\n"
+"Ez nem vonható vissza."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -141,38 +185,13 @@ msgid "Cancel"
 msgstr "Mégse"
 
 #: src/big_parental_controls/ui/compliance.py
-msgid "I Understand and Consent"
-msgstr "Megértettem és hozzájárulok"
-
-#: src/big_parental_controls/ui/compliance.py
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Delete Activity Data"
-msgstr "Tevékenységadatok törlése"
-
-#: src/big_parental_controls/ui/compliance.py
-#, python-format
-msgid ""
-"All activity data for %(user)s will be permanently deleted.\n"
-"This includes app usage history and session records.\n"
-"\n"
-"This action cannot be undone."
-msgstr ""
-"%(user)s felhasználó összes tevékenységadata véglegesen törlődik.\n"
-"Ez magában foglalja az alkalmazáshasználati előzményeket és a munkamenet-"
-"bejegyzéseket.\n"
-"\n"
-"Ez a művelet nem vonható vissza."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py
-msgid "Delete All Data"
-msgstr "Összes adat törlése"
-
-#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
 msgstr "%s felhasználó tevékenységadatai törölve"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "A tevékenységadatokat nem sikerült törölni."
 
 #: src/big_parental_controls/ui/compliance.py
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -191,72 +210,13 @@ msgstr "Adatok exportálva ide: %s"
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
 msgstr "Felhasználó"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Monitored Users"
-msgstr "Figyelt felhasználók"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid ""
-"Choose which supervised accounts have activity tracking. The system checks "
-"running programs every minute."
-msgstr ""
-"Válassza ki, mely felügyelt fiókoknál legyen tevékenységfigyelés. A rendszer "
-"percenként ellenőrzi a futó programokat."
-
-#: src/big_parental_controls/ui/pages/activity_page.py
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
 msgstr "Válasszon felhasználót"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Choose a supervised user to view activity."
-msgstr "Válasszon egy felügyelt felhasználót a tevékenység megtekintéséhez."
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Daily Usage"
-msgstr "Napi használat"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Minutes of screen time per day"
-msgstr "Képernyőidő percben, naponta"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Time of Day"
-msgstr "Napszak"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "When this user is most active"
-msgstr "Mikor a legaktívabb ez a felhasználó"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-msgid "Recent Sessions"
-msgstr "Legutóbbi munkamenetek"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Bar chart: %d total minutes across %d days"
-msgstr "Oszlopdiagram: összesen %d perc %d nap alatt"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#, python-format
-msgid "Hourly chart: peak activity at %d:00"
-msgstr "Óránkénti diagram: a tevékenység csúcsa %d:00-kor"
-
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/activity_block.py
-msgid "still active"
-msgstr "még aktív"
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
@@ -969,6 +929,13 @@ msgstr "Minden időszakban a záró időpontnak a kezdő időpont után kell len
 msgid "Time settings applied."
 msgstr "Időbeállítások alkalmazva."
 
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr ""
+"Percek programonként és bejelentkezési idők. Kikapcsolva csak a napi "
+"összesítés."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -1017,43 +984,16 @@ msgid "Administrator authentication is required to change settings."
 msgstr "A beállítások módosításához rendszergazdai hitelesítés szükséges."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Az összes gyűjtött adat végleges eltávolítása (LGPD 18. cikk)"
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "A rögzített programhasználat végleges eltávolítása (LGPD 18. cikk)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
 msgstr "Adatok letöltése JSON-fájlként (GDPR 20. cikk)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Monitoring"
-msgstr "Figyelés"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Track which programs are used and for how long."
-msgstr "Annak követése, hogy mely programokat és mennyi ideig használják."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Activity Monitoring"
-msgstr "Tevékenységfigyelés"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid ""
-"Usage data stays exclusively on this device. In accordance with ECA Digital, "
-"LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
-"data is transmitted externally."
-msgstr ""
-"A használati adatok kizárólag ezen az eszközön maradnak. Az ECA Digital, az "
-"LGPD, az Egyesült Királyság gyermekkódexe és az uniós DSA értelmében a "
-"szülők áttekinthetik a használati szokásokat. Semmilyen adat nem kerül "
-"továbbításra az eszközön kívülre."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Enable monitoring"
-msgstr "Figyelés engedélyezése"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-msgid "Checks running programs every minute"
-msgstr "Percenként ellenőrzi a futó programokat"
+msgid "Track program use"
+msgstr "Programhasználat követése"
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
@@ -1172,6 +1112,11 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
 msgstr "Eltávolítás"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "A felügyeletet nem sikerült megszüntetni."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1341,6 +1286,15 @@ msgstr "Eltávolítja %s felhasználó összes korlátozását? Ez nem vonható 
 msgid "Adding supervision…"
 msgstr "Felügyelet hozzáadása…"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s felhasználó mostantól felügyelt. Egyes szabályok csak azután lépnek "
+"életbe, hogy %(user)s újra bejelentkezik."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1445,6 +1399,10 @@ msgid "Hours of the Day"
 msgstr "A nap órái"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "Használt programok"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
 msgstr "Munkamenetek"
 
@@ -1471,8 +1429,16 @@ msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
 msgstr "%(user)s ma %(hours)d óra %(mins)d percig használta a számítógépet."
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "Ezen a napon nincs rögzített programhasználat"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
 msgstr "Ezen a napon nem volt munkamenet"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "még aktív"
 
 #: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"
