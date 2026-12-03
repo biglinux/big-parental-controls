@@ -6,23 +6,29 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
-"Report-Msgid-Bugs-To: \n"
+"Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
+"POT-Creation-Date: 2026-12-01 17:39-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: attranslate\n"
-#: src/big_parental_controls/app.py:95
+
+#: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
 "Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
 msgstr ""
-#: src/big_parental_controls/ui/compliance.py:28
+"Обеспечьте безопасность детей на этом компьютере.\n"
+"Соответствует ECA Digital (Lei 15.211/2025), LGPD и GDPR."
+
+#: src/big_parental_controls/ui/compliance.py
 msgid "Enable Activity Monitoring"
-msgstr "Включить мониторинг активности"
-#: src/big_parental_controls/ui/compliance.py:31
+msgstr "Включение мониторинга активности"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
 "By enabling monitoring for %(user)s, the following data will be collected "
@@ -45,31 +51,52 @@ msgid ""
 "time. The supervised user will be informed that monitoring is active via the "
 "system tray indicator."
 msgstr ""
-#
+"При включении мониторинга для %(user)s следующие данные будут собираться и "
+"храниться исключительно на этом устройстве:\n"
+"\n"
+"Собираемые данные:\n"
+"• Названия используемых приложений (проверка каждые 60 секунд)\n"
+"• Продолжительность использования каждого приложения\n"
+"• Время входа в систему и выхода из неё\n"
+"\n"
+"Ответственный за обработку данных: вы (администратор устройства).\n"
+"Цель: мониторинг безопасности ребёнка.\n"
+"Правовое основание: согласие родителя (ст. 14 LGPD, ст. 8 GDPR, ст. 18 ECA "
+"Digital).\n"
+"Срок хранения: 30 дней, затем данные удаляются автоматически.\n"
+"Доступ: подробные отчёты можете просматривать только вы.\n"
+"Место хранения: только локально — данные никуда не передаются.\n"
+"\n"
+"Права: вы можете в любое время отключить мониторинг, экспортировать данные "
+"или удалить все данные. Контролируемый пользователь будет уведомлён об "
+"активном мониторинге с помощью значка в системном лотке."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py:53
-#: src/big_parental_controls/ui/compliance.py:87
-#: src/big_parental_controls/ui/pages/user_detail_page.py:374
-#: src/big_parental_controls/ui/pages/user_detail_page.py:414
-#: src/big_parental_controls/ui/pages/user_detail_page.py:437
-#: src/big_parental_controls/ui/pages/users_page.py:169
-#: src/big_parental_controls/ui/pages/users_page.py:293
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Cancel"
 msgstr "Отмена"
-#: src/big_parental_controls/ui/compliance.py:54
+
+#: src/big_parental_controls/ui/compliance.py
 msgid "I Understand and Consent"
 msgstr "Я понимаю и даю согласие"
-#: src/big_parental_controls/ui/compliance.py:78
-#: src/big_parental_controls/ui/pages/user_detail_page.py:172
-#: src/big_parental_controls/ui/pages/user_detail_page.py:226
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete Activity Data"
-msgstr "Удалить данные активности"
-#: src/big_parental_controls/ui/compliance.py:81
+msgstr "Удалить данные об активности"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
 "All activity data for %(user)s will be permanently deleted.\n"
@@ -77,957 +104,1292 @@ msgid ""
 "\n"
 "This action cannot be undone."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py:88
+"Все данные об активности пользователя %(user)s будут безвозвратно удалены.\n"
+"Сюда входят история использования приложений и записи о сеансах.\n"
+"\n"
+"Это действие нельзя отменить."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/compliance.py
 msgid "Delete All Data"
 msgstr "Удалить все данные"
-#: src/big_parental_controls/ui/compliance.py:116
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
-msgstr "Данные активности удалены для %s"
-#: src/big_parental_controls/ui/compliance.py:130
-#: src/big_parental_controls/ui/pages/user_detail_page.py:184
-#: src/big_parental_controls/ui/pages/user_detail_page.py:239
+msgstr "Данные об активности пользователя %s удалены"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Export Activity Data"
-msgstr "Экспортировать данные активности"
-#: src/big_parental_controls/ui/compliance.py:179
+msgstr "Экспортировать данные об активности"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Data exported to %s"
 msgstr "Данные экспортированы в %s"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/activity_page.py:47
-#: src/big_parental_controls/ui/pages/app_filter_page.py:52
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
-msgstr "Пользователи"
-#: src/big_parental_controls/ui/pages/activity_page.py:56
+msgstr "Пользователь"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Monitored Users"
-msgstr "Контролируемые пользователи"
-#: src/big_parental_controls/ui/pages/activity_page.py:59
+msgstr "Отслеживаемые пользователи"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid ""
 "Choose which supervised accounts have activity tracking. The system checks "
 "running programs every minute."
 msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:68
-#: src/big_parental_controls/ui/pages/app_filter_page.py:62
+"Выберите контролируемые учётные записи, для которых будет отслеживаться "
+"активность. Система проверяет запущенные программы каждую минуту."
+
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
-msgstr "Выбрать пользователя"
-#: src/big_parental_controls/ui/pages/activity_page.py:70
+msgstr "Выберите пользователя"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Choose a supervised user to view activity."
-msgstr "Выберите контролируемого пользователя для просмотра активности."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py:76
+msgstr "Выберите контролируемого пользователя, чтобы просмотреть активность."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Daily Usage"
 msgstr "Ежедневное использование"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py:77
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Minutes of screen time per day"
-msgstr "Минут в день"
-#: src/big_parental_controls/ui/pages/activity_page.py:87
+msgstr "Минуты экранного времени в день"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Time of Day"
 msgstr "Время суток"
-#: src/big_parental_controls/ui/pages/activity_page.py:88
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "When this user is most active"
 msgstr "Когда этот пользователь наиболее активен"
-#: src/big_parental_controls/ui/pages/activity_page.py:98
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Recent Sessions"
-msgstr "Недавние сессии"
-#: src/big_parental_controls/ui/pages/activity_page.py:207
+msgstr "Недавние сеансы"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "Bar chart: %d total minutes across %d days"
-msgstr "Гистограмма: %d минут за %d дней"
-#: src/big_parental_controls/ui/pages/activity_page.py:221
+msgstr "Столбчатая диаграмма. Всего минут: %d, дней: %d"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "Hourly chart: peak activity at %d:00"
 msgstr "Почасовая диаграмма: пик активности в %d:00"
-#: src/big_parental_controls/ui/pages/activity_page.py:232
-#: src/big_parental_controls/ui/widgets/activity_block.py:243
+
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "still active"
-msgstr "ещё активен"
-#: src/big_parental_controls/ui/pages/activity_page.py:237
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
+msgstr "всё ещё активен"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 #, python-format
 msgid "%dh %dmin"
-msgstr "%dч %dмин"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py:239
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
-#, fuzzy, python-format
+msgstr "%d ч %d мин"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+#, python-format
 msgid "%d min"
-msgstr "Конец минуты"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:63
+msgstr "%d мин"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
-msgstr "Выберите контролируемого пользователя для управления доступом к приложениям."
-#
+msgstr ""
+"Выберите контролируемого пользователя, чтобы управлять доступом к "
+"приложениям."
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Filter apps…"
+msgstr "Фильтровать приложения…"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/ui/pages/app_filter_page.py:68
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Installed Apps"
 msgstr "Установленные приложения"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:73
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Применить изменения"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 232
-#: src/big_parental_controls/ui/pages/app_filter_page.py:192
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "App access updated."
-msgstr "Обновлены разрешения приложения."
-#: src/big_parental_controls/ui/pages/dns_page.py:30
+msgstr "Доступ к приложениям обновлён."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Blocks adult content, gambling, and phishing websites. One of the most "
 "widely used free family filters."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:41
+"Блокирует сайты с контентом для взрослых, азартными играми и фишингом. Один "
+"из самых популярных бесплатных семейных фильтров."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cisco. Automatically blocks adult content on all devices. No account or "
 "configuration needed."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:52
+"От Cisco. Автоматически блокирует контент для взрослых на всех устройствах. "
+"Не требует учётной записи или настройки."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
 "privacy-focused."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:91
+"От Cloudflare (1.1.1.3). Блокирует вредоносное ПО и контент для взрослых. "
+"Очень быстрый и ориентированный на конфиденциальность."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "What is web filtering?"
 msgstr "Что такое веб-фильтрация?"
-#: src/big_parental_controls/ui/pages/dns_page.py:94
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Web filtering uses special DNS servers to block access to inappropriate "
 "websites such as adult content, gambling, and known malicious pages. It "
 "works transparently — no software is installed on the child's session; the "
 "system's firewall redirects their internet lookups to a protective server."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
-#: src/big_parental_controls/ui/pages/dns_page.py:108
-#, fuzzy, python-format
+"Веб-фильтрация использует специальные DNS-серверы, чтобы блокировать доступ "
+"к неприемлемым сайтам, например с контентом для взрослых, азартными играми и "
+"известными вредоносными страницами. Она работает незаметно — в сеансе "
+"ребёнка не устанавливается никакого ПО; системный брандмауэр перенаправляет "
+"его интернет-запросы на защитный сервер."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+#, python-format
 msgid "Filtering for %s"
 msgstr "Фильтрация для %s"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:112
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enable web filtering"
-msgstr "Включить веб-фильтр"
-#: src/big_parental_controls/ui/pages/dns_page.py:115
+msgstr "Включить веб-фильтрацию"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "When enabled, all web requests from this user are redirected through the "
 "chosen DNS provider."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
-#: src/big_parental_controls/ui/pages/dns_page.py:125
+"Когда включено, все веб-запросы этого пользователя перенаправляются через "
+"выбранного DNS-провайдера."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Choose a provider"
-msgstr "Поставщик фильтров"
-#: src/big_parental_controls/ui/pages/dns_page.py:128
+msgstr "Выберите провайдера"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Each provider maintains a list of blocked sites. All options below are free "
 "and privacy-respecting."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:154
+"Каждый провайдер ведёт список заблокированных сайтов. Все варианты ниже "
+"бесплатны и уважают конфиденциальность."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
-msgstr "Узнать больше"
-#: src/big_parental_controls/ui/pages/dns_page.py:165
+msgstr "Подробнее"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS server"
-msgstr "Пользовательский DNS-сервер"
-#: src/big_parental_controls/ui/pages/dns_page.py:167
+msgstr "Собственный DNS-сервер"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
-msgstr "Введите собственные DNS-адреса для расширенных настроек."
-#: src/big_parental_controls/ui/pages/dns_page.py:182
+msgstr "Введите собственные адреса DNS для расширенной настройки."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
-msgstr "Пользовательские DNS-адреса"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
-#: src/big_parental_controls/ui/pages/dns_page.py:186
+msgstr "Собственные адреса DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS"
 msgstr "Основной DNS"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
-#: src/big_parental_controls/ui/pages/dns_page.py:190
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Secondary DNS (optional)"
-msgstr "Вторичный DNS"
-#
+msgstr "Дополнительный DNS (необязательно)"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 80
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 129
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
-#: src/big_parental_controls/ui/pages/dns_page.py:196
-#: src/big_parental_controls/ui/pages/time_limits_page.py:113
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 80
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 129
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Apply"
 msgstr "Применить"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:275
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering disabled."
-msgstr "Веб-фильтр отключен."
-#: src/big_parental_controls/ui/pages/dns_page.py:282
+msgstr "Веб-фильтрация отключена."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Please select a DNS provider."
 msgstr "Выберите DNS-провайдера."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
-#: src/big_parental_controls/ui/pages/dns_page.py:289
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS address is required."
-msgstr "Требуется основной DNS."
-#: src/big_parental_controls/ui/pages/dns_page.py:300
+msgstr "Необходимо указать основной адрес DNS."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
-msgstr "Пользовательский DNS применён."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:311
+msgstr "Собственный DNS применён."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
-msgstr "Веб-фильтр включён."
-#: src/big_parental_controls/ui/pages/main_view.py:17
+msgstr "Веб-фильтрация включена."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"
-msgstr "Эмоциональная поддержка, 24ч"
-#: src/big_parental_controls/ui/pages/main_view.py:18
+msgstr "Эмоциональная поддержка, круглосуточно"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Online safety for children"
-msgstr "Интернет-безопасность для детей"
-#: src/big_parental_controls/ui/pages/main_view.py:19
+msgstr "Безопасность детей в интернете"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Human rights violations"
 msgstr "Нарушения прав человека"
-#: src/big_parental_controls/ui/pages/main_view.py:40
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Main Menu"
 msgstr "Главное меню"
-#: src/big_parental_controls/ui/pages/main_view.py:70
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Manage screen time, apps and web filters for supervised users."
-msgstr "Управляйте экранным временем, приложениями и веб-фильтрами для поднадзорных пользователей."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
-#: src/big_parental_controls/ui/pages/main_view.py:81
+msgstr ""
+"Управляйте экранным временем, приложениями и веб-фильтрами для "
+"контролируемых пользователей."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Supervised Users"
-msgstr "Пользователи под надзором"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/main_view.py:86
+msgstr "Контролируемые пользователи"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Add Supervised User"
-msgstr "Добавить управляемую учетную запись"
-#: src/big_parental_controls/ui/pages/main_view.py:95
-#: src/big_parental_controls/ui/pages/supervised_view.py:157
+msgstr "Добавить контролируемого пользователя"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Help and Support"
-msgstr "Помощь и поддержка"
-#
+msgstr "Справка и поддержка"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/main_view.py:120
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "About Parental Controls"
-msgstr "Родительский контроль"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 125
-#: src/big_parental_controls/ui/pages/main_view.py:145
+msgstr "О программе «Родительский контроль»"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 125
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "No supervised users yet"
-msgstr "Нет управляемых аккаунтов"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 63
-#: src/big_parental_controls/ui/pages/main_view.py:147
+msgstr "Контролируемых пользователей пока нет"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 63
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Create a supervised account to get started."
-msgstr "Создайте один на странице Пользователи, чтобы начать."
-#: src/big_parental_controls/ui/pages/main_view.py:184
+msgstr "Создайте контролируемую учётную запись, чтобы начать."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Legal Framework"
-msgstr "Нормативная база"
-#: src/big_parental_controls/ui/pages/main_view.py:188
+msgstr "Правовая база"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "ECA Digital — Brazil"
 msgstr "ECA Digital — Бразилия"
-#: src/big_parental_controls/ui/pages/main_view.py:190
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
 "Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
 "(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
 "monitoring)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:198
+"Закон 15.211/2025 — безопасность, конфиденциальность и родительский контроль "
+"для детей в цифровой среде. Это приложение реализует ст. 12 (проверка "
+"возраста), ст. 13 (минимизация данных), ст. 17 (защитные меры) и ст. 18 "
+"(мониторинг активности)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
 msgstr "LGPD — Бразилия"
-#: src/big_parental_controls/ui/pages/main_view.py:200
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
 "(children's data requires specific parental consent), Art. 18 (right to "
 "access and delete data), Art. 46 (security)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:207
+"Закон 13.709/2018 — Общий закон о защите данных. Соответствие ст. 14 (данные "
+"детей требуют конкретного согласия родителя), ст. 18 (право на доступ к "
+"данным и их удаление), ст. 46 (безопасность)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
 msgstr "GDPR — Европейский союз"
-#: src/big_parental_controls/ui/pages/main_view.py:209
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Regulation 2016/679 — General Data Protection Regulation. Compliant with "
 "Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
 "17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
 "design)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:217
+"Регламент 2016/679 — Общий регламент по защите данных. Соответствие ст. 8 "
+"(согласие ребёнка через родителя), ст. 13 (прозрачная информация), ст. 17 "
+"(право на удаление), ст. 20 (переносимость данных), ст. 25 (учёт "
+"конфиденциальности при проектировании)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
-msgstr "Детский кодекс UK"
-#: src/big_parental_controls/ui/pages/main_view.py:219
+msgstr "Детский кодекс Великобритании"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Age Appropriate Design Code — 15 standards for child-safe digital services, "
 "including data minimization, default protections, and parental controls."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:226
+"Кодекс проектирования с учётом возраста — 15 стандартов для безопасных для "
+"детей цифровых сервисов, включая минимизацию данных, защиту по умолчанию и "
+"родительский контроль."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
 msgstr "Закон ЕС о цифровых услугах"
-#: src/big_parental_controls/ui/pages/main_view.py:228
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
 "digital platforms."
 msgstr ""
-#
+"Регламент 2022/2065 — прозрачность, безопасность пользователей и защита "
+"несовершеннолетних на цифровых платформах."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/supervised_view.py:96
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "My Screen Time"
-msgstr "Время на экране"
-#: src/big_parental_controls/ui/pages/supervised_view.py:136
+msgstr "Моё экранное время"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
 msgid "Hello, %s"
 msgstr "Привет, %s"
-#: src/big_parental_controls/ui/pages/supervised_view.py:142
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Here you can see your screen time and application usage."
-msgstr "Здесь вы можете видеть своё экранное время и использование приложений."
+msgstr ""
+"Здесь ты можешь посмотреть своё экранное время и использование приложений."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 16
-#: src/big_parental_controls/ui/pages/support_page.py:16
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 16
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Centro de Valorização da Vida — emotional support by phone or chat"
-msgstr "Центр поддержки жизни — эмоциональная поддержка по телефону или в чате"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 22
-#: src/big_parental_controls/ui/pages/support_page.py:22
+msgstr ""
+"Centro de Valorização da Vida — эмоциональная поддержка по телефону или в "
+"чате"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report and get help with online safety issues"
-msgstr "Сообщите и получите помощь по вопросам онлайн-безопасности."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 27
-#: src/big_parental_controls/ui/pages/support_page.py:27
+msgstr "Сообщить о проблемах безопасности в интернете и получить помощь"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Disque 100"
 msgstr "Disque 100"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 28
-#: src/big_parental_controls/ui/pages/support_page.py:28
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report violations of children's and adolescents' rights"
-msgstr "Сообщите о нарушениях прав детей и подростков"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 34
-#: src/big_parental_controls/ui/pages/support_page.py:34
+msgstr "Сообщить о нарушениях прав детей и подростков"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 34
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Internet security guides and best practices"
-msgstr "Руководства по интернет-безопасности и лучшие практики"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 65
-#: src/big_parental_controls/ui/pages/support_page.py:64
+msgstr "Руководства и рекомендации по безопасности в интернете"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 65
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid ""
 "If you or someone you know needs help, you are not alone. These "
 "organizations provide free, confidential support — no one will judge you."
 msgstr ""
-"Если вы или кто-то из ваших знакомых нуждается в помощи, вы не одиноки. Эти "
-"организации предоставляют бесплатную, конфиденциальную поддержку — вас никто "
-"не осудит."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 99
-#: src/big_parental_controls/ui/pages/support_page.py:103
+"Если вам или кому-то из ваших знакомых нужна помощь, вы не одни. Эти "
+"организации оказывают бесплатную конфиденциальную поддержку — никто не будет "
+"вас осуждать."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 99
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Emergency"
-msgstr "Чрезвычайная ситуация"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 102
-#: src/big_parental_controls/ui/pages/support_page.py:106
+msgstr "Экстренная помощь"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 102
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "In case of immediate danger, call 190 (Police) or 192 (SAMU)"
-msgstr "В случае непосредственной опасности звоните 190 (Полиция) или 192 (SAMU)"
-"В случае непосредственной угрозы позвоните 190 (Полиция) или 192 (Служба "
-"скорой помощи)."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 103
-#: src/big_parental_controls/ui/pages/support_page.py:107
+msgstr "При непосредственной опасности звоните 190 (полиция) или 192 (SAMU)"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 103
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "These numbers are free and available 24/7"
-msgstr "Эти номера бесплатны и доступны 24/7."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 72
-#: src/big_parental_controls/ui/pages/time_limits_page.py:61
+msgstr "Эти номера бесплатны и доступны круглосуточно, без выходных"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Allowed Hours"
-msgstr "Разрешенные часы"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:63
+msgstr "Разрешённые часы"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "When this user is allowed to log in."
-msgstr "Когда данному пользователю разрешен вход в систему."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/time_limits_page.py:68
+msgstr "Когда этому пользователю разрешено входить в систему."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable schedule"
 msgstr "Включить расписание"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 90
-#: src/big_parental_controls/ui/pages/time_limits_page.py:82
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 90
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Add Time Range"
-msgstr "Добавить диапазон времени"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/time_limits_page.py:92
+msgstr "Добавить интервал времени"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Daily Usage Limit"
-msgstr "Ежедневный лимит использования"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:94
+msgstr "Дневной лимит использования"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Maximum time this user can stay logged in per day."
-msgstr "Максимальное время нахождения в системе в день."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 104
-#: src/big_parental_controls/ui/pages/time_limits_page.py:99
+msgstr ""
+"Максимальное время в день, в течение которого этот пользователь может "
+"находиться в системе."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable daily limit"
-msgstr "Включить ежедневный лимит времени"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/time_limits_page.py:104
+msgstr "Включить дневной лимит"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Minutes per day"
 msgstr "Минут в день"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 175
-#: src/big_parental_controls/ui/pages/time_limits_page.py:185
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 175
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start hour"
 msgstr "Час начала"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 192
-#: src/big_parental_controls/ui/pages/time_limits_page.py:195
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 192
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start minute"
-msgstr "Начальная минута"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 211
-#: src/big_parental_controls/ui/pages/time_limits_page.py:205
+msgstr "Минута начала"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 211
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End hour"
 msgstr "Час окончания"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/time_limits_page.py:215
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End minute"
-msgstr "Конец минуты"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/time_limits_page.py:229
+msgstr "Минута окончания"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete range"
-msgstr "Удалить диапазон"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 240
-#: src/big_parental_controls/ui/pages/time_limits_page.py:231
+msgstr "Удалить интервал"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 240
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete time range"
-msgstr "Удалите этот временной диапазон."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 377
-#: src/big_parental_controls/ui/pages/time_limits_page.py:288
+msgstr "Удалить интервал времени"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 377
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End time must be after start time in all ranges."
-msgstr "Время окончания должно быть позже времени начала во всех диапазонах."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 420
-#: src/big_parental_controls/ui/pages/time_limits_page.py:322
+msgstr "Во всех интервалах время окончания должно быть позже времени начала."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 420
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Time settings applied."
 msgstr "Настройки времени применены."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:138
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Account"
-msgstr "Аккаунт"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:149
+msgstr "Учётная запись"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Profile"
 msgstr "Профиль"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
-#: src/big_parental_controls/ui/pages/user_detail_page.py:153
-#: src/big_parental_controls/ui/pages/users_page.py:159
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Age Group"
 msgstr "Возрастная группа"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:154
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "ECA Digital classification"
-msgstr "Классификация ECA Digital"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Классификация по ECA Digital"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Child (0–12)"
 msgstr "Ребёнок (0–12)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (13–15)"
 msgstr "Подросток (13–15)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (16–17)"
 msgstr "Подросток (16–17)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adult (18+)"
 msgstr "Взрослый (18+)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:174
-#: src/big_parental_controls/ui/pages/user_detail_page.py:228
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr "Навсегда удалить все собранные данные (LGPD ст. 18)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:186
-#: src/big_parental_controls/ui/pages/user_detail_page.py:241
+msgstr "Безвозвратно удалить все собранные данные (ст. 18 LGPD)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
-msgstr "Скачать данные в формате JSON (GDPR ст. 20)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:198
+msgstr "Скачать данные в виде файла JSON (ст. 20 GDPR)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Monitoring"
 msgstr "Мониторинг"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:200
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track which programs are used and for how long."
-msgstr "Отслеживать, какие программы используются и как долго."
-#: src/big_parental_controls/ui/pages/user_detail_page.py:204
+msgstr "Отслеживание того, какие программы используются и как долго."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Activity Monitoring"
 msgstr "Мониторинг активности"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:207
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Usage data stays exclusively on this device. In accordance with ECA Digital, "
 "LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
 "data is transmitted externally."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:219
+"Данные об использовании хранятся исключительно на этом устройстве. В "
+"соответствии с ECA Digital, LGPD, Детским кодексом Великобритании и DSA ЕС "
+"родители могут просматривать характер использования. Никакие данные не "
+"передаются за пределы устройства."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Enable monitoring"
 msgstr "Включить мониторинг"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:221
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Checks running programs every minute"
 msgstr "Проверяет запущенные программы каждую минуту"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/user_detail_page.py:306
-#: src/big_parental_controls/ui/pages/welcome_page.py:57
-#: src/big_parental_controls/window.py:193
-#: src/big_parental_controls/data/window.ui:132
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Screen Time"
-msgstr "Время на экране"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 74
-#: src/big_parental_controls/ui/pages/user_detail_page.py:308
+msgstr "Экранное время"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 74
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Time Limits"
-msgstr "Изменить временные ограничения"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:310
+msgstr "Изменить ограничения времени"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Set allowed hours and daily duration"
-msgstr "Установить разрешённые часы и дневную продолжительность"
-#
+msgstr "Настройка разрешённых часов и продолжительности в день"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "App Access"
+msgstr "Доступ к приложениям"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:324
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
-#: src/big_parental_controls/window.py:205
-#: src/big_parental_controls/data/window.ui:160
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Manage Allowed Apps"
+msgstr "Управлять разрешёнными приложениями"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Choose which applications this user can run"
+msgstr "Выберите, какие приложения может запускать этот пользователь"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Web Filter"
 msgstr "Веб-фильтр"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:326
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Web Filter"
 msgstr "Изменить веб-фильтр"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:328
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose DNS provider to block inappropriate content"
-msgstr "Выберите DNS-провайдера для блокировки нежелательного контента"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:342
+msgstr "Выберите DNS-провайдера для блокировки неприемлемого контента"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Account Actions"
-msgstr "Действия с аккаунтом"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:345
-#: src/big_parental_controls/ui/pages/users_page.py:289
+msgstr "Действия с учётной записью"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove Supervision"
-msgstr "Снять надзор"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:347
+msgstr "Снять контроль"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Keep the account but remove parental controls"
-msgstr "Сохранить аккаунт, но убрать родительский контроль"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:355
+msgstr "Сохранить учётную запись, но отключить родительский контроль"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete User"
 msgstr "Удалить пользователя"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:357
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
-msgstr "Навсегда удалить аккаунт и все данные"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:368
+msgstr "Безвозвратно удалить учётную запись и все данные"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Remove Supervision?"
-msgstr "Снять надзор?"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:370
+msgstr "Снять контроль?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid ""
 "This will remove parental controls from %s. The account will remain but "
 "without restrictions."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:375
-#: src/big_parental_controls/ui/pages/users_page.py:294
+"Родительский контроль будет снят с пользователя %s. Учётная запись "
+"сохранится, но без ограничений."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
-msgstr "Удалить"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:401
-#: src/big_parental_controls/ui/pages/users_page.py:318
+msgstr "Снять"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "Supervision removed from %s."
-msgstr "Надзор снят с %s."
-#: src/big_parental_controls/ui/pages/user_detail_page.py:409
+msgstr "Контроль с пользователя %s снят."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "Delete User '%s'?"
-msgstr "Удалить пользователя '%s'?"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:411
+msgstr "Удалить пользователя «%s»?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "This will permanently delete the account and the home folder with all files. "
 "This action cannot be undone."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:415
+"Учётная запись и домашняя папка со всеми файлами будут безвозвратно удалены. "
+"Это действие нельзя отменить."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete Permanently"
 msgstr "Удалить безвозвратно"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:431
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Are you sure?"
 msgstr "Вы уверены?"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:433
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid ""
 "ALL data of user '%s' will be permanently erased, including documents, "
 "photos and settings. This action CANNOT be undone."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:438
+"ВСЕ данные пользователя «%s» будут безвозвратно стёрты, включая документы, "
+"фотографии и настройки. Это действие НЕЛЬЗЯ отменить."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Yes, delete everything"
 msgstr "Да, удалить всё"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:465
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "User '%s' has been deleted."
-msgstr "Пользователь '%s' удалён."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/user_detail_page.py:469
+msgstr "Пользователь «%s» удалён."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "Failed to delete user '%s'."
-msgstr "Не удалось удалить пользователя '%s'."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:69
-#: src/big_parental_controls/ui/pages/users_page.py:134
+msgstr "Не удалось удалить пользователя «%s»."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create Supervised User"
-msgstr "Создать контролируемую учетную запись"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:72
+msgstr "Создать контролируемого пользователя"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create supervised user"
-msgstr "Создать контролируемую учетную запись"
-#
+msgstr "Создать контролируемого пользователя"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/users_page.py:79
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Other Users"
 msgstr "Другие пользователи"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/users_page.py:80
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision to an existing account."
-msgstr "Добавить надзор к существующей учетной записи."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:120
+msgstr "Установите контроль для существующей учётной записи."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision"
-msgstr "Добавить надзор"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:123
+msgstr "Установить контроль"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "Add supervision to %s"
-msgstr "Добавить надзор для %s"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
-#: src/big_parental_controls/ui/pages/users_page.py:135
+msgstr "Установить контроль для %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Set up a new supervised account on this computer."
-msgstr "Настройте новую поднадзорную учётную запись на этом компьютере."
-"Создайте контролируемую учетную запись, чтобы ребенок мог безопасно "
-"использовать этот компьютер."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
-#: src/big_parental_controls/ui/pages/users_page.py:143
+msgstr "Создайте новую контролируемую учётную запись на этом компьютере."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username"
 msgstr "Имя пользователя"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
-#: src/big_parental_controls/ui/pages/users_page.py:147
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Full Name"
 msgstr "Полное имя"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
-#: src/big_parental_controls/ui/pages/users_page.py:151
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Password"
 msgstr "Пароль"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
-#: src/big_parental_controls/ui/pages/users_page.py:155
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Confirm Password"
-msgstr "Подтвердите пароль"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
-#: src/big_parental_controls/ui/pages/users_page.py:170
+msgstr "Подтверждение пароля"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create"
 msgstr "Создать"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
-#: src/big_parental_controls/ui/pages/users_page.py:241
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username and password are required."
-msgstr "Необходимы имя пользователя и пароль."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
-#: src/big_parental_controls/ui/pages/users_page.py:251
-#, fuzzy, python-format
+msgstr "Необходимо указать имя пользователя и пароль."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Creating user %s…"
-msgstr "Создание аккаунта…"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py:257
+msgstr "Создание пользователя %s…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Failed to create user."
 msgstr "Не удалось создать пользователя."
-#: src/big_parental_controls/ui/pages/users_page.py:273
-#: src/big_parental_controls/ui/pages/users_page.py:276
+
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "User %s created."
 msgstr "Пользователь %s создан."
-#: src/big_parental_controls/ui/pages/users_page.py:291
+
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr "Снять все ограничения с %s? Это действие нельзя отменить."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:328
+msgstr "Снять все ограничения с пользователя %s? Это действие нельзя отменить."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
-msgstr "Добавление надзора…"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
-#: src/big_parental_controls/ui/pages/users_page.py:340
-#: src/big_parental_controls/ui/pages/users_page.py:343
+msgstr "Установка контроля…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "%s is now supervised."
-msgstr "%s теперь под надзором."
-#
+msgstr "Пользователь %s теперь под контролем."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/welcome_page.py:38
-#: src/big_parental_controls/window.py:29
-#: src/big_parental_controls/window.py:67
-#: src/big_parental_controls/window.py:154
-#: src/big_parental_controls/window.py:178
-#: src/big_parental_controls/data/window.ui:15
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Parental Controls"
 msgstr "Родительский контроль"
-#: src/big_parental_controls/ui/pages/welcome_page.py:40
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
-msgstr "Защитите детей в сети — управляйте приложениями, экранным временем и веб-фильтрацией."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 96
-#: src/big_parental_controls/ui/pages/welcome_page.py:46
+msgstr ""
+"Защитите детей в интернете — управляйте приложениями, экранным временем и "
+"веб-фильтрацией."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 96
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Features"
-msgstr "Особенности"
-#
+msgstr "Возможности"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 61
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 63
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 61
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 63
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Supervised Accounts"
-msgstr "Аккаунты под надзором"
-#
+msgstr "Контролируемые учётные записи"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 65
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 65
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Create protected user profiles"
-msgstr "Создайте защищённые профили пользователей"
-#: src/big_parental_controls/ui/pages/welcome_page.py:52
-msgid "App Access"
-msgstr "Доступ к приложениям"
-#: src/big_parental_controls/ui/pages/welcome_page.py:53
+msgstr "Создание защищённых профилей пользователей"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Control which apps each child can use"
-msgstr "Контролируйте, какими приложениями может пользоваться каждый ребёнок"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 28
-#: src/big_parental_controls/ui/pages/welcome_page.py:58
+msgstr "Выбор приложений, доступных каждому ребёнку"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Set allowed hours and daily usage limits"
-msgstr "Установить ежедневные лимиты использования"
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
+msgstr "Настройка разрешённых часов и дневных лимитов использования"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Block inappropriate web content via DNS"
-msgstr "Блокировать нежелательный веб-контент через DNS"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 115
-#: src/big_parental_controls/ui/pages/welcome_page.py:78
+msgstr "Блокировка неприемлемого веб-контента с помощью DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 115
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Privacy"
-msgstr "Ваша конфиденциальность"
-#: src/big_parental_controls/ui/pages/welcome_page.py:81
+msgstr "Конфиденциальность"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Data stays on this computer"
-msgstr "Данные хранятся на этом компьютере"
-#: src/big_parental_controls/ui/pages/welcome_page.py:83
+msgstr "Данные остаются на этом компьютере"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid ""
 "Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
 msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:68
+"Соответствует ECA Digital, LGPD и GDPR — данные не покидают это устройство."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
 msgstr "Нет данных"
-#: src/big_parental_controls/ui/widgets/activity_block.py:88
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Previous week"
 msgstr "Предыдущая неделя"
-#: src/big_parental_controls/ui/widgets/activity_block.py:99
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Next week"
 msgstr "Следующая неделя"
-#: src/big_parental_controls/ui/widgets/activity_block.py:122
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Hours of the Day"
 msgstr "Часы дня"
-#: src/big_parental_controls/ui/widgets/activity_block.py:131
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
-msgstr "Сессии"
-#: src/big_parental_controls/ui/widgets/activity_block.py:174
+msgstr "Сеансы"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "This week"
 msgstr "Эта неделя"
-#: src/big_parental_controls/ui/widgets/activity_block.py:176
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Last week"
 msgstr "Прошлая неделя"
-#: src/big_parental_controls/ui/widgets/activity_block.py:179
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%d weeks ago"
 msgstr "%d нед. назад"
-#: src/big_parental_controls/ui/widgets/activity_block.py:201
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Extended usage detected"
-msgstr "Обнаружено продолжительное использование"
-#: src/big_parental_controls/ui/widgets/activity_block.py:203
+msgstr "Обнаружено длительное использование"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
-msgstr "%(user)s использовал компьютер %(hours)dч %(mins)dмин сегодня."
-#: src/big_parental_controls/ui/widgets/activity_block.py:233
+msgstr ""
+"Время использования компьютера пользователем %(user)s сегодня: %(hours)d ч "
+"%(mins)d мин."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
-msgstr "В этот день сессий нет"
-#: src/big_parental_controls/ui/widgets/activity_block.py:249
+msgstr "В этот день сеансов не было"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"
-msgstr "Графическая сессия"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/widgets/activity_block.py:250
+msgstr "Графический сеанс"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Remote session"
-msgstr "Удалённая сессия"
-#: src/big_parental_controls/ui/widgets/activity_block.py:251
+msgstr "Удалённый сеанс"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Console session"
-msgstr "Консольная сессия"
-#: src/big_parental_controls/ui/widgets/activity_block.py:252
+msgstr "Консольный сеанс"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Session"
-msgstr "Сессия"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:58
+msgstr "Сеанс"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity"
 msgstr "Нет активности"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Mon"
 msgstr "Пн"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Tue"
 msgstr "Вт"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Wed"
 msgstr "Ср"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Thu"
 msgstr "Чт"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Fri"
 msgstr "Пт"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sat"
 msgstr "Сб"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sun"
 msgstr "Вс"
-#: src/big_parental_controls/ui/widgets/usage_chart.py:331
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity on this day"
-msgstr "В этот день нет активности"
-#: src/big_parental_controls/window.py:72
+msgstr "В этот день активности не было"
+
+#: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
 msgstr "Для изменения настроек требуется аутентификация администратора."
-#: src/big_parental_controls/window.py:89
+
+#: src/big_parental_controls/window.py
 msgid "Authenticate"
-msgstr "Аутентифицироваться"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
-#: src/big_parental_controls/window.py:130
+msgstr "Подтвердить"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
+#: src/big_parental_controls/window.py
 msgid "Authentication failed. Try again."
-msgstr "Аутентификация не выполнена. Повторите попытку."
-#
+msgstr "Ошибка аутентификации. Попробуйте ещё раз."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/window.py:217
-#: src/big_parental_controls/data/window.ui:76
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Users"
 msgstr "Пользователи"
-#: src/big_parental_controls/window.py:252
-#: src/big_parental_controls/window.py:265
+
+#: src/big_parental_controls/window.py
 msgid "OK"
 msgstr "ОК"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 214
-#: src/big_parental_controls/window.py:263
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 214
+#: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "Ошибка"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui:48
-#: src/big_parental_controls/data/window.ui:235
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 27
+#: src/big_parental_controls/data/window.ui
 msgid "Home"
 msgstr "Главная"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/data/window.ui:104
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/data/window.ui
 msgid "Allowed Apps"
-msgstr "Разрешенные приложения"
-#: src/big_parental_controls/data/window.ui:188
+msgstr "Разрешённые приложения"
+
+#: src/big_parental_controls/data/window.ui
 msgid "Activity"
 msgstr "Активность"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 37
-#: src/big_parental_controls/data/window.ui:216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 32
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 37
+#: src/big_parental_controls/data/window.ui
 msgid "Help"
-msgstr "Помощь"
-#: src/big_parental_controls/data/window.ui:245
+msgstr "Справка"
+
+#: src/big_parental_controls/data/window.ui
 msgid "Main menu"
 msgstr "Главное меню"
-#: src/big_parental_controls/data/window.ui:270
+
+#: src/big_parental_controls/data/window.ui
 msgid "About"
 msgstr "О программе"

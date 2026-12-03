@@ -6,23 +6,29 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
-"Report-Msgid-Bugs-To: \n"
+"Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
+"POT-Creation-Date: 2026-12-01 17:39-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: hu\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: attranslate\n"
-#: src/big_parental_controls/app.py:95
+
+#: src/big_parental_controls/app.py
 msgid ""
 "Keep children safe on this computer.\n"
 "Compliant with ECA Digital (Lei 15.211/2025), LGPD, and GDPR."
 msgstr ""
-#: src/big_parental_controls/ui/compliance.py:28
+"Gondoskodjon a gyermekek biztonságáról ezen a számítógépen.\n"
+"Megfelel az ECA Digital (Lei 15.211/2025), az LGPD és a GDPR előírásainak."
+
+#: src/big_parental_controls/ui/compliance.py
 msgid "Enable Activity Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:31
+msgstr "Tevékenységfigyelés engedélyezése"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
 "By enabling monitoring for %(user)s, the following data will be collected "
@@ -45,31 +51,52 @@ msgid ""
 "time. The supervised user will be informed that monitoring is active via the "
 "system tray indicator."
 msgstr ""
-#
+"Ha engedélyezi %(user)s felhasználó figyelését, a következő adatok gyűjtése "
+"és tárolása kizárólag ezen az eszközön történik:\n"
+"\n"
+"Gyűjtött adatok:\n"
+"• A használt alkalmazások neve (60 másodpercenként ellenőrizve)\n"
+"• Az egyes alkalmazások használatának időtartama\n"
+"• Be- és kijelentkezési időpontok\n"
+"\n"
+"Adatkezelő: Ön (az eszköz rendszergazdája).\n"
+"Cél: a gyermekek biztonságát szolgáló figyelés.\n"
+"Jogalap: szülői hozzájárulás (LGPD 14. cikk, GDPR 8. cikk, ECA Digital 18. "
+"cikk).\n"
+"Megőrzés: 30 nap, ezt követően automatikus törlés.\n"
+"Hozzáférés: a részletes jelentéseket csak Ön tekintheti meg.\n"
+"Tárolás: csak helyben — semmilyen adat nem kerül továbbításra.\n"
+"\n"
+"Jogok: Bármikor letilthatja a figyelést, exportálhatja az adatokat vagy "
+"törölheti az összes adatot. A felügyelt felhasználót a rendszertálcán "
+"megjelenő jelző tájékoztatja arról, hogy a figyelés aktív."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
-#: src/big_parental_controls/ui/compliance.py:53
-#: src/big_parental_controls/ui/compliance.py:87
-#: src/big_parental_controls/ui/pages/user_detail_page.py:374
-#: src/big_parental_controls/ui/pages/user_detail_page.py:414
-#: src/big_parental_controls/ui/pages/user_detail_page.py:437
-#: src/big_parental_controls/ui/pages/users_page.py:169
-#: src/big_parental_controls/ui/pages/users_page.py:293
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Cancel"
 msgstr "Mégse"
-#: src/big_parental_controls/ui/compliance.py:54
+
+#: src/big_parental_controls/ui/compliance.py
 msgid "I Understand and Consent"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:78
-#: src/big_parental_controls/ui/pages/user_detail_page.py:172
-#: src/big_parental_controls/ui/pages/user_detail_page.py:226
+msgstr "Megértettem és hozzájárulok"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete Activity Data"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:81
+msgstr "Tevékenységadatok törlése"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid ""
 "All activity data for %(user)s will be permanently deleted.\n"
@@ -77,955 +104,1286 @@ msgid ""
 "\n"
 "This action cannot be undone."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/compliance.py:88
+"%(user)s felhasználó összes tevékenységadata véglegesen törlődik.\n"
+"Ez magában foglalja az alkalmazáshasználati előzményeket és a munkamenet-"
+"bejegyzéseket.\n"
+"\n"
+"Ez a művelet nem vonható vissza."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/compliance.py
 msgid "Delete All Data"
-msgstr "Fiók törlése"
-#: src/big_parental_controls/ui/compliance.py:116
+msgstr "Összes adat törlése"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Activity data deleted for %s"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:130
-#: src/big_parental_controls/ui/pages/user_detail_page.py:184
-#: src/big_parental_controls/ui/pages/user_detail_page.py:239
+msgstr "%s felhasználó tevékenységadatai törölve"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Export Activity Data"
-msgstr ""
-#: src/big_parental_controls/ui/compliance.py:179
+msgstr "Tevékenységadatok exportálása"
+
+#: src/big_parental_controls/ui/compliance.py
 #, python-format
 msgid "Data exported to %s"
-msgstr ""
-#
+msgstr "Adatok exportálva ide: %s"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/activity_page.py:47
-#: src/big_parental_controls/ui/pages/app_filter_page.py:52
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "User"
-msgstr "Felhasználók"
-#: src/big_parental_controls/ui/pages/activity_page.py:56
+msgstr "Felhasználó"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Monitored Users"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:59
+msgstr "Figyelt felhasználók"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid ""
 "Choose which supervised accounts have activity tracking. The system checks "
 "running programs every minute."
 msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:68
-#: src/big_parental_controls/ui/pages/app_filter_page.py:62
+"Válassza ki, mely felügyelt fiókoknál legyen tevékenységfigyelés. A rendszer "
+"percenként ellenőrzi a futó programokat."
+
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Select a User"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:70
+msgstr "Válasszon felhasználót"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Choose a supervised user to view activity."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/activity_page.py:76
+msgstr "Válasszon egy felügyelt felhasználót a tevékenység megtekintéséhez."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Daily Usage"
-msgstr "Napi Használati Korlát"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/activity_page.py:77
+msgstr "Napi használat"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Minutes of screen time per day"
-msgstr "Perc naponta"
-#: src/big_parental_controls/ui/pages/activity_page.py:87
+msgstr "Képernyőidő percben, naponta"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Time of Day"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:88
+msgstr "Napszak"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "When this user is most active"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:98
+msgstr "Mikor a legaktívabb ez a felhasználó"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 msgid "Recent Sessions"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:207
+msgstr "Legutóbbi munkamenetek"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "Bar chart: %d total minutes across %d days"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:221
+msgstr "Oszlopdiagram: összesen %d perc %d nap alatt"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
 #, python-format
 msgid "Hourly chart: peak activity at %d:00"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:232
-#: src/big_parental_controls/ui/widgets/activity_block.py:243
+msgstr "Óránkénti diagram: a tevékenység csúcsa %d:00-kor"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "still active"
-msgstr ""
-#: src/big_parental_controls/ui/pages/activity_page.py:237
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
+msgstr "még aktív"
+
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 #, python-format
 msgid "%dh %dmin"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py:239
-#: src/big_parental_controls/ui/widgets/usage_chart.py:60
-#, fuzzy, python-format
+msgstr "%d ó %d perc"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/activity_page.py
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+#, python-format
 msgid "%d min"
-msgstr "Végső perc"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:63
+msgstr "%d perc"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
 msgstr ""
-#
+"Válasszon egy felügyelt felhasználót az alkalmazás-hozzáférés kezeléséhez."
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Filter apps…"
+msgstr "Alkalmazások szűrése…"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/ui/pages/app_filter_page.py:68
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Installed Apps"
-msgstr "Engedélyezett alkalmazások"
-#: src/big_parental_controls/ui/pages/app_filter_page.py:73
+msgstr "Telepített alkalmazások"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 232
-#: src/big_parental_controls/ui/pages/app_filter_page.py:192
+msgstr "Módosítások alkalmazása"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "App access updated."
-msgstr "Az alkalmazás engedélyei frissítve lettek."
-#: src/big_parental_controls/ui/pages/dns_page.py:30
+msgstr "Az alkalmazás-hozzáférés frissítve."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Blocks adult content, gambling, and phishing websites. One of the most "
 "widely used free family filters."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:41
+"Blokkolja a felnőtt tartalmú, szerencsejáték- és adathalász webhelyeket. Az "
+"egyik legszélesebb körben használt ingyenes családi szűrő."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cisco. Automatically blocks adult content on all devices. No account or "
 "configuration needed."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:52
+"A Cisco szolgáltatása. Automatikusan blokkolja a felnőtt tartalmakat minden "
+"eszközön. Nincs szükség fiókra vagy beállításra."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
 "privacy-focused."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:91
+"A Cloudflare szolgáltatása (1.1.1.3). Blokkolja a kártevőket és a felnőtt "
+"tartalmakat. Nagyon gyors, és kiemelten védi a magánszférát."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "What is web filtering?"
-msgstr "Webszűrő engedélyezése"
-#: src/big_parental_controls/ui/pages/dns_page.py:94
+msgstr "Mi az a webszűrés?"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Web filtering uses special DNS servers to block access to inappropriate "
 "websites such as adult content, gambling, and known malicious pages. It "
 "works transparently — no software is installed on the child's session; the "
 "system's firewall redirects their internet lookups to a protective server."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
-#: src/big_parental_controls/ui/pages/dns_page.py:108
-#, fuzzy, python-format
+"A webszűrés speciális DNS-kiszolgálókat használ a nem megfelelő webhelyek, "
+"például a felnőtt tartalmak, a szerencsejáték és az ismert kártékony oldalak "
+"elérésének blokkolására. Észrevétlenül működik — a gyermek munkamenetébe nem "
+"települ semmilyen szoftver; a rendszer tűzfala egy védelmet nyújtó "
+"kiszolgálóra irányítja át a gyermek internetes lekérdezéseit."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+#, python-format
 msgid "Filtering for %s"
-msgstr "Szűrőbeállítások"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/dns_page.py:112
+msgstr "Szűrés %s számára"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enable web filtering"
-msgstr "Webszűrő engedélyezése"
-#: src/big_parental_controls/ui/pages/dns_page.py:115
+msgstr "Webszűrés engedélyezése"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "When enabled, all web requests from this user are redirected through the "
 "chosen DNS provider."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
-#: src/big_parental_controls/ui/pages/dns_page.py:125
+"Ha engedélyezve van, ennek a felhasználónak minden webes kérése a "
+"kiválasztott DNS-szolgáltatón keresztül lesz átirányítva."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Choose a provider"
-msgstr "Szűrőszolgáltató"
-#: src/big_parental_controls/ui/pages/dns_page.py:128
+msgstr "Válasszon szolgáltatót"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
 "Each provider maintains a list of blocked sites. All options below are free "
 "and privacy-respecting."
 msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:154
+"Minden szolgáltató saját listát vezet a blokkolt webhelyekről. Az alábbi "
+"lehetőségek mindegyike ingyenes és tiszteletben tartja a magánszférát."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:165
+msgstr "További információ"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS server"
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:167
+msgstr "Egyéni DNS-kiszolgáló"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
-msgstr ""
-#: src/big_parental_controls/ui/pages/dns_page.py:182
+msgstr "Haladó beállításokhoz adja meg saját DNS-címeit."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
-#: src/big_parental_controls/ui/pages/dns_page.py:186
+msgstr "Egyéni DNS-címek"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS"
 msgstr "Elsődleges DNS"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
-#: src/big_parental_controls/ui/pages/dns_page.py:190
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Secondary DNS (optional)"
-msgstr "Másodlagos DNS"
-#
+msgstr "Másodlagos DNS (nem kötelező)"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 80
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 129
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
-#: src/big_parental_controls/ui/pages/dns_page.py:196
-#: src/big_parental_controls/ui/pages/time_limits_page.py:113
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 80
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 129
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Apply"
-msgstr "Alkalmazás"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:275
+msgstr "Alkalmaz"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering disabled."
-msgstr "Webszűrő letiltva."
-#: src/big_parental_controls/ui/pages/dns_page.py:282
+msgstr "Webszűrés letiltva."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Please select a DNS provider."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
-#: src/big_parental_controls/ui/pages/dns_page.py:289
+msgstr "Válasszon DNS-szolgáltatót."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Primary DNS address is required."
-msgstr "Elsődleges DNS szükséges."
-#: src/big_parental_controls/ui/pages/dns_page.py:300
+msgstr "Az elsődleges DNS-cím megadása kötelező."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS applied."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
-#: src/big_parental_controls/ui/pages/dns_page.py:311
+msgstr "Egyéni DNS alkalmazva."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Web filtering enabled."
-msgstr "Webszűrő letiltva."
-#: src/big_parental_controls/ui/pages/main_view.py:17
+msgstr "Webszűrés engedélyezve."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Emotional support, 24h"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:18
+msgstr "Lelki támogatás a nap 24 órájában"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Online safety for children"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:19
+msgstr "Gyermekek biztonsága az interneten"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Human rights violations"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:40
+msgstr "Emberi jogok megsértése"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Main Menu"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:70
+msgstr "Főmenü"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Manage screen time, apps and web filters for supervised users."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
-#: src/big_parental_controls/ui/pages/main_view.py:81
+"Kezelje a felügyelt felhasználók képernyőidejét, alkalmazásait és webszűrőit."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Supervised Users"
-msgstr "Felügyelt"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/main_view.py:86
+msgstr "Felügyelt felhasználók"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Add Supervised User"
-msgstr "Felügyelt Fiók Hozzáadása"
-#: src/big_parental_controls/ui/pages/main_view.py:95
-#: src/big_parental_controls/ui/pages/supervised_view.py:157
+msgstr "Felügyelt felhasználó hozzáadása"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Help and Support"
-msgstr ""
-#
+msgstr "Súgó és támogatás"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/main_view.py:120
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "About Parental Controls"
-msgstr "Szülői felügyelet"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 125
-#: src/big_parental_controls/ui/pages/main_view.py:145
+msgstr "A szülői felügyeletről"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 125
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "No supervised users yet"
-msgstr "Nincsenek felügyelt fiókok"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 63
-#: src/big_parental_controls/ui/pages/main_view.py:147
+msgstr "Még nincsenek felügyelt felhasználók"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 63
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Create a supervised account to get started."
-msgstr "Hozz létre egyet a Felhasználók oldalon a kezdéshez."
-#: src/big_parental_controls/ui/pages/main_view.py:184
+msgstr "A kezdéshez hozzon létre egy felügyelt fiókot."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "Legal Framework"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:188
+msgstr "Jogi keretek"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "ECA Digital — Brazil"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:190
+msgstr "ECA Digital — Brazília"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Law 15.211/2025 — Safety, Privacy, and Parental Control for Children in the "
 "Digital Environment. This app implements Art. 12 (age verification), Art. 13 "
 "(data minimization), Art. 17 (protective measures), and Art. 18 (activity "
 "monitoring)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:198
+"15.211/2025. számú törvény — A gyermekek biztonsága, magánszférája és szülői "
+"felügyelete a digitális környezetben. Ez az alkalmazás megvalósítja a 12. "
+"cikket (életkor-ellenőrzés), a 13. cikket (adattakarékosság), a 17. cikket "
+"(védelmi intézkedések) és a 18. cikket (tevékenységfigyelés)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "LGPD — Brazil"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:200
+msgstr "LGPD — Brazília"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Law 13.709/2018 — General Data Protection Law. Compliant with Art. 14 "
 "(children's data requires specific parental consent), Art. 18 (right to "
 "access and delete data), Art. 46 (security)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:207
+"13.709/2018. számú törvény — Általános adatvédelmi törvény. Megfelel a 14. "
+"cikknek (a gyermekek adataihoz konkrét szülői hozzájárulás szükséges), a 18. "
+"cikknek (az adatokhoz való hozzáférés és azok törlésének joga) és a 46. "
+"cikknek (biztonság)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "GDPR — European Union"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:209
+msgstr "GDPR — Európai Unió"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Regulation 2016/679 — General Data Protection Regulation. Compliant with "
 "Art. 8 (child consent via parent), Art. 13 (transparent information), Art. "
 "17 (right to erasure), Art. 20 (data portability), Art. 25 (privacy by "
 "design)."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:217
+"2016/679 rendelet — Általános adatvédelmi rendelet. Megfelel a 8. cikknek (a "
+"gyermek hozzájárulása a szülőn keresztül), a 13. cikknek (átlátható "
+"tájékoztatás), a 17. cikknek (a törléshez való jog), a 20. cikknek (az "
+"adathordozhatósághoz való jog) és a 25. cikknek (beépített adatvédelem)."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "UK Children's Code"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:219
+msgstr "Az Egyesült Királyság gyermekkódexe"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Age Appropriate Design Code — 15 standards for child-safe digital services, "
 "including data minimization, default protections, and parental controls."
 msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:226
+"Életkornak megfelelő tervezési kódex — 15 szabvány a gyermekek számára "
+"biztonságos digitális szolgáltatásokhoz, többek között az adattakarékosság, "
+"az alapértelmezett védelem és a szülői felügyelet."
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid "EU Digital Services Act"
-msgstr ""
-#: src/big_parental_controls/ui/pages/main_view.py:228
+msgstr "Az EU digitális szolgáltatásokról szóló rendelete"
+
+#: src/big_parental_controls/ui/pages/main_view.py
 msgid ""
 "Regulation 2022/2065 — Transparency, user safety, and minors' protection in "
 "digital platforms."
 msgstr ""
-#
+"2022/2065 rendelet — Átláthatóság, felhasználói biztonság és a kiskorúak "
+"védelme a digitális platformokon."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/supervised_view.py:96
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "My Screen Time"
-msgstr "Képernyőidő"
-#: src/big_parental_controls/ui/pages/supervised_view.py:136
+msgstr "Képernyőidőm"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
 msgid "Hello, %s"
-msgstr ""
-#: src/big_parental_controls/ui/pages/supervised_view.py:142
+msgstr "Szia, %s"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Here you can see your screen time and application usage."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 16
-#: src/big_parental_controls/ui/pages/support_page.py:16
+msgstr "Itt láthatod a képernyőidődet és az alkalmazások használatát."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 16
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Centro de Valorização da Vida — emotional support by phone or chat"
-msgstr ""
-"Életértékelő Központ — érzelmi támogatás telefonon vagy csevegésen keresztül"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 22
-#: src/big_parental_controls/ui/pages/support_page.py:22
+msgstr "Centro de Valorização da Vida — lelki támogatás telefonon vagy chaten"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report and get help with online safety issues"
-msgstr ""
-"Jelentse és kérjen segítséget az online biztonsági problémákkal kapcsolatban."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 27
-#: src/big_parental_controls/ui/pages/support_page.py:27
+msgstr "Internetes biztonsági problémák bejelentése és segítségkérés"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Disque 100"
-msgstr "Lemez 100"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 28
-#: src/big_parental_controls/ui/pages/support_page.py:28
+msgstr "Disque 100"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Report violations of children's and adolescents' rights"
-msgstr "Jelentsd a gyermekek és serdülők jogainak megsértését."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 34
-#: src/big_parental_controls/ui/pages/support_page.py:34
+msgstr "A gyermekek és serdülők jogait sértő esetek bejelentése"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 34
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Internet security guides and best practices"
-msgstr "Internetbiztonsági útmutatók és legjobb gyakorlatok"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 65
-#: src/big_parental_controls/ui/pages/support_page.py:64
+msgstr "Internetbiztonsági útmutatók és bevált gyakorlatok"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 65
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid ""
 "If you or someone you know needs help, you are not alone. These "
 "organizations provide free, confidential support — no one will judge you."
 msgstr ""
-"Ha te vagy valaki, akit ismersz, segítségre van szüksége, nem vagy egyedül. "
-"Ezek a szervezetek ingyenes, bizalmas támogatást nyújtanak - senki sem fog "
-"megítélni."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 99
-#: src/big_parental_controls/ui/pages/support_page.py:103
+"Ha Önnek vagy valakinek, akit ismer, segítségre van szüksége, nincs egyedül. "
+"Ezek a szervezetek ingyenes, bizalmas támogatást nyújtanak — senki sem fogja "
+"elítélni."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 99
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "Emergency"
-msgstr "Sürgősség"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 102
-#: src/big_parental_controls/ui/pages/support_page.py:106
+msgstr "Vészhelyzet"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 102
+#: src/big_parental_controls/ui/pages/support_page.py
 msgid "In case of immediate danger, call 190 (Police) or 192 (SAMU)"
-msgstr "Azonnali veszély esetén hívja a 190-et (Rendőrség) vagy a 192-t (SAMU)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/support_page.py, line: 103
-#: src/big_parental_controls/ui/pages/support_page.py:107
-msgid "These numbers are free and available 24/7"
-msgstr "Ezek a számok ingyenesek és 24/7 elérhetők."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 72
-#: src/big_parental_controls/ui/pages/time_limits_page.py:61
-msgid "Allowed Hours"
-msgstr "Engedélyezett órák"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:63
-msgid "When this user is allowed to log in."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
-#: src/big_parental_controls/ui/pages/time_limits_page.py:68
+"Közvetlen veszély esetén hívja a 190-et (rendőrség) vagy a 192-t (SAMU)"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 103
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "These numbers are free and available 24/7"
+msgstr "Ezek a számok ingyenesek, és a hét minden napján, 24 órában elérhetők"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Allowed Hours"
+msgstr "Engedélyezett időszakok"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "When this user is allowed to log in."
+msgstr "Mikor jelentkezhet be ez a felhasználó."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable schedule"
-msgstr "Webszűrő engedélyezése"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 90
-#: src/big_parental_controls/ui/pages/time_limits_page.py:82
+msgstr "Időbeosztás engedélyezése"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 90
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Add Time Range"
-msgstr "Időintervallum hozzáadása"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 101
-#: src/big_parental_controls/ui/pages/time_limits_page.py:92
+msgstr "Időszak hozzáadása"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Daily Usage Limit"
-msgstr "Napi Használati Korlát"
-#: src/big_parental_controls/ui/pages/time_limits_page.py:94
+msgstr "Napi használati korlát"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Maximum time this user can stay logged in per day."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 104
-#: src/big_parental_controls/ui/pages/time_limits_page.py:99
+"Az a napi maximális idő, ameddig ez a felhasználó bejelentkezve maradhat."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Enable daily limit"
-msgstr "Napi időkorlát engedélyezése"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 115
-#: src/big_parental_controls/ui/pages/time_limits_page.py:104
+msgstr "Napi korlát engedélyezése"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Minutes per day"
 msgstr "Perc naponta"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 175
-#: src/big_parental_controls/ui/pages/time_limits_page.py:185
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 175
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start hour"
-msgstr "Kezdési óra"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 192
-#: src/big_parental_controls/ui/pages/time_limits_page.py:195
+msgstr "Kezdő óra"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 192
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Start minute"
 msgstr "Kezdő perc"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 211
-#: src/big_parental_controls/ui/pages/time_limits_page.py:205
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 211
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End hour"
-msgstr "Befejező óra"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 228
-#: src/big_parental_controls/ui/pages/time_limits_page.py:215
+msgstr "Záró óra"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End minute"
-msgstr "Végső perc"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/time_limits_page.py:229
+msgstr "Záró perc"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete range"
-msgstr "Fiók törlése"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 240
-#: src/big_parental_controls/ui/pages/time_limits_page.py:231
+msgstr "Időszak törlése"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 240
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Delete time range"
-msgstr "Távolítsa el ezt az időintervallumot."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 377
-#: src/big_parental_controls/ui/pages/time_limits_page.py:288
+msgstr "Időtartomány törlése"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 377
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "End time must be after start time in all ranges."
-msgstr "A végidőnek minden tartományban a kezdési időpont után kell lennie."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 420
-#: src/big_parental_controls/ui/pages/time_limits_page.py:322
+msgstr "Minden időszakban a záró időpontnak a kezdő időpont után kell lennie."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 420
+#: src/big_parental_controls/ui/pages/time_limits_page.py
 msgid "Time settings applied."
 msgstr "Időbeállítások alkalmazva."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:138
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Account"
-msgstr "Fiók törlése"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:149
+msgstr "Fiók"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Profile"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
-#: src/big_parental_controls/ui/pages/user_detail_page.py:153
-#: src/big_parental_controls/ui/pages/users_page.py:159
+msgstr "Profil"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Age Group"
 msgstr "Korcsoport"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:154
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "ECA Digital classification"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "ECA Digital szerinti besorolás"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Child (0–12)"
-msgstr "Gyermek (10 év alatt)"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Gyermek (0–12)"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (13–15)"
-msgstr "Tini (13–16)"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Serdülő (13–15)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adolescent (16–17)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:156
-#: src/big_parental_controls/ui/pages/users_page.py:161
+msgstr "Serdülő (16–17)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adult (18+)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:174
-#: src/big_parental_controls/ui/pages/user_detail_page.py:228
+msgstr "Felnőtt (18+)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove all collected data (LGPD Art. 18)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:186
-#: src/big_parental_controls/ui/pages/user_detail_page.py:241
+msgstr "Az összes gyűjtött adat végleges eltávolítása (LGPD 18. cikk)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Download data as JSON file (GDPR Art. 20)"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:198
+msgstr "Adatok letöltése JSON-fájlként (GDPR 20. cikk)"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:200
+msgstr "Figyelés"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Track which programs are used and for how long."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:204
+msgstr "Annak követése, hogy mely programokat és mennyi ideig használják."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Activity Monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:207
+msgstr "Tevékenységfigyelés"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Usage data stays exclusively on this device. In accordance with ECA Digital, "
 "LGPD, UK Children's Code, and EU DSA, parents may review usage patterns. No "
 "data is transmitted externally."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:219
+"A használati adatok kizárólag ezen az eszközön maradnak. Az ECA Digital, az "
+"LGPD, az Egyesült Királyság gyermekkódexe és az uniós DSA értelmében a "
+"szülők áttekinthetik a használati szokásokat. Semmilyen adat nem kerül "
+"továbbításra az eszközön kívülre."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Enable monitoring"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:221
+msgstr "Figyelés engedélyezése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Checks running programs every minute"
-msgstr ""
-#
+msgstr "Percenként ellenőrzi a futó programokat"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 30
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 27
-#: src/big_parental_controls/ui/pages/user_detail_page.py:306
-#: src/big_parental_controls/ui/pages/welcome_page.py:57
-#: src/big_parental_controls/window.py:193
-#: src/big_parental_controls/data/window.ui:132
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Screen Time"
 msgstr "Képernyőidő"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 74
-#: src/big_parental_controls/ui/pages/user_detail_page.py:308
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 74
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Time Limits"
-msgstr "Időkorlátok engedélyezése"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:310
+msgstr "Időkorlátok szerkesztése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Set allowed hours and daily duration"
-msgstr ""
-#
+msgstr "Engedélyezett időszakok és napi időtartam beállítása"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "App Access"
+msgstr "Alkalmazás-hozzáférés"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:324
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
-#: src/big_parental_controls/window.py:205
-#: src/big_parental_controls/data/window.ui:160
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Manage Allowed Apps"
+msgstr "Engedélyezett alkalmazások kezelése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Choose which applications this user can run"
+msgstr "Válassza ki, mely alkalmazásokat futtathatja ez a felhasználó"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Web Filter"
 msgstr "Webszűrő"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 31
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 32
-#: src/big_parental_controls/ui/pages/user_detail_page.py:326
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Edit Web Filter"
-msgstr "Webszűrő"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:328
+msgstr "Webszűrő szerkesztése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose DNS provider to block inappropriate content"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:342
+msgstr "DNS-szolgáltató kiválasztása a nem megfelelő tartalmak blokkolásához"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Account Actions"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:345
-#: src/big_parental_controls/ui/pages/users_page.py:289
+msgstr "Fiókműveletek"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove Supervision"
-msgstr "Felügyelt fiók eltávolítása"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:347
+msgstr "Felügyelet megszüntetése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Keep the account but remove parental controls"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:355
+msgstr "A fiók megmarad, de a szülői felügyelet megszűnik"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete User"
-msgstr "Fiók törlése"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:357
+msgstr "Felhasználó törlése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/pages/user_detail_page.py:368
+msgstr "A fiók és az összes adat végleges eltávolítása"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Remove Supervision?"
-msgstr "Felügyelt fiók eltávolítása"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:370
+msgstr "Megszünteti a felügyeletet?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid ""
 "This will remove parental controls from %s. The account will remain but "
 "without restrictions."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:375
-#: src/big_parental_controls/ui/pages/users_page.py:294
+"Ez megszünteti %s felhasználó szülői felügyeletét. A fiók megmarad, de "
+"korlátozások nélkül."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Remove"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:401
-#: src/big_parental_controls/ui/pages/users_page.py:318
+msgstr "Eltávolítás"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "Supervision removed from %s."
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:409
+msgstr "%s felhasználó felügyelete megszüntetve."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "Delete User '%s'?"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:411
+msgstr "Törli a(z) „%s” felhasználót?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "This will permanently delete the account and the home folder with all files. "
 "This action cannot be undone."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
-#: src/big_parental_controls/ui/pages/user_detail_page.py:415
+"Ez véglegesen törli a fiókot és a saját mappát az összes fájllal együtt. Ez "
+"a művelet nem vonható vissza."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Delete Permanently"
-msgstr "Fiók törlése"
-#: src/big_parental_controls/ui/pages/user_detail_page.py:431
+msgstr "Végleges törlés"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Are you sure?"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:433
+msgstr "Biztos benne?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid ""
 "ALL data of user '%s' will be permanently erased, including documents, "
 "photos and settings. This action CANNOT be undone."
 msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:438
+"„%s” felhasználó ÖSSZES adata véglegesen törlődik, beleértve a "
+"dokumentumokat, fényképeket és beállításokat. Ez a művelet NEM vonható "
+"vissza."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Yes, delete everything"
-msgstr ""
-#: src/big_parental_controls/ui/pages/user_detail_page.py:465
+msgstr "Igen, minden törlése"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
 msgid "User '%s' has been deleted."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/user_detail_page.py:469
-#, fuzzy, python-format
+msgstr "„%s” felhasználó törölve."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
 msgid "Failed to delete user '%s'."
-msgstr "A felhasználói fiók létrehozása nem sikerült: %s"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:69
-#: src/big_parental_controls/ui/pages/users_page.py:134
+msgstr "„%s” felhasználó törlése sikertelen."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create Supervised User"
-msgstr "Felügyelt Fiók Létrehozása"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
-#: src/big_parental_controls/ui/pages/users_page.py:72
+msgstr "Felügyelt felhasználó létrehozása"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create supervised user"
-msgstr "Felügyelt Fiók Létrehozása"
-#
+msgstr "Felügyelt felhasználó létrehozása"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/ui/pages/users_page.py:79
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Other Users"
-msgstr "Felhasználók"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 74
-#: src/big_parental_controls/ui/pages/users_page.py:80
+msgstr "Egyéb felhasználók"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision to an existing account."
-msgstr "Felügyelt Fiók Hozzáadása"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:120
+msgstr "Felügyelet hozzáadása meglévő fiókhoz."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Add supervision"
-msgstr "Hozzáadás Felügyelet"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:123
-#, fuzzy, python-format
+msgstr "Felügyelet hozzáadása"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Add supervision to %s"
-msgstr "Hozzáadás Felügyelet"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
-#: src/big_parental_controls/ui/pages/users_page.py:135
+msgstr "Felügyelet hozzáadása %s számára"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Set up a new supervised account on this computer."
-msgstr ""
-"Hozzon létre egy felügyelt fiókot, hogy a gyermek biztonságosan használhassa "
-"ezt a számítógépet."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
-#: src/big_parental_controls/ui/pages/users_page.py:143
+msgstr "Új felügyelt fiók beállítása ezen a számítógépen."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username"
 msgstr "Felhasználónév"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
-#: src/big_parental_controls/ui/pages/users_page.py:147
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Full Name"
 msgstr "Teljes név"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
-#: src/big_parental_controls/ui/pages/users_page.py:151
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Password"
 msgstr "Jelszó"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
-#: src/big_parental_controls/ui/pages/users_page.py:155
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Confirm Password"
 msgstr "Jelszó megerősítése"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
-#: src/big_parental_controls/ui/pages/users_page.py:170
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Create"
 msgstr "Létrehozás"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
-#: src/big_parental_controls/ui/pages/users_page.py:241
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username and password are required."
-msgstr "Felhasználónév és jelszó megadása kötelező."
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
-#: src/big_parental_controls/ui/pages/users_page.py:251
-#, fuzzy, python-format
+msgstr "A felhasználónév és a jelszó megadása kötelező."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "Creating user %s…"
-msgstr "Fiók létrehozása…"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py:257
+msgstr "%s felhasználó létrehozása…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Failed to create user."
-msgstr "A felhasználói fiók létrehozása nem sikerült: %s"
-#: src/big_parental_controls/ui/pages/users_page.py:273
-#: src/big_parental_controls/ui/pages/users_page.py:276
+msgstr "A felhasználó létrehozása sikertelen."
+
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "User %s created."
-msgstr ""
-#: src/big_parental_controls/ui/pages/users_page.py:291
+msgstr "%s felhasználó létrehozva."
+
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
-#: src/big_parental_controls/ui/pages/users_page.py:328
+msgstr "Eltávolítja %s felhasználó összes korlátozását? Ez nem vonható vissza."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Adding supervision…"
-msgstr "Hozzáadás Felügyelet"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
-#: src/big_parental_controls/ui/pages/users_page.py:340
-#: src/big_parental_controls/ui/pages/users_page.py:343
-#, fuzzy, python-format
+msgstr "Felügyelet hozzáadása…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid "%s is now supervised."
-msgstr "Készítsd el felügyelt módon"
-#
+msgstr "%s felhasználó mostantól felügyelt."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 73
-#: src/big_parental_controls/ui/pages/welcome_page.py:38
-#: src/big_parental_controls/window.py:29
-#: src/big_parental_controls/window.py:67
-#: src/big_parental_controls/window.py:154
-#: src/big_parental_controls/window.py:178
-#: src/big_parental_controls/data/window.ui:15
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Parental Controls"
 msgstr "Szülői felügyelet"
-#: src/big_parental_controls/ui/pages/welcome_page.py:40
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 96
-#: src/big_parental_controls/ui/pages/welcome_page.py:46
+"Védje a gyermekeket az interneten — kezelje az alkalmazásokat, a "
+"képernyőidőt és a webszűrést."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 96
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Features"
-msgstr "Jellemzők"
-#
+msgstr "Funkciók"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py, line: 61
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 63
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 61
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 63
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Supervised Accounts"
-msgstr "Nincs felügyelt fiók"
-#
+msgstr "Felügyelt fiókok"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py, line: 65
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
-#: src/big_parental_controls/ui/pages/welcome_page.py:49
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 65
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Create protected user profiles"
-msgstr "Először hozzon létre egyet a Felhasználók oldalon."
-#: src/big_parental_controls/ui/pages/welcome_page.py:52
-msgid "App Access"
-msgstr ""
-#: src/big_parental_controls/ui/pages/welcome_page.py:53
+msgstr "Védett felhasználói profilok létrehozása"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Control which apps each child can use"
 msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 28
-#: src/big_parental_controls/ui/pages/welcome_page.py:58
+"Annak szabályozása, hogy az egyes gyermekek mely alkalmazásokat használhatják"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Set allowed hours and daily usage limits"
-msgstr "Állítsa be a napi használati korlátokat"
-#: src/big_parental_controls/ui/pages/welcome_page.py:60
+msgstr "Engedélyezett időszakok és napi használati korlátok beállítása"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Block inappropriate web content via DNS"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 115
-#: src/big_parental_controls/ui/pages/welcome_page.py:78
+msgstr "Nem megfelelő webes tartalmak blokkolása DNS-en keresztül"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 115
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Privacy"
-msgstr "A te adatvédelmed"
-#: src/big_parental_controls/ui/pages/welcome_page.py:81
+msgstr "Adatvédelem"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Data stays on this computer"
-msgstr ""
-#: src/big_parental_controls/ui/pages/welcome_page.py:83
+msgstr "Az adatok ezen a számítógépen maradnak"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
 msgid ""
 "Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device."
 msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:68
+"Megfelel az ECA Digital, az LGPD és a GDPR előírásainak — semmilyen adat nem "
+"hagyja el ezt az eszközt."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No data"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:88
+msgstr "Nincs adat"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Previous week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:99
+msgstr "Előző hét"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Next week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:122
+msgstr "Következő hét"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Hours of the Day"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:131
+msgstr "A nap órái"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Sessions"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:174
+msgstr "Munkamenetek"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "This week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:176
+msgstr "Ez a hét"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Last week"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:179
+msgstr "Múlt hét"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%d weeks ago"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:201
+msgstr "%d héttel ezelőtt"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Extended usage detected"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:203
+msgstr "Huzamos használat észlelve"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 #, python-format
 msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:233
+msgstr "%(user)s ma %(hours)d óra %(mins)d percig használta a számítógépet."
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "No sessions on this day"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:249
+msgstr "Ezen a napon nem volt munkamenet"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Graphical session"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
-#: src/big_parental_controls/ui/widgets/activity_block.py:250
+msgstr "Grafikus munkamenet"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Remote session"
-msgstr "Felügyelt fiók eltávolítása"
-#: src/big_parental_controls/ui/widgets/activity_block.py:251
+msgstr "Távoli munkamenet"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Console session"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/activity_block.py:252
+msgstr "Konzolos munkamenet"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
 msgid "Session"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:58
+msgstr "Munkamenet"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Nincs tevékenység"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Mon"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "H"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Tue"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "K"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Wed"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:81
+msgstr "Sze"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Thu"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Cs"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Fri"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "P"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sat"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:82
+msgstr "Szo"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "Sun"
-msgstr ""
-#: src/big_parental_controls/ui/widgets/usage_chart.py:331
+msgstr "V"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
 msgid "No activity on this day"
-msgstr ""
-#: src/big_parental_controls/window.py:72
+msgstr "Ezen a napon nem volt tevékenység"
+
+#: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
-msgstr ""
-#: src/big_parental_controls/window.py:89
+msgstr "A beállítások módosításához rendszergazdai hitelesítés szükséges."
+
+#: src/big_parental_controls/window.py
 msgid "Authenticate"
-msgstr ""
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
-#: src/big_parental_controls/window.py:130
+msgstr "Hitelesítés"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
+#: src/big_parental_controls/window.py
 msgid "Authentication failed. Try again."
-msgstr "A hitelesítés megszakadt."
-#
+msgstr "A hitelesítés sikertelen. Próbálja újra."
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 28
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 17
-#: src/big_parental_controls/window.py:217
-#: src/big_parental_controls/data/window.ui:76
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
 msgid "Users"
 msgstr "Felhasználók"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 216
-#: src/big_parental_controls/window.py:252
-#: src/big_parental_controls/window.py:265
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
+#: src/big_parental_controls/window.py
 msgid "OK"
-msgstr "Rendben"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 214
-#: src/big_parental_controls/window.py:263
+msgstr "OK"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 214
+#: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "Hiba"
-#
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui:48
-#: src/big_parental_controls/data/window.ui:235
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 27
+#: src/big_parental_controls/data/window.ui
 msgid "Home"
 msgstr "Kezdőlap"
-#
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 22
-#: src/big_parental_controls/data/window.ui:104
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/data/window.ui
 msgid "Allowed Apps"
 msgstr "Engedélyezett alkalmazások"
-#: src/big_parental_controls/data/window.ui:188
+
+#: src/big_parental_controls/data/window.ui
 msgid "Activity"
-msgstr ""
-#
+msgstr "Tevékenység"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line: 37
-#: src/big_parental_controls/data/window.ui:216
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 32
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 37
+#: src/big_parental_controls/data/window.ui
 msgid "Help"
-msgstr "Segítség"
-#: src/big_parental_controls/data/window.ui:245
+msgstr "Súgó"
+
+#: src/big_parental_controls/data/window.ui
 msgid "Main menu"
-msgstr ""
-#: src/big_parental_controls/data/window.ui:270
+msgstr "Főmenü"
+
+#: src/big_parental_controls/data/window.ui
 msgid "About"
-msgstr ""
+msgstr "Névjegy"

@@ -8,6 +8,10 @@ post_install() {
 
 post_upgrade() {
     post_install
+
+    # A running daemon keeps the replaced executable until it restarts.
+    systemctl daemon-reload 2>/dev/null || true
+    systemctl try-restart big-parental-daemon.service 2>/dev/null || true
 }
 
 pre_remove() {
@@ -53,16 +57,11 @@ except Exception:
 
     systemctl daemon-reload 2>/dev/null || true
 
-    # Remove pam_time entries for supervised users
-    if [[ -f /etc/security/time.conf ]]; then
-        # Remove lines matching our pattern: *;*;USERNAME;...
-        # Only remove entries for users in supervised group
-        if getent group supervised &>/dev/null; then
-            for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
-                sed -i "/^\\*;\\*;${user};/d" /etc/security/time.conf 2>/dev/null || true
-            done
-        fi
-    fi
+    # Remove the pam_time rules of supervised users
+    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+        /usr/lib/big-parental-controls/group-helper time-schedule-remove "$user" ||
+            echo ">>> Some allowed hours stay in /etc/security/time.conf."
+    done
 
     # Remove polkit rules
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules

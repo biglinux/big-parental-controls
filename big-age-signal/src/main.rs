@@ -6,6 +6,7 @@
 //!
 //! Runs on the **system bus** so it can read /proc for any UID.
 //! Write methods (EnableUser/DisableUser) restricted to `wheel` group via D-Bus policy.
+//! Activity reads answer the monitored user themself, root and `wheel` only.
 
 use std::collections::HashMap;
 use std::ffi::CString;
@@ -14,13 +15,15 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
-use chrono::{Local, Datelike, Timelike};
-use nix::sys::signal::{kill, Signal};
-use nix::unistd::{Group, Pid, Uid, User};
+use chrono::Local;
+use nix::unistd::{Group, Uid, User};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 use tokio::time::{interval, Duration};
-use zbus::{interface, message::Header, Connection, Result};
+use zbus::{fdo, interface, message::Header, Connection, Result};
+
+mod allowed_hours;
+use allowed_hours::Schedule;
 
 const SUPERVISED_GROUP: &str = "supervised";
 const VERSION: &str = "1.0";
@@ -31,6 +34,12 @@ const TIME_LIMITS_FILE: &str = "/var/lib/big-parental-controls/time-limits.json"
 const TIME_USAGE_FILE: &str = "/var/lib/big-parental-controls/time-state.json";
 const TIME_CONF_FILE: &str = "/etc/security/time.conf";
 const POLL_INTERVAL_SECS: u64 = 60;
+/// Longest history a read method returns; the app asks for 30 days at most.
+const MAX_HISTORY_DAYS: u32 = 30;
+/// Distinct process names kept per snapshot: the monitored user chooses the
+/// names, and every minute rewrites the whole day file. A user running more
+/// names than this can keep later ones out of the activity report.
+const MAX_PROCESS_NAMES: usize = 256;
 
 /// Processes to ignore (system daemons, not user-facing apps).
 const IGNORED_PROCESSES: &[&str] = &[
@@ -108,12 +117,17 @@ struct AgeSignal {
 
 /// Check if a given UID belongs to the `supervised` group.
 fn is_uid_supervised(uid: Uid) -> bool {
+    uid_in_group(uid, SUPERVISED_GROUP)
+}
+
+/// Check if a given UID belongs to `group` (primary or supplementary).
+fn uid_in_group(uid: Uid, group: &str) -> bool {
     let user = match User::from_uid(uid) {
         Ok(Some(u)) => u,
         _ => return false,
     };
 
-    let gid = match Group::from_name(SUPERVISED_GROUP) {
+    let gid = match Group::from_name(group) {
         Ok(Some(g)) => g.gid,
         _ => return false,
     };
@@ -200,13 +214,46 @@ impl AgeSignal {
 // ── ParentalMonitor interface ────────────────────────────────
 
 struct ParentalMonitor {
+    connection: Connection,
     state: Arc<Mutex<MonitorState>>,
+}
+
+impl ParentalMonitor {
+    /// Activity of `username` is readable by that user, by root and by an
+    /// administrator (`wheel`), and only for a monitored user: the name then
+    /// comes from EnableUser and is a safe directory name under ACTIVITY_DIR.
+    async fn check_activity_reader(&self, header: &Header<'_>, username: &str) -> fdo::Result<()> {
+        let monitored = {
+            let state = self.state.lock().await;
+            state.monitored_users.iter().any(|u| u.username == username)
+        };
+        if !monitored {
+            return Err(fdo::Error::InvalidArgs("user is not monitored".into()));
+        }
+        let Some(uid) = get_caller_uid(&self.connection, header).await else {
+            return Err(fdo::Error::AccessDenied("unknown caller".into()));
+        };
+        let is_self = matches!(User::from_uid(uid), Ok(Some(user)) if user.name == username);
+        if is_self || uid.is_root() || uid_in_group(uid, "wheel") {
+            Ok(())
+        } else {
+            Err(fdo::Error::AccessDenied(
+                "not allowed to read this user's activity".into(),
+            ))
+        }
+    }
 }
 
 #[interface(name = "br.com.biglinux.ParentalMonitor1")]
 impl ParentalMonitor {
     /// Enable monitoring for a supervised user (wheel-only via D-Bus policy).
     async fn enable_user(&self, username: String, uid: u32) -> bool {
+        // The name becomes a directory under ACTIVITY_DIR: only an existing
+        // account whose uid matches is accepted.
+        if !matches!(User::from_name(&username), Ok(Some(user)) if user.uid.as_raw() == uid) {
+            eprintln!("EnableUser refused: no account matches the given name and uid");
+            return false;
+        }
         let mut state = self.state.lock().await;
         if state.monitored_users.iter().any(|u| u.username == username) {
             return true; // already monitored
@@ -246,8 +293,14 @@ impl ParentalMonitor {
     }
 
     /// Get app usage summary for a user (last N days). Returns JSON array.
-    fn get_app_usage(&self, username: &str, days: u32) -> String {
-        let logs = load_daily_logs(username, days);
+    async fn get_app_usage(
+        &self,
+        username: &str,
+        days: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
         let mut usage: HashMap<String, u64> = HashMap::new();
 
         for log in &logs {
@@ -272,22 +325,34 @@ impl ParentalMonitor {
             b["minutes"].as_u64().unwrap_or(0).cmp(&a["minutes"].as_u64().unwrap_or(0))
         });
 
-        serde_json::to_string(&apps).unwrap_or_else(|_| "[]".into())
+        Ok(serde_json::to_string(&apps).unwrap_or_else(|_| "[]".into()))
     }
 
     /// Get daily usage totals (minutes per day). Returns JSON object.
-    fn get_daily_totals(&self, username: &str, days: u32) -> String {
-        let logs = load_daily_logs(username, days);
+    async fn get_daily_totals(
+        &self,
+        username: &str,
+        days: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
         let totals: HashMap<String, usize> = logs
             .iter()
             .map(|log| (log.date.clone(), log.snapshots.len()))
             .collect();
-        serde_json::to_string(&totals).unwrap_or_else(|_| "{}".into())
+        Ok(serde_json::to_string(&totals).unwrap_or_else(|_| "{}".into()))
     }
 
     /// Get hourly distribution (24 slots). Returns JSON array.
-    fn get_hourly_distribution(&self, username: &str, days: u32) -> String {
-        let logs = load_daily_logs(username, days);
+    async fn get_hourly_distribution(
+        &self,
+        username: &str,
+        days: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
+        let logs = load_daily_logs(username, days.min(MAX_HISTORY_DAYS));
         let mut hours = [0u64; 24];
 
         for log in &logs {
@@ -300,11 +365,17 @@ impl ParentalMonitor {
             }
         }
 
-        serde_json::to_string(&hours.to_vec()).unwrap_or_else(|_| "[]".into())
+        Ok(serde_json::to_string(&hours.to_vec()).unwrap_or_else(|_| "[]".into()))
     }
 
     /// Get recent sessions from the last log. Returns JSON array.
-    fn get_recent_sessions(&self, username: &str, limit: u32) -> String {
+    async fn get_recent_sessions(
+        &self,
+        username: &str,
+        limit: u32,
+        #[zbus(header)] header: Header<'_>,
+    ) -> fdo::Result<String> {
+        self.check_activity_reader(&header, username).await?;
         let logs = load_daily_logs(username, 7);
         let mut sessions: Vec<serde_json::Value> = Vec::new();
 
@@ -363,7 +434,7 @@ impl ParentalMonitor {
         }
 
         sessions.truncate(limit as usize);
-        serde_json::to_string(&sessions).unwrap_or_else(|_| "[]".into())
+        Ok(serde_json::to_string(&sessions).unwrap_or_else(|_| "[]".into()))
     }
 
     #[zbus(property)]
@@ -416,6 +487,9 @@ fn scan_user_processes(uid: u32) -> Vec<String> {
             continue;
         }
         if !apps.contains(&comm.to_string()) {
+            if apps.len() == MAX_PROCESS_NAMES {
+                break;
+            }
             apps.push(comm.to_string());
         }
     }
@@ -512,7 +586,7 @@ fn atomic_write(path: &Path, content: &[u8]) {
 
 fn prettify_app_name(comm: &str) -> String {
     // Capitalize first letter, common substitutions
-    let mut name = comm.replace('-', " ").replace('_', " ");
+    let mut name = comm.replace(['-', '_'], " ");
     if let Some(first) = name.get_mut(..1) {
         first.make_ascii_uppercase();
     }
@@ -555,107 +629,49 @@ fn get_active_graphical_session(username: &str) -> Option<String> {
 }
 
 fn terminate_session(username: &str, session_id: &str, reason: &str) {
-    eprintln!("Terminating {} session {}: {}", username, session_id, reason);
-    let leader_out = Command::new("loginctl")
-        .args(["show-session", session_id, "--property=Leader", "--value"])
-        .output();
-    if let Ok(out) = leader_out {
-        let pid_str = String::from_utf8_lossy(&out.stdout).trim().to_string();
-        if let Ok(pid) = pid_str.parse::<i32>() {
-            let _ = kill(Pid::from_raw(pid), Signal::SIGTERM);
-            return;
+    eprintln!("Terminating {username} session {session_id}: {reason}");
+    // SIGTERM to the leader closes the session the way the display manager's
+    // logout does; logind signals it through its pidfd. logind refuses that
+    // for a leader that is a unit's main process, and such a session ends whole.
+    // Ending an SDDM session whole leaves its seat on a black screen.
+    let signaled = Command::new("loginctl")
+        .args([
+            "kill-session",
+            "--kill-whom=leader",
+            "--signal=SIGTERM",
+            session_id,
+        ])
+        .status();
+    match signaled {
+        Ok(status) if status.success() => return,
+        Ok(status) => {
+            eprintln!("logind did not signal the leader of session {session_id}: {status}")
         }
+        Err(e) => eprintln!("Failed to signal the leader of session {session_id}: {e}"),
     }
-    // Fallback: let loginctl handle it
-    let _ = Command::new("loginctl")
+    match Command::new("loginctl")
         .args(["terminate-session", session_id])
-        .output();
+        .status()
+    {
+        Ok(status) if status.success() => {}
+        Ok(status) => eprintln!("Failed to terminate session {session_id}: {status}"),
+        Err(e) => eprintln!("Failed to terminate session {session_id}: {e}"),
+    }
 }
 
+// The unit's bounding set lacks CAP_SETUID; the user's own service manager
+// runs the command, on their session bus.
 fn notify_user(username: &str, summary: &str, body: &str) {
-    let _ = Command::new("sudo")
-        .args(["-u", username, "notify-send", "--urgency=critical", summary, body])
-        .output();
-}
-
-fn day_code_applies(code: &str, current_wday: u8) -> bool {
-    if code.is_empty() || code.contains("Al") {
-        return true;
+    let machine = format!("{username}@.host");
+    let result = Command::new("systemd-run")
+        .args(["--machine", &machine, "--user", "--quiet", "--collect"])
+        .args(["notify-send", "--urgency=critical", summary, body])
+        .status();
+    match result {
+        Ok(status) if status.success() => {}
+        Ok(status) => eprintln!("Failed to notify {username}: {status}"),
+        Err(e) => eprintln!("Failed to notify {username}: {e}"),
     }
-    if code.contains("Wk") && current_wday < 5 {
-        return true;
-    }
-    if code.contains("Wd") && current_wday >= 5 {
-        return true;
-    }
-    const NAMED: &[(&str, u8)] = &[
-        ("Mo", 0), ("Tu", 1), ("We", 2), ("Th", 3), ("Fr", 4), ("Sa", 5), ("Su", 6),
-    ];
-    for (name, day) in NAMED {
-        if code.contains(name) && *day == current_wday {
-            return true;
-        }
-    }
-    false
-}
-
-/// Returns true if it is currently within the user's allowed schedule,
-/// or if no schedule rule exists for this user.
-fn is_within_schedule(username: &str) -> bool {
-    let conf = Path::new(TIME_CONF_FILE);
-    if !conf.exists() {
-        return true;
-    }
-    let Ok(content) = fs::read_to_string(conf) else {
-        return true;
-    };
-
-    let now = Local::now();
-    let wday = now.weekday().num_days_from_monday() as u8;
-    let now_min = now.hour() * 60 + now.minute();
-
-    let rule: Option<String> = content
-        .lines()
-        .filter(|l| !l.trim_start().starts_with('#') && !l.trim().is_empty())
-        .filter_map(|l| {
-            let mut parts = l.splitn(4, ';');
-            let _ = parts.next()?;
-            let _ = parts.next()?;
-            let users = parts.next()?;
-            let times = parts.next()?.trim().to_string();
-            if users == username { Some(times) } else { None }
-        })
-        .last();
-
-    let rule = match rule {
-        Some(r) => r,
-        None => return true,
-    };
-
-    // Each segment: DAYSPEC + HHMM-HHMM (time part is always last 9 chars)
-    for seg in rule.split('|') {
-        let seg = seg.trim();
-        if seg.len() < 9 {
-            continue;
-        }
-        let time_part = &seg[seg.len() - 9..];
-        // Validate: 8 digits and a '-' at position 4
-        if time_part.len() == 9
-            && time_part.as_bytes()[4] == b'-'
-            && time_part[..4].chars().all(|c| c.is_ascii_digit())
-            && time_part[5..].chars().all(|c| c.is_ascii_digit())
-        {
-            let start_min = time_part[..2].parse::<u32>().unwrap_or(0) * 60
-                + time_part[2..4].parse::<u32>().unwrap_or(0);
-            let end_min = time_part[5..7].parse::<u32>().unwrap_or(0) * 60
-                + time_part[7..9].parse::<u32>().unwrap_or(0);
-            let day_code = &seg[..seg.len() - 9];
-            if day_code_applies(day_code, wday) && now_min >= start_min && now_min < end_min {
-                return true;
-            }
-        }
-    }
-    false
 }
 
 fn load_time_limits() -> HashMap<String, serde_json::Value> {
@@ -699,7 +715,9 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
 }
 
 fn enforce_time_limits() {
-    let today = Local::now().format("%Y-%m-%d").to_string();
+    // One clock reading per tick: the schedule warnings compare whole minutes.
+    let now = Local::now();
+    let today = now.format("%Y-%m-%d").to_string();
     let limits = load_time_limits();
     let (state_date, mut usage) = load_time_state();
     if state_date != today {
@@ -730,7 +748,7 @@ fn enforce_time_limits() {
                 "Tempo diário esgotado",
                 &format!("Seu tempo de uso diário de {daily_minutes} min foi atingido."),
             );
-            if total >= daily_minutes + 1 {
+            if total > daily_minutes {
                 terminate_session(
                     username,
                     &session_id,
@@ -749,20 +767,33 @@ fn enforce_time_limits() {
         }
     }
 
-    // Schedule enforcement
+    // Schedule enforcement. A notice at the end could not reach the user:
+    // outside the allowed hours pam_time refuses the session bridge that
+    // notify_user opens, so the warnings come before the end.
+    // Read as bytes, as pam_time reads it: one invalid byte in a comment must
+    // not drop every rule. Read again for each user, so hours widened while
+    // the earlier users were handled already count.
     for username in get_supervised_users() {
-        if is_within_schedule(&username) {
-            continue;
+        let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
+        match allowed_hours::schedule_at(&time_conf, &username, now) {
+            Schedule::Inside {
+                ends_within: Some(minutes_left @ (5 | 1)),
+            } => {
+                if get_active_graphical_session(&username).is_some() {
+                    notify_user(
+                        &username,
+                        &format!("Aviso — horário termina em {minutes_left} min"),
+                        &format!("O período de uso permitido termina em {minutes_left} minuto(s)."),
+                    );
+                }
+            }
+            Schedule::Outside => {
+                if let Some(session_id) = get_active_graphical_session(&username) {
+                    terminate_session(&username, &session_id, "outside allowed schedule");
+                }
+            }
+            Schedule::Unrestricted | Schedule::Inside { .. } => {}
         }
-        let Some(session_id) = get_active_graphical_session(&username) else {
-            continue;
-        };
-        notify_user(
-            &username,
-            "Horário de uso encerrado",
-            "O período de uso permitido terminou.",
-        );
-        terminate_session(&username, &session_id, "outside allowed schedule");
     }
 
     if changed {
@@ -817,6 +848,7 @@ async fn main() -> Result<()> {
 
     // Register ParentalMonitor interface
     let monitor = ParentalMonitor {
+        connection: connection.clone(),
         state: state.clone(),
     };
     connection

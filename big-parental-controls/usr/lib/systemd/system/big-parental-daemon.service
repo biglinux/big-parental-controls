@@ -6,6 +6,7 @@ After=dbus.service
 Type=dbus
 BusName=br.com.biglinux.ParentalDaemon
 ExecStart=/usr/lib/big-parental-controls/big-parental-daemon
+Restart=on-failure
 User=root
 # Hardening
 ProtectHome=read-only
