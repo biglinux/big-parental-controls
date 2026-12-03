@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -57,6 +57,20 @@ msgstr "Κάνε κλικ για να δεις τους κανόνες"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Ο γονικός έλεγχος είναι ενεργός"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Η εποπτεία καταργήθηκε για τον χρήστη %(user)s. Ορισμένοι κανόνες παύουν να "
+"ισχύουν μόνο αφού ο χρήστης %(user)s συνδεθεί ξανά."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Η εποπτεία καταργήθηκε για τον χρήστη %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1152,13 +1166,16 @@ msgid "Remove Supervision?"
 msgstr "Κατάργηση εποπτείας;"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Ο γονικός έλεγχος θα καταργηθεί για τον χρήστη %s. Ο λογαριασμός θα "
-"παραμείνει, αλλά χωρίς περιορισμούς."
+"Ο γονικός έλεγχος για τον χρήστη %(user)s τερματίζεται και η καταγεγραμμένη "
+"χρήση προγραμμάτων του χρήστη %(user)s διαγράφεται. Ο λογαριασμός παραμένει, "
+"χωρίς περιορισμούς. Αυτή η ενέργεια δεν αναιρείται."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1169,12 +1186,6 @@ msgstr "Κατάργηση"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Δεν ήταν δυνατή η αφαίρεση της εποπτείας."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Η εποπτεία καταργήθηκε για τον χρήστη %s."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1326,13 +1337,6 @@ msgstr "Αποτυχία δημιουργίας χρήστη."
 #, python-format
 msgid "User %s created."
 msgstr "Ο χρήστης %s δημιουργήθηκε."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-"Κατάργηση όλων των περιορισμών για τον χρήστη %s; Αυτό δεν μπορεί να "
-"αναιρεθεί."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

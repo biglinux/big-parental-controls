@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: bg\n"
@@ -57,6 +57,20 @@ msgstr "Натисни, за да видиш правилата"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Родителският контрол е включен"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Надзорът над %(user)s е премахнат. Някои правила престават да действат едва "
+"след като %(user)s влезе отново."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Надзорът над %s е премахнат."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1143,13 +1157,16 @@ msgid "Remove Supervision?"
 msgstr "Премахване на надзора?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Това ще премахне родителския контрол от %s. Регистрацията ще остане, но без "
-"ограничения."
+"Родителският контрол за %(user)s се прекратява, а записаното използване на "
+"програми на %(user)s се изтрива. Акаунтът остава, без ограничения. Това не "
+"може да бъде отменено."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1160,12 +1177,6 @@ msgstr "Премахване"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Надзорът не можа да бъде премахнат."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Надзорът над %s е премахнат."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1316,11 +1327,6 @@ msgstr "Потребителят не може да бъде създаден."
 #, python-format
 msgid "User %s created."
 msgstr "Потребителят %s е създаден."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr "Премахване на всички ограничения за %s? Това действие е необратимо."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

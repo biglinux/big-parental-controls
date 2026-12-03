@@ -2,6 +2,7 @@
 
 import contextlib
 import grp
+import json
 import os
 import pwd
 import subprocess
@@ -57,6 +58,40 @@ class AppStoreRatingError(RuntimeError):
 
 class AppStoreFilterError(RuntimeError):
     """Supervision was removed, but the app stores kept their content filter."""
+
+
+def has_open_session(username: str) -> bool:
+    """Whether `username` is signed in. Processes keep the groups they
+    started with, so a change of supervision reaches an open session only
+    at the next sign-in. Background and service-manager sessions are no
+    sign-in. When loginctl cannot tell, the answer is yes."""
+    try:
+        sessions = json.loads(
+            subprocess.run(
+                ["loginctl", "list-sessions", "--json=short"],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=10,
+            ).stdout
+        )
+        if not isinstance(sessions, list):
+            return True
+        return any(
+            session["user"] == username and session["class"].startswith("user")
+            for session in sessions
+        )
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, AttributeError):
+        return True
+
+
+def supervision_removed_notice(username: str) -> str:
+    """What a parent reads once supervision of `username` is removed."""
+    if has_open_session(username):
+        return _("Supervision removed from %(user)s. Some rules end only after %(user)s signs in again.") % {
+            "user": username
+        }
+    return _("Supervision removed from %s.") % username
 
 
 class AccountsServiceWrapper:

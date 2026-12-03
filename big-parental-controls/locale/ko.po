@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -56,6 +56,20 @@ msgstr "눌러서 규칙 보기"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "자녀 보호가 켜져 있어요"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"%(user)s의 관리를 해제했습니다. 일부 규칙은 %(user)s 님이 다시 로그인할 때까"
+"지 계속 적용됩니다."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "%s의 관리를 해제했습니다."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1119,12 +1133,15 @@ msgid "Remove Supervision?"
 msgstr "관리를 해제하시겠습니까?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"%s의 자녀 보호를 해제합니다. 계정은 유지되지만 더 이상 제한이 적용되지 않습니"
+"%(user)s 님의 자녀 보호가 종료되고, 기록된 %(user)s 님의 프로그램 사용 내역"
+"이 삭제됩니다. 계정은 제한 없이 그대로 남습니다. 이 작업은 되돌릴 수 없습니"
 "다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
@@ -1136,12 +1153,6 @@ msgstr "해제"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "관리를 해제하지 못했습니다."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "%s의 관리를 해제했습니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1292,11 +1303,6 @@ msgstr "사용자를 만들지 못했습니다."
 #, python-format
 msgid "User %s created."
 msgstr "%s 사용자를 만들었습니다."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr "%s의 모든 제한을 해제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Frede Hundewadt <fh@manjaro.org>\n"
 "Language-Team: Manjaro Community https://forum.manjaro.org\n"
@@ -57,6 +57,20 @@ msgstr "Klik for at se reglerne"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Forældrekontrol er slået til"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Tilsyn er fjernet fra %(user)s. Nogle regler ophører først, når %(user)s "
+"logger ind igen."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Tilsyn er fjernet fra %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1133,13 +1147,16 @@ msgid "Remove Supervision?"
 msgstr "Fjern tilsyn?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Dette fjerner forældrekontrollen fra %s. Kontoen bevares, men uden "
-"begrænsninger."
+"Forældrekontrol ophører for %(user)s, og den registrerede programbrug for "
+"%(user)s slettes. Kontoen bevares, uden begrænsninger. Dette kan ikke "
+"fortrydes."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1150,12 +1167,6 @@ msgstr "Fjern"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Tilsynet kunne ikke fjernes."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Tilsyn er fjernet fra %s."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1306,11 +1317,6 @@ msgstr "Kunne ikke oprette brugeren."
 #, python-format
 msgid "User %s created."
 msgstr "Brugeren %s er oprettet."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr "Fjern alle begrænsninger for %s? Dette kan ikke fortrydes."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

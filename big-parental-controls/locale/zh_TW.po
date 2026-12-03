@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: zh_TW\n"
@@ -56,6 +56,18 @@ msgstr "按一下即可查看規則"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "家長控制已開啟"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr "已解除對 %(user)s 的監管。部分規則要在 %(user)s 重新登入後才會失效。"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "已解除對 %s 的監管。"
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1095,11 +1107,15 @@ msgid "Remove Supervision?"
 msgstr "要解除監管嗎？"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
-msgstr "這會移除 %s 的家長控制。帳號將會保留，但不再有任何限制。"
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
+msgstr ""
+"%(user)s 的家長控制將會結束，為 %(user)s 記錄的程式使用情況將被刪除。帳號會保"
+"留，不再有任何限制。此動作無法復原。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1110,12 +1126,6 @@ msgstr "移除"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "無法移除監管。"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "已解除對 %s 的監管。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1264,11 +1274,6 @@ msgstr "無法建立使用者。"
 #, python-format
 msgid "User %s created."
 msgstr "已建立使用者 %s。"
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr "要移除 %s 的所有限制嗎？此動作無法復原。"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

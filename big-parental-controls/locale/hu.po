@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hu\n"
@@ -57,6 +57,20 @@ msgstr "Kattints a szabályok megtekintéséhez"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "A szülői felügyelet be van kapcsolva"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"%(user)s felhasználó felügyelete megszüntetve. Egyes szabályok csak azután "
+"szűnnek meg, hogy %(user)s újra bejelentkezik."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "%s felhasználó felügyelete megszüntetve."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1132,13 +1146,16 @@ msgid "Remove Supervision?"
 msgstr "Megszünteti a felügyeletet?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Ez megszünteti %s felhasználó szülői felügyeletét. A fiók megmarad, de "
-"korlátozások nélkül."
+"%(user)s felhasználó szülői felügyelete megszűnik, és %(user)s felhasználó "
+"rögzített programhasználata törlődik. A fiók megmarad, korlátozások nélkül. "
+"Ez nem vonható vissza."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1149,12 +1166,6 @@ msgstr "Eltávolítás"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "A felügyeletet nem sikerült megszüntetni."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "%s felhasználó felügyelete megszüntetve."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1306,11 +1317,6 @@ msgstr "A felhasználó létrehozása sikertelen."
 #, python-format
 msgid "User %s created."
 msgstr "%s felhasználó létrehozva."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr "Eltávolítja %s felhasználó összes korlátozását? Ez nem vonható vissza."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

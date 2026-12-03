@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: es\n"
@@ -57,6 +57,20 @@ msgstr "Haz clic para ver las reglas"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Los controles parentales están activados"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Se ha quitado la supervisión de %(user)s. Algunas reglas solo dejan de "
+"aplicarse después de que %(user)s vuelva a iniciar sesión."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Se ha quitado la supervisión de %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1145,13 +1159,16 @@ msgid "Remove Supervision?"
 msgstr "¿Quitar supervisión?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Esto quitará los controles parentales de %s. La cuenta se mantendrá, pero "
-"sin restricciones."
+"Los controles parentales de %(user)s terminan y se elimina el uso de "
+"programas registrado para %(user)s. La cuenta se conserva, sin "
+"restricciones. Esto no se puede deshacer."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1162,12 +1179,6 @@ msgstr "Quitar"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "No se pudo quitar la supervisión."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Se ha quitado la supervisión de %s."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1318,12 +1329,6 @@ msgstr "No se pudo crear el usuario."
 #, python-format
 msgid "User %s created."
 msgstr "Usuario %s creado."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-"¿Quitar todas las restricciones de %s? Esta acción no se puede deshacer."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

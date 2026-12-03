@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 04:47-0300\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: de\n"
@@ -56,6 +56,20 @@ msgstr "Klicken, um die Regeln zu sehen"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Kindersicherung ist aktiv"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Beaufsichtigung für %(user)s aufgehoben. Einige Regeln enden erst, wenn sich "
+"%(user)s erneut anmeldet."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Beaufsichtigung für %s aufgehoben."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1147,13 +1161,16 @@ msgid "Remove Supervision?"
 msgstr "Beaufsichtigung aufheben?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Dadurch wird die Kindersicherung für %s entfernt. Das Konto bleibt bestehen, "
-"jedoch ohne Einschränkungen."
+"Die Kindersicherung für %(user)s endet, und die für %(user)s aufgezeichnete "
+"Programmnutzung wird gelöscht. Das Konto bleibt bestehen, ohne "
+"Einschränkungen. Dies kann nicht rückgängig gemacht werden."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1164,12 +1181,6 @@ msgstr "Aufheben"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Die Beaufsichtigung konnte nicht aufgehoben werden."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Beaufsichtigung für %s aufgehoben."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
@@ -1321,13 +1332,6 @@ msgstr "Benutzer konnte nicht erstellt werden."
 #, python-format
 msgid "User %s created."
 msgstr "Benutzer %s wurde erstellt."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-"Alle Einschränkungen für %s aufheben? Dies kann nicht rückgängig gemacht "
-"werden."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

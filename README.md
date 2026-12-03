@@ -96,7 +96,8 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 │                                                              │
 │  • All data stays on the device — no cloud, no telemetry    │
 │  • Parent can view activity, export data, or delete it all  │
-│  • Activity records auto-deleted after 30 days              │
+│  • Activity records deleted after 30 days, and at once when │
+│    supervision is removed                                   │
 │  • D-Bus age signal available for other apps on this device  │
 │    (br.com.biglinux.AgeSignal1.GetAgeGroup) — local only    │
 └──────────────────────────────────────────────────────────────┘
@@ -157,7 +158,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | --- | --- |
 | `create-user USERNAME` | Create supervised account with safe ACL defaults |
 | `delete-user USERNAME` | Delete account, home directory, and all data |
-| `remove-supervision USERNAME` | Remove from supervised group, restore ACLs |
+| `remove-full USERNAME` | End supervision: lift blocks, limits, web filter and age group, delete the recorded activity, then leave the supervised group |
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |

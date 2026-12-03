@@ -14,6 +14,7 @@ from big_parental_controls.services.accounts_service import (
     AccountsServiceWrapper,
     AppStoreFilterError,
     AppStoreRatingError,
+    supervision_removed_notice,
 )
 from big_parental_controls.ui.compliance import (
     CONSENT_NOTICE_VERSION,
@@ -414,9 +415,12 @@ class UserDetailPage(Gtk.Box):
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Remove Supervision?"))
         dialog.set_body(
-            _("This will remove parental controls from %s. "
-              "The account will remain but without restrictions.")
-            % self._username
+            _(
+                "Parental controls end for %(user)s, and the program use recorded for "
+                "%(user)s is deleted. The account stays, without restrictions. "
+                "This cannot be undone."
+            )
+            % {"user": self._username}
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
@@ -438,14 +442,17 @@ class UserDetailPage(Gtk.Box):
 
         username = self._username
 
-        def do_remove() -> tuple[bool, str | None]:
+        def do_remove() -> tuple[bool, str, str | None]:
             try:
-                return self._accounts.remove_supervision(username, self._uid), None
+                removed = self._accounts.remove_supervision(username, self._uid)
+                warning = None
             except AppStoreFilterError as error:
-                return True, str(error)
+                removed, warning = True, str(error)
+            notice = supervision_removed_notice(username) if removed else ""
+            return removed, notice, warning
 
-        def on_done(outcome: tuple[bool, str | None]) -> None:
-            removed, warning = outcome
+        def on_done(outcome: tuple[bool, str, str | None]) -> None:
+            removed, notice, warning = outcome
             self._hide_loading_overlay()
             if not removed:
                 self._window.show_error(_("Supervision could not be removed."))
@@ -454,7 +461,7 @@ class UserDetailPage(Gtk.Box):
             if warning:
                 self._window.show_error(warning)
             else:
-                self._window.show_toast(_("Supervision removed from %s.") % username)
+                self._window.show_toast(notice)
 
         def on_error(_error: Exception) -> None:
             self._hide_loading_overlay()
