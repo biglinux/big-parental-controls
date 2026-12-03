@@ -151,15 +151,16 @@ def would_loosen(
     )
 
 
-def filter_key(config: dict, identified: tuple[str, str] | None = None) -> tuple[str, str]:
+def filter_key(config: dict, providers: dict | None = None) -> tuple[str, str]:
     """(provider, level) of a DNS config, ("custom", address) for other servers.
 
-    *config* is a resolved "dns" entry or a stored user config; *identified*
-    is dns_providers.identify(config) for a stored one (None: use the config's
-    own provider and level, as a resolved entry has them).
+    *config* is a resolved "dns" entry, or a stored user config when
+    *providers* is given: a stored one is known by the address it applies
+    (dns_providers.identify), whatever provider and level it names.
     """
-    if identified:
-        return identified
+    if providers is not None:
+        identified = dns_providers.identify(config, providers)
+        return identified or ("custom", str(config.get("dns1", "")))
     if config.get("provider") not in (None, "custom") and config.get("level"):
         return config["provider"], config["level"]
     return "custom", str(config.get("dns1", ""))

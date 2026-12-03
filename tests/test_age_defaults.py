@@ -225,8 +225,10 @@ def test_filter_key() -> None:
     resolved = {"provider": "dns4eu", "level": "strict", "dns1": "86.54.11.12"}
     assert age_defaults.filter_key(resolved) == ("dns4eu", "strict")
     typed = {"provider": "custom", "dns1": "86.54.11.12"}
-    assert age_defaults.filter_key(typed, ("dns4eu", "strict")) == ("dns4eu", "strict")
+    assert age_defaults.filter_key(typed, PROVIDERS) == ("dns4eu", "strict")
     assert age_defaults.filter_key(typed) == ("custom", "86.54.11.12")
+    stale = {"provider": "dns4eu", "level": "strict", "dns1": "9.9.9.9"}
+    assert age_defaults.filter_key(stale, PROVIDERS) == ("custom", "9.9.9.9")
     assert age_defaults.filter_key({"provider": "custom", "dns1": "9.9.9.9"}) == (
         "custom",
         "9.9.9.9",

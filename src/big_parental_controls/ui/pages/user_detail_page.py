@@ -482,8 +482,7 @@ class UserDetailPage(Gtk.Box):
         config = DnsService().get_dns_for_user(self._uid)
         current = None
         if config:
-            identified = dns_providers.identify(config, dns_providers.load())
-            current = age_defaults.filter_key(config, identified)
+            current = age_defaults.filter_key(config, dns_providers.load())
         return age_defaults.would_loosen(
             recommended,
             time_service.get_daily_limit(self._username),
