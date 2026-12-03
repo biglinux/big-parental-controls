@@ -399,7 +399,9 @@ class ActivityService:
         system's time zone with its clock changes, and minutes are counted from
         the session's start, so the parts add up to its duration."""
         begin = s.start.astimezone()
-        end = (begin + timedelta(minutes=s.duration_minutes)).astimezone()
+        # A finished session ends when it was recorded to, seconds included;
+        # one still running, after the minutes counted so far.
+        end = (s.end or begin + timedelta(minutes=s.duration_minutes)).astimezone()
 
         if end <= begin:
             # Started less than a minute ago: shown on its day, counting nothing.

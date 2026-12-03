@@ -227,6 +227,13 @@ class TestAggregatDaily:
         hourly = service._aggregate_hourly([part])
         assert {hour: m for hour, m in enumerate(hourly) if m} == hours
 
+    def test_recorded_end_kept(self, service: ActivityService) -> None:
+        begin = datetime.fromisoformat("2026-03-17T10:00:50-03:00")
+        end = datetime.fromisoformat("2026-03-17T10:02:10-03:00")
+        session = SessionEntry(start=begin, end=end, duration_minutes=1, tty="tty2")
+        (part,) = service._sessions_on([session], "2026-03-17")
+        assert (part.end, part.duration_minutes) == (end, 1)
+
     def test_session_just_started(self, service: ActivityService) -> None:
         begin = datetime.fromisoformat("2026-03-17T10:00:20-03:00")
         session = SessionEntry(start=begin, end=None, duration_minutes=0, tty="tty2")
