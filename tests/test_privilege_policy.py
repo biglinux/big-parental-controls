@@ -62,6 +62,7 @@ def test_bus_allows_only_named_methods() -> None:
         ("br.com.biglinux.parental-controls.enable-monitoring", True, "NO"),
         ("br.com.biglinux.parental-controls.manage-groups", True, "NO"),
         ("br.com.biglinux.parental-controls.manage-settings", False, None),
+        ("br.com.biglinux.parental-controls.manage-groups", False, None),
         ("org.freedesktop.udisks2.filesystem-mount", True, "AUTH_ADMIN"),
         ("org.freedesktop.udisks2.filesystem-mount", False, None),
     ],

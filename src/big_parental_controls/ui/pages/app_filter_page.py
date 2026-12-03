@@ -7,11 +7,11 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk
+from gi.repository import Adw, Gio, Gtk
 
 from big_parental_controls.core.constants import ACL_STATE_FILE, GROUP_HELPER
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
-from big_parental_controls.services.malcontent_service import MalcontentService
+from big_parental_controls.services.malcontent_service import read_store_filter
 from big_parental_controls.services import desktop_hide_service
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
@@ -25,10 +25,6 @@ class AppFilterPage(Gtk.Box):
     def __init__(self, user: object | None = None, **kwargs: object) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0, **kwargs)
         self._accounts = AccountsServiceWrapper()
-        try:
-            self._malcontent = MalcontentService()
-        except GLib.Error:
-            self._malcontent = None
         self._initial_user = user
         self._selected_uid: int | None = None
         self._selected_username: str | None = None
@@ -167,6 +163,7 @@ class AppFilterPage(Gtk.Box):
 
         shown_paths: set[str] = set()
 
+        store_filter = read_store_filter(self._selected_uid)
         for app_info in Gio.AppInfo.get_all():
             if not app_info.should_show():
                 continue
@@ -183,11 +180,8 @@ class AppFilterPage(Gtk.Box):
             # ACL state takes priority over malcontent OARS
             if abs_exe in acl_blocked:
                 allowed = False
-            elif self._malcontent:
-                try:
-                    allowed = self._malcontent.is_appinfo_allowed(self._selected_uid, app_info)
-                except Exception:  # noqa: BLE001 — malcontent D-Bus is optional
-                    allowed = True
+            elif store_filter is not None:
+                allowed = store_filter.is_appinfo_allowed(app_info)
             else:
                 allowed = True
 

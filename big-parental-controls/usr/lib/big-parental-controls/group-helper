@@ -20,6 +20,12 @@ validate_username() {
     [[ "$1" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "Invalid username" >&2; exit 1; }
 }
 
+# Validate uid: ASCII digits only; LC_ALL=C for the same reason as above.
+validate_uid() {
+    local LC_ALL=C
+    [[ "$1" =~ ^[0-9]{1,10}$ ]] || { echo "Invalid UID" >&2; exit 1; }
+}
+
 # Stricter rule for NEW accounts, same as useradd's default:
 # lowercase ASCII, starts with a letter or underscore, at most 32 chars.
 validate_new_username() {
@@ -985,7 +991,7 @@ print(json.dumps(state, indent=2))
         # Usage: dns-set UID JSON_DATA
         # Apply the nftables redirect for a user UID, then save its config
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: dns-set UID JSON_DATA" >&2; exit 1; }
-        [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
+        validate_uid "$2"
         DNS1=$(dns_address <<<"$3") || { echo "Invalid DNS config" >&2; exit 1; }
         lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         PREVIOUS=$(saved_dns_address "$2")
@@ -1018,7 +1024,7 @@ print(json.dumps(state, indent=2))
         # Usage: dns-remove UID
         # Remove the nftables redirect for a user UID, then its config
         [[ -z "$2" ]] && { echo "Usage: dns-remove UID" >&2; exit 1; }
-        [[ "$2" =~ ^[0-9]+$ ]] || { echo "Invalid UID" >&2; exit 1; }
+        validate_uid "$2"
         lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         PREVIOUS=$(saved_dns_address "$2")
         set_dns_redirect "$2" || { echo "Could not remove the web filter" >&2; exit 1; }
@@ -1125,6 +1131,27 @@ except FileNotFoundError:
 profiles.setdefault(username, {})["age_range"] = age_range
 print(json.dumps(profiles, indent=2))
 PYEOF
+        ;;
+    app-store-filter)
+        # Usage: app-store-filter UID child|preteen|teen|clear|show
+        # The app-store settings malcontent keeps for UID, changed or read as
+        # root, so this helper's authorization covers them.
+        validate_uid "$2"
+        case "$3" in
+            child|preteen|teen|clear|show) ;;
+            *) echo "Invalid app-store filter: $3" >&2; exit 1 ;;
+        esac
+        exec python3 -I -B -m big_parental_controls.services.malcontent_service "$3" "$2"
+        ;;
+    session-schedule)
+        # Usage: session-schedule UID START_SECONDS END_SECONDS
+        # The daily hours malcontent reports for UID, set as root.
+        validate_uid "$2"
+        if ! [[ "$3" =~ ^[0-9]{1,5}$ && "$4" =~ ^[0-9]{1,5}$ ]] || ((10#$3 >= 10#$4 || 10#$4 > 86400)); then
+            echo "Invalid schedule" >&2
+            exit 1
+        fi
+        exec python3 -I -B -m big_parental_controls.services.malcontent_service schedule "$2" "$((10#$3))" "$((10#$4))"
         ;;
     *)
         echo "Unknown command: $1" >&2

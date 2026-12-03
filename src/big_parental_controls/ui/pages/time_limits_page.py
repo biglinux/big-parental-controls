@@ -1,14 +1,12 @@
 """Time limits page — manage per-user screen time schedules and duration limits."""
 
-import contextlib
-
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gtk
 
-from big_parental_controls.services.malcontent_service import MalcontentService
+from big_parental_controls.services.malcontent_service import set_session_schedule
 from big_parental_controls.services import time_service
 from big_parental_controls.utils.i18n import setup_i18n
 
@@ -20,10 +18,6 @@ class TimeLimitsPage(Gtk.Box):
 
     def __init__(self, user: object, **kwargs: object) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0, **kwargs)
-        try:
-            self._malcontent = MalcontentService()
-        except GLib.Error:
-            self._malcontent = None
         self._selected_uid: int = user.get_uid()
         self._selected_username: str = user.get_user_name()
         self._range_widgets: list[dict] = []
@@ -298,18 +292,14 @@ class TimeLimitsPage(Gtk.Box):
 
             time_service.set_schedule(username, ranges)
 
-            if self._malcontent and ranges:
-                with contextlib.suppress(GLib.Error):
-                    first = ranges[0]
-                    last = ranges[-1]
-                    start_sec = first["start_hour"] * 3600 + first.get("start_min", 0) * 60
-                    end_sec = last["end_hour"] * 3600 + last.get("end_min", 0) * 60
-                    self._malcontent.set_session_limits(self._selected_uid, start_sec, end_sec)
+            if ranges:
+                # malcontent keeps one daily window: the span of the ranges.
+                start_sec = min(r["start_hour"] * 3600 + r["start_min"] * 60 for r in ranges)
+                end_sec = max(r["end_hour"] * 3600 + r["end_min"] * 60 for r in ranges)
+                set_session_schedule(self._selected_uid, start_sec, end_sec)
         else:
             time_service.remove_schedule(username)
-            if self._malcontent:
-                with contextlib.suppress(GLib.Error):
-                    self._malcontent.set_session_limits(self._selected_uid, 0, 86400)
+            set_session_schedule(self._selected_uid, 0, 86400)
 
         # Daily duration limit
         if self._duration_enable_row.get_active():

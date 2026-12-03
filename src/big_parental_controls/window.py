@@ -15,7 +15,9 @@ from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
 
-POLKIT_ACTION = "br.com.biglinux.parental-controls.manage-settings"
+# group-helper's action: pkexec checks it for its parent process, so the answer
+# polkit keeps for this process covers the helper too.
+POLKIT_ACTION = "br.com.biglinux.parental-controls.manage-groups"
 
 
 class MainWindow(Adw.ApplicationWindow):
