@@ -7,8 +7,8 @@ All D-Bus calls run in a thread to avoid blocking the GTK main loop.
 from __future__ import annotations
 
 import json
-import subprocess
 
+from gi.repository import Gio, GLib
 
 BUS_NAME = "br.com.biglinux.ParentalDaemon"
 OBJECT_PATH = "/br/com/biglinux/ParentalDaemon"
@@ -16,119 +16,106 @@ MONITOR_IFACE = "br.com.biglinux.ParentalMonitor1"
 AGE_IFACE = "br.com.biglinux.AgeSignal1"
 
 
-def _call(interface: str, method: str, *args: str) -> str | None:
-    """Call a D-Bus method on the system bus via busctl."""
-    cmd = [
-        "busctl", "call", "--system",
-        BUS_NAME, OBJECT_PATH, interface, method,
-    ]
-    # Append signature and arguments if provided
-    if args:
-        cmd.extend(args)
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        if result.returncode == 0:
-            return result.stdout.strip()
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        pass
+def _reply(
+    interface: str, method: str, args: GLib.Variant | None = None, timeout_ms: int = 10_000
+) -> tuple:
+    """Call a daemon method from this process, so the daemon sees the polkit
+    authorization the window holds. Raises GLib.Error when the call fails."""
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    reply = bus.call_sync(
+        BUS_NAME, OBJECT_PATH, interface, method, args, None, Gio.DBusCallFlags.NONE, timeout_ms
+    )
+    return reply.unpack()
+
+
+def _refusal(error: GLib.Error) -> PermissionError | None:
+    """A PermissionError for the daemon's refusal of this process."""
+    if Gio.DBusError.get_remote_error(error) == "org.freedesktop.DBus.Error.AccessDenied":
+        return PermissionError(error.message)
     return None
+
+
+def _answer(
+    interface: str, method: str, args: GLib.Variant | None = None, timeout_ms: int = 10_000
+) -> tuple | None:
+    """`_reply`, or None when the daemon does not answer. Raises
+    PermissionError when it refuses this process."""
+    try:
+        return _reply(interface, method, args, timeout_ms)
+    except GLib.Error as error:
+        if refusal := _refusal(error):
+            raise refusal from error
+        return None
+
+
+def _call(interface: str, method: str, args: GLib.Variant | None = None) -> tuple | None:
+    """`_reply`, or None when the call fails."""
+    try:
+        return _reply(interface, method, args)
+    except GLib.Error:
+        return None
+
+
+def _command(interface: str, method: str, args: GLib.Variant) -> bool:
+    """A daemon method that changes something, which may wait for the person to
+    give the administrator password: its answer, or False when the daemon did
+    not answer. Raises PermissionError when the daemon refuses this process and
+    RuntimeError when it rejects the request."""
+    try:
+        return _reply(interface, method, args, timeout_ms=GLib.MAXINT32)[0]
+    except GLib.Error as error:
+        if refusal := _refusal(error):
+            raise refusal from error
+        if Gio.DBusError.get_remote_error(error):
+            raise RuntimeError(error.message) from error
+        return False
 
 
 class DaemonClient:
     """Client for big-parental-daemon D-Bus interfaces."""
 
-    def is_available(self) -> bool:
-        """Check if the daemon is running on the system bus."""
-        raw = _call(
-            "org.freedesktop.DBus.Properties",
-            "Get", "ss", MONITOR_IFACE, "Version",
-        )
-        return raw is not None
-
-    def get_age_range(self) -> str:
-        """Get age range of the calling user."""
-        raw = _call(AGE_IFACE, "GetAgeRange")
-        if raw and '"' in raw:
-            return raw.split('"')[1]
-        return "adult"
-
-    def is_minor(self) -> bool:
-        """Check if the calling user is supervised."""
-        raw = _call(AGE_IFACE, "IsMinor")
-        return raw is not None and "true" in raw.lower()
-
-    def enable_user(self, username: str, uid: int) -> bool:
-        """Enable monitoring for a supervised user."""
-        raw = _call(MONITOR_IFACE, "EnableUser", "su", username, str(uid))
-        return raw is not None and "true" in raw.lower()
+    def enable_user(self, username: str, uid: int, notice: str) -> bool:
+        """Turn monitoring on, recording that the notice of version `notice`
+        was accepted. The daemon asks for the administrator password first, so
+        the call waits for the person; see `_command`."""
+        return _command(MONITOR_IFACE, "EnableUser", GLib.Variant("(sus)", (username, uid, notice)))
 
     def disable_user(self, username: str) -> bool:
-        """Disable monitoring for a user."""
-        raw = _call(MONITOR_IFACE, "DisableUser", "s", username)
-        return raw is not None and "true" in raw.lower()
+        """Turn monitoring off, which may take the person's password; see
+        `_command`."""
+        return _command(MONITOR_IFACE, "DisableUser", GLib.Variant("(s)", (username,)))
 
-    def get_monitored_users(self) -> list[str]:
-        """Get list of currently monitored usernames."""
-        raw = _call(MONITOR_IFACE, "GetMonitoredUsers")
-        if raw is None:
-            return []
-        # busctl output format: "as N "user1" "user2" ..."
-        parts = raw.split('"')
-        return [parts[i] for i in range(1, len(parts), 2)]
+    def get_monitored_users(self) -> list[str] | None:
+        """The accounts whose program use is tracked; None when the daemon
+        does not answer, which must not read as nobody tracked."""
+        reply = _call(MONITOR_IFACE, "GetMonitoredUsers")
+        return list(reply[0]) if reply else None
 
-    def get_app_usage(self, username: str, days: int = 7) -> list[dict]:
-        """Get app usage summary. Returns list of {app, display_name, minutes}."""
-        raw = _call(MONITOR_IFACE, "GetAppUsage", "su", username, str(days))
-        return self._parse_json_string(raw, [])
-
-    def get_daily_totals(self, username: str, days: int = 7) -> dict[str, int]:
-        """Get daily usage totals. Returns {date: minutes}."""
-        raw = _call(MONITOR_IFACE, "GetDailyTotals", "su", username, str(days))
-        return self._parse_json_string(raw, {})
-
-    def get_hourly_distribution(
-        self, username: str, days: int = 7
-    ) -> list[int]:
-        """Get 24-slot hourly distribution."""
-        raw = _call(
-            MONITOR_IFACE, "GetHourlyDistribution", "su", username, str(days)
-        )
-        result = self._parse_json_string(raw, [0] * 24)
-        if len(result) != 24:
-            return [0] * 24
-        return result
-
-    def get_recent_sessions(
-        self, username: str, limit: int = 20
-    ) -> list[dict]:
-        """Get recent sessions."""
-        raw = _call(
-            MONITOR_IFACE, "GetRecentSessions", "su", username, str(limit)
-        )
-        return self._parse_json_string(raw, [])
-
-    @staticmethod
-    def _parse_json_string(raw: str | None, default: object) -> object:
-        """Extract JSON from busctl string response."""
-        if raw is None:
-            return default
-        # busctl wraps string responses: s "{"key": "val"}"
-        # Find the first and last quote of the JSON content
-        first_quote = raw.find('"')
-        if first_quote < 0:
-            return default
-        last_quote = raw.rfind('"')
-        if last_quote <= first_quote:
-            return default
-        json_str = raw[first_quote + 1 : last_quote]
-        # Unescape busctl escaping
-        json_str = json_str.replace('\\"', '"')
+    def get_day_app_usage(self, username: str, date_str: str) -> list[dict]:
+        """Minutes per program on a day (YYYY-MM-DD), most used first. The
+        daemon asks for the administrator password once polkit's answer for the
+        window expired; raises PermissionError when it was not given, and
+        GLib.Error when the daemon did not answer and ValueError when its answer
+        is not the JSON list it sends, so neither is read as a day without use."""
+        args = GLib.Variant("(ss)", (username, date_str))
         try:
-            return json.loads(json_str)
-        except (json.JSONDecodeError, TypeError):
-            return default
+            reply = _reply(MONITOR_IFACE, "GetDayAppUsage", args, timeout_ms=GLib.MAXINT32)
+        except GLib.Error as error:
+            if refusal := _refusal(error):
+                raise refusal from error
+            raise
+        usage = json.loads(reply[0])
+        if not isinstance(usage, list) or not all(
+            isinstance(item, dict)
+            and isinstance(item.get("app"), str)
+            and type(item.get("minutes")) is int
+            for item in usage
+        ):
+            raise ValueError("the program-use answer is not a list of programs")
+        return usage
+
+    def get_age_group(self, uid: int) -> str | None:
+        """The age range apps receive for `uid`; None when the daemon does not
+        answer. Raises PermissionError when it refuses this process."""
+        reply = _answer(AGE_IFACE, "GetAgeGroup", GLib.Variant("(u)", (uid,)))
+        return reply[0] if reply else None

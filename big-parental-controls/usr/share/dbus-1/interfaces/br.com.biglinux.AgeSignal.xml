@@ -1,13 +1,20 @@
 <!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
   "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
 <node>
+  <!-- On the system bus, name br.com.biglinux.ParentalDaemon,
+       object /br/com/biglinux/ParentalDaemon. -->
   <interface name="br.com.biglinux.AgeSignal1">
     <method name="GetAgeRange">
+      <!-- "child" for a supervised account, otherwise "adult" -->
       <arg type="s" direction="out" name="age_range"/>
-      <!-- Returns: "adult", "teen", "child", or "unknown" -->
     </method>
     <method name="IsMinor">
       <arg type="b" direction="out" name="is_minor"/>
+    </method>
+    <method name="GetAgeGroup">
+      <!-- Only for the caller's own uid (or root): "0-12", "13-15", "16-17" or "18+" -->
+      <arg type="u" direction="in" name="uid"/>
+      <arg type="s" direction="out" name="age_group"/>
     </method>
     <property name="Version" type="s" access="read"/>
   </interface>

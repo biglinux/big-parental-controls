@@ -12,7 +12,7 @@ path = "src/main.rs"
 [dependencies]
 zbus = { version = "5.14", default-features = false, features = ["tokio"] }
 tokio = { version = "1.50", features = ["rt", "macros", "time", "sync"] }
-nix = { version = "0.31", default-features = false, features = ["user", "signal"] }
+nix = { version = "0.31", default-features = false, features = ["user"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
@@ -22,3 +22,41 @@ opt-level = "s"
 lto = true
 strip = true
 codegen-units = 1
+
+[lints.rust]
+deprecated = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.cargo]
+unused_dependencies = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+exit = "deny"
+undocumented_unsafe_blocks = "deny"
+unnecessary_safety_comment = "deny"
+unwrap_used = "deny"
+allow_attributes_without_reason = "deny"
+unused_result_ok = "warn"
+significant_drop_in_scrutinee = "warn"
+unchecked_time_subtraction = "warn"
+read_zero_byte_vec = "warn"
+path_buf_push_overwrite = "warn"
+debug_assert_with_mut_call = "warn"
+unused_peekable = "warn"
+redundant_clone = "warn"
+implicit_clone = "warn"
+cloned_instead_of_copied = "warn"
+inefficient_to_string = "warn"
+unnecessary_join = "warn"
+manual_instant_elapsed = "warn"
+large_futures = "warn"
+cast_lossless = "warn"
+non_std_lazy_statics = "warn"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+ignore_without_reason = "warn"
+should_panic_without_expect = "warn"
+redundant_test_prefix = "warn"

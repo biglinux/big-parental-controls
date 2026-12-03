@@ -80,7 +80,7 @@ class WelcomePage(Gtk.Box):
         privacy_row = Adw.ActionRow()
         privacy_row.set_title(_("Data stays on this computer"))
         privacy_row.set_subtitle(
-            _("Compliant with ECA Digital, LGPD, and GDPR — no data leaves this device.")
+            _("Nothing Parental Controls records is sent over the internet.")
         )
         privacy_icon = Gtk.Image(
             icon_name="security-high-symbolic",

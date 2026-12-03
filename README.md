@@ -63,7 +63,7 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 │  ② Creates a supervised account for the child               │
 │  ③ Declares the child's age group (ECA Digital Range):      │
 │                                                              │
-│     0–12 │ 13–15 │ 16–17 │ 18+                             │
+│     0–12 │ 13–15 │ 16–17                                   │
 │                                                              │
 │     ← This is NOT self-declaration by the child.            │
 │       The adult responsible for the computer                 │
@@ -96,7 +96,8 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 │                                                              │
 │  • All data stays on the device — no cloud, no telemetry    │
 │  • Parent can view activity, export data, or delete it all  │
-│  • Activity records auto-deleted after 30 days              │
+│  • Activity records deleted after 30 days, and at once when │
+│    supervision is removed                                   │
 │  • D-Bus age signal available for other apps on this device  │
 │    (br.com.biglinux.AgeSignal1.GetAgeGroup) — local only    │
 └──────────────────────────────────────────────────────────────┘
@@ -118,7 +119,7 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 | Area | What users get |
 | --- | --- |
 | Supervised accounts | Create a child account or add supervision to an existing account |
-| Age profile | Classify supervised users by ECA Digital age range (0–12, 13–15, 16–17, 18+) |
+| Age profile | Classify supervised users by ECA Digital age range (0–12, 13–15, 16–17) |
 | App restrictions | Allow or block access to selected applications via filesystem ACLs |
 | Screen time | Define daily usage limits and allowed time ranges |
 | Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables |
@@ -139,15 +140,15 @@ The project has four main parts:
 
 1. **`src/big_parental_controls/`** — Main GTK4 application (Python).
 2. **`big-parental-controls/usr/lib/big-parental-controls/group-helper`** — Privileged bash helper run through `pkexec`. All operations that touch protected paths go through this script.
-3. **`big-age-signal/`** — Rust D-Bus service (`br.com.biglinux.ParentalDaemon`) that exposes age-range information on the system bus. Other apps on the same device can query `GetAgeGroup(uid)` to get the ECA Digital range for a supervised user.
-4. **`big-parental-controls/usr/bin/big-supervised-indicator`** — Lightweight indicator for supervised sessions.
+3. **`big-age-signal/`** — Rust D-Bus service (`br.com.biglinux.ParentalDaemon`) that exposes age-range information on the system bus. An app on the same device asks `GetAgeGroup(uid)` with its own UID to get the user's ECA Digital range.
+4. **`big-parental-controls/usr/bin/big-supervised-indicator`** — Tray icon of a supervised session; it opens the window that shows the child the rules in force, what the guardian sees and where to find help.
 
 ### D-Bus Interface
 
 The Rust daemon exposes two interfaces on `br.com.biglinux.ParentalDaemon`:
 
-- `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — Returns the ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) stored for the given UID.
-- `br.com.biglinux.ParentalMonitor1` — Screen time and session tracking.
+- `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — The ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) of `uid`, answered only when `uid` is the caller's own, or to root, `wheel` and a process that holds the app's polkit authorization (`br.com.biglinux.parental-controls.manage-settings`, kept for a few minutes after the window authenticates); others get `AccessDenied`, an unknown UID `InvalidArgs`. A supervised account is always given a minor's range: `"0-12"` when none is stored.
+- `br.com.biglinux.ParentalMonitor1` — Screen time and session tracking; `GetSupervisionStatus()` returns, as JSON, the rules of the caller's own account. `EnableUser(username, uid, notice)` turns activity tracking on for a supervised account after polkit asks for the administrator password at that moment (`br.com.biglinux.parental-controls.enable-monitoring`), and records the date, the calling account and the version of the consent notice; `DisableUser(username)` and the activity reads take root, `wheel` or the app's polkit authorization, asked again once polkit's answer expired. A supervised account is refused before polkit is asked, and the shipped polkit rule never prompts for these actions in a supervised session.
 
 ### Privileged Operations (group-helper)
 
@@ -157,7 +158,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | --- | --- |
 | `create-user USERNAME` | Create supervised account with safe ACL defaults |
 | `delete-user USERNAME` | Delete account, home directory, and all data |
-| `remove-supervision USERNAME` | Remove from supervised group, restore ACLs |
+| `remove-full USERNAME` | End supervision: lift blocks, limits, web filter and age group, delete the recorded activity, then leave the supervised group |
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |
@@ -170,9 +171,9 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 
 | Service | Purpose |
 | --- | --- |
-| `big-parental-daemon.service` | Rust D-Bus daemon |
+| `big-parental-daemon.service` | Rust D-Bus daemon: time limits, activity tracking, age signal. Started by D-Bus when a program calls it; stops when no account is supervised or tracked, no daily limit is set, no recorded activity waits to expire, and a minute passed without calls |
+| `big-parental-daemon-boot.service` | Starts the daemon at boot while the `supervised` group has members, a daily limit is set, or recorded activity waits to expire |
 | `big-parental-dns-restore.service` | Restore nftables DNS rules at boot |
-| `big-parental-time-check.timer` | Periodic screen time enforcement |
 
 ## User Detail Page Layout
 
@@ -196,8 +197,8 @@ The parent can adjust this list from the app's filter page.
 ## Privacy and Security
 
 - No remote account required; no telemetry.
-- Age-range data is stored locally in `/var/lib/big-parental-controls/user-profiles.json`, written only by the privileged helper.
-- The D-Bus policy allows `GetAgeGroup` queries from all users on the local system bus.
+- Age-range data is stored locally in `/var/lib/big-parental-controls/user-profiles.json`, readable and written only by root.
+- Any local user may call `GetAgeGroup`, and the daemon answers each account only about itself (root, `wheel` and the authenticated Parental Controls window about any).
 
 ## Dependencies
 
@@ -237,6 +238,11 @@ cargo build --release
 ```bash
 pytest tests
 ```
+
+The polkit rule tests run the shipped rule with Node.js, so `node` must be installed.
+
+`systemd-exposure.json` pins the `systemd-analyze security --offline=yes`
+exposure of each system service; a change may not raise it.
 
 The test suite covers:
 

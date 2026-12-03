@@ -179,7 +179,7 @@ class MainView(Gtk.Box):
         self._window.show_add_user()
 
     def _build_legal_group(self) -> Adw.PreferencesGroup:
-        """Legal framework references (ECA, LGPD, GDPR, UK Code, DSA)."""
+        """The laws the app was designed with reference to."""
         group = Adw.PreferencesGroup()
         group.set_title(_("Legal Framework"))
 
@@ -187,46 +187,49 @@ class MainView(Gtk.Box):
             (
                 _("ECA Digital — Brazil"),
                 _(
-                    "Law 15.211/2025 — Safety, Privacy, and Parental "
-                    "Control for Children in the Digital Environment. "
-                    "This app implements Art. 12 (age verification), "
-                    "Art. 13 (data minimization), Art. 17 (protective "
-                    "measures), and Art. 18 (activity monitoring)."
+                    "Law 15.211/2025, the Digital Statute of Children and "
+                    "Adolescents. Designed with reference to Art. 17 (limiting "
+                    "and tracking time of use), Art. 18 (parental supervision: "
+                    "settings, total time of use, turning safeguards on and "
+                    "off) and Art. 19 (tracking kept private and made known to "
+                    "the child)."
                 ),
             ),
             (
                 _("LGPD — Brazil"),
                 _(
-                    "Law 13.709/2018 — General Data Protection Law. "
-                    "Compliant with Art. 14 (children's data requires "
-                    "specific parental consent), Art. 18 (right to "
-                    "access and delete data), Art. 46 (security)."
+                    "Law 13.709/2018, the General Data Protection Law. Designed "
+                    "with reference to Art. 14 (children's data handled in their "
+                    "best interest, with the consent of a parent or guardian) "
+                    "and Art. 18 (seeing and deleting the data)."
                 ),
             ),
             (
                 _("GDPR — European Union"),
                 _(
-                    "Regulation 2016/679 — General Data Protection "
-                    "Regulation. Compliant with Art. 8 (child consent "
-                    "via parent), Art. 13 (transparent information), "
-                    "Art. 17 (right to erasure), Art. 20 (data "
-                    "portability), Art. 25 (privacy by design)."
+                    "Regulation 2016/679, the General Data Protection "
+                    "Regulation. Designed with reference to Art. 12 (clear "
+                    "information, also for children), Art. 15 (a copy of the "
+                    "data), Art. 17 (erasure), Art. 20 (the data in a format "
+                    "other programs read) and Art. 25 (data protection by "
+                    "design and by default)."
                 ),
             ),
             (
                 _("UK Children's Code"),
                 _(
-                    "Age Appropriate Design Code — 15 standards for "
-                    "child-safe digital services, including data "
-                    "minimization, default protections, and parental "
-                    "controls."
+                    "Age Appropriate Design Code. Designed with reference to "
+                    "its standards on privacy by default, telling the child "
+                    "when tracking is on, and parental controls."
                 ),
             ),
             (
                 _("EU Digital Services Act"),
                 _(
-                    "Regulation 2022/2065 — Transparency, user safety, "
-                    "and minors' protection in digital platforms."
+                    "Regulation 2022/2065. Its Art. 28 binds online platforms; "
+                    "the European Commission's guidelines on tools for guardians "
+                    "were used as a reference, such as telling the child when "
+                    "tracking is on."
                 ),
             ),
         ]

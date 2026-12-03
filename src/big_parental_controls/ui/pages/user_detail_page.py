@@ -1,8 +1,6 @@
 """User detail page — all settings and activity for a single supervised user."""
 
-import json
 import os
-import subprocess
 
 import gi
 
@@ -10,10 +8,16 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
-from big_parental_controls.core.constants import GROUP_HELPER
 from big_parental_controls.daemon_client.client import DaemonClient
-from big_parental_controls.services.accounts_service import AccountsServiceWrapper
+from big_parental_controls.services.accounts_service import (
+    AGE_GROUPS,
+    AccountsServiceWrapper,
+    AppStoreFilterError,
+    AppStoreRatingError,
+    supervision_removed_notice,
+)
 from big_parental_controls.ui.compliance import (
+    CONSENT_NOTICE_VERSION,
     confirm_delete_data,
     show_consent_dialog,
     start_export_data,
@@ -24,28 +28,7 @@ from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
 
-_USER_PROFILES_FILE = "/var/lib/big-parental-controls/user-profiles.json"
-_ECA_RANGES = ["0-12", "13-15", "16-17", "18+"]
-
-
-def _read_age_range(username: str) -> str:
-    try:
-        with open(_USER_PROFILES_FILE) as f:
-            profiles = json.load(f)
-        return profiles.get(username, {}).get("age_range", "18+")
-    except (FileNotFoundError, PermissionError, json.JSONDecodeError, KeyError):
-        return "18+"
-
-
-def _write_age_range(username: str, age_range: str) -> None:
-    try:
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "set-age-profile", username, age_range],
-            check=False,
-            timeout=15,
-        )
-    except (subprocess.TimeoutExpired, OSError):
-        pass
+_MONITOR_SUBTITLE = _("Minutes per program and sign-in times. Turned off, only the daily total.")
 
 
 class UserDetailPage(Gtk.Box):
@@ -59,6 +42,8 @@ class UserDetailPage(Gtk.Box):
         self._uid: int = user.get_uid()
         self._accounts = AccountsServiceWrapper()
         self._daemon = DaemonClient()
+        # Whether the activity shown has program detail; None before it loads.
+        self._monitored: bool | None = None
 
         session_user = self._accounts.get_user_by_uid(os.getuid())
         self._session_is_admin: bool = (
@@ -90,6 +75,7 @@ class UserDetailPage(Gtk.Box):
         inner.append(self._build_app_filter_block())
         inner.append(self._build_dns_block())
         inner.append(self._build_time_block())
+        inner.append(self._build_monitoring_block())
 
         # Activity block (charts + sessions)
         self._activity_block = ActivityBlock()
@@ -104,8 +90,7 @@ class UserDetailPage(Gtk.Box):
         self._overlay = Gtk.Overlay()
         self._overlay.set_child(toolbar)
         self.append(self._overlay)
-
-        self._activity_block.load_user(self._username)
+        self._load_activity()
 
     def _show_loading_overlay(self) -> None:
         backdrop = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -154,25 +139,65 @@ class UserDetailPage(Gtk.Box):
         age_row.set_title(_("Age Group"))
         age_row.set_subtitle(_("ECA Digital classification"))
         age_model = Gtk.StringList.new(
-            [_("Child (0\u201312)"), _("Adolescent (13\u201315)"), _("Adolescent (16\u201317)"), _("Adult (18+)")]
+            [_("Child (0\u201312)"), _("Adolescent (13\u201315)"), _("Adolescent (16\u201317)")]
         )
         age_row.set_model(age_model)
 
-        current = _read_age_range(self._username)
-        idx = _ECA_RANGES.index(current) if current in _ECA_RANGES else 3
-        age_row.set_selected(idx)
+        age_row.set_sensitive(False)
+
+        saved = 0
 
         def _on_age_changed(row: Adw.ComboRow, _pspec: object) -> None:
-            _write_age_range(self._username, _ECA_RANGES[row.get_selected()])
+            selected = row.get_selected()
+            if selected == saved:
+                return
+            row.set_sensitive(False)
 
-        age_row.connect("notify::selected", _on_age_changed)
+            def on_saved(_result: None) -> None:
+                nonlocal saved
+                saved = selected
+                row.set_subtitle(_("ECA Digital classification"))
+                row.set_sensitive(True)
+
+            def on_failed(error: Exception) -> None:
+                nonlocal saved
+                # The row shows the age group in force: the new one when only
+                # the app stores missed it, the old one when it was not saved.
+                if isinstance(error, AppStoreRatingError):
+                    saved = selected
+                else:
+                    row.set_selected(saved)
+                row.set_subtitle(str(error))
+                row.set_sensitive(True)
+
+            run_async(
+                lambda: self._accounts.set_age_group(self._username, self._uid, AGE_GROUPS[selected]),
+                on_saved,
+                on_failed,
+            )
+
+        def show_age(current: str | None) -> None:
+            if current not in AGE_GROUPS:
+                # Showing a range nobody read would invite saving the wrong one.
+                age_row.set_subtitle(_("The parental controls service did not answer."))
+                return
+            nonlocal saved
+            saved = AGE_GROUPS.index(current)
+            age_row.set_selected(saved)
+            age_row.set_sensitive(True)
+            age_row.connect("notify::selected", _on_age_changed)
+
+        def show_refused(_error: Exception) -> None:
+            age_row.set_subtitle(_("Administrator authentication is required to change settings."))
+
+        run_async(lambda: self._daemon.get_age_group(self._uid), show_age, show_refused)
         group.add(age_row)
 
         # Delete Activity Data
         delete_row = Adw.ActionRow()
         delete_row.set_title(_("Delete Activity Data"))
         delete_row.set_subtitle(
-            _("Permanently remove all collected data (LGPD Art. 18)")
+            _("Permanently remove the recorded program use (LGPD Art. 18)")
         )
         delete_row.set_activatable(True)
         delete_row.add_css_class("error")
@@ -196,64 +221,20 @@ class UserDetailPage(Gtk.Box):
     def _build_monitoring_block(self) -> Adw.PreferencesGroup:
         """Toggle for process monitoring with consent dialog."""
         group = Adw.PreferencesGroup()
-        group.set_title(_("Monitoring"))
-        group.set_description(
-            _("Track which programs are used and for how long.")
-        )
-
-        banner = Adw.ActionRow()
-        banner.set_title(_("Activity Monitoring"))
-        banner.set_subtitle(
-            _(
-                "Usage data stays exclusively on this device. "
-                "In accordance with ECA Digital, LGPD, UK Children's "
-                "Code, and EU DSA, parents may review usage patterns. "
-                "No data is transmitted externally."
-            )
-        )
-        banner.add_prefix(
-            Gtk.Image(icon_name="dialog-information-symbolic")
-        )
-        group.add(banner)
-
         self._monitor_switch = Adw.SwitchRow()
-        self._monitor_switch.set_title(_("Enable monitoring"))
-        self._monitor_switch.set_subtitle(
-            _("Checks running programs every minute")
-        )
+        self._monitor_switch.set_title(_("Track program use"))
+        self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE)
         group.add(self._monitor_switch)
 
-        delete_row = Adw.ActionRow()
-        delete_row.set_title(_("Delete Activity Data"))
-        delete_row.set_subtitle(
-            _("Permanently remove all collected data (LGPD Art. 18)")
-        )
-        delete_row.set_activatable(True)
-        delete_row.add_css_class("error")
-        delete_row.add_suffix(
-            Gtk.Image(icon_name="user-trash-symbolic")
-        )
-        delete_row.connect("activated", self._on_delete_data)
-        group.add(delete_row)
+        def fetch() -> list[str] | None:
+            return self._daemon.get_monitored_users()
 
-        export_row = Adw.ActionRow()
-        export_row.set_title(_("Export Activity Data"))
-        export_row.set_subtitle(
-            _("Download data as JSON file (GDPR Art. 20)")
-        )
-        export_row.set_activatable(True)
-        export_row.add_suffix(
-            Gtk.Image(icon_name="document-save-symbolic")
-        )
-        export_row.connect("activated", self._on_export_data)
-        group.add(export_row)
-
-        def fetch() -> bool:
-            monitored = self._daemon.get_monitored_users()
-            return self._username in monitored
-
-        def on_done(is_monitored: bool) -> None:
-            self._monitor_switch.set_active(is_monitored)
+        def on_done(monitored: list[str] | None) -> None:
+            if monitored is None:
+                self._monitor_switch.set_sensitive(False)
+                self._monitor_switch.set_subtitle(_("The parental controls service did not answer."))
+                return
+            self._monitor_switch.set_active(self._username in monitored)
             if self._session_is_admin:
                 self._monitor_switch.connect(
                     "notify::active", self._on_monitor_toggled
@@ -271,26 +252,74 @@ class UserDetailPage(Gtk.Box):
             show_consent_dialog(
                 window=self._window,
                 user=self._user,
-                on_accepted=self._do_enable_monitoring,
-                on_rejected=self._revert_monitor_switch,
+                on_accepted=lambda: self._change_monitoring(True),
+                on_rejected=lambda: self._set_monitor_switch(False),
             )
         else:
-            def disable() -> bool:
-                return self._daemon.disable_user(self._username)
-            run_async(disable, lambda _ok: None)
+            self._change_monitoring(False)
 
-    def _do_enable_monitoring(self) -> None:
-        def enable() -> bool:
-            return self._daemon.enable_user(
-                self._username, self._uid
-            )
-        run_async(enable, lambda _ok: None)
+    def _change_monitoring(self, active: bool) -> None:
+        # One change at a time: a turn-off sent while a turn-on is still
+        # pending could reach the daemon first and leave tracking on.
+        self._monitor_switch.set_sensitive(False)
 
-    def _revert_monitor_switch(self) -> None:
+        def change() -> tuple[bool | None, str]:
+            subtitle = _("The parental controls service did not answer.")
+            try:
+                if active:
+                    self._daemon.enable_user(self._username, self._uid, CONSENT_NOTICE_VERSION)
+                else:
+                    self._daemon.disable_user(self._username)
+            except PermissionError:
+                # The person did not give the administrator password.
+                subtitle = _MONITOR_SUBTITLE
+            except RuntimeError:
+                subtitle = _("Program use tracking could not be changed.")
+            # The daemon's list is what is in force, whatever the call answered.
+            monitored = self._daemon.get_monitored_users()
+            if monitored is None:
+                return None, _("The parental controls service did not answer.")
+            return self._username in monitored, subtitle
+
+        def show(outcome: tuple[bool | None, str]) -> None:
+            monitored, subtitle = outcome
+            self._monitor_switch.set_sensitive(True)
+            # Unread, the state stays as it was before the change: an unanswered
+            # turn-off is never shown as done.
+            self._set_monitor_switch(not active if monitored is None else monitored)
+            self._monitor_switch.set_subtitle(_MONITOR_SUBTITLE if monitored == active else subtitle)
+            self._load_activity()
+
+        run_async(
+            change,
+            show,
+            lambda _error: show((None, _("The parental controls service did not answer."))),
+        )
+
+    def _load_activity(self) -> None:
+        """Show the activity in the detail monitoring allows."""
+
+        def fetch() -> bool | None:
+            monitored = self._daemon.get_monitored_users()
+            return None if monitored is None else self._username in monitored
+
+        def show(monitored: bool | None) -> None:
+            if monitored is None:
+                # Unread: shown activity stays; a first load shows the totals,
+                # which do not come from the daemon.
+                if self._monitored is not None:
+                    return
+                monitored = False
+            self._monitored = monitored
+            self._activity_block.load_user(self._username, detailed=monitored)
+
+        run_async(fetch, show)
+
+    def _set_monitor_switch(self, active: bool) -> None:
         self._monitor_switch.disconnect_by_func(
             self._on_monitor_toggled
         )
-        self._monitor_switch.set_active(False)
+        self._monitor_switch.set_active(active)
         self._monitor_switch.connect(
             "notify::active", self._on_monitor_toggled
         )
@@ -386,9 +415,12 @@ class UserDetailPage(Gtk.Box):
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Remove Supervision?"))
         dialog.set_body(
-            _("This will remove parental controls from %s. "
-              "The account will remain but without restrictions.")
-            % self._username
+            _(
+                "Parental controls end for %(user)s, and the program use recorded for "
+                "%(user)s is deleted. The account stays, without restrictions. "
+                "This cannot be undone."
+            )
+            % {"user": self._username}
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
@@ -410,17 +442,32 @@ class UserDetailPage(Gtk.Box):
 
         username = self._username
 
-        def do_remove() -> bool:
-            return self._accounts.remove_from_supervised(username)
+        def do_remove() -> tuple[bool, str, str | None]:
+            try:
+                removed = self._accounts.remove_supervision(username, self._uid)
+                warning = None
+            except AppStoreFilterError as error:
+                removed, warning = True, str(error)
+            notice = supervision_removed_notice(username) if removed else ""
+            return removed, notice, warning
 
-        def on_done(_ok: bool) -> None:
+        def on_done(outcome: tuple[bool, str, str | None]) -> None:
+            removed, notice, warning = outcome
             self._hide_loading_overlay()
+            if not removed:
+                self._window.show_error(_("Supervision could not be removed."))
+                return
             self._window.refresh_main_and_pop()
-            self._window.show_toast(
-                _("Supervision removed from %s.") % username
-            )
+            if warning:
+                self._window.show_error(warning)
+            else:
+                self._window.show_toast(notice)
 
-        run_async(do_remove, on_done)
+        def on_error(_error: Exception) -> None:
+            self._hide_loading_overlay()
+            self._window.show_error(_("Supervision could not be removed."))
+
+        run_async(do_remove, on_done, on_error)
 
     def _on_delete_user(self, _row: Adw.ActionRow) -> None:
         """First confirmation: ask if user should be deleted."""
