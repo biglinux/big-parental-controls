@@ -742,14 +742,17 @@ fn read_monitored_users() -> std::result::Result<Vec<MonitoredUser>, String> {
 static MONITORED_FILE_UNREAD: AtomicBool = AtomicBool::new(false);
 
 /// Moves an unreadable monitored list aside, keeping the consent records it
-/// may hold for someone to recover.
+/// may hold for someone to recover. Each list goes to a name of its own, and a
+/// link never replaces an existing file, unlike a rename.
 fn set_aside_monitored_users(reason: &str) -> std::io::Result<()> {
     let path = Path::new(MONITORED_FILE);
-    let aside = path.with_extension("json.damaged");
-    match fs::rename(path, &aside) {
+    let stamp = Local::now().format("%Y%m%dT%H%M%S%.9f");
+    let aside = path.with_extension(format!("json.damaged-{stamp}"));
+    match fs::hard_link(path, &aside) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         result => result?,
     }
+    fs::remove_file(path)?;
     eprintln!(
         "{MONITORED_FILE} could not be read ({reason}); kept as {}",
         aside.display()
