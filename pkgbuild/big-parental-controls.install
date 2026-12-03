@@ -9,6 +9,8 @@ post_install() {
     systemctl enable --now big-parental-daemon-boot.service 2>/dev/null || true
 
     # nftables rules do not survive a reboot; this puts the web filter back.
+    # A removal in this boot left it masked.
+    systemctl unmask --runtime big-parental-dns-restore.service 2>/dev/null || true
     systemctl enable --now big-parental-dns-restore.service 2>/dev/null || true
 }
 
@@ -87,6 +89,9 @@ except Exception:
     # files go.
     systemctl mask --runtime --now big-parental-daemon.service 2>/dev/null || true
     systemctl disable big-parental-dns-restore.service 2>/dev/null || true
+    # Masked until the next boot, so neither a running restore nor nftables
+    # puts the rules back once they are gone.
+    systemctl mask --runtime --now big-parental-dns-restore.service 2>/dev/null || true
     # Under the web filter lock, so a restore that already started does not
     # put the rules back afterwards.
     install -d -m 0700 /run/big-parental-controls
