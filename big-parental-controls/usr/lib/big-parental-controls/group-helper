@@ -290,21 +290,24 @@ in_supervised() {
     [[ " $groups " == *" $GROUP "* ]]
 }
 
-# supervise USER: join the supervised group together with the namespace block.
-# When the block fails, an account that was not supervised leaves the group
-# before its block is lifted, so a supervised account never goes without it.
+# supervise USER: apply the namespace block, then join the supervised group, so
+# a supervised account never goes without the block. When a step fails, the
+# block is lifted again only from an account confirmed outside the group.
 supervise() {
     local membership=0
     in_supervised "$1" || membership=$?
     if ((membership == 2)); then
         return 1
     fi
-    groupadd -r "$GROUP" 2>/dev/null || true
-    usermod -aG "$GROUP" "$1" || return 1
     if set_id_maps_access "$1" blocked; then
-        return 0
+        groupadd -r "$GROUP" 2>/dev/null || true
+        if usermod -aG "$GROUP" "$1"; then
+            return 0
+        fi
     fi
-    if ((membership == 1)) && gpasswd -d "$1" "$GROUP" >/dev/null; then
+    membership=0
+    in_supervised "$1" || membership=$?
+    if ((membership == 1)); then
         set_id_maps_access "$1" allowed || true
     fi
     return 1
