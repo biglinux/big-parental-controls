@@ -965,20 +965,20 @@ print(json.dumps(state, indent=2))
         staged=""
         if ! mkdir -p "$DNS_DIR" || ! staged=$(mktemp "$DNS_DIR/$2.json.XXXXXX") ||
             ! printf '%s\n' "$3" >"$staged" || ! chmod 644 "$staged"; then
-            [[ -z $staged ]] || rm -f -- "$staged"
+            [[ -z $staged ]] || rm -f -- "$staged" || true
             echo "Could not save the web filter" >&2
             exit 1
         fi
         if ! set_dns_redirect "$2" "$DNS1"; then
-            rm -f -- "$staged"
+            rm -f -- "$staged" || true
             echo "Could not apply the web filter" >&2
             exit 1
         fi
         if ! mv -fT -- "$staged" "$DNS_DIR/$2.json"; then
-            rm -f -- "$staged"
             if ! set_dns_redirect "$2" "$PREVIOUS"; then
                 echo "The web filter of uid $2 is applied but not saved; set it again" >&2
             fi
+            rm -f -- "$staged" || true
             echo "Could not save the web filter" >&2
             exit 1
         fi
