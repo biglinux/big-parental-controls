@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 09:41-0300\n"
+"POT-Creation-Date: 2026-12-03 10:02-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pl\n"
@@ -57,6 +57,20 @@ msgstr "Kliknij, aby zobaczyć zasady"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Kontrola rodzicielska jest włączona"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Usunięto nadzór nad użytkownikiem %(user)s. Niektóre reguły przestaną "
+"działać dopiero po ponownym zalogowaniu użytkownika %(user)s."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Usunięto nadzór nad użytkownikiem %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1157,12 +1171,6 @@ msgstr "Usuń"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Nie udało się usunąć nadzoru."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Usunięto nadzór nad użytkownikiem %s."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format

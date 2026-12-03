@@ -1,7 +1,5 @@
 """Users page — manage supervised accounts."""
 
-import subprocess
-
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -13,6 +11,8 @@ from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
     AppStoreFilterError,
+    has_open_session,
+    supervision_removed_notice,
 )
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
@@ -282,22 +282,24 @@ class UsersPage(Gtk.Box):
         username = user.get_user_name()
         uid = user.get_uid()
 
-        def do_remove() -> str | None:
-            """Removes supervision; the warning to show when part is left."""
+        def do_remove() -> tuple[str, str | None]:
+            """Removes supervision; the notice, and the warning to show when part is left."""
             try:
                 removed = self._accounts.remove_supervision(username, uid)
+                warning = None
             except AppStoreFilterError as error:
-                return str(error)
+                removed, warning = True, str(error)
             if not removed:
                 raise RuntimeError(_("Supervision could not be removed."))
-            return None
+            return supervision_removed_notice(username), warning
 
-        def on_done(warning: str | None) -> None:
+        def on_done(outcome: tuple[str, str | None]) -> None:
+            notice, warning = outcome
             self._refresh_users()
             if warning:
                 self._show_error(warning)
             else:
-                self._show_success(_("Supervision removed from %s.") % username)
+                self._show_success(notice)
 
         def on_error(exc: Exception) -> None:
             self._show_error(str(exc))
@@ -341,25 +343,7 @@ class UsersPage(Gtk.Box):
                 age_error = None
             except RuntimeError as error:
                 age_error = str(error)
-            # Processes keep the groups they started with, so the rules keyed
-            # on the supervised group reach an open session only at sign-in.
-            # When loginctl cannot tell, the sign-in notice is the safe one.
-            try:
-                listing = subprocess.run(
-                    ["loginctl", "list-sessions", "--no-legend"],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                    timeout=10,
-                ).stdout
-                signed_in = any(
-                    fields[2] == username
-                    for fields in map(str.split, listing.splitlines())
-                    if len(fields) > 2
-                )
-            except (OSError, subprocess.SubprocessError):
-                signed_in = True
-            if signed_in:
+            if has_open_session(username):
                 message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
                     "user": username
                 }

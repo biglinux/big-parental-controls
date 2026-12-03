@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 09:41-0300\n"
+"POT-Creation-Date: 2026-12-03 10:02-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: et\n"
@@ -57,6 +57,20 @@ msgstr "Reeglite nägemiseks klõpsa"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Vanemlik järelevalve on sees"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Kasutajalt %(user)s eemaldati järelevalve. Mõned reeglid lakkavad kehtimast "
+"alles siis, kui %(user)s uuesti sisse logib."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Kasutajalt %s eemaldati järelevalve."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1153,12 +1167,6 @@ msgstr "Eemalda"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Järelevalvet ei õnnestunud eemaldada."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Kasutajalt %s eemaldati järelevalve."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format

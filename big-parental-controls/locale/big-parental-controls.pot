@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls 1.0\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 09:41-0300\n"
+"POT-Creation-Date: 2026-12-03 10:02-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -40,6 +40,18 @@ msgstr ""
 
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
+msgstr ""
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
 msgstr ""
 
 #: src/big_parental_controls/services/accounts_service.py
@@ -814,12 +826,6 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
-msgstr ""
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py

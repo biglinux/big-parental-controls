@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 09:41-0300\n"
+"POT-Creation-Date: 2026-12-03 10:02-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -57,6 +57,20 @@ msgstr "Κάνε κλικ για να δεις τους κανόνες"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Ο γονικός έλεγχος είναι ενεργός"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"Η εποπτεία καταργήθηκε για τον χρήστη %(user)s. Ορισμένοι κανόνες παύουν να "
+"ισχύουν μόνο αφού ο χρήστης %(user)s συνδεθεί ξανά."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "Η εποπτεία καταργήθηκε για τον χρήστη %s."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1170,12 +1184,6 @@ msgstr "Κατάργηση"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "Δεν ήταν δυνατή η αφαίρεση της εποπτείας."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "Η εποπτεία καταργήθηκε για τον χρήστη %s."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format

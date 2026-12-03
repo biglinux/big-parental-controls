@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 09:41-0300\n"
+"POT-Creation-Date: 2026-12-03 10:02-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -56,6 +56,20 @@ msgstr "눌러서 규칙 보기"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "자녀 보호가 켜져 있어요"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr ""
+"%(user)s의 관리를 해제했습니다. 일부 규칙은 %(user)s 님이 다시 로그인할 때까"
+"지 계속 적용됩니다."
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "%s의 관리를 해제했습니다."
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1138,12 +1152,6 @@ msgstr "해제"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "관리를 해제하지 못했습니다."
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "%s의 관리를 해제했습니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format

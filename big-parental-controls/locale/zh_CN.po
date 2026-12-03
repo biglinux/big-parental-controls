@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 09:41-0300\n"
+"POT-Creation-Date: 2026-12-03 10:02-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: zh_CN\n"
@@ -56,6 +56,18 @@ msgstr "点击查看规则"
 #: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "家长控制已开启"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr "已解除对 %(user)s 的监管。部分规则要在 %(user)s 重新登录后才会失效。"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "已解除对 %s 的监管。"
 
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
@@ -1113,12 +1125,6 @@ msgstr "移除"
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Supervision could not be removed."
 msgstr "无法移除监管。"
-
-#: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Supervision removed from %s."
-msgstr "已解除对 %s 的监管。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #, python-format
