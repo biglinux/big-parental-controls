@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 13:33-0300\n"
+"POT-Creation-Date: 2026-12-03 14:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: tr\n"
@@ -87,6 +87,31 @@ msgstr "Yaş grubu kaydedilemedi."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Uygulama mağazaları yaş grubunu almadı."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Günlük sınır: %s"
+
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "İzin verilen saatler: %(start)s - %(end)s"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Web filter: %s"
+msgstr "Web süzgeci: %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -396,6 +421,7 @@ msgstr "İkincil DNS (isteğe bağlı)"
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
 #: src/big_parental_controls/ui/pages/dns_page.py
 #: src/big_parental_controls/ui/pages/time_limits_page.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Apply"
 msgstr "Uygula"
 
@@ -1025,6 +1051,27 @@ msgid "Adolescent (16–17)"
 msgstr "Ergen (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Apply recommended settings?"
+msgstr "Önerilen ayarlar uygulansın mı?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended for this age group:"
+msgstr "Bu yaş grubu için önerilenler:"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "They replace the current settings of this user."
+msgstr "Bu kullanıcının mevcut ayarlarının yerini alırlar."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Change Age Only"
+msgstr "Yalnızca Yaşı Değiştir"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Some recommended settings could not be applied."
+msgstr "Önerilen ayarların bazıları uygulanamadı."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
 msgstr "Ayarları değiştirmek için yönetici kimlik doğrulaması gereklidir."
@@ -1344,6 +1391,10 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "%s artık gözetim altında."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Apply recommended settings"
+msgstr "Önerilen ayarları uygula"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."

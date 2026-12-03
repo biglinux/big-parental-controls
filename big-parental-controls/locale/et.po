@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 13:33-0300\n"
+"POT-Creation-Date: 2026-12-03 14:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: et\n"
@@ -87,6 +87,31 @@ msgstr "Vanuserühma ei õnnestunud salvestada."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Rakendusepoed ei saanud vanuserühma kätte."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Daily limit: %s"
+msgstr "Päevane piirang: %s"
+
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Allowed hours: %(start)s to %(end)s"
+msgstr "Lubatud ajad: %(start)s kuni %(end)s"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/services/age_defaults.py
+#, python-format
+msgid "Web filter: %s"
+msgstr "Veebifilter: %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -395,6 +420,7 @@ msgstr "Teisene DNS (valikuline)"
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
 #: src/big_parental_controls/ui/pages/dns_page.py
 #: src/big_parental_controls/ui/pages/time_limits_page.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Apply"
 msgstr "Rakenda"
 
@@ -1023,6 +1049,27 @@ msgid "Adolescent (16–17)"
 msgstr "Nooruk (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Apply recommended settings?"
+msgstr "Kas rakendada soovitatud seaded?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended for this age group:"
+msgstr "Soovitatud selle vanuserühma jaoks:"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "They replace the current settings of this user."
+msgstr "Need asendavad selle kasutaja praegused seaded."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Change Age Only"
+msgstr "Muuda ainult vanust"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Some recommended settings could not be applied."
+msgstr "Mõnda soovitatud seadet ei õnnestunud rakendada."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/window.py
 msgid "Administrator authentication is required to change settings."
 msgstr "Seadete muutmiseks on vaja administraatori autentimist."
@@ -1342,6 +1389,10 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "Kasutaja %s on nüüd järelevalve all."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Apply recommended settings"
+msgstr "Rakenda soovitatud seaded"
 
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
