@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-01 17:39-0300\n"
+"POT-Creation-Date: 2026-12-01 22:37-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: cs\n"
@@ -23,6 +23,59 @@ msgid ""
 msgstr ""
 "Chraňte děti na tomto počítači.\n"
 "V souladu s ECA Digital (Lei 15.211/2025), LGPD a GDPR."
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "%s left today"
+msgstr "Dnes zbývá %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "Povoleno do %s"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "Klikni a uvidíš pravidla"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "Rodičovská kontrola je zapnutá"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%d min"
+msgstr "%d min"
+
+#: src/big_parental_controls/supervision.py
+#: src/big_parental_controls/ui/pages/activity_page.py
+#, python-format
+msgid "%dh %dmin"
+msgstr "%d h %d min"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d h"
 
 #: src/big_parental_controls/ui/compliance.py
 msgid "Enable Activity Monitoring"
@@ -204,21 +257,6 @@ msgstr "Hodinový graf: nejvyšší aktivita v %d:00"
 msgid "still active"
 msgstr "stále aktivní"
 
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%dh %dmin"
-msgstr "%d h %d min"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
-# line: 228
-#: src/big_parental_controls/ui/pages/activity_page.py
-#: src/big_parental_controls/ui/widgets/usage_chart.py
-#, python-format
-msgid "%d min"
-msgstr "%d min"
-
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Choose a supervised user to manage app access."
 msgstr ""
@@ -334,6 +372,7 @@ msgid "Learn more"
 msgstr "Další informace"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Custom DNS server"
 msgstr "Vlastní server DNS"
 
@@ -434,7 +473,6 @@ msgid "Add Supervised User"
 msgstr "Přidat uživatele pod dohledem"
 
 #: src/big_parental_controls/ui/pages/main_view.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Help and Support"
 msgstr "Nápověda a podpora"
 
@@ -541,25 +579,221 @@ msgstr ""
 "Nařízení 2022/2065 — transparentnost, bezpečnost uživatelů a ochrana "
 "nezletilých na digitálních platformách."
 
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "0 až 12 let"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "13 až 15 let"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "16 až 17 let"
+
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
 # File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 27
+# 22
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "My Screen Time"
-msgstr "Můj čas u obrazovky"
+msgid "Installing programs"
+msgstr "Instalace programů"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "Vzdálený přístup (SSH)"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "Žádné"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "Pravidla tohoto účtu se změnila."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Rodičovská kontrola"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "Zkusit znovu"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "Pravidla se nepodařilo načíst"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "The parental controls service did not answer."
+msgstr "Služba rodičovské kontroly neodpověděla."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "Tento účet je pod rodičovskou kontrolou"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr ""
+"Tato pravidla vybral dospělý, který se o tebe stará. Tady je vidíš všechna."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Ulož, na čem pracuješ. Potom tě počítač odhlásí z účtu."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "Čas"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Limit of %s per day"
+msgstr "Limit %s za den"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "Zbývající čas na dnešek"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "Žádný denní limit času"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "Počítač můžeš používat kdykoli"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "Povolené hodiny"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "Mimo ně tě počítač odhlásí z účtu"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "Dnes žádné"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "Podívej se, jak počítač používáš den po dni"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
+msgstr ""
+"Kdy se přihlásíš a odhlásíš, které aplikace otevřeš a jak dlouho. Nevidí "
+"weby, konverzace ani to, co máš na obrazovce. Zůstává to jen v tomto "
+"počítači."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
+msgstr ""
+"Jak dlouho počítač každý den používáš. Nevidí, které aplikace používáš, ani "
+"weby, konverzace nebo to, co máš na obrazovce. Zůstává to jen v tomto "
+"počítači."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "Co vidí dospělý, který se o tebe stará"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "Blokace"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr ""
+"Když chceš odblokovat aplikaci nebo získat víc času, promluv si s dospělým, "
+"který se o tebe stará."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "Blokované aplikace"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr "Weby pro dospělé a další nevhodné se neotevřou"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "Vypnuto"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "Filtr webů"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "Věk předaný aplikacím"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr ""
+"Aplikace ho používají, aby skryly, co není pro tvůj věk. Pokud je špatně, "
+"požádej dospělého, který se o tebe stará, aby ho opravil."
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "Potřebuješ pomoc?"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"Promluv si s dospělým, kterému věříš, z rodiny nebo ze školy. Tyto rozhovory "
+"se neobjeví v tom, co vidí dospělý, který se o tebe stará."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
-msgid "Hello, %s"
-msgstr "Ahoj, %s"
+msgid "Your time today ends in %s"
+msgstr "Tvůj čas na dnešek končí za %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Here you can see your screen time and application usage."
-msgstr "Zde vidíš svůj čas u obrazovky a používání aplikací."
+msgid "Your use"
+msgstr "Používání počítače"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 216
@@ -783,9 +1017,9 @@ msgid "Adolescent (16–17)"
 msgstr "Dospívající (16–17)"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Adult (18+)"
-msgstr "Dospělý (18+)"
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
+msgstr "Ke změně nastavení je vyžadováno ověření správce."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove all collected data (LGPD Art. 18)"
@@ -834,7 +1068,7 @@ msgstr "Kontroluje spuštěné programy každou minutu"
 # 27
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Screen Time"
 msgstr "Čas u obrazovky"
 
@@ -879,7 +1113,7 @@ msgstr "Vyberte, které aplikace může tento uživatel spouštět"
 # 32
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Web Filter"
 msgstr "Webový filtr"
 
@@ -1119,22 +1353,6 @@ msgstr "Přidává se dohled…"
 msgid "%s is now supervised."
 msgstr "Uživatel %s je nyní pod dohledem."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
-msgid "Parental Controls"
-msgstr "Rodičovská kontrola"
-
 #: src/big_parental_controls/ui/pages/welcome_page.py
 msgid "Protect children online — manage apps, screen time, and web filtering."
 msgstr ""
@@ -1313,10 +1531,6 @@ msgid "No activity on this day"
 msgstr "V tento den žádná aktivita"
 
 #: src/big_parental_controls/window.py
-msgid "Administrator authentication is required to change settings."
-msgstr "Ke změně nastavení je vyžadováno ověření správce."
-
-#: src/big_parental_controls/window.py
 msgid "Authenticate"
 msgstr "Ověřit"
 
@@ -1333,7 +1547,7 @@ msgstr "Ověření selhalo. Zkuste to znovu."
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 17
-#: src/big_parental_controls/window.py src/big_parental_controls/data/window.ui
+#: src/big_parental_controls/window.py
 msgid "Users"
 msgstr "Uživatelé"
 
@@ -1346,43 +1560,3 @@ msgstr "OK"
 #: src/big_parental_controls/window.py
 msgid "Error"
 msgstr "Chyba"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 27
-#: src/big_parental_controls/data/window.ui
-msgid "Home"
-msgstr "Domů"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 29
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 22
-#: src/big_parental_controls/data/window.ui
-msgid "Allowed Apps"
-msgstr "Povolené aplikace"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Activity"
-msgstr "Aktivita"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 32
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 37
-#: src/big_parental_controls/data/window.ui
-msgid "Help"
-msgstr "Nápověda"
-
-#: src/big_parental_controls/data/window.ui
-msgid "Main menu"
-msgstr "Hlavní nabídka"
-
-#: src/big_parental_controls/data/window.ui
-msgid "About"
-msgstr "O aplikaci"

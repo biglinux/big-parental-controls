@@ -51,6 +51,7 @@ class ActivityBlock(Gtk.Box):
         self._daily_totals: dict[str, int] = {}
         self._session_rows: list[Adw.ActionRow] = []
         self._week_offset: int = 0
+        self._detailed = False
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -118,13 +119,13 @@ class ActivityBlock(Gtk.Box):
         self.append(weekly_group)
 
         # ── Hourly detail ─────────────────────────────────────
-        hourly_group = Adw.PreferencesGroup()
-        hourly_group.set_title(_("Hours of the Day"))
+        self._hourly_group = Adw.PreferencesGroup()
+        self._hourly_group.set_title(_("Hours of the Day"))
 
         self._hourly_chart = HourlyBarChart()
         self._hourly_chart.set_size_request(-1, 140)
-        hourly_group.add(self._hourly_chart)
-        self.append(hourly_group)
+        self._hourly_group.add(self._hourly_chart)
+        self.append(self._hourly_group)
 
         # ── Sessions ──────────────────────────────────────────
         self._sessions_group = Adw.PreferencesGroup()
@@ -139,9 +140,13 @@ class ActivityBlock(Gtk.Box):
 
     # ── Public API ────────────────────────────────────────────
 
-    def load_user(self, username: str) -> None:
-        """Load activity data for a user."""
+    def load_user(self, username: str, detailed: bool) -> None:
+        """Load activity data for a user. Without `detailed` (monitoring off)
+        only the daily totals show: no hours of the day, no session times."""
         self._username = username
+        self._detailed = detailed
+        self._hourly_group.set_visible(detailed)
+        self._sessions_group.set_visible(detailed)
         self._spinner.set_visible(True)
         self._spinner.start()
 
@@ -188,7 +193,8 @@ class ActivityBlock(Gtk.Box):
         total = self._daily_totals.get(date_str, 0)
         self._update_total(total, date_str)
         self._check_excess(total)
-        self._load_day_details(date_str)
+        if self._detailed:
+            self._load_day_details(date_str)
 
     def _update_total(self, total_minutes: int, date_str: str) -> None:
         self._total_label.set_label(_format_duration(total_minutes))

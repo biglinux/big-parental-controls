@@ -28,13 +28,13 @@ get_home() {
     getent passwd "$1" | cut -d: -f6
 }
 
-# write_state FILE COMMAND...: replace FILE with the output of COMMAND,
-# readable by the app. The file is swapped in whole, so a failed COMMAND or an
-# interrupted write leaves the previous content.
+# write_state MODE FILE COMMAND...: replace FILE with the output of COMMAND,
+# with permissions MODE. The file is swapped in whole, so a failed COMMAND or
+# an interrupted write leaves the previous content.
 write_state() {
     local tmp
-    tmp=$(mktemp "$1.XXXXXX") || return 1
-    if "${@:2}" > "$tmp" && chmod 644 "$tmp" && mv -fT -- "$tmp" "$1"; then
+    tmp=$(mktemp "$2.XXXXXX") || return 1
+    if "${@:3}" > "$tmp" && chmod "$1" "$tmp" && mv -fT -- "$tmp" "$2"; then
         return 0
     fi
     rm -f -- "$tmp"
@@ -263,7 +263,7 @@ case "$1" in
         else
             CURRENT="{}"
         fi
-        write_state "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
@@ -343,7 +343,7 @@ SEOF
         else
             CURRENT="{}"
         fi
-        write_state "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
@@ -401,7 +401,7 @@ SEOF
         [[ -z "$2" ]] && exit 1
         # Validate it's valid JSON before writing
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        write_state "$ACL_STATE" printf '%s\n' "$2"
+        write_state 644 "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
         # Re-apply all ACLs from state file (used by pacman hook)
@@ -550,7 +550,7 @@ EOF
         # Usage: time-limit-save JSON_DATA
         [[ -z "$2" ]] && exit 1
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        write_state "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
+        write_state 644 "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
         ;;
     time-timer-enable)
         # Time enforcement is handled by big-parental-daemon (always running).
@@ -570,7 +570,7 @@ EOF
 
         # 1. Remove all ACLs from state
         if [[ -s "$ACL_STATE" ]]; then
-            write_state "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
@@ -589,7 +589,7 @@ print(json.dumps(state, indent=2))
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
         if [[ -s "$LIMITS_FILE" ]]; then
-            write_state "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
+            write_state 644 "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
 import json, os
 limits_file = os.environ["BPC_LIMITS_FILE"]
 username = os.environ["BPC_USER"]
@@ -697,7 +697,7 @@ print(json.dumps(data, indent=2))
         fi
         # Saved before any permission changes: a state that cannot be read or
         # saved stops the command, and the app reports the failure.
-        write_state "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
             BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
@@ -766,7 +766,7 @@ print(json.dumps(state, indent=2))
         mkdir -p "$DNS_DIR"
         # Validate JSON and extract dns1
         DNS1=$(echo "$3" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['dns1'])" 2>/dev/null) || { echo "Invalid JSON" >&2; exit 1; }
-        write_state "$DNS_DIR/$2.json" printf '%s\n' "$3"
+        write_state 644 "$DNS_DIR/$2.json" printf '%s\n' "$3"
         # Remove existing nftables rules for this UID
         NFT_TABLE="big_parental"
         NFT_CHAIN="dns_redirect"
@@ -862,17 +862,19 @@ print(json.dumps(state, indent=2))
         ;;
     set-age-profile)
         # Usage: set-age-profile USERNAME AGE_RANGE
-        # AGE_RANGE must be one of: 0-12, 13-15, 16-17, 18+
+        # AGE_RANGE is a minor's: 0-12, 13-15 or 16-17
         [[ -z "$2" || -z "$3" ]] && { echo "Usage: set-age-profile USERNAME AGE_RANGE" >&2; exit 1; }
         validate_username "$2"
         USERNAME="$2"
         AGE_RANGE="$3"
         case "$AGE_RANGE" in
-            0-12|13-15|16-17|18+) ;;
+            0-12|13-15|16-17) ;;
             *) echo "Invalid age range: $AGE_RANGE" >&2; exit 1 ;;
         esac
+        # Only root reads the ranges; apps ask the daemon, which answers each
+        # account about itself.
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
-        write_state "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
+        write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
 import json, sys
 profiles_file, username, age_range = sys.argv[1:4]
 try:

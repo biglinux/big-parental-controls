@@ -1,6 +1,5 @@
 """User detail page — all settings and activity for a single supervised user."""
 
-import json
 import os
 import subprocess
 
@@ -24,17 +23,7 @@ from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
 
-_USER_PROFILES_FILE = "/var/lib/big-parental-controls/user-profiles.json"
-_ECA_RANGES = ["0-12", "13-15", "16-17", "18+"]
-
-
-def _read_age_range(username: str) -> str:
-    try:
-        with open(_USER_PROFILES_FILE) as f:
-            profiles = json.load(f)
-        return profiles.get(username, {}).get("age_range", "18+")
-    except (FileNotFoundError, PermissionError, json.JSONDecodeError, KeyError):
-        return "18+"
+_ECA_RANGES = ["0-12", "13-15", "16-17"]
 
 
 def _write_age_range(username: str, age_range: str) -> None:
@@ -59,6 +48,7 @@ class UserDetailPage(Gtk.Box):
         self._uid: int = user.get_uid()
         self._accounts = AccountsServiceWrapper()
         self._daemon = DaemonClient()
+        self._monitored = False
 
         session_user = self._accounts.get_user_by_uid(os.getuid())
         self._session_is_admin: bool = (
@@ -104,8 +94,7 @@ class UserDetailPage(Gtk.Box):
         self._overlay = Gtk.Overlay()
         self._overlay.set_child(toolbar)
         self.append(self._overlay)
-
-        self._activity_block.load_user(self._username)
+        self._load_activity()
 
     def _show_loading_overlay(self) -> None:
         backdrop = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -154,18 +143,28 @@ class UserDetailPage(Gtk.Box):
         age_row.set_title(_("Age Group"))
         age_row.set_subtitle(_("ECA Digital classification"))
         age_model = Gtk.StringList.new(
-            [_("Child (0\u201312)"), _("Adolescent (13\u201315)"), _("Adolescent (16\u201317)"), _("Adult (18+)")]
+            [_("Child (0\u201312)"), _("Adolescent (13\u201315)"), _("Adolescent (16\u201317)")]
         )
         age_row.set_model(age_model)
 
-        current = _read_age_range(self._username)
-        idx = _ECA_RANGES.index(current) if current in _ECA_RANGES else 3
-        age_row.set_selected(idx)
+        age_row.set_sensitive(False)
 
         def _on_age_changed(row: Adw.ComboRow, _pspec: object) -> None:
             _write_age_range(self._username, _ECA_RANGES[row.get_selected()])
 
-        age_row.connect("notify::selected", _on_age_changed)
+        def show_age(current: str | None) -> None:
+            if current not in _ECA_RANGES:
+                # Showing a range nobody read would invite saving the wrong one.
+                age_row.set_subtitle(_("The parental controls service did not answer."))
+                return
+            age_row.set_selected(_ECA_RANGES.index(current))
+            age_row.set_sensitive(True)
+            age_row.connect("notify::selected", _on_age_changed)
+
+        def show_refused(_error: Exception) -> None:
+            age_row.set_subtitle(_("Administrator authentication is required to change settings."))
+
+        run_async(lambda: self._daemon.get_age_group(self._uid), show_age, show_refused)
         group.add(age_row)
 
         # Delete Activity Data
@@ -277,14 +276,26 @@ class UserDetailPage(Gtk.Box):
         else:
             def disable() -> bool:
                 return self._daemon.disable_user(self._username)
-            run_async(disable, lambda _ok: None)
+            run_async(disable, lambda _ok: self._load_activity())
 
     def _do_enable_monitoring(self) -> None:
         def enable() -> bool:
             return self._daemon.enable_user(
                 self._username, self._uid
             )
-        run_async(enable, lambda _ok: None)
+        run_async(enable, lambda _ok: self._load_activity())
+
+    def _load_activity(self) -> None:
+        """Show the activity in the detail monitoring allows."""
+
+        def fetch() -> bool:
+            return self._username in self._daemon.get_monitored_users()
+
+        def show(monitored: bool) -> None:
+            self._monitored = monitored
+            self._activity_block.load_user(self._username, detailed=monitored)
+
+        run_async(fetch, show)
 
     def _revert_monitor_switch(self) -> None:
         self._monitor_switch.disconnect_by_func(
@@ -299,7 +310,7 @@ class UserDetailPage(Gtk.Box):
         confirm_delete_data(self._window, self._username)
 
     def _on_export_data(self, _row: Adw.ActionRow) -> None:
-        start_export_data(self._window, self._username)
+        start_export_data(self._window, self._username, self._monitored)
 
     def _build_time_block(self) -> Adw.PreferencesGroup:
         """Screen time limits — link to full editor."""

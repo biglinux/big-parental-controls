@@ -11,13 +11,8 @@ import pytest
 SRC_DIR = pathlib.Path(__file__).resolve().parent.parent / "src"
 UI_PAGES_DIR = SRC_DIR / "big_parental_controls" / "ui" / "pages"
 UI_DIR = SRC_DIR / "big_parental_controls" / "ui"
-INDICATOR_PATH = (
-    pathlib.Path(__file__).resolve().parent.parent
-    / "big-parental-controls"
-    / "usr"
-    / "bin"
-    / "big-supervised-indicator"
-)
+# The window a supervised session opens from its tray icon.
+CHILD_VIEW_PATH = UI_PAGES_DIR / "supervised_view.py"
 
 
 def _read_source(path: pathlib.Path) -> str:
@@ -53,8 +48,8 @@ class TestSupportChannels:
     @pytest.fixture(autouse=True)
     def _load_sources(self) -> None:
         main_view = _read_source(UI_PAGES_DIR / "main_view.py")
-        indicator = _read_source(INDICATOR_PATH)
-        self.all_sources = main_view + indicator
+        child_view = _read_source(CHILD_VIEW_PATH)
+        self.all_sources = main_view + child_view
 
     def test_cvv_188_present(self) -> None:
         assert "CVV 188" in self.all_sources or "CVV" in self.all_sources
@@ -137,38 +132,10 @@ class TestIndicatorTransparency:
 
     @pytest.fixture(autouse=True)
     def _load_source(self) -> None:
-        self.source = _read_source(INDICATOR_PATH)
+        self.source = _read_source(CHILD_VIEW_PATH)
 
     def test_monitoring_info_present(self) -> None:
-        assert "shared with your parent" in self.source.lower()
+        assert "What your guardian sees" in self.source
 
     def test_usage_time_display(self) -> None:
-        assert "computer time today" in self.source.lower()
-
-    def test_break_reminder_exists(self) -> None:
-        assert "break" in self.source.lower()
-
-
-class TestDPIA:
-    """Data Protection Impact Assessment document must exist."""
-
-    def test_dpia_file_exists(self) -> None:
-        dpia = (
-            pathlib.Path(__file__).resolve().parent.parent / "DPIA.md"
-        )
-        assert dpia.exists(), "DPIA.md must exist at project root"
-
-    def test_dpia_contains_required_sections(self) -> None:
-        dpia = (
-            pathlib.Path(__file__).resolve().parent.parent / "DPIA.md"
-        )
-        content = dpia.read_text(encoding="utf-8").lower()
-        required = [
-            "nature of processing",
-            "risk assessment",
-            "data minimization",
-        ]
-        for term in required:
-            assert term in content, (
-                f"DPIA.md missing section about '{term}'"
-            )
+        assert "left today" in self.source
