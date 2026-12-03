@@ -46,7 +46,9 @@ def set_schedule(
     if not ranges:
         return remove_schedule(username)
 
-    day_str = "|".join(DAY_CODES.get(d.lower(), d) for d in days) if days else "Al"
+    # pam_time reads a day list as one code run ("MoTu0800-2000"); "|" would
+    # split off a term without times, which makes pam_time ignore the rule.
+    day_str = "".join(DAY_CODES.get(d.lower(), d) for d in days) if days else "Al"
 
     parts = []
     for r in ranges:

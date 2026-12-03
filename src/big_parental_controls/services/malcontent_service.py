@@ -95,67 +95,7 @@ OARS_PRESETS: dict[str, dict[str, Malcontent.AppFilterOarsValue]] = {
         "money-purchasing": _V.MILD,
         "money-gambling": _V.NONE,
     },
-    "young-adult": {
-        "violence-cartoon": _V.INTENSE,
-        "violence-fantasy": _V.INTENSE,
-        "violence-realistic": _V.MODERATE,
-        "violence-bloodshed": _V.MODERATE,
-        "violence-sexual": _V.MILD,
-        "violence-desecration": _V.MILD,
-        "violence-slavery": _V.MODERATE,
-        "violence-worship": _V.MODERATE,
-        "drugs-alcohol": _V.MODERATE,
-        "drugs-narcotics": _V.MILD,
-        "drugs-tobacco": _V.MODERATE,
-        "sex-nudity": _V.MILD,
-        "sex-themes": _V.MODERATE,
-        "sex-homosexuality": _V.INTENSE,
-        "sex-prostitution": _V.MILD,
-        "sex-adultery": _V.MILD,
-        "sex-appearance": _V.INTENSE,
-        "language-profanity": _V.INTENSE,
-        "language-humor": _V.INTENSE,
-        "language-discrimination": _V.MODERATE,
-        "social-chat": _V.INTENSE,
-        "social-info": _V.INTENSE,
-        "social-audio": _V.INTENSE,
-        "social-location": _V.MODERATE,
-        "social-contacts": _V.INTENSE,
-        "money-purchasing": _V.MODERATE,
-        "money-gambling": _V.MILD,
-    },
 }
-
-
-_OARS_NICKS = {
-    _V.NONE: "none",
-    _V.MILD: "mild",
-    _V.MODERATE: "moderate",
-    _V.INTENSE: "intense",
-}
-
-
-def with_oars(
-    serialized: GLib.Variant,
-    oars_values: dict[str, Malcontent.AppFilterOarsValue],
-) -> GLib.Variant:
-    """Copy of a serialized app filter (``a{sv}``) with new OARS ratings.
-
-    libmalcontent 0.14 has no getter for the blocked apps, so a filter is
-    changed through its serialized form, where the ratings are the
-    ``OarsFilter`` entry: ``(version, {section: value})``.
-    """
-    entries = {
-        serialized.get_child_value(i).get_child_value(0).get_string(): (
-            serialized.get_child_value(i).get_child_value(1).get_variant()
-        )
-        for i in range(serialized.n_children())
-    }
-    old = entries.get("OarsFilter")
-    version = old.get_child_value(0).get_string() if old is not None else "oars-1.1"
-    ratings = {section: _OARS_NICKS[value] for section, value in oars_values.items()}
-    entries["OarsFilter"] = GLib.Variant("(sa{ss})", (version, ratings))
-    return GLib.Variant("a{sv}", entries)
 
 
 class MalcontentService:
@@ -213,25 +153,6 @@ class MalcontentService:
             None,
         )
 
-    def set_oars_values(
-        self,
-        uid: int,
-        oars_values: dict[str, Malcontent.AppFilterOarsValue],
-    ) -> None:
-        """Replace only the OARS ratings of the user's app filter.
-
-        Blocked apps and installation rights are kept (set_app_filter builds a
-        new filter and would drop them).
-        """
-        current = self.get_app_filter(uid).serialize()
-        app_filter = Malcontent.AppFilter.deserialize(with_oars(current, oars_values), uid)
-        self._manager.set_app_filter(
-            uid,
-            app_filter,
-            Malcontent.ManagerSetValueFlags.INTERACTIVE,
-            None,
-        )
-
     def get_session_limits(self, uid: int) -> Malcontent.SessionLimits:
         """Get session limits for a user UID."""
         return self._manager.get_session_limits(
@@ -248,7 +169,18 @@ class MalcontentService:
     ) -> None:
         """Set daily session schedule for a user UID."""
         builder = Malcontent.SessionLimitsBuilder.new()
-        builder.set_daily_schedule(daily_start_secs, daily_end_secs)
+        # libmalcontent 0.14 added a leading `enforced` argument:
+        # set_daily_schedule(enforced, start, end). Older versions take
+        # (start, end) only, so check the introspected signature.
+        try:
+            args = Malcontent.SessionLimitsBuilder.set_daily_schedule.get_arguments()
+            has_enforced = len(args) == 3
+        except AttributeError:
+            has_enforced = False
+        if has_enforced:
+            builder.set_daily_schedule(True, daily_start_secs, daily_end_secs)
+        else:
+            builder.set_daily_schedule(daily_start_secs, daily_end_secs)
         limits = builder.end()
         self._manager.set_session_limits(
             uid,
@@ -289,14 +221,19 @@ class MalcontentService:
         return blocked
 
     def clear_app_filter(self, uid: int) -> None:
-        """Remove all app filter restrictions for a user."""
+        """Remove all app filter restrictions for a user. Nothing changes when
+        malcontent's accountsservice extension is not set up; raises GLib.Error
+        when the filter could not be cleared."""
         builder = Malcontent.AppFilterBuilder.new()
         builder.set_allow_user_installation(True)
         builder.set_allow_system_installation(True)
-        app_filter = builder.end()
-        self._manager.set_app_filter(
-            uid,
-            app_filter,
-            Malcontent.ManagerSetValueFlags.INTERACTIVE,
-            None,
-        )
+        try:
+            self._manager.set_app_filter(
+                uid,
+                builder.end(),
+                Malcontent.ManagerSetValueFlags.INTERACTIVE,
+                None,
+            )
+        except GLib.Error as error:
+            if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
+                raise

@@ -1,0 +1,1517 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-parental-controls package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-parental-controls\n"
+"Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
+"POT-Creation-Date: 2026-12-03 13:33-0300\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: attranslate\n"
+
+#: src/big_parental_controls/app.py
+msgid ""
+"Keep children safe on this computer.\n"
+"Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
+msgstr ""
+"在這台電腦上保護兒童安全。\n"
+"設計時參照了 ECA Digital（第 15.211/2025 號法律）、LGPD 與 GDPR。"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "%s left today"
+msgstr "今天還剩 %s"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/indicator.py
+#, python-format
+msgid "Allowed until %s"
+msgstr "可使用到 %s"
+
+#: src/big_parental_controls/indicator.py
+msgid "Click to see the rules"
+msgstr "按一下即可查看規則"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
+msgid "Parental controls are on"
+msgstr "家長控制已開啟"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision removed from %(user)s. Some rules end only after %(user)s signs "
+"in again."
+msgstr "已解除對 %(user)s 的監管。部分規則要在 %(user)s 重新登入後才會失效。"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid "Supervision removed from %s."
+msgstr "已解除對 %s 的監管。"
+
+#: src/big_parental_controls/services/accounts_service.py
+#, python-format
+msgid ""
+"Supervision was removed, but app stores still limit what %s can install."
+msgstr "監管已移除，但應用程式商店仍會限制 %s 可安裝的內容。"
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "The age group could not be saved."
+msgstr "無法儲存年齡層。"
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "App stores did not receive the age group."
+msgstr "應用程式商店未收到年齡層。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%d min"
+msgstr "%d 分鐘"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh %dmin"
+msgstr "%d 小時 %d 分鐘"
+
+#: src/big_parental_controls/supervision.py
+#, python-format
+msgid "%dh"
+msgstr "%d 小時"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Track how %(user)s uses the computer?"
+msgstr "要記錄 %(user)s 使用電腦的情況嗎？"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"If you turn this on, Parental Controls shows you:\n"
+"• how many minutes %(user)s used each program each day (the computer checks "
+"once a minute which programs are open);\n"
+"• the times %(user)s signed in and out, which come from the computer's own "
+"records.\n"
+"\n"
+"Turned off, you see only the total time of use per day.\n"
+"\n"
+"Never stored: websites, conversations and messages, what is on the screen, "
+"what is typed, location, camera or microphone.\n"
+"\n"
+"<b>What it is for:</b> following and guiding how %(user)s uses the "
+"computer.\n"
+"<b>Who sees it:</b> you and anyone with this computer's administrator "
+"password. %(user)s also sees their own use.\n"
+"<b>Where it stays:</b> only on this computer. Parental Controls sends "
+"nothing over the internet.\n"
+"<b>How long:</b> program use data is deleted automatically after 30 days.\n"
+"<b>%(user)s is told:</b> an icon next to the clock says parental controls "
+"are on and shows what you see.\n"
+"\n"
+"You can turn it off at any time on the page of %(user)s, and also delete the "
+"data or save a copy to a file."
+msgstr ""
+"開啟後，家長控制會向您顯示：\n"
+"• %(user)s 每天使用各個程式多少分鐘（電腦每分鐘檢查一次開啟了哪些程式）；\n"
+"• %(user)s 登入和登出的時間，來自電腦本身的記錄。\n"
+"\n"
+"關閉時，您只會看到每天的總使用時間。\n"
+"\n"
+"絕不會儲存：網站、聊天和訊息、螢幕內容、輸入的內容、位置、相機或麥克風。\n"
+"\n"
+"<b>用途：</b>了解並引導 %(user)s 如何使用電腦。\n"
+"<b>誰看得到：</b>您，以及知道這台電腦管理員密碼的任何人。%(user)s 也看得到自"
+"己的使用情況。\n"
+"<b>存放位置：</b>僅在這台電腦上。家長控制不會透過網際網路傳送任何內容。\n"
+"<b>保存多久：</b>程式使用資料會在 30 天後自動刪除。\n"
+"<b>%(user)s 會被告知：</b>時鐘旁的圖示會說明家長控制已開啟，並顯示您看到的內"
+"容。\n"
+"\n"
+"您可以隨時在 %(user)s 的頁面中關閉此功能，也可以刪除資料或將副本儲存成檔案。"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Keep off"
+msgstr "維持關閉"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Turn on tracking"
+msgstr "開啟記錄"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Activity Data"
+msgstr "刪除活動資料"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid ""
+"The program use that Parental Controls recorded for %(user)s will be deleted "
+"for good. Daily totals and sign-in times come from the computer's own "
+"records and stay.\n"
+"\n"
+"This cannot be undone."
+msgstr ""
+"家長控制為 %(user)s 記錄的程式使用情況將被永久刪除。每日總時數和登入時間來自"
+"電腦本身的記錄，會保留下來。\n"
+"\n"
+"此動作無法復原。"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 472
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 534
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 172
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Cancel"
+msgstr "取消"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Activity data deleted for %s"
+msgstr "已刪除 %s 的活動資料"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be deleted."
+msgstr "無法刪除活動資料。"
+
+#: src/big_parental_controls/ui/compliance.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Export Activity Data"
+msgstr "匯出活動資料"
+
+#: src/big_parental_controls/ui/compliance.py
+#, python-format
+msgid "Data exported to %s"
+msgstr "資料已匯出至 %s"
+
+#: src/big_parental_controls/ui/compliance.py
+msgid "Activity data could not be exported."
+msgstr "無法匯出活動資料。"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "User"
+msgstr "使用者"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Select a User"
+msgstr "選擇使用者"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Choose a supervised user to manage app access."
+msgstr "選擇受監管使用者以管理應用程式存取權。"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Filter apps…"
+msgstr "篩選應用程式…"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Installed Apps"
+msgstr "已安裝的應用程式"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "Apply Changes"
+msgstr "套用變更"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access updated."
+msgstr "已更新應用程式存取權。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid ""
+"Blocks adult content, gambling, and phishing websites. One of the most "
+"widely used free family filters."
+msgstr "封鎖成人內容、賭博與網路釣魚網站。是使用最廣泛的免費家庭過濾服務之一。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid ""
+"By Cisco. Automatically blocks adult content on all devices. No account or "
+"configuration needed."
+msgstr ""
+"由 Cisco 提供。在所有裝置上自動封鎖成人內容。不需要帳號，也不需要任何設定。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid ""
+"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
+"privacy-focused."
+msgstr ""
+"由 Cloudflare 提供（1.1.1.3）。封鎖惡意軟體與成人內容。速度非常快，且重視隱私"
+"權。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "What is web filtering?"
+msgstr "什麼是網頁過濾？"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid ""
+"Web filtering uses special DNS servers to block access to inappropriate "
+"websites such as adult content, gambling, and known malicious pages. It "
+"works transparently — no software is installed on the child's session; the "
+"system's firewall redirects their internet lookups to a protective server."
+msgstr ""
+"網頁過濾會使用特殊的 DNS 伺服器，封鎖不當網站的存取，例如成人內容、賭博和已知"
+"的惡意網頁。它在背景中透明運作：不需要在孩子的工作階段中安裝任何軟體，系統防"
+"火牆會將孩子上網時的網域查詢重新導向至具防護功能的伺服器。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+#, python-format
+msgid "Filtering for %s"
+msgstr "%s 的過濾設定"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enable web filtering"
+msgstr "啟用網頁過濾"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid ""
+"When enabled, all web requests from this user are redirected through the "
+"chosen DNS provider."
+msgstr "啟用後，此使用者的所有網路請求都會透過所選的 DNS 供應商重新導向。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 90
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Choose a provider"
+msgstr "選擇供應商"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid ""
+"Each provider maintains a list of blocked sites. All options below are free "
+"and privacy-respecting."
+msgstr "每個供應商都會維護一份封鎖網站清單。下列所有選項皆免費且尊重隱私權。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Learn more"
+msgstr "深入瞭解"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Custom DNS server"
+msgstr "自訂 DNS 伺服器"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter your own DNS addresses for advanced setups."
+msgstr "輸入您自己的 DNS 位址，適用於進階設定。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Custom DNS Addresses"
+msgstr "自訂 DNS 位址"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 96
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Primary DNS"
+msgstr "主要 DNS"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 100
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Secondary DNS (optional)"
+msgstr "次要 DNS（選用）"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 80
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 129
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 110
+#: src/big_parental_controls/ui/pages/dns_page.py
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Apply"
+msgstr "套用"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Web filtering disabled."
+msgstr "已停用網頁過濾。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Please select a DNS provider."
+msgstr "請選擇 DNS 供應商。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 226
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Primary DNS address is required."
+msgstr "必須填寫主要 DNS 位址。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Enter DNS addresses as IPv4 addresses, such as 1.1.1.3."
+msgstr "請以 IPv4 位址形式輸入 DNS 位址，例如 1.1.1.3。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Custom DNS applied."
+msgstr "已套用自訂 DNS。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 210
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Web filtering enabled."
+msgstr "已啟用網頁過濾。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "The web filter could not be changed."
+msgstr "無法變更網頁過濾。"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Emotional support, 24h"
+msgstr "情緒支持，24 小時"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Online safety for children"
+msgstr "兒童網路安全"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Human rights violations"
+msgstr "侵害人權事件"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Main Menu"
+msgstr "主選單"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Manage screen time, apps and web filters for supervised users."
+msgstr "為受監管使用者管理螢幕使用時間、應用程式與網頁過濾。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 139
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Supervised Users"
+msgstr "受監管使用者"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Add Supervised User"
+msgstr "新增受監管使用者"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Help and Support"
+msgstr "說明與支援"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "About Parental Controls"
+msgstr "關於家長控制"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 125
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "No supervised users yet"
+msgstr "尚無受監管使用者"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 63
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Create a supervised account to get started."
+msgstr "建立受監管帳號即可開始使用。"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "Legal Framework"
+msgstr "法律架構"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "ECA Digital — Brazil"
+msgstr "ECA Digital — 巴西"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid ""
+"Law 15.211/2025, the Digital Statute of Children and Adolescents. Designed "
+"with reference to Art. 17 (limiting and tracking time of use), Art. 18 "
+"(parental supervision: settings, total time of use, turning safeguards on "
+"and off) and Art. 19 (tracking kept private and made known to the child)."
+msgstr ""
+"第 15.211/2025 號法律，即《兒童及青少年數位法》。設計時參照了第 17 條（限制及"
+"記錄使用時間）、第 18 條（家長監督：設定、總使用時間、開啟及關閉保護措施）及"
+"第 19 條（記錄保持私密，並告知兒童）。"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "LGPD — Brazil"
+msgstr "LGPD — 巴西"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid ""
+"Law 13.709/2018, the General Data Protection Law. Designed with reference to "
+"Art. 14 (children's data handled in their best interest, with the consent of "
+"a parent or guardian) and Art. 18 (seeing and deleting the data)."
+msgstr ""
+"第 13.709/2018 號法律，即《一般個人資料保護法》。設計時參照了第 14 條（在家長"
+"或監護人同意下，以兒童的最佳利益處理兒童資料）及第 18 條（檢視及刪除資料）。"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "GDPR — European Union"
+msgstr "GDPR — 歐盟"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid ""
+"Regulation 2016/679, the General Data Protection Regulation. Designed with "
+"reference to Art. 12 (clear information, also for children), Art. 15 (a copy "
+"of the data), Art. 17 (erasure), Art. 20 (the data in a format other "
+"programs read) and Art. 25 (data protection by design and by default)."
+msgstr ""
+"第 2016/679 號規則，即《一般資料保護規則》。設計時參照了第 12 條（資訊清楚，"
+"兒童也能理解）、第 15 條（資料副本）、第 17 條（刪除）、第 20 條（以其他程式"
+"可讀取的格式提供資料）及第 25 條（透過設計及預設保護資料）。"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "UK Children's Code"
+msgstr "英國兒童守則"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid ""
+"Age Appropriate Design Code. Designed with reference to its standards on "
+"privacy by default, telling the child when tracking is on, and parental "
+"controls."
+msgstr ""
+"Age Appropriate Design Code。設計時參照了該守則中關於預設隱私保護、在記錄開啟"
+"時告知兒童以及家長控制的標準。"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid "EU Digital Services Act"
+msgstr "歐盟《數位服務法》"
+
+#: src/big_parental_controls/ui/pages/main_view.py
+msgid ""
+"Regulation 2022/2065. Its Art. 28 binds online platforms; the European "
+"Commission's guidelines on tools for guardians were used as a reference, "
+"such as telling the child when tracking is on."
+msgstr ""
+"第 2022/2065 號規則。其第 28 條對線上平台具有約束力；設計時參照了歐盟執委會關"
+"於家長及監護人工具的指引，例如在記錄開啟時告知兒童。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "0 to 12 years"
+msgstr "0 至 12 歲"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "13 to 15 years"
+msgstr "13 至 15 歲"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "16 to 17 years"
+msgstr "16 至 17 歲"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Installing programs"
+msgstr "安裝軟體"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Remote access (SSH)"
+msgstr "遠端存取（SSH）"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None"
+msgstr "無"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules of this account changed."
+msgstr "這個帳號的規則變了。"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "家長控制"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "The rules could not be read"
+msgstr "無法讀取規則"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "The parental controls service did not answer."
+msgstr "家長控制服務沒有回應。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "This account has parental controls"
+msgstr "這個帳號已啟用家長控制"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your guardian chose these rules. Here you can see all of them."
+msgstr "家長訂下了這些規則。你可以在這裡看到全部規則。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "請儲存你正在做的事。之後，電腦會登出你的帳號。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time"
+msgstr "時間"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Limit of %s per day"
+msgstr "每天限 %s"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Time left today"
+msgstr "今天剩餘時間"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "No daily time limit"
+msgstr "沒有每日時間限制"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "You can use the computer at any time"
+msgstr "隨時都可以使用電腦"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Allowed hours"
+msgstr "允許使用的時段"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Outside them, the computer leaves your account"
+msgstr "在這些時段之外，電腦會登出你的帳號"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "None today"
+msgstr "今天沒有"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "See your use day by day"
+msgstr "依日期查看你的使用情況"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"When you sign in and out, which apps you open and for how long. They do not "
+"see the websites, the conversations or what is on the screen. This stays "
+"only on this computer."
+msgstr ""
+"包括你何時登入和登出，開啟了哪些應用程式以及用了多久。家長看不到網站、聊天內"
+"容和螢幕上的內容。這些資訊只儲存在這台電腦上。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"How long you use the computer each day. They do not see which apps you use, "
+"the websites, the conversations or what is on the screen. This stays only on "
+"this computer."
+msgstr ""
+"包括你每天使用電腦的時間。家長看不到你用了哪些應用程式，也看不到網站、聊天內"
+"容和螢幕上的內容。這些資訊只儲存在這台電腦上。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "What your guardian sees"
+msgstr "家長能看到什麼"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocks"
+msgstr "封鎖"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "To unblock an app or get more time, talk to your guardian."
+msgstr "想解除應用程式封鎖或多要一些時間，請和家長商量。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Blocked apps"
+msgstr "被封鎖的應用程式"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Adult websites and other inappropriate ones do not open"
+msgstr "成人網站和其他不適合的網站打不開"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Off"
+msgstr "已關閉"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Website filter"
+msgstr "網站過濾"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Age given to apps"
+msgstr "提供給應用程式的年齡"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Apps use it to hide what is not for your age. If it is wrong, ask your "
+"guardian to fix it."
+msgstr "應用程式會用它來隱藏不適合你這個年齡的內容。如果不對，請讓家長改正。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Need help?"
+msgstr "需要協助嗎？"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Talk to a trusted adult, from your family or school. These conversations do "
+"not show up in what your guardian sees."
+msgstr ""
+"請和你信任的大人談談，例如家人或老師。這些談話不會出現在家長能看到的內容裡。"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "你今天的時間還剩 %s"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Your use"
+msgstr "你的使用情況"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 216
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 16
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "Centro de Valorização da Vida — emotional support by phone or chat"
+msgstr "Centro de Valorização da Vida — 透過電話或線上聊天提供情緒支持"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "Report and get help with online safety issues"
+msgstr "檢舉網路上的安全問題並取得協助"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "Disque 100"
+msgstr "Disque 100"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "Report violations of children's and adolescents' rights"
+msgstr "檢舉侵害兒童及青少年權利的行為"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 34
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "Internet security guides and best practices"
+msgstr "網路安全指南與最佳做法"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 65
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid ""
+"If you or someone you know needs help, you are not alone. These "
+"organizations provide free, confidential support — no one will judge you."
+msgstr ""
+"如果你或你認識的人需要幫助，請記得你並不孤單。這些機構提供免費且保密的支持，"
+"沒有人會批判你。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 99
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "Emergency"
+msgstr "緊急狀況"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 102
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "In case of immediate danger, call 190 (Police) or 192 (SAMU)"
+msgstr "如遇立即危險，請撥打 190（警察）或 192（SAMU）"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/support_page.py, line:
+# 103
+#: src/big_parental_controls/ui/pages/support_page.py
+msgid "These numbers are free and available 24/7"
+msgstr "這些號碼皆可免費撥打，全年無休 24 小時服務"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Allowed Hours"
+msgstr "允許時段"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "When this user is allowed to log in."
+msgstr "此使用者可以登入的時段。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Enable schedule"
+msgstr "啟用排程"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 90
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Add Time Range"
+msgstr "新增時段"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Daily Usage Limit"
+msgstr "每日使用限制"
+
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Maximum time this user can stay logged in per day."
+msgstr "此使用者每天可保持登入的最長時間。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 104
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Enable daily limit"
+msgstr "啟用每日限制"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 115
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Minutes per day"
+msgstr "每日分鐘數"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 175
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Start hour"
+msgstr "開始（時）"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 192
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Start minute"
+msgstr "開始（分）"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 211
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "End hour"
+msgstr "結束（時）"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 228
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "End minute"
+msgstr "結束（分）"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Delete range"
+msgstr "刪除時段"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 240
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Delete time range"
+msgstr "刪除時段"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 377
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "End time must be after start time in all ranges."
+msgstr "所有時段的結束時間都必須晚於開始時間。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 420
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Time settings applied."
+msgstr "已套用時間設定。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Minutes per program and sign-in times. Turned off, only the daily total."
+msgstr "每個程式的使用分鐘數和登入時間。關閉時僅顯示每日總計。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Account"
+msgstr "帳號"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Profile"
+msgstr "個人檔案"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 247
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 527
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Age Group"
+msgstr "年齡層"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "ECA Digital classification"
+msgstr "ECA Digital 分級"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Child (0–12)"
+msgstr "兒童（0–12）"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 24
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Adolescent (13–15)"
+msgstr "青少年（13–15）"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Adolescent (16–17)"
+msgstr "青少年（16–17）"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/window.py
+msgid "Administrator authentication is required to change settings."
+msgstr "必須通過管理員身分驗證才能變更設定。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Permanently remove the recorded program use (LGPD Art. 18)"
+msgstr "永久移除已記錄的程式使用情況（LGPD 第 18 條）"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Download data as JSON file (GDPR Art. 20)"
+msgstr "將資料下載為 JSON 檔案（GDPR 第 20 條）"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Track program use"
+msgstr "記錄程式使用情況"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Program use tracking could not be changed."
+msgstr "無法變更程式使用情況記錄設定。"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 30
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 27
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Screen Time"
+msgstr "螢幕使用時間"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 74
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Edit Time Limits"
+msgstr "編輯時間限制"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Set allowed hours and daily duration"
+msgstr "設定允許時段與每日時長"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "App Access"
+msgstr "應用程式存取"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 29
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 22
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Manage Allowed Apps"
+msgstr "管理允許的應用程式"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Choose which applications this user can run"
+msgstr "選擇此使用者可以執行的應用程式"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Web Filter"
+msgstr "網頁過濾"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Edit Web Filter"
+msgstr "編輯網頁過濾"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Choose DNS provider to block inappropriate content"
+msgstr "選擇 DNS 供應商以封鎖不當內容"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Account Actions"
+msgstr "帳號動作"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Remove Supervision"
+msgstr "解除監管"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Keep the account but remove parental controls"
+msgstr "保留帳號，但移除家長控制"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete User"
+msgstr "刪除使用者"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Permanently remove the account and all data"
+msgstr "永久移除此帳號及所有資料"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Remove Supervision?"
+msgstr "要解除監管嗎？"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
+msgstr ""
+"%(user)s 的家長控制將會結束，為 %(user)s 記錄的程式使用情況將被刪除。帳號會保"
+"留，不再有任何限制。此動作無法復原。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Remove"
+msgstr "移除"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Supervision could not be removed."
+msgstr "無法移除監管。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Delete User '%s'?"
+msgstr "要刪除使用者「%s」嗎？"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"This will permanently delete the account and the home folder with all files. "
+"This action cannot be undone."
+msgstr "這會永久刪除此帳號及其家目錄中的所有檔案。此動作無法復原。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 474
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Delete Permanently"
+msgstr "永久刪除"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Are you sure?"
+msgstr "您確定嗎？"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid ""
+"ALL data of user '%s' will be permanently erased, including documents, "
+"photos and settings. This action CANNOT be undone."
+msgstr ""
+"使用者「%s」的所有資料都將永久清除，包括文件、相片與設定。此動作完全無法復"
+"原。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Yes, delete everything"
+msgstr "是，全部刪除"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "User '%s' has been deleted."
+msgstr "已刪除使用者「%s」。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Failed to delete user '%s'."
+msgstr "無法刪除使用者「%s」。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Create Supervised User"
+msgstr "建立受監管使用者"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 195
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Create supervised user"
+msgstr "建立受監管使用者"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Other Users"
+msgstr "其他使用者"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 74
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Add supervision to an existing account."
+msgstr "為現有帳號加入監管。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Add supervision"
+msgstr "加入監管"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "Add supervision to %s"
+msgstr "為 %s 加入監管"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 86
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Set up a new supervised account on this computer."
+msgstr "在這台電腦上設定新的受監管帳號。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 207
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Username"
+msgstr "使用者名稱"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 211
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Full Name"
+msgstr "全名"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 214
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Password"
+msgstr "密碼"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 217
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Confirm Password"
+msgstr "確認密碼"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 256
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Create"
+msgstr "建立"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Username and password are required."
+msgstr "必須填寫使用者名稱與密碼。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 330
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "Creating user %s…"
+msgstr "正在建立使用者 %s…"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "無法建立使用者。"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "User %s created."
+msgstr "已建立使用者 %s。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Adding supervision…"
+msgstr "正在加入監管…"
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr "%(user)s 現已受到監管。部分規則要在 %(user)s 重新登入後才會生效。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 179
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "%s is now supervised."
+msgstr "%s 現已受到監管。"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Protect children online — manage apps, screen time, and web filtering."
+msgstr "保護兒童的上網安全：管理應用程式、螢幕使用時間與網頁過濾。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 96
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Features"
+msgstr "功能"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 61
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 63
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 70
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Supervised Accounts"
+msgstr "受監管帳號"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 65
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 72
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Create protected user profiles"
+msgstr "建立受保護的使用者設定檔"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Control which apps each child can use"
+msgstr "控制每個孩子可以使用哪些應用程式"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 28
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Set allowed hours and daily usage limits"
+msgstr "設定允許時段與每日使用限制"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Block inappropriate web content via DNS"
+msgstr "透過 DNS 封鎖不當的網頁內容"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 115
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Privacy"
+msgstr "隱私權"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Data stays on this computer"
+msgstr "資料保留在這台電腦上"
+
+#: src/big_parental_controls/ui/pages/welcome_page.py
+msgid "Nothing Parental Controls records is sent over the internet."
+msgstr "家長控制記錄的任何內容都不會透過網際網路傳送。"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No data"
+msgstr "無資料"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Previous week"
+msgstr "上一週"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Next week"
+msgstr "下一週"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Hours of the Day"
+msgstr "每日時段"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Programs used"
+msgstr "已使用的程式"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Sessions"
+msgstr "工作階段"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "This week"
+msgstr "本週"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Last week"
+msgstr "上週"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+#, python-format
+msgid "%d weeks ago"
+msgstr "%d 週前"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Extended usage detected"
+msgstr "偵測到長時間使用"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+#, python-format
+msgid "%(user)s used the computer for %(hours)dh %(mins)dmin today."
+msgstr "%(user)s 今天已使用電腦 %(hours)d 小時 %(mins)d 分鐘。"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Program use shows after the administrator password is entered"
+msgstr "輸入管理員密碼後才會顯示程式使用情況"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No program use recorded on this day"
+msgstr "這一天沒有程式使用記錄"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "No sessions on this day"
+msgstr "當天沒有工作階段"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "still active"
+msgstr "仍在進行"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Graphical session"
+msgstr "圖形工作階段"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Remote session"
+msgstr "遠端工作階段"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Console session"
+msgstr "主控台工作階段"
+
+#: src/big_parental_controls/ui/widgets/activity_block.py
+msgid "Session"
+msgstr "工作階段"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "No activity"
+msgstr "沒有活動"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Mon"
+msgstr "週一"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Tue"
+msgstr "週二"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Wed"
+msgstr "週三"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Thu"
+msgstr "週四"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Fri"
+msgstr "週五"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Sat"
+msgstr "週六"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "Sun"
+msgstr "週日"
+
+#: src/big_parental_controls/ui/widgets/usage_chart.py
+msgid "No activity on this day"
+msgstr "當天沒有活動"
+
+#: src/big_parental_controls/window.py
+msgid "Authenticate"
+msgstr "驗證"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 360
+#: src/big_parental_controls/window.py
+msgid "Authentication failed. Try again."
+msgstr "驗證失敗，請再試一次。"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 28
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 17
+#: src/big_parental_controls/window.py
+msgid "Users"
+msgstr "使用者"
+
+#: src/big_parental_controls/window.py
+msgid "OK"
+msgstr "確定"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 214
+#: src/big_parental_controls/window.py
+msgid "Error"
+msgstr "錯誤"

@@ -1,0 +1,6 @@
+# A call to the daemon starts it when it is not running.
+[D-BUS Service]
+Name=br.com.biglinux.ParentalDaemon
+Exec=/bin/false
+User=root
+SystemdService=big-parental-daemon.service

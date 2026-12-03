@@ -13,6 +13,5 @@
     "daily_minutes": 180,
     "schedule": {"start": "07:00", "end": "22:00"},
     "dns": "cloudflare"
-  },
-  "18+": {}
+  }
 }

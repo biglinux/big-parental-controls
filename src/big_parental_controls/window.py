@@ -139,8 +139,8 @@ class MainWindow(Adw.ApplicationWindow):
             SupervisedView,
         )
 
-        view = SupervisedView()
-        self.set_content(view)
+        self.set_default_size(480, 640)
+        self.set_content(SupervisedView())
 
     def _setup_admin_navigation(self) -> None:
         """Admin/parent user: full navigation with all controls."""

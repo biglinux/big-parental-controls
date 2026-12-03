@@ -34,10 +34,6 @@ TIME_LIMITS_FILE = f"{DATA_DIR}/time-limits.json"
 ACL_STATE_FILE = f"{DATA_DIR}/acl-blocks.json"
 DNS_CONFIG_DIR = "/etc/big-parental-controls/dns"
 
-# Polkit
-POLKIT_RULES_DIR = "/etc/polkit-1/rules.d"
-POLKIT_RULES_FILE = f"{POLKIT_RULES_DIR}/50-big-parental-controls.rules"
-
 # UI — resolve to local data/ dir during development, installed path otherwise
 _INSTALLED_RESOURCE = "/usr/share/biglinux/parental-controls"
 _LOCAL_RESOURCE = _os.path.join(_os.path.dirname(__file__), "..", "data")
@@ -73,19 +69,3 @@ DNS_PROVIDERS: dict[str, dict[str, str]] = {
         "dns2": "1.0.0.3",
     },
 }
-
-# Default supervised blocks (package managers, network tools)
-DEFAULT_SUPERVISED_BLOCKS: list[str] = [
-    "/usr/bin/pamac-manager",
-    "/usr/bin/pamac-installer",
-    "/usr/bin/pamac-daemon",
-    "/usr/bin/yay",
-    "/usr/bin/paru",
-    "/usr/bin/flatpak",
-    "/usr/bin/snap",
-    "/usr/bin/docker",
-    "/usr/bin/podman",
-    "/usr/bin/curl",
-    "/usr/bin/wget",
-    "/usr/bin/ssh",
-]

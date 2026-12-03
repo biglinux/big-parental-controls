@@ -15,7 +15,7 @@ for _name in ("bindtextdomain", "textdomain"):
         setattr(locale, _name, lambda *_args: None)
 
 from big_parental_controls.services import age_defaults, time_service  # noqa: E402
-from big_parental_controls.services.age_profile import ECA_RANGES  # noqa: E402
+from big_parental_controls.services.accounts_service import AGE_GROUPS  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SHIPPED = REPO / "big-parental-controls/usr/share/big-parental-controls/age-defaults.json"
@@ -29,14 +29,14 @@ def _write(path: Path, data: object) -> Path:
 def test_shipped_file_is_valid() -> None:
     raw = json.loads(SHIPPED.read_text(encoding="utf-8"))
     loaded = age_defaults.load(SHIPPED, Path("/nonexistent"))
-    assert set(raw) == set(ECA_RANGES)
+    assert set(raw) == set(AGE_GROUPS)
     # Every shipped setting survives validation (no silent typo).
     assert {r: loaded[r] for r in raw} == raw
 
 
 def test_missing_files_give_empty_ranges(tmp_path: Path) -> None:
     loaded = age_defaults.load(tmp_path / "a.json", tmp_path / "b.json")
-    assert loaded == {r: {} for r in ECA_RANGES}
+    assert loaded == {r: {} for r in AGE_GROUPS}
 
 
 def test_local_range_replaces_shipped_range(tmp_path: Path) -> None:

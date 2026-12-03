@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 from big_parental_controls.core.constants import DNS_PROVIDERS
-from big_parental_controls.services.age_profile import ECA_RANGES
+from big_parental_controls.services.accounts_service import AGE_GROUPS
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
@@ -68,7 +68,7 @@ def _read(path: Path) -> dict:
 def load(shipped: Path = SHIPPED_FILE, local: Path = LOCAL_FILE) -> dict[str, dict]:
     """Settings per ECA range; a range in *local* replaces the shipped one."""
     merged = {**_read(shipped), **_read(local)}
-    return {r: _clean_entry(merged.get(r)) for r in ECA_RANGES}
+    return {r: _clean_entry(merged.get(r)) for r in AGE_GROUPS}
 
 
 def format_minutes(minutes: int) -> str:

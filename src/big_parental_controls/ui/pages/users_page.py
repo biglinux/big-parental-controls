@@ -4,18 +4,21 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gtk
 
-from big_parental_controls.services import age_defaults, age_profile
-from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.services import acl_service
-from big_parental_controls.services.malcontent_service import MalcontentService
-from big_parental_controls.services import time_service
+from big_parental_controls.services.accounts_service import (
+    AGE_GROUPS,
+    AccountsServiceWrapper,
+    AppStoreFilterError,
+    has_open_session,
+    supervision_removed_notice,
+)
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
+from big_parental_controls.utils.username import to_login
 
 _ = setup_i18n()
-
 
 class UsersPage(Gtk.Box):
     """Page for creating, removing, and managing supervised accounts."""
@@ -23,10 +26,6 @@ class UsersPage(Gtk.Box):
     def __init__(self, **kwargs: object) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0, **kwargs)
         self._accounts = AccountsServiceWrapper()
-        try:
-            self._malcontent = MalcontentService()
-        except GLib.Error:
-            self._malcontent = None
         self._sup_rows: list[Adw.ActionRow] = []
         self._other_rows: list[Adw.ActionRow] = []
         self._build_ui()
@@ -145,25 +144,10 @@ class UsersPage(Gtk.Box):
         age_row = Adw.ComboRow()
         age_row.set_title(_("Age Group"))
         age_model = Gtk.StringList.new(
-            [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)"), _("Adult (18+)")]
+            [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)")]
         )
         age_row.set_model(age_model)
         group.add(age_row)
-
-        # Recommended settings of the selected age range (age-defaults.json)
-        defaults = age_defaults.load()
-        defaults_row = Adw.SwitchRow()
-        defaults_row.set_title(_("Apply recommended settings"))
-        defaults_row.set_active(True)
-        group.add(defaults_row)
-
-        def _on_age_selected(*_args: object) -> None:
-            entry = defaults[age_profile.ECA_RANGES[age_row.get_selected()]]
-            defaults_row.set_visible(bool(entry))
-            defaults_row.set_subtitle(" · ".join(age_defaults.describe(entry)))
-
-        age_row.connect("notify::selected", _on_age_selected)
-        _on_age_selected()
 
         content.append(group)
         dialog.set_extra_child(content)
@@ -180,7 +164,17 @@ class UsersPage(Gtk.Box):
         fullname_hid: list[int | None] = [None]
 
         def _validate(*_args: object) -> None:
-            uname = username_row.get_text().strip()
+            typed = username_row.get_text().strip()
+            uname = to_login(typed)
+            # Show the real login when it differs from what was typed.
+            if typed and uname and uname != typed:
+                username_row.set_title(_("Username") + " → " + uname)
+            else:
+                username_row.set_title(_("Username"))
+            if typed and not uname:
+                username_row.add_css_class("error")
+            else:
+                username_row.remove_css_class("error")
             pwd = password_row.get_text()
             conf = confirm_row.get_text()
             ok = bool(uname) and bool(pwd) and pwd == conf
@@ -219,7 +213,6 @@ class UsersPage(Gtk.Box):
             password_row,
             confirm_row,
             age_row,
-            defaults_row,
         )
         dialog.present(self.get_root())
 
@@ -232,63 +225,39 @@ class UsersPage(Gtk.Box):
         password_row: Adw.PasswordEntryRow,
         confirm_row: Adw.PasswordEntryRow,
         age_row: Adw.ComboRow,
-        defaults_row: Adw.SwitchRow,
     ) -> None:
         if response != "create":
             return
 
-        username = username_row.get_text().strip()
-        fullname = fullname_row.get_text().strip()
+        typed = username_row.get_text().strip()
+        username = to_login(typed)
+        fullname = fullname_row.get_text().strip() or typed
         password = password_row.get_text()
 
         if not username or not password:
             self._show_error(_("Username and password are required."))
             return
 
-        age_range = age_profile.ECA_RANGES[age_row.get_selected()]
-        recommended = (
-            age_defaults.load()[age_range]
-            if defaults_row.get_visible() and defaults_row.get_active()
-            else {}
-        )
+        age_range = AGE_GROUPS[age_row.get_selected()]
 
         loading = self._show_loading_overlay(_("Creating user %s…") % username)
         self._add_btn.set_sensitive(False)
 
-        def do_create() -> tuple[str, list[str]]:
+        def do_create() -> str | None:
             user = self._accounts.create_supervised_user(username, fullname, password)
             if user is None:
                 raise RuntimeError(_("Failed to create user."))
+            # The account exists from here on: a failure is reported beside it.
+            try:
+                self._accounts.set_age_group(user.get_user_name(), user.get_uid(), age_range)
+            except RuntimeError as error:
+                return str(error)
+            return None
 
-            if self._malcontent and age_profile.malcontent_available():
-                # A new account: a fresh filter, installation forbidden
-                try:
-                    self._malcontent.set_app_filter(
-                        user.get_uid(),
-                        oars_values=age_profile.oars_values(age_range),
-                    )
-                except Exception:  # noqa: BLE001 — malcontent D-Bus is optional
-                    pass
-            age_profile.write_age_range(user.get_user_name(), age_range)
-            failed = []
-            if recommended:
-                failed = age_defaults.apply(user.get_user_name(), user.get_uid(), recommended)
-            return username, failed
-
-        def on_done(result: tuple[str, list[str]]) -> None:
+        def on_done(age_error: str | None) -> None:
             self._hide_loading_overlay(loading)
             self._add_btn.set_sensitive(True)
-            created, failed = result
-            message = _("User %s created.") % created
-            if failed:
-                message += " " + _("Some recommended settings could not be applied.")
-            window = self.get_root()
-            if hasattr(window, "refresh_main_and_pop"):
-                window.refresh_main_and_pop()
-                window.show_toast(message)
-            else:
-                self._refresh_users()
-                self._show_success(message)
+            self._show_outcome(_("User %s created.") % username, age_error)
 
         def on_error(exc: Exception) -> None:
             self._hide_loading_overlay(loading)
@@ -303,7 +272,12 @@ class UsersPage(Gtk.Box):
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Remove Supervision"))
         dialog.set_body(
-            _("Remove all restrictions from %s? This cannot be undone.") % username
+            _(
+                "Parental controls end for %(user)s, and the program use recorded for "
+                "%(user)s is deleted. The account stays, without restrictions. "
+                "This cannot be undone."
+            )
+            % {"user": username}
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
@@ -320,20 +294,24 @@ class UsersPage(Gtk.Box):
         username = user.get_user_name()
         uid = user.get_uid()
 
-        def do_remove() -> str:
-            self._accounts.remove_supervised_status(user)
-            acl_service.unblock_all(username)
-            time_service.remove_all(username)
-            if self._malcontent:
-                try:
-                    self._malcontent.clear_app_filter(uid)
-                except Exception:  # noqa: BLE001 — malcontent D-Bus is optional
-                    pass
-            return username
+        def do_remove() -> tuple[str, str | None]:
+            """Removes supervision; the notice, and the warning to show when part is left."""
+            try:
+                removed = self._accounts.remove_supervision(username, uid)
+                warning = None
+            except AppStoreFilterError as error:
+                removed, warning = True, str(error)
+            if not removed:
+                raise RuntimeError(_("Supervision could not be removed."))
+            return supervision_removed_notice(username), warning
 
-        def on_done(result: str) -> None:
+        def on_done(outcome: tuple[str, str | None]) -> None:
+            notice, warning = outcome
             self._refresh_users()
-            self._show_success(_("Supervision removed from %s.") % result)
+            if warning:
+                self._show_error(warning)
+            else:
+                self._show_success(notice)
 
         def on_error(exc: Exception) -> None:
             self._show_error(str(exc))
@@ -341,24 +319,53 @@ class UsersPage(Gtk.Box):
         run_async(do_remove, on_done, on_error)
 
     def _on_add_supervised(self, _button: Gtk.Button, user: object) -> None:
-        """Add supervised status to an existing user."""
+        """Ask the age group, then add supervised status to an existing user."""
+        username = user.get_user_name()
+        age_row = Adw.ComboRow(title=_("Age Group"))
+        age_row.set_model(
+            Gtk.StringList.new(
+                [_("Child (0–12)"), _("Adolescent (13–15)"), _("Adolescent (16–17)")]  # noqa: RUF001 the catalogs translate these with the en dash
+            )
+        )
+        rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        rows.append(age_row)
+        dialog = Adw.AlertDialog(heading=_("Add supervision to %s") % username, extra_child=rows)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("add", _("Add supervision"))
+        dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_close_response("cancel")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response == "add":
+                self._add_supervision(user, AGE_GROUPS[age_row.get_selected()])
+
+        dialog.connect("response", on_response)
+        dialog.present(self.get_root())
+
+    def _add_supervision(self, user: object, age_range: str) -> None:
         username = user.get_user_name()
         loading = self._show_loading_overlay(_("Adding supervision…"))
 
-        def do_add() -> str:
+        def do_add() -> tuple[str, str | None]:
             self._accounts.add_supervised_status(user)
             acl_service.apply_default_blocks(username)
-            return username
-
-        def on_done(result: str) -> None:
-            self._hide_loading_overlay(loading)
-            window = self.get_root()
-            if hasattr(window, "refresh_main_and_pop"):
-                window.refresh_main_and_pop()
-                window.show_toast(_("%s is now supervised.") % result)
+            # Supervision is in force from here on: a failure is reported beside it.
+            try:
+                self._accounts.set_age_group(username, user.get_uid(), age_range)
+                age_error = None
+            except RuntimeError as error:
+                age_error = str(error)
+            if has_open_session(username):
+                message = _("%(user)s is now supervised. Some rules start only after %(user)s signs in again.") % {
+                    "user": username
+                }
             else:
-                self._refresh_users()
-                self._show_success(_("%s is now supervised.") % result)
+                message = _("%s is now supervised.") % username
+            return message, age_error
+
+        def on_done(result: tuple[str, str | None]) -> None:
+            self._hide_loading_overlay(loading)
+            self._show_outcome(*result)
 
         def on_error(exc: Exception) -> None:
             self._hide_loading_overlay(loading)
@@ -369,6 +376,20 @@ class UsersPage(Gtk.Box):
     def _show_success(self, message: str) -> None:
         window = self.get_root()
         if hasattr(window, "show_toast"):
+            window.show_toast(message)
+
+    def _show_outcome(self, message: str, error: str | None) -> None:
+        """Show the new account list, then the outcome; an error replaces the
+        success message, since the list already shows what was done."""
+        # Read before the refresh, which may take this page out of the window.
+        window = self.get_root()
+        if hasattr(window, "refresh_main_and_pop"):
+            window.refresh_main_and_pop()
+        else:
+            self._refresh_users()
+        if error and hasattr(window, "show_error"):
+            window.show_error(error)
+        elif hasattr(window, "show_toast"):
             window.show_toast(message)
 
     def _show_error(self, message: str) -> None:
