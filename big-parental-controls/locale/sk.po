@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:43-0300\n"
+"POT-Creation-Date: 2026-12-03 09:41-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: sk\n"
@@ -1138,13 +1138,16 @@ msgid "Remove Supervision?"
 msgstr "Odobrať dohľad?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Týmto sa používateľovi %s odoberie rodičovská kontrola. Účet zostane "
-"zachovaný, ale bez obmedzení."
+"Rodičovská kontrola pre používateľa %(user)s končí a zaznamenané používanie "
+"programov používateľa %(user)s bude vymazané. Účet zostane, bez obmedzení. "
+"Túto akciu nemožno vrátiť späť."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1311,13 +1314,6 @@ msgstr "Používateľa sa nepodarilo vytvoriť."
 #, python-format
 msgid "User %s created."
 msgstr "Používateľ %s bol vytvorený."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-"Odobrať používateľovi %s všetky obmedzenia? Túto akciu nie je možné vrátiť "
-"späť."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

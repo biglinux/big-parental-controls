@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-02 15:43-0300\n"
+"POT-Creation-Date: 2026-12-03 09:41-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: is\n"
@@ -1134,13 +1134,15 @@ msgid "Remove Supervision?"
 msgstr "Fjarlægja eftirlit?"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+#: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid ""
-"This will remove parental controls from %s. The account will remain but "
-"without restrictions."
+"Parental controls end for %(user)s, and the program use recorded for "
+"%(user)s is deleted. The account stays, without restrictions. This cannot be "
+"undone."
 msgstr ""
-"Þetta fjarlægir foreldraeftirlit fyrir %s. Aðgangurinn verður áfram til en "
-"án takmarkana."
+"Foreldraeftirliti með %(user)s lýkur og skráðri forritanotkun %(user)s er "
+"eytt. Aðgangurinn helst, án takmarkana. Ekki er hægt að afturkalla þetta."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1307,12 +1309,6 @@ msgstr "Ekki tókst að búa til notanda."
 #, python-format
 msgid "User %s created."
 msgstr "Notandinn %s var búinn til."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "Remove all restrictions from %s? This cannot be undone."
-msgstr ""
-"Fjarlægja allar takmarkanir fyrir %s? Ekki er hægt að afturkalla þetta."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 519

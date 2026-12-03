@@ -22,7 +22,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -204,6 +204,18 @@ fn still_supervised(user: &MonitoredUser) -> Option<bool> {
         Ok(_) => Some(false),
         Err(_) => None,
     }
+}
+
+/// Whether supervision of a tracked account has ended for certain: the
+/// account exists with its uid and is outside the supervised group. A failed
+/// or empty lookup is not certain, so the recorded days stay until they expire.
+fn supervision_ended(user: &MonitoredUser) -> bool {
+    let Ok(Some(account)) = User::from_name(&user.username) else {
+        return false;
+    };
+    account.uid.as_raw() == user.uid
+        && matches!(Group::from_name(SUPERVISED_GROUP),
+            Ok(Some(group)) if group.gid != account.gid && !group.mem.contains(&account.name))
 }
 
 /// Get the UID of the D-Bus caller via GetConnectionUnixUser.
@@ -572,14 +584,25 @@ impl ParentalMonitor {
             return Err(fdo::Error::AccessDenied("not an administrator".into()));
         }
         let mut state = self.state.lock().await;
+        let Some(record) = state
+            .monitored_users
+            .iter()
+            .find(|u| u.username == username)
+            .cloned()
+        else {
+            return Ok(false);
+        };
         let mut monitored = state.monitored_users.clone();
         monitored.retain(|u| u.username != username);
-        if monitored.len() == state.monitored_users.len() {
-            return Ok(false);
-        }
         save_monitored_users(&monitored)
             .map_err(|e| fdo::Error::Failed(format!("monitored users: {e}")))?;
         state.monitored_users = monitored;
+        // Turning tracking off keeps the days until they expire; ending
+        // supervision deletes them. The monitor loop never awaits between
+        // reading the list and recording, so no minute lands after this.
+        if supervision_ended(&record) {
+            delete_activity(&username);
+        }
         Ok(true)
     }
 
@@ -889,6 +912,28 @@ fn record_minute(username: &str, processes: &[String]) {
     if let Ok(json) = serde_json::to_string(&day) {
         atomic_write(&day_path(username, date), json.as_bytes());
     }
+}
+
+/// Delete the folder of days recorded for `username`.
+fn delete_activity(username: &str) {
+    if !is_plain_name(username) {
+        return;
+    }
+    match fs::remove_dir_all(Path::new(ACTIVITY_DIR).join(username)) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => eprintln!("activity of {username}: {e}"),
+    }
+}
+
+/// Whether `name` joined to a folder names a child of it: not empty, `.`,
+/// `..`, absolute or nested.
+fn is_plain_name(name: &str) -> bool {
+    let mut parts = Path::new(name).components();
+    matches!(
+        (parts.next(), parts.next()),
+        (Some(Component::Normal(_)), None)
+    )
 }
 
 /// Delete activity days older than MAX_HISTORY_DAYS, for every account: the
@@ -1390,11 +1435,15 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
         let monitored = {
             let mut state = state.lock().await;
             // An account deleted or no longer supervised is no longer tracked,
-            // also when a new account takes its uid.
+            // also when a new account takes its uid; the days recorded for an
+            // account whose supervision ended go with it.
             let before = state.monitored_users.len();
-            state
-                .monitored_users
-                .retain(|user| still_supervised(user) != Some(false));
+            state.monitored_users.retain(|user| {
+                if supervision_ended(user) {
+                    delete_activity(&user.username);
+                }
+                still_supervised(user) != Some(false)
+            });
             // A failed save is repeated by this pruning at the next start.
             if state.monitored_users.len() != before {
                 if let Err(e) = save_monitored_users(&state.monitored_users) {
@@ -1476,6 +1525,25 @@ async fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Guards: regression: a recursive delete reaches only one account's
+    /// folder, never the activity folder or a path outside it.
+    #[test]
+    fn activity_folder_names() {
+        for (name, plain) in [
+            ("kid", true),
+            ("kid-2", true),
+            ("", false),
+            (".", false),
+            ("..", false),
+            ("/", false),
+            ("/var", false),
+            ("kid/..", false),
+            ("a/b", false),
+        ] {
+            assert_eq!(is_plain_name(name), plain, "{name:?}");
+        }
+    }
 
     /// Guards: regression: apps never get an adult range for a supervised
     /// account, stored or not.

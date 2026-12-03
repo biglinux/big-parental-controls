@@ -351,11 +351,24 @@ leave_supervision() {
         return 1
     fi
     in_supervised "$1" || membership=$?
-    if ((membership == 2)) ||
-        { ((membership == 0)) && ! gpasswd -d "$1" "$GROUP" >/dev/null; }; then
+    if ((membership == 0)); then
+        gpasswd -d "$1" "$GROUP" >/dev/null || true
+        # The account stays supervised when the group is also its primary one.
+        membership=0
+        in_supervised "$1" || membership=$?
+    fi
+    if ((membership != 1)); then
         set_id_maps_access "$1" blocked || true
         return 1
     fi
+}
+
+# end_supervision USER: delete the program use recorded for USER, then leave
+# the supervised group. A failed deletion keeps the account supervised.
+end_supervision() {
+    # A minute the daemon writes during the walk fails it once.
+    { rm -rf -- "$STATE_DIR/activity/$1" || rm -rf -- "$STATE_DIR/activity/$1"; } &&
+        leave_supervision "$1"
 }
 
 # block_members: apply the namespace block to every member of the supervised
@@ -801,12 +814,13 @@ PYEOF
             fi
         fi
 
-        # 7. Leave the supervised group only once everything else is gone: after
-        # a failed step the account still shows as supervised, so removing
-        # supervision again reaches it.
+        # 7. Delete the recorded activity and leave the supervised group only
+        # once everything else is gone: after a failed step the account still
+        # shows as supervised, so removing supervision again reaches it. The
+        # parental daemon deletes a minute it records in between.
         if ((failed == 0)); then
-            with_supervision_lock leave_supervision "$USERNAME" ||
-                incomplete "the supervised group"
+            with_supervision_lock end_supervision "$USERNAME" ||
+                incomplete "the recorded activity or the supervised group"
         fi
 
         # 8. Check if any supervised users remain
@@ -826,7 +840,6 @@ PYEOF
             systemctl disable --now big-parental-time-check.timer 2>/dev/null || true
             rm -f /etc/systemd/system/big-parental-time-check.timer
             rm -f /etc/systemd/system/big-parental-time-check.service
-            # (daemon keeps running — it will find no rules and do nothing)
         fi
         systemctl daemon-reload
         exit "$failed"
@@ -868,6 +881,9 @@ PYEOF
                 exit $STATUS
             fi
         fi
+        # The recorded activity goes with the account, also after a failed
+        # cleanup step left it in place.
+        rm -rf -- "$STATE_DIR/activity/$USERNAME" || cleanup=1
         exit "$cleanup"
         ;;
     acl-batch)

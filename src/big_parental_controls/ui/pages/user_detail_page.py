@@ -414,9 +414,12 @@ class UserDetailPage(Gtk.Box):
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Remove Supervision?"))
         dialog.set_body(
-            _("This will remove parental controls from %s. "
-              "The account will remain but without restrictions.")
-            % self._username
+            _(
+                "Parental controls end for %(user)s, and the program use recorded for "
+                "%(user)s is deleted. The account stays, without restrictions. "
+                "This cannot be undone."
+            )
+            % {"user": self._username}
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
