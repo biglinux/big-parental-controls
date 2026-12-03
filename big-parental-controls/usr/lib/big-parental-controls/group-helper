@@ -218,15 +218,33 @@ dns_address() {
     python3 -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
 }
 
+# The lock files are in a directory only root can enter, so no other account
+# can hold them; the restore unit gets that directory as its RuntimeDirectory.
+LOCK_DIR="/run/big-parental-controls"
+
 # lock_dns: one web filter change at a time, so the redirect and the saved
-# config of a change are never interleaved with another's. The lock file is
-# in a directory only root can enter, so no other account can hold it; the
-# restore unit gets that directory as its RuntimeDirectory.
-DNS_LOCK_DIR="/run/big-parental-controls"
+# config of a change are never interleaved with another's.
 lock_dns() {
-    install -d -m 0700 "$DNS_LOCK_DIR" || return 1
-    exec 9>>"$DNS_LOCK_DIR/dns.lock" || return 1
+    install -d -m 0700 "$LOCK_DIR" || return 1
+    exec 9>>"$LOCK_DIR/dns.lock" || return 1
     flock 9
+}
+
+# with_supervision_lock CMD...: run CMD holding the supervision lock, so the
+# group and namespace block changes of two helper runs never interleave. The
+# lock is released when CMD returns: later steps run programs as the
+# supervised user, which must not inherit it.
+with_supervision_lock() {
+    local fd status=0
+    install -d -m 0700 "$LOCK_DIR" || return 1
+    exec {fd}>>"$LOCK_DIR/supervision.lock" || return 1
+    if flock "$fd"; then
+        "$@" || status=$?
+    else
+        status=1
+    fi
+    exec {fd}>&-
+    return "$status"
 }
 
 # Redirect the DNS queries of uid $1 to address $2, or with no $2 stop
@@ -313,11 +331,41 @@ supervise() {
     return 1
 }
 
+# leave_supervision USER: lift the namespace block, then leave the supervised
+# group; the block comes back when leaving fails, so a member of the group
+# keeps it. Fails while the account is still supervised.
+leave_supervision() {
+    local membership=0
+    if ! set_id_maps_access "$1" allowed; then
+        set_id_maps_access "$1" blocked || true
+        return 1
+    fi
+    in_supervised "$1" || membership=$?
+    if ((membership == 2)) ||
+        { ((membership == 0)) && ! gpasswd -d "$1" "$GROUP" >/dev/null; }; then
+        set_id_maps_access "$1" blocked || true
+        return 1
+    fi
+}
+
+# block_members: apply the namespace block to every member of the supervised
+# group, as after an upgrade replaced the id map tools.
+block_members() {
+    local user status=0
+    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+        if ! set_id_maps_access "$user" blocked; then
+            echo "Warning: could not block user namespaces for $user" >&2
+            status=1
+        fi
+    done
+    return "$status"
+}
+
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
-        supervise "$2" || exit 1
+        with_supervision_lock supervise "$2" || exit 1
         ;;
     create-full)
         # Usage: create-full USERNAME FULLNAME PWFILE
@@ -341,7 +389,7 @@ case "$1" in
         printf '%s:%s' "$USERNAME" "$PASSWORD" | chpasswd || exit 1
 
         # Add to supervised group
-        supervise "$USERNAME" || exit 1
+        with_supervision_lock supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -415,7 +463,7 @@ SEOF
         USERNAME="$2"
 
         # Add to supervised group
-        supervise "$USERNAME" || exit 1
+        with_supervision_lock supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -505,12 +553,7 @@ SEOF
         # filesystem holds ACLs; u:root:r-x changes nothing.
         setfacl -m u:root:r-x /usr/bin/true 2>/dev/null || exit 0
         status=0
-        for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
-            if ! set_id_maps_access "$user" blocked; then
-                echo "Warning: could not block user namespaces for $user" >&2
-                status=1
-            fi
-        done
+        with_supervision_lock block_members || status=1
         [[ -s "$ACL_STATE" ]] || exit "$status"
         BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
@@ -751,21 +794,9 @@ PYEOF
         # 7. Leave the supervised group only once everything else is gone: after
         # a failed step the account still shows as supervised, so removing
         # supervision again reaches it.
-        # The namespace block goes before the group, and comes back if leaving
-        # the group fails, so a supervised account always keeps it.
         if ((failed == 0)); then
-            if ! set_id_maps_access "$USERNAME" allowed; then
-                set_id_maps_access "$USERNAME" blocked || true
-                incomplete "the user namespace block"
-            else
-                membership=0
-                in_supervised "$USERNAME" || membership=$?
-                if ((membership == 2)) ||
-                    { ((membership == 0)) && ! gpasswd -d "$USERNAME" "$GROUP" >/dev/null; }; then
-                    set_id_maps_access "$USERNAME" blocked || true
-                    incomplete "the supervised group"
-                fi
-            fi
+            with_supervision_lock leave_supervision "$USERNAME" ||
+                incomplete "the supervised group"
         fi
 
         # 8. Check if any supervised users remain
