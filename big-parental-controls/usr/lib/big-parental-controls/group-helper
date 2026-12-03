@@ -1057,6 +1057,8 @@ print(json.dumps(state, indent=2))
             [[ -r $STATE_DIR/time-limits.json ]] || exit 0
             if grep -Eq '"daily_minutes": *[1-9]' "$STATE_DIR/time-limits.json"; then exit 0; fi
         fi
+        # A state folder that cannot be searched hides the activity folder.
+        [[ -x $STATE_DIR ]] || exit 0
         [[ -e $STATE_DIR/activity ]] || exit 1
         entries=$(ls -A -- "$STATE_DIR/activity") || exit 0
         [[ -n $entries ]] && exit 0
