@@ -9,7 +9,8 @@ Type=oneshot
 # to the group outside the app is enforced from the next boot.
 ExecCondition=/usr/lib/big-parental-controls/group-helper supervision-pending
 ExecStart=/usr/bin/systemctl start --no-block big-parental-daemon.service
-CapabilityBoundingSet=
+# The daemon's own read access, so the check sees what the daemon would.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

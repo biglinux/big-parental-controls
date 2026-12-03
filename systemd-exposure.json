@@ -1,5 +1,5 @@
 {
-  "big-parental-daemon-boot.service": 1.1,
+  "big-parental-daemon-boot.service": 1.3,
   "big-parental-daemon.service": 6.6,
   "big-parental-dns-restore.service": 2.0
 }
