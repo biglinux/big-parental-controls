@@ -104,7 +104,15 @@ class DaemonClient:
             if refusal := _refusal(error):
                 raise refusal from error
             raise
-        return json.loads(reply[0])
+        usage = json.loads(reply[0])
+        if not isinstance(usage, list) or not all(
+            isinstance(item, dict)
+            and isinstance(item.get("app"), str)
+            and isinstance(item.get("minutes"), int)
+            for item in usage
+        ):
+            raise ValueError("the program-use answer is not a list of programs")
+        return usage
 
     def get_age_group(self, uid: int) -> str | None:
         """The age range apps receive for `uid`; None when the daemon does not

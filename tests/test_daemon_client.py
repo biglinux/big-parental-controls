@@ -96,7 +96,9 @@ class TestJsonReads:
             {"app": "gimp", "display_name": "Edição", "minutes": 90}
         ]
 
-    @pytest.mark.parametrize("answer", ["{not json}", ""])
+    @pytest.mark.parametrize(
+        "answer", ["{not json}", "", "{}", '[{"app": "gimp"}]', '[{"app": 1, "minutes": 5}]']
+    )
     @patch(REPLY)
     def test_malformed_answer_raises(self, mock_reply, answer: str, client: DaemonClient) -> None:
         mock_reply.return_value = (answer,)
