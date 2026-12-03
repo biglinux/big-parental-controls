@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:44-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fr\n"
@@ -112,6 +112,39 @@ msgstr "Heures autorisées : de %(start)s à %(end)s"
 #, python-format
 msgid "Web filter: %s"
 msgstr "Filtre web : %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "Strict"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "Contenu pour adultes bloqué"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "Sécurité uniquement"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr ""
+"Pour les jeunes enfants : contenu pour adultes, et plus quand le fournisseur "
+"le propose."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr ""
+"Bloque le contenu pour adultes ; la plupart des autres sites restent ouverts."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "Bloque uniquement les logiciels malveillants et l’hameçonnage."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "DNS personnalisé (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -305,12 +338,20 @@ msgid "App access updated."
 msgstr "Accès aux applications mis à jour."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
+msgid "One of the most widely used free family filters, with three levels."
 msgstr ""
-"Bloque les sites pour adultes, de jeux d'argent et d'hameçonnage. L'un des "
-"filtres familiaux gratuits les plus utilisés."
+"L’un des filtres familiaux gratuits les plus utilisés, avec trois niveaux."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr ""
+"DNS public soutenu par l’Union européenne, avec un niveau de protection des "
+"enfants."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr ""
+"DNS public gratuit ; son niveau famille impose aussi la recherche sécurisée."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -321,12 +362,8 @@ msgstr ""
 "appareils. Aucun compte ni configuration nécessaire."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"Par Cloudflare (1.1.1.3). Bloque les logiciels malveillants et les contenus "
-"pour adultes. Très rapide et respectueux de la vie privée."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Par Cloudflare. Très rapide et axé sur la confidentialité."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -383,6 +420,10 @@ msgstr ""
 "options ci-dessous sont gratuites et respectueuses de la vie privée."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "Europe"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "En savoir plus"
 
@@ -394,6 +435,12 @@ msgstr "Serveur DNS personnalisé"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "Saisissez vos propres adresses DNS pour des configurations avancées."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "Niveau de filtrage"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -1095,6 +1142,19 @@ msgstr ""
 "paramètres."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "Utiliser comme paramètres recommandés"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"Proposer la limite quotidienne, les heures autorisées et le filtre web de "
+"cet utilisateur pour les nouveaux comptes et les changements d’âge dans la "
+"même tranche d’âge."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr ""
 "Supprimer définitivement l’utilisation des programmes enregistrée (LGPD Art. "
@@ -1209,6 +1269,72 @@ msgstr "Supprimer l'utilisateur"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "Supprimer définitivement le compte et toutes ses données"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "Cet utilisateur n’a ni limite ni filtre à recommander."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "limite quotidienne"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "heures autorisées"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "filtre web"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "Repris de la recommandation actuelle : %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+"Les heures autorisées ne sont pas incluses : elles varient selon les jours "
+"ou ont plusieurs plages."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+"Le filtre web n’est pas inclus : l’adresse de son serveur ne peut pas servir "
+"de recommandation."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "Utiliser comme paramètres recommandés ?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "Paramètres recommandés enregistrés."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "Impossible d’enregistrer les paramètres recommandés."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463

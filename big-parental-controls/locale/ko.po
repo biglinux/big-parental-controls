@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:44-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ko\n"
@@ -111,6 +111,37 @@ msgstr "사용 가능 시간: %(start)s~%(end)s"
 #, python-format
 msgid "Web filter: %s"
 msgstr "웹 필터: %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "엄격"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "성인 콘텐츠 차단"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "보안만"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr ""
+"어린 자녀용: 성인 콘텐츠와 함께, 제공업체가 지원하면 그 이상도 차단합니다."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr "성인 콘텐츠를 차단합니다. 대부분의 다른 사이트는 그대로 열립니다."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "악성 코드와 피싱만 차단합니다."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "사용자 지정 DNS (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -298,12 +329,16 @@ msgid "App access updated."
 msgstr "앱 접근 권한을 업데이트했습니다."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
-msgstr ""
-"성인 콘텐츠, 도박, 피싱 웹사이트를 차단합니다. 가장 널리 사용되는 무료 가족"
-"용 필터 중 하나입니다."
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "가장 널리 쓰이는 무료 가족 필터 중 하나로, 세 가지 수준이 있습니다."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "유럽 연합이 지원하는 공용 DNS로, 아동 보호 수준이 있습니다."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr "무료 공용 DNS. 가족 수준에서는 세이프서치도 강제합니다."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -314,12 +349,8 @@ msgstr ""
 "필요 없습니다."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"Cloudflare 제공(1.1.1.3). 악성 소프트웨어와 성인 콘텐츠를 차단합니다. 매우 빠"
-"르며 개인정보 보호에 중점을 둡니다."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Cloudflare 제공. 매우 빠르고 개인정보 보호에 중점을 둡니다."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -375,6 +406,10 @@ msgstr ""
 "정보를 존중합니다."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "유럽"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "자세히 알아보기"
 
@@ -386,6 +421,12 @@ msgstr "사용자 지정 DNS 서버"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "고급 설정을 위해 DNS 주소를 직접 입력합니다."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "필터링 수준"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -1060,6 +1101,18 @@ msgid "Administrator authentication is required to change settings."
 msgstr "설정을 변경하려면 관리자 인증이 필요합니다."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "권장 설정으로 사용"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"같은 연령대에서 새 계정을 만들거나 나이를 바꿀 때 이 사용자의 일일 제한, 사"
+"용 가능 시간, 웹 필터를 제안합니다."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr "기록된 프로그램 사용 내역을 영구적으로 삭제합니다(LGPD 제18조)"
 
@@ -1172,6 +1225,71 @@ msgstr "사용자 삭제"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "계정과 모든 데이터를 영구적으로 삭제합니다"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "이 사용자에게는 권장할 제한이나 필터가 없습니다."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "일일 제한"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "사용 가능 시간"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "웹 필터"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "현재 권장 설정에서 유지: %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+"사용 가능 시간은 포함되지 않습니다: 요일마다 다르거나 여러 구간이 있습니다."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+"웹 필터는 포함되지 않습니다: 해당 서버 주소는 권장 설정으로 사용할 수 없습니"
+"다."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "권장 설정으로 사용하시겠습니까?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "저장"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "권장 설정을 저장했습니다."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "권장 설정을 저장하지 못했습니다."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463

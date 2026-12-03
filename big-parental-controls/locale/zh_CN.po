@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:44-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: zh_CN\n"
@@ -107,6 +107,36 @@ msgstr "允许使用的时段：%(start)s 至 %(end)s"
 #, python-format
 msgid "Web filter: %s"
 msgstr "网页过滤：%s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "严格"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "已拦截成人内容"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "仅安全防护"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr "适合幼儿：拦截成人内容，服务商支持时还会拦截更多内容。"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr "拦截成人内容；大多数其他网站仍可访问。"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "仅拦截恶意软件和网络钓鱼。"
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "自定义 DNS（%s）"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -288,10 +318,16 @@ msgid "App access updated."
 msgstr "应用访问权限已更新。"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
-msgstr "拦截成人内容、赌博和网络钓鱼网站。是使用最广泛的免费家庭过滤服务之一。"
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "最常用的免费家庭过滤服务之一，提供三个级别。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "由欧盟支持的公共 DNS，有儿童保护级别。"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr "免费公共 DNS；其家庭级别还会强制安全搜索。"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -300,11 +336,8 @@ msgid ""
 msgstr "由 Cisco 提供。在所有设备上自动拦截成人内容。无需账户或任何配置。"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"由 Cloudflare 提供（1.1.1.3）。拦截恶意软件和成人内容。速度很快，注重隐私。"
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "由 Cloudflare 提供。速度很快，注重隐私。"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -355,6 +388,10 @@ msgid ""
 msgstr "每个服务商都维护着一份被拦截网站的列表。以下所有选项均免费且尊重隐私。"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "欧洲"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "了解更多"
 
@@ -366,6 +403,12 @@ msgstr "自定义 DNS 服务器"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "输入您自己的 DNS 地址，适用于高级设置。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "过滤级别"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -1033,6 +1076,18 @@ msgid "Administrator authentication is required to change settings."
 msgstr "更改设置需要管理员身份认证。"
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "用作推荐设置"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"在同一年龄段新建账户或更改年龄时，推荐此用户的每日上限、允许使用的时段和网页"
+"过滤。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr "永久删除已记录的程序使用情况（LGPD 第 18 条）"
 
@@ -1145,6 +1200,68 @@ msgstr "删除用户"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "永久删除该账户及所有数据"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "该用户没有可推荐的上限或过滤。"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "每日上限"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "允许使用的时段"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "网页过滤"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "沿用当前推荐中的：%s。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr "未包含允许使用的时段：各天不同或有多个时段。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr "未包含网页过滤：其服务器地址不能用作推荐。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "要用作推荐设置吗？"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "保存"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "推荐设置已保存。"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "无法保存推荐设置。"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463

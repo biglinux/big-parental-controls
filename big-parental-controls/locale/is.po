@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:44-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: is\n"
@@ -111,6 +111,38 @@ msgstr "Leyfður tími: %(start)s til %(end)s"
 #, python-format
 msgid "Web filter: %s"
 msgstr "Vefsía: %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "Strangt"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "Efni fyrir fullorðna lokað"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "Aðeins öryggi"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr ""
+"Fyrir ung börn: efni fyrir fullorðna og meira, þar sem þjónustuaðilinn býður "
+"það."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr "Lokar á efni fyrir fullorðna; flestar aðrar vefsíður haldast opnar."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "Lokar aðeins á spilliforrit og vefveiðar."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "Sérsniðið DNS (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -300,12 +332,17 @@ msgid "App access updated."
 msgstr "Aðgangur að forritum uppfærður."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "Ein mest notuðu ókeypis fjölskyldusíurnar, með þremur stigum."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "Opinbert DNS stutt af Evrópusambandinu, með barnaverndarstigi."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
 msgstr ""
-"Lokar á vefsvæði með efni fyrir fullorðna, fjárhættuspil og vefveiðar. Ein "
-"af mest notuðu ókeypis fjölskyldusíunum."
+"Ókeypis opinbert DNS; fjölskyldustig þess framfylgir einnig öruggri leit."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -316,12 +353,8 @@ msgstr ""
 "aðgangur eða uppsetning nauðsynleg."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"Frá Cloudflare (1.1.1.3). Lokar á spilliforrit og efni fyrir fullorðna. Mjög "
-"hröð og með áherslu á persónuvernd."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Frá Cloudflare. Mjög hratt og með áherslu á persónuvernd."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -378,6 +411,10 @@ msgstr ""
 "hér fyrir neðan eru ókeypis og virða persónuvernd."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "Evrópa"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "Frekari upplýsingar"
 
@@ -389,6 +426,12 @@ msgstr "Sérsniðinn DNS-þjónn"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "Sláðu inn eigin DNS-vistföng fyrir ítarlegri uppsetningar."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "Síunarstig"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -1076,6 +1119,18 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Auðkenning stjórnanda er nauðsynleg til að breyta stillingum."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "Nota sem ráðlagðar stillingar"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"Bjóða dagleg mörk, leyfðan tíma og vefsíu þessa notanda fyrir nýja aðganga "
+"og aldursbreytingar í sama aldurshópi."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr "Fjarlægja skráða forritanotkun varanlega (LGPD 18. gr.)"
 
@@ -1188,6 +1243,72 @@ msgstr "Eyða notanda"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "Fjarlægja aðganginn og öll gögn varanlega"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "Þessi notandi hefur engin mörk eða síu til að mæla með."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "dagleg mörk"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "leyfður tími"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "vefsía"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "Haldið úr núverandi ráðleggingu: %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+"Leyfður tími er ekki með: hann er breytilegur eftir dögum eða hefur mörg "
+"tímabil."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+"Vefsían er ekki með: ekki er hægt að nota vistfang þjóns hennar sem "
+"ráðleggingu."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "Nota sem ráðlagðar stillingar?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "Vista"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "Ráðlagðar stillingar vistaðar."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "Ekki tókst að vista ráðlagðar stillingar."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463

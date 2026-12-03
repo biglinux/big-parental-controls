@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:44-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fi\n"
@@ -112,6 +112,40 @@ msgstr "Sallitut ajat: %(start)s–%(end)s"
 #, python-format
 msgid "Web filter: %s"
 msgstr "Verkkosuodatin: %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "Tiukka"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "Aikuisille tarkoitettu sisältö estetty"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "Vain tietoturva"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr ""
+"Pienille lapsille: aikuisille tarkoitettu sisältö ja enemmän, jos "
+"palveluntarjoaja sitä tarjoaa."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr ""
+"Estää aikuisille tarkoitetun sisällön; useimmat muut sivustot pysyvät "
+"avoimina."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "Estää vain haittaohjelmat ja tietojenkalastelun."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "Mukautettu DNS (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -301,12 +335,16 @@ msgid "App access updated."
 msgstr "Sovellusten käyttöoikeudet päivitetty."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
-msgstr ""
-"Estää aikuisille suunnatun sisällön, uhkapelisivustot ja "
-"tietojenkalastelusivustot. Yksi käytetyimmistä ilmaisista perhesuodattimista."
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "Yksi käytetyimmistä ilmaisista perhesuodattimista, kolmella tasolla."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "Euroopan unionin tukema julkinen DNS, jossa on lastensuojelutaso."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr "Ilmainen julkinen DNS; sen perhetaso pakottaa myös turvallisen haun."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -317,12 +355,8 @@ msgstr ""
 "laitteilla. Tiliä tai asetuksia ei tarvita."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"Cloudflaren palvelu (1.1.1.3). Estää haittaohjelmat ja aikuisille suunnatun "
-"sisällön. Erittäin nopea ja yksityisyyttä korostava."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "Cloudflarelta. Hyvin nopea ja yksityisyyteen keskittyvä."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -379,6 +413,10 @@ msgstr ""
 "alla olevat vaihtoehdot ovat ilmaisia ja kunnioittavat yksityisyyttä."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "Eurooppa"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "Lue lisää"
 
@@ -390,6 +428,12 @@ msgstr "Mukautettu DNS-palvelin"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "Syötä omat DNS-osoitteet edistyneitä kokoonpanoja varten."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "Suodatustaso"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -1076,6 +1120,18 @@ msgid "Administrator authentication is required to change settings."
 msgstr "Asetusten muuttaminen vaatii ylläpitäjän tunnistautumisen."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "Käytä suositeltuina asetuksina"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"Tarjoa tämän käyttäjän päivittäinen käyttöraja, sallitut ajat ja "
+"verkkosuodatin uusille tileille ja iän muutoksille samassa ikäryhmässä."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr "Poista tallennettu ohjelmien käyttö pysyvästi (LGPD 18 art.)"
 
@@ -1188,6 +1244,72 @@ msgstr "Poista käyttäjä"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "Poista tili ja kaikki tiedot pysyvästi"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "Tällä käyttäjällä ei ole rajaa tai suodatinta suositeltavaksi."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "päivittäinen käyttöraja"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "sallitut ajat"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "verkkosuodatin"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "Säilytetty nykyisestä suosituksesta: %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+"Sallittuja aikoja ei ole mukana: ne vaihtelevat päivittäin tai niissä on "
+"useita jaksoja."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+"Verkkosuodatinta ei ole mukana: sen palvelimen osoitetta ei voi käyttää "
+"suosituksena."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "Käytetäänkö suositeltuina asetuksina?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "Tallenna"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "Suositellut asetukset tallennettu."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "Suositeltuja asetuksia ei voitu tallentaa."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
