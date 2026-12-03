@@ -221,10 +221,16 @@ remove_launcher_overrides() {
         exit "$status"' bash "$2"
 }
 
-# Per-user DNS redirect: an nftables nat rule pair per uid, tagged with it.
+# Per-user web filter: an nftables nat rule pair per uid that sends its DNS
+# queries to the filter, and guard rules that refuse the usual ways around it
+# (DNS over TLS or QUIC, DNS over HTTPS to public resolvers, DNS over IPv6,
+# which the IPv4 redirect does not see). Every rule is tagged with the uid.
 DNS_DIR="/etc/big-parental-controls/dns"
 NFT_TABLE="big_parental"
 NFT_CHAIN="dns_redirect"
+GUARD_TABLE="big_parental_guard"
+GUARD_CHAIN="output"
+DOH_SERVERS="/usr/share/big-parental-controls/doh-servers.txt"
 
 # The dns1 of a DNS config on stdin, in the form the redirect takes.
 dns_address() {
@@ -268,39 +274,69 @@ with_supervision_lock() {
     return "$status"
 }
 
-# Redirect the DNS queries of uid $1 to address $2, or with no $2 stop
-# redirecting them. One nft transaction replaces the uid's rules, so a failure
-# leaves the rules that were there. Without nft there is nothing to stop.
-set_dns_redirect() {
-    local uid=$1 address=${2-} tag="bpc-uid-$1" tables table="" listing line proto batch=""
-    if [[ -z $address ]] && ! command -v nft >/dev/null; then
-        return 0
-    fi
-    tables=$(nft list tables ip) || return 1
-    if [[ $'\n'$tables$'\n' == *$'\n'"table ip $NFT_TABLE"$'\n'* ]]; then
-        table=$(nft list table ip "$NFT_TABLE") || return 1
-    fi
-    # A missing table or chain holds no redirect.
-    if [[ $table != *"chain $NFT_CHAIN "* ]]; then
-        [[ -n $address ]] || return 0
-        if [[ -z $table ]]; then
-            batch+="add table ip $NFT_TABLE"$'\n'
+# tagged_rule_deletes FAMILY TABLE CHAIN TAG: the nft commands that delete the
+# rules tagged TAG from CHAIN; none when the table or the chain is missing.
+tagged_rule_deletes() {
+    local tables table listing line
+    tables=$(nft list tables "$1") || return 1
+    [[ $'\n'$tables$'\n' == *$'\n'"table $1 $2"$'\n'* ]] || return 0
+    table=$(nft list table "$1" "$2") || return 1
+    [[ $table == *"chain $3 "* ]] || return 0
+    listing=$(nft -a list chain "$1" "$2" "$3") || return 1
+    while IFS= read -r line; do
+        if [[ $line == *"\"$4\""* && $line =~ \#\ handle\ ([0-9]+) ]]; then
+            printf 'delete rule %s %s %s handle %s\n' "$1" "$2" "$3" "${BASH_REMATCH[1]}"
         fi
+    done <<<"$listing"
+}
+
+# guard_setup: the nft commands that create the guard table and load its
+# resolver sets from DOH_SERVERS, replacing what they held.
+guard_setup() {
+    local v4 v6 status=0
+    v4=$(grep -oE '^[0-9]+(\.[0-9]+){3}(/[0-9]+)?' "$DOH_SERVERS") || status=$?
+    ((status < 2)) || return 1
+    status=0
+    v6=$(grep -oiE '^[0-9a-f]*:[0-9a-f:]+(/[0-9]+)?' "$DOH_SERVERS") || status=$?
+    ((status < 2)) || return 1
+    printf '%s\n' \
+        "add table inet $GUARD_TABLE" \
+        "add chain inet $GUARD_TABLE $GUARD_CHAIN { type filter hook output priority 0 ; policy accept ; }" \
+        "add set inet $GUARD_TABLE doh4 { type ipv4_addr ; flags interval ; auto-merge ; }" \
+        "add set inet $GUARD_TABLE doh6 { type ipv6_addr ; flags interval ; auto-merge ; }" \
+        "flush set inet $GUARD_TABLE doh4" \
+        "flush set inet $GUARD_TABLE doh6"
+    [[ -z $v4 ]] || printf 'add element inet %s doh4 { %s }\n' "$GUARD_TABLE" "${v4//$'\n'/, }"
+    [[ -z $v6 ]] || printf 'add element inet %s doh6 { %s }\n' "$GUARD_TABLE" "${v6//$'\n'/, }"
+}
+
+# Filter the DNS of uid $1 through address $2, or with no $2 stop filtering it.
+# One nft transaction replaces the uid's rules, so a failure leaves the rules
+# that were there.
+set_dns_redirect() {
+    local uid=$1 address=${2-} tag="bpc-uid-$1" commands batch="" proto
+    if [[ -n $address ]]; then
+        batch+="add table ip $NFT_TABLE"$'\n'
         batch+="add chain ip $NFT_TABLE $NFT_CHAIN { type nat hook output priority -100 ; }"$'\n'
-    else
-        listing=$(nft -a list chain ip "$NFT_TABLE" "$NFT_CHAIN") || return 1
-        while IFS= read -r line; do
-            if [[ $line == *"\"$tag\""* && $line =~ \#\ handle\ ([0-9]+) ]]; then
-                batch+="delete rule ip $NFT_TABLE $NFT_CHAIN handle ${BASH_REMATCH[1]}"$'\n'
-            fi
-        done <<<"$listing"
+        commands=$(guard_setup) || return 1
+        batch+=$commands$'\n'
     fi
+    commands=$(tagged_rule_deletes ip "$NFT_TABLE" "$NFT_CHAIN" "$tag") || return 1
+    batch+=$commands$'\n'
+    commands=$(tagged_rule_deletes inet "$GUARD_TABLE" "$GUARD_CHAIN" "$tag") || return 1
+    batch+=$commands$'\n'
     if [[ -n $address ]]; then
         for proto in udp tcp; do
             batch+="add rule ip $NFT_TABLE $NFT_CHAIN meta skuid $uid $proto dport 53 dnat to $address comment \"$tag\""$'\n'
         done
+        # Plain DNS to a listed resolver is redirected like any other, so only
+        # its other ports are refused (Quad9 also serves DNS over HTTPS on 5053).
+        batch+="add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid meta l4proto { tcp, udp } th dport 853 reject comment \"$tag\""$'\n'
+        batch+="add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid ip daddr @doh4 meta l4proto { tcp, udp } th dport != 53 reject comment \"$tag\""$'\n'
+        batch+="add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid ip6 daddr @doh6 meta l4proto { tcp, udp } th dport != 53 reject comment \"$tag\""$'\n'
+        batch+="add rule inet $GUARD_TABLE $GUARD_CHAIN meta skuid $uid meta nfproto ipv6 meta l4proto { tcp, udp } th dport 53 reject comment \"$tag\""$'\n'
     fi
-    [[ -z $batch ]] || nft -f - <<<"$batch"
+    [[ -z ${batch//$'\n'/} ]] || nft -f - <<<"$batch"
 }
 
 # Supervised accounts get no subordinate id mapping: their rules are tied to
@@ -1034,8 +1070,9 @@ print(json.dumps(state, indent=2))
         rm -f -- "/etc/profile.d/big-dns-$2.sh"
         ;;
     dns-restore)
-        # Restore all nftables DNS redirect rules from saved config files.
-        # Called at boot by big-parental-dns-restore.service (no pkexec — runs as root).
+        # Restore the web filter rules from the saved configs: at boot by
+        # big-parental-dns-restore.service, and after nftables.service loads
+        # its ruleset.
         [[ -d "$DNS_DIR" ]] || exit 0
         lock_dns || { echo "Could not lock the web filter" >&2; exit 1; }
         status=0
@@ -1043,6 +1080,25 @@ print(json.dumps(state, indent=2))
             [[ -f "$cfg" ]] || continue
             uid=$(basename "$cfg" .json)
             [[ "$uid" =~ ^[0-9]+$ ]] || continue
+            # Only a supervised account is filtered: a config left for an
+            # account that is gone or no longer supervised would filter
+            # whoever takes its uid. An account getent cannot find counts as
+            # gone; a failed group lookup keeps the filter.
+            lookup=0
+            account=$(getent passwd "$uid") || lookup=$?
+            membership=0
+            if ((lookup == 2)); then
+                membership=1
+            elif ((lookup == 0)); then
+                in_supervised "${account%%:*}" || membership=$?
+            fi
+            if ((membership == 1)); then
+                if ! set_dns_redirect "$uid"; then
+                    echo "Warning: could not remove the web filter of uid $uid" >&2
+                    status=1
+                fi
+                continue
+            fi
             if ! dns1=$(dns_address <"$cfg") || ! set_dns_redirect "$uid" "$dns1"; then
                 echo "Warning: could not restore the web filter of uid $uid" >&2
                 status=1
