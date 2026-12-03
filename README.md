@@ -147,7 +147,7 @@ The project has four main parts:
 
 The Rust daemon exposes two interfaces on `br.com.biglinux.ParentalDaemon`:
 
-- `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — The ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) of `uid`, answered only when `uid` is the caller's own, or to root, `wheel` and a process that holds the app's polkit authorization (`br.com.biglinux.parental-controls.manage-settings`, kept for a few minutes after the window authenticates); others get `AccessDenied`, an unknown UID `InvalidArgs`. A supervised account is always given a minor's range: `"0-12"` when none is stored.
+- `br.com.biglinux.AgeSignal1.GetAgeGroup(uid: u32) → String` — The ECA Digital range (`"0-12"`, `"13-15"`, `"16-17"`, `"18+"`) of `uid`, answered only when `uid` is the caller's own, or to root, `wheel` and a process that holds the app's polkit authorization (`br.com.biglinux.parental-controls.manage-groups`, the helper's action, kept for a few minutes after the window authenticates; or a kept answer for `br.com.biglinux.parental-controls.manage-settings`); others get `AccessDenied`, an unknown UID `InvalidArgs`. A supervised account is always given a minor's range: `"0-12"` when none is stored.
 - `br.com.biglinux.ParentalMonitor1` — Screen time and session tracking; `GetSupervisionStatus()` returns, as JSON, the rules of the caller's own account. `EnableUser(username, uid, notice)` turns activity tracking on for a supervised account after polkit asks for the administrator password at that moment (`br.com.biglinux.parental-controls.enable-monitoring`), and records the date, the calling account and the version of the consent notice; `DisableUser(username)` and the activity reads take root, `wheel` or the app's polkit authorization, asked again once polkit's answer expired. A supervised account is refused before polkit is asked, and the shipped polkit rule never prompts for these actions in a supervised session.
 
 ### Privileged Operations (group-helper)
@@ -160,6 +160,8 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | `delete-user USERNAME` | Delete account, home directory, and all data |
 | `remove-full USERNAME` | End supervision: lift blocks, limits, web filter and age group, delete the recorded activity, then leave the supervised group |
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
+| `app-store-filter UID child\|preteen\|teen\|clear\|show` | Set, clear or read the app-store filter malcontent keeps for UID, as root |
+| `session-schedule UID START END` | Set the daily hours malcontent reports for UID (seconds since midnight) |
 | `age-defaults-save RANGE JSON` | Save a parent's recommended settings for an age group to `/etc/big-parental-controls/age-defaults.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |

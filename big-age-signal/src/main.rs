@@ -47,9 +47,13 @@ const TIME_USAGE_FILE: &str = "/var/lib/big-parental-controls/time-state.json";
 const TIME_CONF_FILE: &str = "/etc/security/time.conf";
 const ACL_STATE_FILE: &str = "/var/lib/big-parental-controls/acl-blocks.json";
 const DNS_CONFIG_DIR: &str = "/etc/big-parental-controls/dns";
-/// The polkit action the app's window authenticates for before it shows the
-/// settings of other accounts.
-const MANAGE_SETTINGS_ACTION: &str = "br.com.biglinux.parental-controls.manage-settings";
+/// The polkit action of group-helper, which the app's window authenticates
+/// for before it shows the settings of other accounts: one password then
+/// covers the window, this daemon and the helper.
+const HELPER_ACTION: &str = "br.com.biglinux.parental-controls.manage-groups";
+/// The action this daemon asks for itself, whose answer pkexec does not take
+/// for the helper.
+const SETTINGS_ACTION: &str = "br.com.biglinux.parental-controls.manage-settings";
 /// The polkit action that turns monitoring on, `auth_admin` without keep.
 const ENABLE_MONITORING_ACTION: &str = "br.com.biglinux.parental-controls.enable-monitoring";
 /// Longest consent notice version EnableUser stores.
@@ -218,6 +222,21 @@ fn supervision_ended(user: &MonitoredUser) -> bool {
     account.uid.as_raw() == user.uid
         && matches!(Group::from_name(SUPERVISED_GROUP),
             Ok(Some(group)) if group.gid != account.gid && !group.mem.contains(&account.name))
+}
+
+/// Whether the caller may read or change another account's settings: the
+/// window's answer for the helper's action counts without a prompt; otherwise
+/// polkit is asked for this daemon's own action, so a password typed for a
+/// read never grants the helper.
+async fn caller_may_manage(
+    conn: &Connection,
+    header: &Header<'_>,
+    caller: Uid,
+    ask: bool,
+    user: &str,
+) -> bool {
+    caller_is_administrator(conn, header, caller, HELPER_ACTION, false, false, user).await
+        || caller_is_administrator(conn, header, caller, SETTINGS_ACTION, ask, false, user).await
 }
 
 /// Get the UID of the D-Bus caller via GetConnectionUnixUser.
@@ -410,16 +429,7 @@ impl AgeSignal {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
         if !may_read_age(caller, uid, false)
-            && !caller_is_administrator(
-                &self.connection,
-                &header,
-                caller,
-                MANAGE_SETTINGS_ACTION,
-                false,
-                false,
-                "",
-            )
-            .await
+            && !caller_may_manage(&self.connection, &header, caller, false, "").await
         {
             return Err(fdo::Error::AccessDenied(
                 "only the caller's own age range is available".into(),
@@ -461,18 +471,7 @@ impl ParentalMonitor {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
         let is_self = matches!(User::from_uid(caller), Ok(Some(user)) if user.name == username);
-        if is_self
-            || caller_is_administrator(
-                &self.connection,
-                header,
-                caller,
-                MANAGE_SETTINGS_ACTION,
-                true,
-                false,
-                username,
-            )
-            .await
-        {
+        if is_self || caller_may_manage(&self.connection, header, caller, true, username).await {
             Ok(())
         } else {
             Err(fdo::Error::AccessDenied(
@@ -576,17 +575,7 @@ impl ParentalMonitor {
         let Some(caller) = get_caller_uid(&self.connection, &header).await else {
             return Err(fdo::Error::AccessDenied("unknown caller".into()));
         };
-        if !caller_is_administrator(
-            &self.connection,
-            &header,
-            caller,
-            MANAGE_SETTINGS_ACTION,
-            true,
-            false,
-            &username,
-        )
-        .await
-        {
+        if !caller_may_manage(&self.connection, &header, caller, true, &username).await {
             return Err(fdo::Error::AccessDenied("not an administrator".into()));
         }
         let mut state = self.state.lock().await;

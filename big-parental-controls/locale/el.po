@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -1065,6 +1065,10 @@ msgstr "Η ώρα λήξης πρέπει να είναι μετά την ώρα
 msgid "Time settings applied."
 msgstr "Οι ρυθμίσεις χρόνου εφαρμόστηκαν."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Ορισμένες ρυθμίσεις χρόνου δεν ήταν δυνατό να αποθηκευτούν."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1519,15 +1523,6 @@ msgstr "Ο χρήστης %s δημιουργήθηκε."
 msgid "Adding supervision…"
 msgstr "Προσθήκη εποπτείας…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"Ο χρήστης %(user)s είναι πλέον υπό εποπτεία. Ορισμένοι κανόνες ισχύουν μόνο "
-"αφού ο χρήστης %(user)s συνδεθεί ξανά."
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1536,6 +1531,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "Ο χρήστης %s είναι πλέον υπό εποπτεία."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Ο χρήστης %(user)s είναι πλέον υπό εποπτεία. Ορισμένοι κανόνες ισχύουν μόνο "
+"αφού ο χρήστης %(user)s συνδεθεί ξανά."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

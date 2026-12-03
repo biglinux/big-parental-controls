@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pt\n"
@@ -836,6 +836,10 @@ msgstr ""
 msgid "Time settings applied."
 msgstr "Definições de horário aplicadas."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Não foi possível guardar algumas definições de horário."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1190,17 +1194,17 @@ msgstr "A adicionar supervisão…"
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
+msgid "%s is now supervised."
+msgstr "%s está agora supervisionado."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
 msgid ""
 "%(user)s is now supervised. Some rules start only after %(user)s signs in "
 "again."
 msgstr ""
 "%(user)s está agora supervisionado. Algumas regras só se aplicam depois de "
 "%(user)s voltar a iniciar sessão."
-
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid "%s is now supervised."
-msgstr "%s está agora supervisionado."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

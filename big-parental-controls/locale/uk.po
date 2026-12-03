@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: uk\n"
@@ -1051,6 +1051,10 @@ msgstr "В усіх проміжках час завершення має бут
 msgid "Time settings applied."
 msgstr "Налаштування часу застосовано."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Не вдалося зберегти деякі налаштування часу."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1503,15 +1507,6 @@ msgstr "Користувача %s створено."
 msgid "Adding supervision…"
 msgstr "Встановлення контролю…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"Користувач %(user)s тепер під контролем. Деякі правила почнуть діяти лише "
-"після того, як %(user)s знову ввійде в систему."
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1520,6 +1515,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "Користувач %s тепер під контролем."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Користувач %(user)s тепер під контролем. Деякі правила почнуть діяти лише "
+"після того, як %(user)s знову ввійде в систему."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

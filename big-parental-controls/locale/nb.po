@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: nb\n"
@@ -1036,6 +1036,10 @@ msgstr "Sluttidspunktet må være etter starttidspunktet i alle tidsrom."
 msgid "Time settings applied."
 msgstr "Tidsinnstillinger tatt i bruk."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Noen tidsinnstillinger kunne ikke lagres."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1486,15 +1490,6 @@ msgstr "Brukeren %s er opprettet."
 msgid "Adding supervision…"
 msgstr "Setter kontoen under tilsyn…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"%(user)s er nå under tilsyn. Noen regler gjelder først etter at %(user)s "
-"logger på igjen."
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1503,6 +1498,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "%s er nå under tilsyn."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"%(user)s er nå under tilsyn. Noen regler gjelder først etter at %(user)s "
+"logger på igjen."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

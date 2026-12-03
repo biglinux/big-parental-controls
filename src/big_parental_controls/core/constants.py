@@ -13,6 +13,8 @@ SUPERVISED_GROUP = "supervised"
 MIN_HUMAN_UID = 1000
 
 GROUP_HELPER = "/usr/lib/big-parental-controls/group-helper"
+# Seconds a pkexec call may take, including the administrator typing the password.
+PKEXEC_TIMEOUT = 120
 GETTEXT_DOMAIN = "big-parental-controls"
 
 # Resolve locale dir — prefer local compiled .mo files during development

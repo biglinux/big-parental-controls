@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hr\n"
@@ -1035,6 +1035,10 @@ msgstr "U svim rasponima vrijeme završetka mora biti nakon vremena početka."
 msgid "Time settings applied."
 msgstr "Postavke vremena su primijenjene."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Neke postavke vremena nije bilo moguće spremiti."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1485,15 +1489,6 @@ msgstr "Korisnik %s je stvoren."
 msgid "Adding supervision…"
 msgstr "Dodavanje nadzora…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"Korisnik %(user)s je sada pod nadzorom. Neka pravila počinju vrijediti tek "
-"nakon što se %(user)s ponovno prijavi."
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1502,6 +1497,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "Korisnik %s je sada pod nadzorom."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Korisnik %(user)s je sada pod nadzorom. Neka pravila počinju vrijediti tek "
+"nakon što se %(user)s ponovno prijavi."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"

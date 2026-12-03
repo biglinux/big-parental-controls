@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:44-0300\n"
+"POT-Creation-Date: 2026-12-03 20:48-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fi\n"
@@ -1044,6 +1044,10 @@ msgstr "Päättymisajan on oltava alkamisajan jälkeen kaikissa aikaväleissä."
 msgid "Time settings applied."
 msgstr "Aika-asetukset otettu käyttöön."
 
+#: src/big_parental_controls/ui/pages/time_limits_page.py
+msgid "Some time settings could not be saved."
+msgstr "Joitakin aika-asetuksia ei voitu tallentaa."
+
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid ""
 "Minutes per program and sign-in times. Turned off, only the daily total."
@@ -1495,15 +1499,6 @@ msgstr "Käyttäjä %s luotu."
 msgid "Adding supervision…"
 msgstr "Lisätään valvontaa…"
 
-#: src/big_parental_controls/ui/pages/users_page.py
-#, python-format
-msgid ""
-"%(user)s is now supervised. Some rules start only after %(user)s signs in "
-"again."
-msgstr ""
-"Käyttäjä %(user)s on nyt valvonnassa. Osa säännöistä tulee voimaan vasta, "
-"kun %(user)s kirjautuu uudelleen sisään."
-
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 176
 # File: big-parental-controls/big-parental-
@@ -1512,6 +1507,15 @@ msgstr ""
 #, python-format
 msgid "%s is now supervised."
 msgstr "Käyttäjä %s on nyt valvonnassa."
+
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid ""
+"%(user)s is now supervised. Some rules start only after %(user)s signs in "
+"again."
+msgstr ""
+"Käyttäjä %(user)s on nyt valvonnassa. Osa säännöistä tulee voimaan vasta, "
+"kun %(user)s kirjautuu uudelleen sisään."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 msgid "Apply recommended settings"
