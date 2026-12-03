@@ -226,7 +226,8 @@ The project targets systemd distributions (BigLinux, Manjaro, Arch). Without sys
 | Age signal over D-Bus | `big-parental-daemon.service`, started by D-Bus activation |
 | Activity (program use, sign-in times) | `big-parental-daemon.service`; sign-in times from `wtmp` |
 | Web filter | nftables; restored at boot by `big-parental-dns-restore.service` |
-| App blocking (ACL), creating users | no systemd dependency |
+| App blocking (ACL) | no systemd dependency |
+| Creating or supervising users | systemd: the helper adds mount drop-ins that keep `/tmp` and `/dev/shm` noexec, then reloads systemd |
 
 Non-systemd init systems (OpenRC, runit, s6…) are not supported or tested.
 
