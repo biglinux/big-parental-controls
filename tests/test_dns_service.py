@@ -6,34 +6,16 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from big_parental_controls.services.dns_service import DNS_PROVIDERS, DnsService
+from big_parental_controls.services import dns_providers
+from big_parental_controls.services.dns_service import DnsService
 
-
-class TestDnsProviders(unittest.TestCase):
-    """Test DNS provider definitions."""
-
-    def test_all_providers_have_required_keys(self):
-        for key, provider in DNS_PROVIDERS.items():
-            self.assertIn("name", provider, f"Provider {key} missing 'name'")
-            self.assertIn("dns1", provider, f"Provider {key} missing 'dns1'")
-            self.assertIn("dns2", provider, f"Provider {key} missing 'dns2'")
-
-    def test_dns_addresses_are_valid_ipv4(self):
-        import ipaddress
-
-        for key, provider in DNS_PROVIDERS.items():
-            for field in ("dns1", "dns2"):
-                try:
-                    ipaddress.IPv4Address(provider[field])
-                except ipaddress.AddressValueError:
-                    self.fail(f"Provider {key} has invalid IPv4 in {field}: {provider[field]}")
-
-    def test_known_providers_exist(self):
-        self.assertIn("cleanbrowsing", DNS_PROVIDERS)
-        self.assertIn("opendns", DNS_PROVIDERS)
-        self.assertIn("cloudflare", DNS_PROVIDERS)
+SHIPPED_PROVIDERS = (
+    Path(__file__).resolve().parent.parent
+    / "big-parental-controls/usr/share/big-parental-controls/dns-providers.json"
+)
 
 
 class TestDnsService(unittest.TestCase):
@@ -42,6 +24,10 @@ class TestDnsService(unittest.TestCase):
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.dns = DnsService()
+        shipped_only = dns_providers.load(SHIPPED_PROVIDERS, Path(self.tmpdir) / "none.json")
+        patcher = patch.object(dns_providers, "load", return_value=shipped_only)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self):
         shutil.rmtree(self.tmpdir)
@@ -115,18 +101,6 @@ class TestDnsService(unittest.TestCase):
 
             self.assertEqual(config1["provider"], "cleanbrowsing")
             self.assertEqual(config2["provider"], "opendns")
-
-
-class TestListProviders(unittest.TestCase):
-    """Test the list_providers static method."""
-
-    def test_list_providers_returns_dict(self):
-        providers = DnsService.list_providers()
-        self.assertIsInstance(providers, dict)
-        self.assertGreater(len(providers), 0)
-
-    def test_list_providers_matches_constant(self):
-        self.assertEqual(DnsService.list_providers(), DNS_PROVIDERS)
 
 
 class TestPrivilegedHelperResult(unittest.TestCase):

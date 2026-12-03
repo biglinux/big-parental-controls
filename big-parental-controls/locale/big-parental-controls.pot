@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls 1.0\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:51-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,6 +81,36 @@ msgstr ""
 #: src/big_parental_controls/services/age_defaults.py
 #, python-format
 msgid "Web filter: %s"
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr ""
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
 msgstr ""
 
 #: src/big_parental_controls/supervision.py
@@ -212,9 +242,15 @@ msgid "App access updated."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
+msgid "One of the most widely used free family filters, with three levels."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
@@ -224,9 +260,7 @@ msgid ""
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
+msgid "By Cloudflare. Very fast and privacy-focused."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
@@ -267,6 +301,10 @@ msgid ""
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr ""
 
@@ -277,6 +315,10 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/dns_page.py
@@ -764,6 +806,16 @@ msgid "Administrator authentication is required to change settings."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr ""
 
@@ -840,6 +892,55 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py

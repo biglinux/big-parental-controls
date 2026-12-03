@@ -122,7 +122,7 @@ WHO DOWNLOADS THE ISO AND INSTALLS THE SYSTEM
 | Age profile | Classify supervised users by ECA Digital age range (0–12, 13–15, 16–17) |
 | App restrictions | Allow or block access to selected applications via filesystem ACLs |
 | Screen time | Define daily usage limits and allowed time ranges |
-| Web filter | Apply family-safe DNS providers or custom DNS servers per user via nftables, and refuse the usual bypasses (DNS over TLS or QUIC, DNS over HTTPS to public resolvers by their address, DNS over IPv6) |
+| Web filter | Apply family-safe DNS providers at a chosen filtering level (`dns-providers.json`), or custom DNS servers, per user via nftables, and refuse the usual bypasses (DNS over TLS or QUIC, DNS over HTTPS to public resolvers by their address, DNS over IPv6) |
 | Activity history | View weekly screen time charts, hourly usage patterns, and login sessions |
 | Privacy controls | Delete or export collected activity data (LGPD Art. 18 / GDPR Art. 20) |
 
@@ -160,6 +160,7 @@ All system-level changes go through a single `pkexec group-helper <command>` cal
 | `delete-user USERNAME` | Delete account, home directory, and all data |
 | `remove-full USERNAME` | End supervision: lift blocks, limits, web filter and age group, delete the recorded activity, then leave the supervised group |
 | `set-age-profile USERNAME RANGE` | Persist ECA Digital age range to `/var/lib/big-parental-controls/user-profiles.json` |
+| `age-defaults-save RANGE JSON` | Save a parent's recommended settings for an age group to `/etc/big-parental-controls/age-defaults.json` |
 | `dns-set UID JSON` | Write DNS config and apply nftables redirect rules |
 | `dns-remove UID` | Remove DNS config and nftables rules |
 | `dns-restore` | Restore the web filter rules of supervised accounts from saved configs (at boot and after `nftables.service` loads its ruleset) |

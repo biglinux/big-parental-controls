@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 14:34-0300\n"
+"POT-Creation-Date: 2026-12-03 14:44-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: he\n"
@@ -109,6 +109,36 @@ msgstr "שעות מותרות: %(start)s עד %(end)s"
 #, python-format
 msgid "Web filter: %s"
 msgstr "סינון אתרים: %s"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Strict"
+msgstr "מחמיר"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Adult content blocked"
+msgstr "תוכן למבוגרים חסום"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Security only"
+msgstr "אבטחה בלבד"
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid ""
+"For young children: adult content, and more where the provider offers it."
+msgstr "לילדים צעירים: תוכן למבוגרים ועוד, כשהספק מציע זאת."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks adult content; most other sites stay open."
+msgstr "חוסם תוכן למבוגרים; רוב האתרים האחרים נשארים פתוחים."
+
+#: src/big_parental_controls/services/dns_providers.py
+msgid "Blocks malware and phishing only."
+msgstr "חוסם רק נוזקות ודיוג."
+
+#: src/big_parental_controls/services/dns_providers.py
+#, python-format
+msgid "Custom DNS (%s)"
+msgstr "DNS מותאם אישית (%s)"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -293,12 +323,16 @@ msgid "App access updated."
 msgstr "הגישה ליישומים עודכנה."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"Blocks adult content, gambling, and phishing websites. One of the most "
-"widely used free family filters."
-msgstr ""
-"חוסם תוכן למבוגרים, הימורים ואתרי דיוג. אחד ממסנני המשפחה החינמיים הנפוצים "
-"ביותר."
+msgid "One of the most widely used free family filters, with three levels."
+msgstr "אחד ממסנני המשפחה החינמיים הנפוצים ביותר, עם שלוש רמות."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Public DNS backed by the European Union, with a child protection level."
+msgstr "DNS ציבורי בתמיכת האיחוד האירופי, עם רמת הגנה על ילדים."
+
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Free public DNS; its family level also enforces safe search."
+msgstr "DNS ציבורי חינמי; רמת המשפחה שלו אוכפת גם חיפוש בטוח."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid ""
@@ -309,12 +343,8 @@ msgstr ""
 "בהגדרות."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
-msgid ""
-"By Cloudflare (1.1.1.3). Blocks malware and adult content. Very fast and "
-"privacy-focused."
-msgstr ""
-"מבית Cloudflare (1.1.1.3). חוסם תוכנות זדוניות ותוכן למבוגרים. מהיר מאוד ושם "
-"דגש על פרטיות."
+msgid "By Cloudflare. Very fast and privacy-focused."
+msgstr "מבית Cloudflare. מהיר מאוד ומתמקד בפרטיות."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 81
@@ -369,6 +399,10 @@ msgstr ""
 "הפרטיות."
 
 #: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Europe"
+msgstr "אירופה"
+
+#: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Learn more"
 msgstr "מידע נוסף"
 
@@ -380,6 +414,12 @@ msgstr "שרת DNS מותאם אישית"
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Enter your own DNS addresses for advanced setups."
 msgstr "הזנת כתובות DNS משלך לתצורות מתקדמות."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/dns_page.py, line: 79
+#: src/big_parental_controls/ui/pages/dns_page.py
+msgid "Filtering level"
+msgstr "רמת סינון"
 
 #: src/big_parental_controls/ui/pages/dns_page.py
 msgid "Custom DNS Addresses"
@@ -1055,6 +1095,18 @@ msgid "Administrator authentication is required to change settings."
 msgstr "נדרש אימות מנהל כדי לשנות הגדרות."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings"
+msgstr "שימוש כהגדרות מומלצות"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Offer this user's daily limit, allowed hours and web filter for new accounts "
+"and age changes in the same age group."
+msgstr ""
+"הצעת המגבלה היומית, השעות המותרות וסינון האתרים של המשתמש הזה לחשבונות חדשים "
+"ולשינויי גיל באותה קבוצת גיל."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the recorded program use (LGPD Art. 18)"
 msgstr "הסרה לצמיתות של תיעוד השימוש בתוכנות (סעיף 18 ל־LGPD)"
 
@@ -1167,6 +1219,68 @@ msgstr "מחיקת משתמש"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Permanently remove the account and all data"
 msgstr "הסרה לצמיתות של החשבון ושל כל הנתונים"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "This user has no limit or filter to recommend."
+msgstr "למשתמש הזה אין מגבלה או מסנן להמליץ עליהם."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 101
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "daily limit"
+msgstr "מגבלה יומית"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
+# line: 72
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "allowed hours"
+msgstr "שעות מותרות"
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 31
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 32
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "web filter"
+msgstr "סינון אתרים"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+#, python-format
+msgid "Kept from the current recommendation: %s."
+msgstr "נשמר מההמלצה הנוכחית: %s."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Allowed hours are not included: they differ between days or have several "
+"ranges."
+msgstr "השעות המותרות לא נכללו: הן משתנות בין הימים או כוללות כמה טווחים."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"The web filter is not included: its server address cannot be used as a "
+"recommendation."
+msgstr "סינון האתרים לא נכלל: אי אפשר להשתמש בכתובת השרת שלו כהמלצה."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Use as recommended settings?"
+msgstr "להשתמש כהגדרות מומלצות?"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Save"
+msgstr "שמירה"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Recommended settings saved."
+msgstr "ההגדרות המומלצות נשמרו."
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not save the recommended settings."
+msgstr "לא ניתן היה לשמור את ההגדרות המומלצות."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 463
