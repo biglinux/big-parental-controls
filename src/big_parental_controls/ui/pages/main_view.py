@@ -209,9 +209,10 @@ class MainView(Gtk.Box):
                 _(
                     "Regulation 2016/679, the General Data Protection "
                     "Regulation. Designed with reference to Art. 12 (clear "
-                    "information, also for children), Art. 17 (erasure), "
-                    "Art. 20 (a copy of the data) and Art. 25 (data "
-                    "protection by design and by default)."
+                    "information, also for children), Art. 15 (a copy of the "
+                    "data), Art. 17 (erasure), Art. 20 (the data in a format "
+                    "other programs read) and Art. 25 (data protection by "
+                    "design and by default)."
                 ),
             ),
             (
