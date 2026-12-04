@@ -1,6 +1,7 @@
 """Integration-style tests that verify the desktop entry and package structure."""
 
 import os
+import re
 import unittest
 
 # Base directory of the package
@@ -142,17 +143,19 @@ class TestPkgbuild(unittest.TestCase):
     def test_pkgbuild_has_required_depends(self):
         with open(self.pkgbuild) as f:
             content = f.read()
-        required_deps = [
+        block = re.search(r"^depends=\((.*?)^\)", content, re.S | re.M)[1]
+        depends = set(re.findall(r"'([^']+)'", block))
+        required_deps = {
             "python",
             "python-gobject",
             "gtk4",
             "libadwaita",
+            "libmalcontent",
             "malcontent",
             "accountsservice",
             "polkit",
-        ]
-        for dep in required_deps:
-            self.assertIn(dep, content, f"Missing dependency: {dep}")
+        }
+        self.assertLessEqual(required_deps, depends)
 
     def test_install_file_exists(self):
         install_file = os.path.join(os.path.dirname(self.pkgbuild), "big-parental-controls.install")
