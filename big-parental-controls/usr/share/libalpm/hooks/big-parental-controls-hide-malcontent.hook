@@ -1,0 +1,13 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/share/applications/org.freedesktop.MalcontentControl.desktop
+Target = usr/share/applications/big-parental-controls.desktop
+
+# Parental Controls replaces malcontent's panel, which would show a second
+# entry of the same name; pre_remove shows it again.
+[Action]
+Description = Hiding malcontent's parental controls panel...
+When = PostTransaction
+Exec = /usr/bin/sh -c 'f=/usr/share/applications/org.freedesktop.MalcontentControl.desktop; [ ! -f "$f" ] || sed -i -e "/^NoDisplay=/d" -e "/^Type=/a NoDisplay=true" "$f"'

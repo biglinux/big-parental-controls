@@ -2,7 +2,12 @@
 
 import os
 import re
+import shlex
+import subprocess
+import tempfile
 import unittest
+
+from gi.repository import GioUnix
 
 # Base directory of the package
 PKG_DIR = os.path.join(
@@ -167,6 +172,55 @@ class TestPkgbuild(unittest.TestCase):
             content = f.read()
         self.assertIn("supervised", content)
         self.assertIn("groupadd", content)
+
+
+class TestMalcontentPanel(unittest.TestCase):
+    """Guards: regression: malcontent's panel stays out of the menu while
+    Parental Controls is installed, and comes back when it is removed."""
+
+    PANEL = "/usr/share/applications/org.freedesktop.MalcontentControl.desktop"
+
+    def test_hidden_then_restored(self):
+        hook = os.path.join(
+            PKG_DIR,
+            "usr",
+            "share",
+            "libalpm",
+            "hooks",
+            "big-parental-controls-hide-malcontent.hook",
+        )
+        install = os.path.join(
+            os.path.dirname(PKG_DIR), "pkgbuild", "big-parental-controls.install"
+        )
+        with open(hook) as f:
+            exec_line = next(line for line in f if line.startswith("Exec = "))
+        # pacman splits Exec as shlex does for quotes without escapes.
+        hide = shlex.split(exec_line.removeprefix("Exec = "))
+        self.assertIn(self.PANEL, hide[-1])
+        with open(install) as f:
+            show = next(line for line in f if self.PANEL in line)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            panel = os.path.join(tmp, "panel.desktop")
+            with open(panel, "w") as f:
+                f.write(
+                    "[Desktop Entry]\nName=Parental Controls\nExec=true\nType=Application\n"
+                    "Actions=Render;\n\n[Desktop Action Render]\nName=Render\nExec=true\n"
+                )
+            missing = os.path.join(tmp, "missing.desktop")
+            subprocess.run(
+                [*hide[:-1], hide[-1].replace(self.PANEL, missing)], check=True, timeout=10
+            )
+            for _ in range(2):
+                subprocess.run(
+                    [*hide[:-1], hide[-1].replace(self.PANEL, panel)], check=True, timeout=10
+                )
+            self.assertFalse(GioUnix.DesktopAppInfo.new_from_filename(panel).should_show())
+            with open(panel) as f:
+                self.assertEqual(f.read().count("NoDisplay"), 1)
+
+            subprocess.run(["bash", "-c", show.replace(self.PANEL, panel)], check=True, timeout=10)
+            self.assertTrue(GioUnix.DesktopAppInfo.new_from_filename(panel).should_show())
 
 
 class TestDBusServiceFile(unittest.TestCase):
