@@ -64,8 +64,8 @@ def test_link_kept(tmp_path: Path) -> None:
 
 def _launchers_of(apps: Path, program: str) -> list[str]:
     script = (
-        "eval \"$(sed -n '/^launchers_of()/,/^}/p' \"$1\" | sed \"s|/usr/share/applications|$2|\")\"; "
-        'launchers_of "$3"'
+        "eval \"$(sed -n '/^launchers_of()/,/^}/p' \"$1\")\"; "
+        'APPLICATION_DIRS=("$2"); launchers_of "$3"'
     )
     out = subprocess.run(
         ["bash", "-c", script, "bash", str(HELPER), str(apps), program],
@@ -92,11 +92,27 @@ def test_launchers_of_program(tmp_path: Path) -> None:
         "no-exec.desktop": "[Desktop Entry]\nName=Link\n",
         "env.desktop": "[Desktop Entry]\nExec=env -u LANG UBUNTU_MENUPROXY=0 kpat %F\n",
         "env-long.desktop": "[Desktop Entry]\nExec=env --unset LANG --chdir /tmp kpat\n",
+        "spaced.desktop": '[Desktop Entry]\nExec=env "/opt/my games/kpat" -x\n',
+        "escaped.desktop": '[Desktop Entry]\nExec="/opt/a \\\\"b\\\\"/kpat"\n',
     }
     for name, content in launchers.items():
         (tmp_path / name).write_text(content)
     # Opening a FIFO without a writer blocks: it must be skipped, not read.
     os.mkfifo(tmp_path / "hidden.desktop")
-    assert _launchers_of(tmp_path, "/usr/bin/ssh") == ["full-path.desktop", "quoted.desktop"]
-    assert _launchers_of(tmp_path, "/usr/sbin/kpat") == ["env-long.desktop", "env.desktop", "kpat.desktop"]
+    (tmp_path / "kde").mkdir()
+    (tmp_path / "kde" / "remote.desktop").write_text("[Desktop Entry]\nExec=ssh host\n")
+    (tmp_path / "linked.desktop").symlink_to(tmp_path / "kpat.desktop")
+    assert _launchers_of(tmp_path, "/usr/bin/ssh") == [
+        "full-path.desktop",
+        "kde-remote.desktop",
+        "quoted.desktop",
+    ]
+    assert _launchers_of(tmp_path, "/usr/sbin/kpat") == [
+        "env-long.desktop",
+        "env.desktop",
+        "escaped.desktop",
+        "kpat.desktop",
+        "linked.desktop",
+        "spaced.desktop",
+    ]
     assert _launchers_of(tmp_path, "/usr/bin/env") == []
