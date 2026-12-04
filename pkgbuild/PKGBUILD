@@ -13,6 +13,8 @@ depends=(
     'gtk4'
     'libadwaita'
     'libmalcontent'
+    # Ships the AccountsService interfaces that libmalcontent reads and writes.
+    'malcontent'
     'accountsservice'
     'polkit'
     'gettext'

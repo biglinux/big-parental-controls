@@ -114,6 +114,9 @@ except Exception:
             echo ">>> Some allowed hours stay in /etc/security/time.conf."
     done
 
+    # Show malcontent's parental controls panel again.
+    sed -i '/^NoDisplay=true$/d' /usr/share/applications/org.freedesktop.MalcontentControl.desktop 2>/dev/null || true
+
     # Remove polkit rules
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules
 
