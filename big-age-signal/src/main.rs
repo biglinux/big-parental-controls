@@ -1217,10 +1217,14 @@ fn get_active_graphical_session(username: &str) -> Option<String> {
 /// have to be asked for (see [`show_greeter_when_seat_idle`]).
 fn terminate_session(username: &str, session_id: &str, reason: &str) -> bool {
     eprintln!("Terminating {username} session {session_id}: {reason}");
+    // An unknown seat is watched like seat0: the watch does nothing while
+    // another session is active there.
     let on_seat0 = Command::new("loginctl")
         .args(["show-session", session_id, "--property=Seat", "--value"])
         .output()
-        .is_ok_and(|out| out.status.success() && out.stdout.trim_ascii() == b"seat0");
+        .ok()
+        .filter(|out| out.status.success())
+        .is_none_or(|out| out.stdout.trim_ascii() == b"seat0");
     // SIGTERM to the leader closes the session the way the display manager's
     // logout does; logind signals it through its pidfd. logind refuses that
     // for a leader that is a unit's main process, and such a session ends whole.
