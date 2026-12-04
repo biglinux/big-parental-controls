@@ -213,16 +213,20 @@ unhide_launcher() {
     as_user "$1" rm -f -- "$2/$3"
 }
 
-# remove_launcher_overrides USER APPS_DIR: ours are at most 3 lines and set NoDisplay=true
+# remove_launcher_overrides USER APPS_DIR: ours set NoDisplay=true and no
+# other key of the entry; desktop scripts may add actions to them.
 remove_launcher_overrides() {
     own_apps_dir "$1"
     as_user "$1" bash -c '
         status=0
         for f in "$1"/*.desktop; do
             [[ -f $f && ! -L $f ]] || continue
-            lines=$(wc -l < "$f" 2>/dev/null) || { status=1; continue; }
-            (( lines <= 3 )) || continue
-            grep -q "NoDisplay=true" -- "$f"
+            awk '\''
+                /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
+                !entry || /^#/ || !/=/ { next }
+                $0 == "NoDisplay=true" { hidden = 1; next }
+                !/^Actions=/ { other = 1 }
+                END { exit !(hidden && !other) }'\'' "$f"
             case $? in
                 0) rm -f -- "$f" || status=1 ;;
                 1) ;;
