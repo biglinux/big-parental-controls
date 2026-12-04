@@ -1112,20 +1112,6 @@ print(json.dumps(state, indent=2))
         done
         exit "$status"
         ;;
-    activity-sessions)
-        # Usage: activity-sessions USERNAME DAYS
-        # Returns raw `last` output in ISO format for the given user.
-        # The Python side parses the output.
-        [[ -z "$2" ]] && { echo "Usage: activity-sessions USERNAME DAYS" >&2; exit 1; }
-        validate_username "$2"
-        days="${3:-7}"
-        # Validate that days is numeric (1-365)
-        if ! [[ "$days" =~ ^[0-9]+$ ]] || [[ "$days" -lt 1 ]] || [[ "$days" -gt 365 ]]; then
-            echo "Invalid days parameter (1-365)" >&2
-            exit 1
-        fi
-        last -n 10000 "$2" --time-format iso 2>/dev/null
-        ;;
     activity-ensure-dirs)
         # Usage: activity-ensure-dirs USERNAME
         # Create activity data directories for a supervised user.
