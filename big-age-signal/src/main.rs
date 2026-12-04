@@ -1256,15 +1256,16 @@ fn terminate_session(username: &str, session_id: &str, reason: &str) -> bool {
     }
 }
 
-/// The session active on seat0; None when none is.
-fn seat0_active_session() -> Option<String> {
+/// The session active on seat0, None when none is; Err when logind did not answer.
+fn seat0_active_session() -> std::result::Result<Option<String>, ()> {
     let out = Command::new("loginctl")
         .args(["show-seat", "seat0", "--property=ActiveSession", "--value"])
         .output()
         .ok()
-        .filter(|out| out.status.success())?;
+        .filter(|out| out.status.success())
+        .ok_or(())?;
     let session = String::from_utf8_lossy(out.stdout.trim_ascii()).into_owned();
-    (!session.is_empty()).then_some(session)
+    Ok((!session.is_empty()).then_some(session))
 }
 
 /// Whether seat0 holds a user session other than `ended`.
@@ -1296,15 +1297,17 @@ async fn show_greeter_when_seat_idle(ended: String) {
     for _ in 0..GREETER_CHECKS {
         tokio::time::sleep(GREETER_CHECK_INTERVAL).await;
         match seat0_active_session() {
-            Some(active) if active == ended => was_idle = false,
-            Some(_) => return,
-            None if was_idle => {
+            Ok(Some(active)) if active == ended => was_idle = false,
+            Ok(Some(_)) => return,
+            // Only answers count as an idle seat.
+            Err(()) => was_idle = false,
+            Ok(None) if was_idle => {
                 if seat0_has_other_user_session(&ended) {
                     request_greeter();
                 }
                 return;
             }
-            None => was_idle = true,
+            Ok(None) => was_idle = true,
         }
     }
 }
