@@ -1,13 +1,14 @@
 """App filter page — manage per-user app access."""
 
 import json
+import os
 import shutil
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, Gtk
+from gi.repository import Adw, Gio, GioUnix, GLib, Gtk
 
 from big_parental_controls.core.constants import ACL_STATE_FILE, GROUP_HELPER
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
@@ -17,6 +18,19 @@ from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
+
+
+def _system_launcher(app_info: Gio.AppInfo) -> Gio.AppInfo | None:
+    """The system launcher with *app_info*'s id, the one the child's menu
+    shows; None when only this account's own copy exists."""
+    own_data = os.path.join(GLib.get_user_data_dir(), "")
+    if not (app_info.get_filename() or "").startswith(own_data):
+        return app_info
+    for data_dir in GLib.get_system_data_dirs():
+        path = os.path.join(data_dir, "applications", app_info.get_id() or "")
+        if not path.startswith(own_data) and os.path.isfile(path):
+            return GioUnix.DesktopAppInfo.new_from_filename(path)
+    return None
 
 
 class AppFilterPage(Gtk.Box):
@@ -177,12 +191,15 @@ class AppFilterPage(Gtk.Box):
 
         shown_paths: set[str] = set()
 
-        for app_info in Gio.AppInfo.get_all():
-            if not app_info.should_show():
-                continue
+        apps = [
+            app_info
+            for app_info in map(_system_launcher, Gio.AppInfo.get_all())
+            if app_info is not None and app_info.should_show() and app_info.get_executable()
+        ]
+        apps.sort(key=lambda app_info: GLib.utf8_collate_key(app_info.get_display_name(), -1))
+
+        for app_info in apps:
             exe = app_info.get_executable()
-            if not exe:
-                continue
 
             # Resolve to absolute path so acl-batch can find the file
             abs_exe = exe if exe.startswith("/") else (shutil.which(exe) or exe)
