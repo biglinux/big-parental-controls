@@ -151,9 +151,14 @@ TIMEEOF
 # also stop or block such a process, so each one is killed after 10 seconds,
 # and callers run it only after their root-side work.
 
-# as_user USER COMMAND...
+# as_user USER COMMAND... Without a PAM session: runuser's would start the
+# user's service manager for each call, and outside the allowed hours
+# pam_time refuses it.
 as_user() {
-    timeout --signal=KILL 10 runuser -u "$1" -- "${@:2}"
+    local uid gid
+    uid=$(id -u -- "$1") && gid=$(id -g -- "$1") || return 1
+    timeout --signal=KILL 10 setpriv --reuid="$uid" --regid="$gid" --init-groups \
+        --reset-env --no-new-privs -- "${@:2}"
 }
 
 # own_apps_dir USER: earlier versions created ~/.local/share/applications and
