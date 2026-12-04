@@ -187,11 +187,6 @@ except OSError as error:
 PYEOF
 }
 
-# validate_desktop_id ID: a plain file name inside the applications directory
-validate_desktop_id() {
-    [[ "$1" == *.desktop && "$1" != */* ]] || { echo "Invalid desktop id" >&2; exit 1; }
-}
-
 # hide_launcher USER APPS_DIR DESKTOP_ID
 # The override is renamed over the launcher name, so a FIFO left there is
 # replaced, not opened.
@@ -660,41 +655,6 @@ for user, paths in state.items():
 print(f"Re-applied {count} ACL(s)")
 ' || status=1
         exit "$status"
-        ;;
-    desktop-hide)
-        # Usage: desktop-hide USERNAME DESKTOP_ID
-        [[ -z "$2" || -z "$3" ]] && exit 1
-        validate_username "$2"
-        validate_desktop_id "$3"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 1
-        hide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
-        ;;
-    desktop-unhide)
-        # Usage: desktop-unhide USERNAME DESKTOP_ID
-        [[ -z "$2" || -z "$3" ]] && exit 1
-        validate_username "$2"
-        validate_desktop_id "$3"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 1
-        unhide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
-        ;;
-    desktop-unhide-all)
-        # Usage: desktop-unhide-all USERNAME
-        # Remove only our NoDisplay overrides (files containing ONLY NoDisplay=true)
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 0
-        remove_launcher_overrides "$2" "$HOME_DIR/.local/share/applications"
-        ;;
-    refresh-menu-cache)
-        # Usage: refresh-menu-cache USERNAME
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        if command -v kbuildsycoca6 &>/dev/null; then
-            as_user "$2" kbuildsycoca6 --noincremental 2>/dev/null || true
-        fi
         ;;
     noexec-enable)
         # Usage: noexec-enable USERNAME

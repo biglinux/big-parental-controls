@@ -13,7 +13,6 @@ from gi.repository import Adw, Gio, GioUnix, GLib, Gtk
 from big_parental_controls.core.constants import ACL_STATE_FILE, GROUP_HELPER
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.services.malcontent_service import read_store_filter
-from big_parental_controls.services import desktop_hide_service
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
@@ -287,10 +286,6 @@ class AppFilterPage(Gtk.Box):
                 check=True,
                 timeout=60,
             )
-            for path in block_paths:
-                desktop_hide_service.hide_app(username, path)
-            for path in unblock_paths:
-                desktop_hide_service.unhide_app(username, path)
 
         def on_done(_result: object) -> None:
             self._pending_changes.clear()
