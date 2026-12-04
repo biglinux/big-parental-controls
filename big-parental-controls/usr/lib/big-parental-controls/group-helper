@@ -151,9 +151,14 @@ TIMEEOF
 # also stop or block such a process, so each one is killed after 10 seconds,
 # and callers run it only after their root-side work.
 
-# as_user USER COMMAND...
+# as_user USER COMMAND... Without a PAM session: runuser's would start the
+# user's service manager for each call, and outside the allowed hours
+# pam_time refuses it.
 as_user() {
-    timeout --signal=KILL 10 runuser -u "$1" -- "${@:2}"
+    local uid gid
+    uid=$(id -u -- "$1") && gid=$(id -g -- "$1") || return 1
+    timeout --signal=KILL 10 setpriv --reuid="$uid" --regid="$gid" --init-groups \
+        --reset-env --no-new-privs -- "${@:2}"
 }
 
 # own_apps_dir USER: earlier versions created ~/.local/share/applications and
@@ -182,9 +187,97 @@ except OSError as error:
 PYEOF
 }
 
-# validate_desktop_id ID: a plain file name inside the applications directory
-validate_desktop_id() {
-    [[ "$1" == *.desktop && "$1" != */* ]] || { echo "Invalid desktop id" >&2; exit 1; }
+# Where the menu's system launchers live, highest precedence first, in the
+# order the session's XDG_DATA_DIRS has them
+APPLICATION_DIRS=(
+    /var/lib/flatpak/exports/share/applications
+    /usr/local/share/applications
+    /usr/share/applications
+    /var/lib/snapd/desktop/applications
+)
+
+# launchers_of PATH: the ids of the system launchers whose program has PATH's
+# file name.
+launchers_of() {
+    local dir file id files
+    local -A seen=() matched
+    for dir in "${APPLICATION_DIRS[@]}"; do
+        [[ -d $dir ]] || continue
+        # -xtype f: an overlay whiteout, a device node, can stand in place of a launcher
+        mapfile -d '' files < <(find "$dir" -name '*.desktop' -xtype f -print0)
+        (( ${#files[@]} )) || continue
+        matched=()
+        while IFS= read -r -d '' file; do
+            matched[$file]=1
+        done < <(program_launchers "${1##*/}" "${files[@]}")
+        for file in "${files[@]}"; do
+            # A launcher in a subfolder has the folder in its id: kde/a.desktop is kde-a.desktop
+            id=${file#"$dir"/}
+            id=${id//\//-}
+            # The menu shows the first folder's launcher of an id; a later one is not seen
+            [[ -v seen[$id] ]] && continue
+            seen[$id]=1
+            if [[ -v matched[$file] ]]; then
+                printf '%s\n' "$id"
+            fi
+        done
+    done
+}
+
+# program_launchers NAME FILE...: the FILEs, NUL-separated, whose Exec program is NAME.
+program_launchers() {
+    printf '%s\0' "${@:2}" | xargs -0r awk -v name="$1" '
+        # The words of an Exec value, a quoted one kept whole. The file
+        # writes a backslash as \\ and a space may be \s.
+        function split_exec(value, words,    line, n, i, c, word, quoted, started) {
+            for (i = 1; i <= length(value); i++) {
+                c = substr(value, i, 1)
+                if (c == "\\" && substr(value, i + 1, 1) ~ /[\\s]/) {
+                    c = substr(value, ++i, 1)
+                    if (c == "s") c = " "
+                }
+                line = line c
+            }
+            for (i = 1; i <= length(line); i++) {
+                c = substr(line, i, 1)
+                if (quoted) {
+                    if (c == "\\") c = substr(line, ++i, 1)
+                    else if (c == "\"") { quoted = 0; continue }
+                    word = word c
+                } else if (c == "\"") {
+                    quoted = started = 1
+                } else if (c == " " || c == "\t") {
+                    if (started) words[++n] = word
+                    word = ""
+                    started = 0
+                } else {
+                    word = word c
+                    started = 1
+                }
+            }
+            if (started) words[++n] = word
+            return n
+        }
+        FNR == 1 { entry = 0 }
+        /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
+        entry && /^Exec[ \t]*=/ {
+            line = $0
+            sub(/^Exec[ \t]*=[ \t]*/, "", line)
+            delete words
+            n = split_exec(line, words)
+            i = 1
+            # env VAR=value program: the launcher runs program
+            if (words[1] ~ /(^|\/)env$/) {
+                for (i = 2; i <= n; i++) {
+                    if (words[i] ~ /^(-u|--unset|-C|--chdir)$/) i++
+                    else if (words[i] !~ /^-/ && words[i] !~ /=/) break
+                }
+            }
+            program = words[i]
+            sub(/^.*\//, "", program)
+            if (program == name) printf "%s%c", FILENAME, 0
+            nextfile
+        }'
 }
 
 # hide_launcher USER APPS_DIR DESKTOP_ID
@@ -208,16 +301,20 @@ unhide_launcher() {
     as_user "$1" rm -f -- "$2/$3"
 }
 
-# remove_launcher_overrides USER APPS_DIR: ours are at most 3 lines and set NoDisplay=true
+# remove_launcher_overrides USER APPS_DIR: ours set NoDisplay=true and no
+# other key of the entry; desktop scripts may add actions to them.
 remove_launcher_overrides() {
     own_apps_dir "$1"
     as_user "$1" bash -c '
         status=0
         for f in "$1"/*.desktop; do
             [[ -f $f && ! -L $f ]] || continue
-            lines=$(wc -l < "$f" 2>/dev/null) || { status=1; continue; }
-            (( lines <= 3 )) || continue
-            grep -q "NoDisplay=true" -- "$f"
+            awk '\''
+                /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
+                !entry || /^#/ || !/=/ { next }
+                $0 == "NoDisplay=true" { hidden = 1; next }
+                !/^Actions=/ { other = 1 }
+                END { exit !(hidden && !other) }'\'' "$f"
             case $? in
                 0) rm -f -- "$f" || status=1 ;;
                 1) ;;
@@ -466,71 +563,8 @@ case "$1" in
         useradd -m -c "$FULLNAME" -s /bin/bash "$USERNAME" || exit 1
         printf '%s:%s' "$USERNAME" "$PASSWORD" | chpasswd || exit 1
 
-        # Add to supervised group
-        with_supervision_lock supervise "$USERNAME" || exit 1
-
-        # Apply default ACL blocks
-        DEFAULT_BLOCKS=(
-            /usr/bin/pacman
-            /usr/bin/pamac-manager
-            /usr/bin/pamac-installer
-            /usr/bin/pamac-daemon
-            /usr/bin/yay
-            /usr/bin/paru
-            /usr/bin/flatpak
-            /usr/bin/snap
-            /usr/bin/ssh
-            /usr/bin/rustdesk
-        )
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] && setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-        done
-
-        # Save ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT=$(cat "$ACL_STATE")
-        else
-            CURRENT="{}"
-        fi
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
-import json, os
-state = json.loads(os.environ["BPC_STATE"])
-blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
-state[os.environ["BPC_USER"]] = blocks
-print(json.dumps(state, indent=2))
-' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
-
-        HOME_DIR=$(get_home "$USERNAME")
-
-        # Enable noexec on /tmp and /dev/shm
-        mkdir -p /etc/systemd/system/tmp.mount.d
-        cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << TEOF
-[Mount]
-Options=mode=1777,strictatime,noexec,nosuid,nodev
-TEOF
-        mkdir -p /etc/systemd/system/dev-shm.mount.d
-        cat > /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf << SEOF
-[Mount]
-Options=nosuid,noexec,nodev
-SEOF
-        systemctl daemon-reload
-        mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
-
-        # Hide blocked apps from desktop menu
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            # Find .desktop files that reference this binary
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
-                        echo "Warning: could not hide $desktop for $USERNAME" >&2
-                fi
-            done
-        done
+        # Supervised like an existing account made supervised
+        exec "$0" enforce-defaults "$USERNAME"
         ;;
     enforce-defaults)
         # Usage: enforce-defaults USERNAME
@@ -595,14 +629,10 @@ SEOF
         APPS_DIR="$HOME_DIR/.local/share/applications"
         for path in "${DEFAULT_BLOCKS[@]}"; do
             [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
-                        echo "Warning: could not hide $desktop for $USERNAME" >&2
-                fi
-            done
+            while IFS= read -r name; do
+                hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                    echo "Warning: could not hide $name for $USERNAME" >&2
+            done < <(launchers_of "$path")
         done
         ;;
     acl-apply)
@@ -651,41 +681,6 @@ for user, paths in state.items():
 print(f"Re-applied {count} ACL(s)")
 ' || status=1
         exit "$status"
-        ;;
-    desktop-hide)
-        # Usage: desktop-hide USERNAME DESKTOP_ID
-        [[ -z "$2" || -z "$3" ]] && exit 1
-        validate_username "$2"
-        validate_desktop_id "$3"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 1
-        hide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
-        ;;
-    desktop-unhide)
-        # Usage: desktop-unhide USERNAME DESKTOP_ID
-        [[ -z "$2" || -z "$3" ]] && exit 1
-        validate_username "$2"
-        validate_desktop_id "$3"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 1
-        unhide_launcher "$2" "$HOME_DIR/.local/share/applications" "$3"
-        ;;
-    desktop-unhide-all)
-        # Usage: desktop-unhide-all USERNAME
-        # Remove only our NoDisplay overrides (files containing ONLY NoDisplay=true)
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 0
-        remove_launcher_overrides "$2" "$HOME_DIR/.local/share/applications"
-        ;;
-    refresh-menu-cache)
-        # Usage: refresh-menu-cache USERNAME
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        if command -v kbuildsycoca6 &>/dev/null; then
-            as_user "$2" kbuildsycoca6 --noincremental 2>/dev/null || true
-        fi
         ;;
     noexec-enable)
         # Usage: noexec-enable USERNAME
@@ -787,6 +782,7 @@ EOF
         validate_username "$2"
         USERNAME="$2"
         HOME_DIR=$(get_home "$USERNAME")
+        USER_UID=$(id -u "$USERNAME")
         # A cleanup step that fails is reported and the others still run; the
         # exit status says whether all of them did their part.
         failed=0
@@ -815,8 +811,10 @@ print(json.dumps(state, indent=2))
 ' || incomplete "the blocked apps"
         fi
 
-        # 2. Remove time schedule
+        # 2. Remove time schedule, and the copy of the hours malcontent keeps
         replace_time_rule "$USERNAME" || incomplete "the time rule"
+        python3 -I -B -m big_parental_controls.services.malcontent_service schedule-clear "$USER_UID" ||
+            incomplete "the hours malcontent keeps"
 
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
@@ -834,7 +832,6 @@ print(json.dumps(data, indent=2))
 
         # 4. Web filter and age group: an account no longer supervised keeps
         # neither the redirected DNS nor a child's age range.
-        USER_UID=$(id -u "$USERNAME")
         "$0" dns-remove "$USER_UID" || incomplete "the web filter"
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
         if [[ -s "$PROFILES_FILE" ]]; then
@@ -859,14 +856,11 @@ PYEOF
             fi
         fi
 
-        # 6. Remove desktop NoDisplay overrides and refresh the menu cache;
-        # these run as the user (see as_user)
+        # 6. Remove desktop NoDisplay overrides, as the user (see as_user);
+        # the session's menu notices the change by itself
         if [[ -d "$HOME_DIR" ]]; then
             remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
                 incomplete "the menu overrides"
-            if command -v kbuildsycoca6 &>/dev/null; then
-                as_user "$USERNAME" kbuildsycoca6 --noincremental 2>/dev/null || true
-            fi
         fi
 
         # 7. Delete the recorded activity and leave the supervised group only
@@ -975,9 +969,12 @@ if block_csv:
     for p in block_csv.split(","):
         if os.path.exists(p):
             current.add(p)
+# Paths stay as given, so a link whose target an upgrade moves is still
+# blocked; any spelling of the same file unblocks it.
 if unblock_csv:
     for p in unblock_csv.split(","):
-        current.discard(p)
+        target = os.path.realpath(p)
+        current = {q for q in current if os.path.realpath(q) != target}
 state[username] = sorted(current)
 print(json.dumps(state, indent=2))
 '
@@ -988,13 +985,7 @@ print(json.dumps(state, indent=2))
             for path in "${BLOCK_PATHS[@]}"; do
                 [[ -e "$path" ]] || continue
                 setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                BINARY=$(basename "$path")
-                for desktop in /usr/share/applications/*.desktop; do
-                    [[ -f "$desktop" ]] || continue
-                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        HIDE_LAUNCHERS+=("$(basename "$desktop")")
-                    fi
-                done
+                mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
             done
         fi
 
@@ -1003,13 +994,7 @@ print(json.dumps(state, indent=2))
             IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
             for path in "${UNBLOCK_PATHS[@]}"; do
                 setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                BINARY=$(basename "$path")
-                for desktop in /usr/share/applications/*.desktop; do
-                    [[ -f "$desktop" ]] || continue
-                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        UNHIDE_LAUNCHERS+=("$(basename "$desktop")")
-                    fi
-                done
+                mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
             done
         fi
 
@@ -1111,20 +1096,6 @@ print(json.dumps(state, indent=2))
             fi
         done
         exit "$status"
-        ;;
-    activity-sessions)
-        # Usage: activity-sessions USERNAME DAYS
-        # Returns raw `last` output in ISO format for the given user.
-        # The Python side parses the output.
-        [[ -z "$2" ]] && { echo "Usage: activity-sessions USERNAME DAYS" >&2; exit 1; }
-        validate_username "$2"
-        days="${3:-7}"
-        # Validate that days is numeric (1-365)
-        if ! [[ "$days" =~ ^[0-9]+$ ]] || [[ "$days" -lt 1 ]] || [[ "$days" -gt 365 ]]; then
-            echo "Invalid days parameter (1-365)" >&2
-            exit 1
-        fi
-        last -n 10000 "$2" --time-format iso 2>/dev/null
         ;;
     activity-ensure-dirs)
         # Usage: activity-ensure-dirs USERNAME

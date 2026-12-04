@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: is\n"
@@ -54,6 +54,37 @@ msgstr "Smelltu til að sjá reglurnar"
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 73
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Foreldraeftirlit"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Tíminn þinn í dag rennur út eftir %s"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr ""
+"Vistaðu það sem þú ert að gera. Eftir það skráir tölvan þig út af "
+"reikningnum þínum."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Foreldraeftirlit er virkt"
 
@@ -71,6 +102,13 @@ msgstr ""
 msgid "Supervision removed from %s."
 msgstr "Eftirlit fjarlægt fyrir %s."
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Ekki tókst að búa til notanda."
+
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
@@ -86,6 +124,10 @@ msgstr "Ekki tókst að vista aldurshópinn."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Forritaverslanir fengu ekki aldurshópinn."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Ekki tókst að bæta við eftirliti."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -323,6 +365,13 @@ msgstr "Uppsett forrit"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Beita breytingum"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "Ekki tókst að uppfæra aðgang að forritum."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -683,23 +732,6 @@ msgstr "Ekkert"
 msgid "The rules of this account changed."
 msgstr "Reglum þessa reiknings var breytt."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Foreldraeftirlit"
-
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Reyna aftur"
@@ -721,12 +753,6 @@ msgstr "Þessi reikningur er með foreldraeftirlit"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr "Forráðamenn þínir völdu þessar reglur. Hér geturðu séð þær allar."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr ""
-"Vistaðu það sem þú ert að gera. Eftir það skráir tölvan þig út af "
-"reikningnum þínum."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -853,11 +879,6 @@ msgid ""
 msgstr ""
 "Talaðu við fullorðinn sem þú treystir, í fjölskyldunni eða í skólanum. Þessi "
 "samtöl birtast ekki í því sem forráðamenn þínir sjá."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "Tíminn þinn í dag rennur út eftir %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1467,6 +1488,11 @@ msgstr "Staðfesta lykilorð"
 msgid "Create"
 msgstr "Búa til"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "Notandanafnið %s er þegar í notkun"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1479,12 +1505,6 @@ msgstr "Notandanafn og lykilorð eru nauðsynleg."
 #, python-format
 msgid "Creating user %s…"
 msgstr "Bý til notandann %s…"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Ekki tókst að búa til notanda."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format

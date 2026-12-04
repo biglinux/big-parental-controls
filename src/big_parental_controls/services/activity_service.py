@@ -187,6 +187,8 @@ class ActivityService:
             result = subprocess.run(
                 [
                     "last",
+                    # Full user names: by default last cuts them to 8 characters.
+                    "-w",
                     "-n",
                     "10000",
                     username,

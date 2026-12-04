@@ -17,6 +17,7 @@ from gi.repository import AccountsService, GLib
 from big_parental_controls.core.constants import (
     GROUP_HELPER,
     MIN_HUMAN_UID,
+    PKEXEC_TIMEOUT,
     SUPERVISED_GROUP,
 )
 from big_parental_controls.daemon_client.client import DaemonClient
@@ -92,6 +93,30 @@ def supervision_removed_notice(username: str) -> str:
             "user": username
         }
     return _("Supervision removed from %s.") % username
+
+
+# group-helper's action: pkexec checks it for its parent process, so the answer
+# polkit keeps for this process covers the helper too.
+POLKIT_ACTION = "br.com.biglinux.parental-controls.manage-groups"
+
+
+def hold_authorization() -> bool:
+    """Whether polkit authorizes this process as an administrator, asking for
+    the password once its kept answer expired. Blocks while the prompt is open."""
+    try:
+        subprocess.run(
+            [
+                "pkcheck",
+                "--action-id", POLKIT_ACTION,
+                "--process", str(os.getpid()),
+                "--allow-user-interaction",
+            ],
+            check=True,
+            timeout=PKEXEC_TIMEOUT,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return False
+    return True
 
 
 class AccountsServiceWrapper:
@@ -176,11 +201,13 @@ class AccountsServiceWrapper:
                 check=True,
                 timeout=60,
             )
-        except Exception:
+        except subprocess.SubprocessError as error:
+            raise RuntimeError(_("Failed to create user.")) from error
+        finally:
+            # The helper deletes it once read; a failure before that leaves it.
             with contextlib.suppress(OSError):
                 os.unlink(pwfile)
-            raise
-        # Helper deletes pwfile itself; wait for AccountsService to detect new user
+        # Wait for AccountsService to detect the new user
         deadline = time.monotonic() + 5.0
         while True:
             GLib.MainContext.default().iteration(False)
@@ -239,11 +266,14 @@ class AccountsServiceWrapper:
 
     def add_supervised_status(self, user: AccountsService.User) -> None:
         """Add a user to the supervised group."""
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "add", user.get_user_name()],
-            check=True,
-            timeout=30,
-        )
+        try:
+            subprocess.run(
+                ["pkexec", GROUP_HELPER, "add", user.get_user_name()],
+                check=True,
+                timeout=30,
+            )
+        except subprocess.SubprocessError as error:
+            raise RuntimeError(_("Supervision could not be added.")) from error
 
     def delete_user(self, uid: int, remove_files: bool = False) -> bool:
         """Delete a user account via group-helper (includes parental controls cleanup)."""

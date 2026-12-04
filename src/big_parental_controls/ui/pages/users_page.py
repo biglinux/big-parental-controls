@@ -1,5 +1,9 @@
 """Users page — manage supervised accounts."""
 
+import grp
+import os
+import pwd
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -20,6 +24,18 @@ from big_parental_controls.utils.i18n import setup_i18n
 from big_parental_controls.utils.username import to_login
 
 _ = setup_i18n()
+
+
+def _login_taken(login: str) -> bool:
+    """useradd refuses a name an account or a group already has."""
+    for lookup in (pwd.getpwnam, grp.getgrnam):
+        try:
+            lookup(login)
+        except KeyError:
+            continue
+        return True
+    return False
+
 
 class UsersPage(Gtk.Box):
     """Page for creating, removing, and managing supervised accounts."""
@@ -87,7 +103,8 @@ class UsersPage(Gtk.Box):
         for user in users:
             is_sup = self._accounts.is_supervised(user)
             is_adm = self._accounts.is_admin(user)
-            if is_sup or is_adm:
+            # Supervising the account running this app would lock it out.
+            if is_sup or is_adm or user.get_uid() == os.getuid():
                 continue
 
             row = Adw.ActionRow()
@@ -169,20 +186,23 @@ class UsersPage(Gtk.Box):
         def _validate(*_args: object) -> None:
             typed = username_row.get_text().strip()
             uname = to_login(typed)
-            # Show the real login when it differs from what was typed.
-            if typed and uname and uname != typed:
+            taken = bool(uname) and _login_taken(uname)
+            if taken:
+                username_row.set_title(_("The username %s is already in use") % uname)
+            elif typed and uname and uname != typed:
+                # Show the real login when it differs from what was typed.
                 username_row.set_title(_("Username") + " → " + uname)
             else:
                 username_row.set_title(_("Username"))
-            if typed and not uname:
+            if (typed and not uname) or taken:
                 username_row.add_css_class("error")
             else:
                 username_row.remove_css_class("error")
-            pwd = password_row.get_text()
+            password = password_row.get_text()
             conf = confirm_row.get_text()
-            ok = bool(uname) and bool(pwd) and pwd == conf
+            ok = bool(uname) and not taken and bool(password) and password == conf
             dialog.set_response_enabled("create", ok)
-            if pwd and conf and pwd != conf:
+            if password and conf and password != conf:
                 confirm_row.add_css_class("error")
             else:
                 confirm_row.remove_css_class("error")

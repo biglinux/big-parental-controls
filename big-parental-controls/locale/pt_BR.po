@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pt_BR\n"
@@ -55,6 +55,36 @@ msgstr "Clique para ver as regras"
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 73
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Controle parental"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Seu tempo de hoje acaba em %s"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr ""
+"Salve o que estiver fazendo. Depois disso, o computador sai da sua conta."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Controle parental ativo"
 
@@ -72,6 +102,13 @@ msgstr ""
 msgid "Supervision removed from %s."
 msgstr "Supervisão removida de %s."
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Falha ao criar o usuário."
+
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
@@ -87,6 +124,10 @@ msgstr "Não foi possível salvar a faixa etária."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "As lojas de aplicativos não receberam a faixa etária."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Não foi possível adicionar a supervisão."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -325,6 +366,13 @@ msgstr "Aplicativos instalados"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Aplicar alterações"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "Não foi possível atualizar o acesso a aplicativos."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -664,23 +712,6 @@ msgstr "Nenhum"
 msgid "The rules of this account changed."
 msgstr "As regras desta conta mudaram."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Controle parental"
-
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Tentar de novo"
@@ -702,11 +733,6 @@ msgstr "Esta conta tem controle parental"
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr "Seu responsável escolheu estas regras. Aqui você vê todas elas."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr ""
-"Salve o que estiver fazendo. Depois disso, o computador sai da sua conta."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -761,8 +787,8 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Quando você entra e sai da conta, quais apps você abre e por quanto tempo. "
-"Ele não vê os sites, as conversas nem o que aparece na tela. Isso fica "
-"guardado só neste computador."
+"Seu responsável não vê os sites, as conversas nem o que aparece na tela. "
+"Isso fica guardado só neste computador."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid ""
@@ -770,9 +796,9 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Quanto tempo você usa o computador por dia. Ele não vê quais apps você usa, "
-"os sites, as conversas nem o que aparece na tela. Isso fica guardado só "
-"neste computador."
+"Quanto tempo você usa o computador por dia. Seu responsável não vê quais "
+"apps você usa, os sites, as conversas nem o que aparece na tela. Isso fica "
+"guardado só neste computador."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
@@ -832,11 +858,6 @@ msgid ""
 msgstr ""
 "Converse com um adulto de confiança, da família ou da escola. Essas "
 "conversas não aparecem no que seu responsável vê."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "Seu tempo de hoje acaba em %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1438,6 +1459,11 @@ msgstr "Confirmar senha"
 msgid "Create"
 msgstr "Criar"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "O nome de usuário %s já está em uso"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1448,12 +1474,6 @@ msgstr "Nome de usuário e senha são obrigatórios."
 #, python-format
 msgid "Creating user %s…"
 msgstr "Criando o usuário %s…"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Falha ao criar o usuário."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format

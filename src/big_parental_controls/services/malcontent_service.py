@@ -181,6 +181,22 @@ class MalcontentService:
             if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
                 raise
 
+    def clear_session_limits(self, uid: int) -> None:
+        """Remove the daily hours malcontent keeps for a user UID; raises
+        GLib.Error when they could not be removed."""
+        builder = Malcontent.SessionLimitsBuilder.new()
+        builder.set_none()
+        try:
+            self._manager.set_session_limits(
+                uid,
+                builder.end(),
+                Malcontent.ManagerSetValueFlags.INTERACTIVE,
+                None,
+            )
+        except GLib.Error as error:
+            if not error.matches(Malcontent.manager_error_quark(), Malcontent.ManagerError.DISABLED):
+                raise
+
     def clear_app_filter(self, uid: int) -> None:
         """Remove all app filter restrictions for a user. Nothing changes when
         malcontent's accountsservice extension is not set up; raises GLib.Error
@@ -250,8 +266,8 @@ def set_session_schedule(uid: int, start_seconds: int, end_seconds: int) -> bool
 
 
 def _main(argv: list[str]) -> None:
-    """Root side of group-helper's app-store-filter and session-schedule,
-    which validate the arguments."""
+    """Root side of group-helper's app-store-filter, session-schedule and
+    remove-full, which validate the arguments."""
     service = MalcontentService()
     command, uid = argv[0], int(argv[1])
     if command == "clear":
@@ -260,6 +276,8 @@ def _main(argv: list[str]) -> None:
         print(service.get_app_filter(uid).serialize().print_(True))
     elif command == "schedule":
         service.set_session_limits(uid, int(argv[2]), int(argv[3]))
+    elif command == "schedule-clear":
+        service.clear_session_limits(uid)
     else:
         service.set_app_filter(uid, oars_values=OARS_PRESETS[command])
 

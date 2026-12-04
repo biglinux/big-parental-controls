@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pt\n"
@@ -40,6 +40,24 @@ msgid "Click to see the rules"
 msgstr "Clica para ver as regras"
 
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Controlo parental"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "O teu tempo de hoje acaba em %s"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Guarda o que estás a fazer. Depois, o computador termina a tua sessão."
+
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "O controlo parental está ativo"
 
@@ -58,6 +76,11 @@ msgid "Supervision removed from %s."
 msgstr "Supervisão removida de %s."
 
 #: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Falha ao criar o utilizador."
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
 "Supervision was removed, but app stores still limit what %s can install."
@@ -72,6 +95,10 @@ msgstr "Não foi possível guardar a faixa etária."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "As lojas de aplicações não receberam a faixa etária."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Não foi possível adicionar a supervisão."
 
 #: src/big_parental_controls/services/age_defaults.py
 #, python-format
@@ -275,6 +302,10 @@ msgstr "Aplicações instaladas"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Aplicar alterações"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "Não foi possível atualizar o acesso às aplicações."
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "App access updated."
@@ -576,12 +607,6 @@ msgid "The rules of this account changed."
 msgstr "As regras desta conta mudaram."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Controlo parental"
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Tentar novamente"
 
@@ -603,10 +628,6 @@ msgstr "Esta conta tem controlo parental"
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
 "O teu encarregado de educação escolheu estas regras. Aqui podes vê-las todas."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr "Guarda o que estás a fazer. Depois, o computador termina a tua sessão."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -718,11 +739,6 @@ msgid ""
 msgstr ""
 "Fala com um adulto de confiança, da tua família ou da escola. Estas "
 "conversas não aparecem no que o teu encarregado de educação vê."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "O teu tempo de hoje acaba em %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1171,6 +1187,11 @@ msgid "Create"
 msgstr "Criar"
 
 #: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "O nome de utilizador %s já está a ser usado"
+
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username and password are required."
 msgstr "O nome de utilizador e a palavra-passe são obrigatórios."
 
@@ -1178,10 +1199,6 @@ msgstr "O nome de utilizador e a palavra-passe são obrigatórios."
 #, python-format
 msgid "Creating user %s…"
 msgstr "A criar o utilizador %s…"
-
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Falha ao criar o utilizador."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format

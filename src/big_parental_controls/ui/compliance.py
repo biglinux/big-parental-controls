@@ -34,7 +34,7 @@ def show_consent_dialog(
     name = {"user": GLib.markup_escape_text(display_name)}
     dialog.set_heading(_("Track how %(user)s uses the computer?") % {"user": display_name})
     # A long text with a list reads better left-aligned than as a centered body.
-    body = Gtk.Label(wrap=True, xalign=0, use_markup=True, selectable=True)
+    body = Gtk.Label(wrap=True, xalign=0, use_markup=True)
     body.set_label(
         _(
             "If you turn this on, Parental Controls shows you:\n"

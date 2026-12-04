@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls 1.0\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:53-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,6 +39,24 @@ msgid "Click to see the rules"
 msgstr ""
 
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr ""
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr ""
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr ""
+
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr ""
 
@@ -55,6 +73,11 @@ msgid "Supervision removed from %s."
 msgstr ""
 
 #: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr ""
+
+#: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
 "Supervision was removed, but app stores still limit what %s can install."
@@ -66,6 +89,10 @@ msgstr ""
 
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
+msgstr ""
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
 msgstr ""
 
 #: src/big_parental_controls/services/age_defaults.py
@@ -235,6 +262,10 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/app_filter_page.py
@@ -501,12 +532,6 @@ msgid "The rules of this account changed."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr ""
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr ""
 
@@ -526,10 +551,6 @@ msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your guardian chose these rules. Here you can see all of them."
-msgstr ""
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -629,11 +650,6 @@ msgstr ""
 msgid ""
 "Talk to a trusted adult, from your family or school. These conversations do "
 "not show up in what your guardian sees."
-msgstr ""
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -1060,16 +1076,17 @@ msgid "Create"
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr ""
+
+#: src/big_parental_controls/ui/pages/users_page.py
 msgid "Username and password are required."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
 msgid "Creating user %s…"
-msgstr ""
-
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
 msgstr ""
 
 #: src/big_parental_controls/ui/pages/users_page.py
