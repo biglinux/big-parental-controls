@@ -187,82 +187,97 @@ except OSError as error:
 PYEOF
 }
 
-# Where the menu's system launchers live, highest precedence first
+# Where the menu's system launchers live, highest precedence first, in the
+# order the session's XDG_DATA_DIRS has them
 APPLICATION_DIRS=(
+    /var/lib/flatpak/exports/share/applications
     /usr/local/share/applications
     /usr/share/applications
-    /var/lib/flatpak/exports/share/applications
+    /var/lib/snapd/desktop/applications
 )
 
 # launchers_of PATH: the ids of the system launchers whose program has PATH's
 # file name.
 launchers_of() {
-    local dir file id
-    local -A seen=()
+    local dir file id files
+    local -A seen=() matched
     for dir in "${APPLICATION_DIRS[@]}"; do
         [[ -d $dir ]] || continue
+        # -xtype f: an overlay whiteout, a device node, can stand in place of a launcher
+        mapfile -d '' files < <(find "$dir" -name '*.desktop' -xtype f -print0)
+        (( ${#files[@]} )) || continue
+        matched=()
         while IFS= read -r -d '' file; do
+            matched[$file]=1
+        done < <(program_launchers "${1##*/}" "${files[@]}")
+        for file in "${files[@]}"; do
             # A launcher in a subfolder has the folder in its id: kde/a.desktop is kde-a.desktop
             id=${file#"$dir"/}
             id=${id//\//-}
+            # The menu shows the first folder's launcher of an id; a later one is not seen
             [[ -v seen[$id] ]] && continue
             seen[$id]=1
-            printf '%s\n' "$id"
-        # -xtype f: an overlay whiteout, a device node, can stand in place of a launcher
-        done < <(find "$dir" -name '*.desktop' -xtype f -print0 |
-            xargs -0r awk -v name="${1##*/}" '
-                # The words of an Exec value, a quoted one kept whole. The file
-                # writes a backslash as \\ and a space may be \s.
-                function split_exec(value, words,    line, n, i, c, word, quoted, started) {
-                    for (i = 1; i <= length(value); i++) {
-                        c = substr(value, i, 1)
-                        if (c == "\\" && substr(value, i + 1, 1) ~ /[\\s]/) {
-                            c = substr(value, ++i, 1)
-                            if (c == "s") c = " "
-                        }
-                        line = line c
-                    }
-                    for (i = 1; i <= length(line); i++) {
-                        c = substr(line, i, 1)
-                        if (quoted) {
-                            if (c == "\\") c = substr(line, ++i, 1)
-                            else if (c == "\"") { quoted = 0; continue }
-                            word = word c
-                        } else if (c == "\"") {
-                            quoted = started = 1
-                        } else if (c == " " || c == "\t") {
-                            if (started) words[++n] = word
-                            word = ""
-                            started = 0
-                        } else {
-                            word = word c
-                            started = 1
-                        }
-                    }
-                    if (started) words[++n] = word
-                    return n
-                }
-                FNR == 1 { entry = 0 }
-                /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
-                entry && /^Exec[ \t]*=/ {
-                    line = $0
-                    sub(/^Exec[ \t]*=[ \t]*/, "", line)
-                    delete words
-                    n = split_exec(line, words)
-                    i = 1
-                    # env VAR=value program: the launcher runs program
-                    if (words[1] ~ /(^|\/)env$/) {
-                        for (i = 2; i <= n; i++) {
-                            if (words[i] ~ /^(-u|--unset|-C|--chdir)$/) i++
-                            else if (words[i] !~ /^-/ && words[i] !~ /=/) break
-                        }
-                    }
-                    program = words[i]
-                    sub(/^.*\//, "", program)
-                    if (program == name) printf "%s%c", FILENAME, 0
-                    nextfile
-                }')
+            if [[ -v matched[$file] ]]; then
+                printf '%s\n' "$id"
+            fi
+        done
     done
+}
+
+# program_launchers NAME FILE...: the FILEs, NUL-separated, whose Exec program is NAME.
+program_launchers() {
+    printf '%s\0' "${@:2}" | xargs -0r awk -v name="$1" '
+        # The words of an Exec value, a quoted one kept whole. The file
+        # writes a backslash as \\ and a space may be \s.
+        function split_exec(value, words,    line, n, i, c, word, quoted, started) {
+            for (i = 1; i <= length(value); i++) {
+                c = substr(value, i, 1)
+                if (c == "\\" && substr(value, i + 1, 1) ~ /[\\s]/) {
+                    c = substr(value, ++i, 1)
+                    if (c == "s") c = " "
+                }
+                line = line c
+            }
+            for (i = 1; i <= length(line); i++) {
+                c = substr(line, i, 1)
+                if (quoted) {
+                    if (c == "\\") c = substr(line, ++i, 1)
+                    else if (c == "\"") { quoted = 0; continue }
+                    word = word c
+                } else if (c == "\"") {
+                    quoted = started = 1
+                } else if (c == " " || c == "\t") {
+                    if (started) words[++n] = word
+                    word = ""
+                    started = 0
+                } else {
+                    word = word c
+                    started = 1
+                }
+            }
+            if (started) words[++n] = word
+            return n
+        }
+        FNR == 1 { entry = 0 }
+        /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
+        entry && /^Exec[ \t]*=/ {
+            line = $0
+            sub(/^Exec[ \t]*=[ \t]*/, "", line)
+            delete words
+            n = split_exec(line, words)
+            i = 1
+            # env VAR=value program: the launcher runs program
+            if (words[1] ~ /(^|\/)env$/) {
+                for (i = 2; i <= n; i++) {
+                    if (words[i] ~ /^(-u|--unset|-C|--chdir)$/) i++
+                    else if (words[i] !~ /^-/ && words[i] !~ /=/) break
+                }
+            }
+            program = words[i]
+            sub(/^.*\//, "", program)
+            if (program == name) printf "%s%c", FILENAME, 0
+            nextfile
+        }'
 }
 
 # hide_launcher USER APPS_DIR DESKTOP_ID

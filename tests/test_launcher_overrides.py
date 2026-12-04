@@ -62,13 +62,14 @@ def test_link_kept(tmp_path: Path) -> None:
     assert (tmp_path / "link.desktop").is_symlink()
 
 
-def _launchers_of(apps: Path, program: str) -> list[str]:
+def _launchers_of(apps: Path | list[Path], program: str) -> list[str]:
+    folders = apps if isinstance(apps, list) else [apps]
     script = (
-        "eval \"$(sed -n '/^launchers_of()/,/^}/p' \"$1\")\"; "
-        'APPLICATION_DIRS=("$2"); launchers_of "$3"'
+        "eval \"$(sed -n '/^launchers_of()/,/^}/p;/^program_launchers()/,/^}/p' \"$1\")\"; "
+        'APPLICATION_DIRS=("${@:3}"); launchers_of "$2"'
     )
     out = subprocess.run(
-        ["bash", "-c", script, "bash", str(HELPER), str(apps), program],
+        ["bash", "-c", script, "bash", str(HELPER), program, *map(str, folders)],
         capture_output=True,
         text=True,
         check=True,
@@ -116,3 +117,17 @@ def test_launchers_of_program(tmp_path: Path) -> None:
         "spaced.desktop",
     ]
     assert _launchers_of(tmp_path, "/usr/bin/env") == []
+
+
+def test_first_folder_launcher_decides(tmp_path: Path) -> None:
+    """Guards: regression: a launcher id the menu takes from an earlier folder is
+    hidden only when that launcher starts the program."""
+    first, second = tmp_path / "local", tmp_path / "share"
+    first.mkdir()
+    second.mkdir()
+    (first / "game.desktop").write_text("[Desktop Entry]\nExec=other-game\n")
+    (second / "game.desktop").write_text("[Desktop Entry]\nExec=kpat\n")
+    (first / "cards.desktop").write_text("[Desktop Entry]\nExec=kpat\n")
+    (second / "cards.desktop").write_text("[Desktop Entry]\nExec=other-game\n")
+    (second / "kpat.desktop").write_text("[Desktop Entry]\nExec=kpat\n")
+    assert _launchers_of([first, second], "/usr/bin/kpat") == ["cards.desktop", "kpat.desktop"]
