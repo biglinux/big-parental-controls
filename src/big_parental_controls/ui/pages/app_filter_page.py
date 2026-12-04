@@ -288,11 +288,14 @@ class AppFilterPage(Gtk.Box):
 
             block_csv = ",".join(block_paths) if block_paths else ""
             unblock_csv = ",".join(unblock_paths) if unblock_paths else ""
-            subprocess.run(
-                ["pkexec", GROUP_HELPER, "acl-batch", username, block_csv, unblock_csv],
-                check=True,
-                timeout=60,
-            )
+            try:
+                subprocess.run(
+                    ["pkexec", GROUP_HELPER, "acl-batch", username, block_csv, unblock_csv],
+                    check=True,
+                    timeout=60,
+                )
+            except subprocess.SubprocessError as error:
+                raise RuntimeError(_("App access could not be updated.")) from error
 
         def on_done(_result: object) -> None:
             self._pending_changes.clear()
