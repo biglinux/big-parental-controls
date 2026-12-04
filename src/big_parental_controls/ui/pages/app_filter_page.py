@@ -18,6 +18,11 @@ from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
 
+# The distribution's programs; BigLinux's same-name wrappers in /usr/local/bin
+# come first on the search path and hand over to the program here.
+PROGRAM_DIR = "/usr/bin"
+WRAPPER_DIR = "/usr/local/bin"
+
 
 def _system_launcher(app_info: Gio.AppInfo) -> Gio.AppInfo | None:
     """The system launcher with *app_info*'s id, the one the child's menu
@@ -49,6 +54,22 @@ def _program(app_info: Gio.AppInfo) -> str:
         elif not word.startswith("-") and "=" not in word:
             return word
     return exe
+
+
+def _program_files(program: str) -> list[str]:
+    """The files to block for a launcher's *program*, the one its row shows
+    first: the file the search path finds and, when that is another file than
+    the program of the same name in PROGRAM_DIR, that program too. A link to a
+    wrapper is then left out: BigLinux links several browser names to one."""
+    found = None if program.startswith("/") else shutil.which(program)
+    if found is None:
+        return [program]
+    twin = os.path.join(PROGRAM_DIR, program)
+    if not os.path.exists(twin) or os.path.samefile(found, twin):
+        return [found]
+    if os.path.islink(found) and os.path.dirname(os.path.realpath(found)) == WRAPPER_DIR:
+        return [twin]
+    return [twin, found]
 
 
 class AppFilterPage(Gtk.Box):
@@ -194,7 +215,9 @@ class AppFilterPage(Gtk.Box):
         try:
             with open(ACL_STATE_FILE) as _f:
                 _state = json.load(_f)
-            acl_blocked = {os.path.realpath(p) for p in _state.get(self._selected_username or "", [])}
+            acl_blocked = {
+                os.path.realpath(p) for p in _state.get(self._selected_username or "", [])
+            }
         except (OSError, json.JSONDecodeError):
             pass
 
@@ -205,15 +228,18 @@ class AppFilterPage(Gtk.Box):
         ]
         apps.sort(key=lambda app_info: GLib.utf8_collate_key(app_info.get_display_name(), -1))
 
+        # Every blocked file a row stands for; the rest get rows of their own
+        covered: set[str] = set()
         for app_info in apps:
-            exe = _program(app_info)
-            # Resolve to absolute path so acl-batch can find the file
-            abs_exe = exe if exe.startswith("/") else (shutil.which(exe) or exe)
+            files = _program_files(_program(app_info))
+            abs_exe = files[0]
             path = os.path.realpath(abs_exe)
             name = app_info.get_display_name()
+            targets = set(map(os.path.realpath, files))
+            covered |= targets
 
             # ACL state takes priority over malcontent OARS
-            if path in acl_blocked:
+            if targets & acl_blocked:
                 allowed = False
             elif store_filter is not None:
                 allowed = store_filter.is_appinfo_allowed(app_info)
@@ -224,7 +250,7 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(abs_exe)
             row.set_active(allowed)
-            row.connect("notify::active", self._on_app_toggled, abs_exe, path)
+            row.connect("notify::active", self._on_app_toggled, files, path)
 
             icon = app_info.get_icon()
             if icon:
@@ -238,19 +264,27 @@ class AppFilterPage(Gtk.Box):
 
         # Show ACL-blocked apps that have no visible .desktop entry
         # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide)
-        for blocked_path in sorted(acl_blocked - self._rows_by_path.keys()):
-            name = os.path.basename(blocked_path)
+        for blocked_path in sorted(acl_blocked - covered):
+            if blocked_path in covered:
+                continue
+            # A wrapper and its program are one row, as they are for a launcher
+            files = _program_files(os.path.basename(blocked_path))
+            if blocked_path not in map(os.path.realpath, files):
+                files = [blocked_path]
+            covered.update(map(os.path.realpath, files))
+            program = files[0]
+            name = os.path.basename(program)
             row = Adw.SwitchRow()
             row.set_title(name)
-            row.set_subtitle(blocked_path)
+            row.set_subtitle(program)
             row.set_active(False)
-            row.connect("notify::active", self._on_app_toggled, blocked_path, blocked_path)
+            row.connect("notify::active", self._on_app_toggled, files, program)
             img = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
             img.set_pixel_size(32)
             row.add_prefix(img)
-            row.set_visible(self._row_matches_filter(name, blocked_path))
+            row.set_visible(self._row_matches_filter(name, program))
             self._apps_group.add(row)
-            self._rows_by_path[blocked_path] = [row]
+            self._rows_by_path[program] = [row]
 
     def _row_matches_filter(self, name: str, path: str) -> bool:
         if not self._filter_text:
@@ -266,9 +300,12 @@ class AppFilterPage(Gtk.Box):
                 subtitle = row.get_subtitle() or ""
                 row.set_visible(self._row_matches_filter(title, subtitle))
 
-    def _on_app_toggled(self, row: Adw.SwitchRow, _pspec: object, exe: str, path: str) -> None:
+    def _on_app_toggled(
+        self, row: Adw.SwitchRow, _pspec: object, files: list[str], path: str
+    ) -> None:
         active = row.get_active()
-        self._pending_changes[exe] = active
+        for file in files:
+            self._pending_changes[file] = active
         # The block is on the program: every app that starts it follows.
         for sibling in self._rows_by_path[path]:
             sibling.set_active(active)

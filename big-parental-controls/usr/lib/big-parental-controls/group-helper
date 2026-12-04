@@ -536,6 +536,38 @@ block_members() {
     return "$status"
 }
 
+# BigLinux's same-name wrappers, first on the search path, and the
+# distribution's programs they hand over to
+WRAPPER_DIR=/usr/local/bin
+PROGRAM_DIR=/usr/bin
+
+# migrate_wrapper_blocks: blocks saved while an app's block held only the
+# wrapper also hold the program the wrapper hands over to; one on a link to a
+# wrapper, which several browsers share, moves to that program.
+migrate_wrapper_blocks() {
+    write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" \
+        BPC_WRAPPERS="$WRAPPER_DIR" BPC_PROGRAMS="$PROGRAM_DIR" python3 -I -c '
+import json, os, subprocess
+
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    state = json.load(f)
+for user, paths in state.items():
+    kept = set(paths)
+    for path in paths:
+        twin = os.path.join(os.environ["BPC_PROGRAMS"], os.path.basename(path))
+        if os.path.dirname(path) != os.environ["BPC_WRAPPERS"] or not os.path.exists(twin):
+            continue
+        if os.path.exists(path) and os.path.samefile(path, twin):
+            continue
+        kept.add(twin)
+        if os.path.islink(path) and os.path.dirname(os.path.realpath(path)) == os.environ["BPC_WRAPPERS"]:
+            kept.discard(path)
+            subprocess.run(["setfacl", "-x", f"u:{user}", path], check=False)
+    state[user] = sorted(kept)
+print(json.dumps(state, indent=2))
+'
+}
+
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
@@ -663,6 +695,7 @@ SEOF
         status=0
         with_supervision_lock block_members || status=1
         [[ -s "$ACL_STATE" ]] || exit "$status"
+        migrate_wrapper_blocks || status=1
         BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
 
