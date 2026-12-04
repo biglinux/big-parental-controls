@@ -787,8 +787,8 @@ msgid ""
 "only on this computer."
 msgstr ""
 "Quando você entra e sai da conta, quais apps você abre e por quanto tempo. "
-"Não vê os sites, as conversas nem o que aparece na tela. Isso fica guardado "
-"só neste computador."
+"Seu responsável não vê os sites, as conversas nem o que aparece na tela. "
+"Isso fica guardado só neste computador."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid ""
@@ -796,9 +796,9 @@ msgid ""
 "the websites, the conversations or what is on the screen. This stays only on "
 "this computer."
 msgstr ""
-"Quanto tempo você usa o computador por dia. Não vê quais apps você usa, os "
-"sites, as conversas nem o que aparece na tela. Isso fica guardado só neste "
-"computador."
+"Quanto tempo você usa o computador por dia. Seu responsável não vê quais "
+"apps você usa, os sites, as conversas nem o que aparece na tela. Isso fica "
+"guardado só neste computador."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "What your guardian sees"
