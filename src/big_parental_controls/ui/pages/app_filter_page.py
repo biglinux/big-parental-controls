@@ -82,13 +82,12 @@ class AppFilterPage(Gtk.Box):
         self._apps_group.set_visible(False)
         inner.append(self._apps_group)
 
-        # Apply button
+        # In the header bar, the button stays in view over a list of every app.
         self._apply_btn = Gtk.Button(label=_("Apply Changes"))
         self._apply_btn.add_css_class("suggested-action")
         self._apply_btn.set_sensitive(False)
-        self._apply_btn.set_halign(Gtk.Align.END)
         self._apply_btn.connect("clicked", self._on_apply)
-        inner.append(self._apply_btn)
+        header.pack_end(self._apply_btn)
 
         clamp.set_child(inner)
         scrolled.set_child(clamp)
