@@ -68,3 +68,4 @@ Keywords[pt]=parental;controlo;família;crianças;supervisionado;segurança;
 Keywords[pt_BR]=parental;controle;família;crianças;supervisionado;segurança;
 Terminal=false
 StartupNotify=true
+StartupWMClass=br.com.biglinux.ParentalControls
