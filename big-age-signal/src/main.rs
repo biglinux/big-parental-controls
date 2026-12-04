@@ -62,6 +62,10 @@ const MAX_NOTICE_VERSION_BYTES: usize = 32;
 /// /proc/PID/cmdline.
 const INDICATOR_COMMAND: &[u8] = b"python3\0-I\0-m\0big_parental_controls.indicator\0";
 const POLL_INTERVAL_SECS: u64 = 60;
+/// How often, and how many times, the daemon looks at seat0 after ending a
+/// session there: a minute in all.
+const GREETER_CHECK_INTERVAL: Duration = Duration::from_secs(2);
+const GREETER_CHECKS: u32 = 30;
 /// Longest history a read method returns; the app asks for 30 days at most.
 const MAX_HISTORY_DAYS: u32 = 30;
 /// Distinct process names kept per snapshot: the monitored user chooses the
@@ -1209,8 +1213,14 @@ fn get_active_graphical_session(username: &str) -> Option<String> {
     None
 }
 
-fn terminate_session(username: &str, session_id: &str, reason: &str) {
+/// Ends the session; true when it ended on seat0, whose login screen may then
+/// have to be asked for (see [`show_greeter_when_seat_idle`]).
+fn terminate_session(username: &str, session_id: &str, reason: &str) -> bool {
     eprintln!("Terminating {username} session {session_id}: {reason}");
+    let on_seat0 = Command::new("loginctl")
+        .args(["show-session", session_id, "--property=Seat", "--value"])
+        .output()
+        .is_ok_and(|out| out.status.success() && out.stdout.trim_ascii() == b"seat0");
     // SIGTERM to the leader closes the session the way the display manager's
     // logout does; logind signals it through its pidfd. logind refuses that
     // for a leader that is a unit's main process, and such a session ends whole.
@@ -1224,7 +1234,7 @@ fn terminate_session(username: &str, session_id: &str, reason: &str) {
         ])
         .status();
     match signaled {
-        Ok(status) if status.success() => return,
+        Ok(status) if status.success() => return on_seat0,
         Ok(status) => {
             eprintln!("logind did not signal the leader of session {session_id}: {status}")
         }
@@ -1234,9 +1244,87 @@ fn terminate_session(username: &str, session_id: &str, reason: &str) {
         .args(["terminate-session", session_id])
         .status()
     {
+        Ok(status) if status.success() => on_seat0,
+        Ok(status) => {
+            eprintln!("Failed to terminate session {session_id}: {status}");
+            false
+        }
+        Err(e) => {
+            eprintln!("Failed to terminate session {session_id}: {e}");
+            false
+        }
+    }
+}
+
+/// The session active on seat0; None when none is.
+fn seat0_active_session() -> Option<String> {
+    let out = Command::new("loginctl")
+        .args(["show-seat", "seat0", "--property=ActiveSession", "--value"])
+        .output()
+        .ok()
+        .filter(|out| out.status.success())?;
+    let session = String::from_utf8_lossy(out.stdout.trim_ascii()).into_owned();
+    (!session.is_empty()).then_some(session)
+}
+
+/// Whether seat0 holds a user session other than `ended`.
+fn seat0_has_other_user_session(ended: &str) -> bool {
+    let Ok(out) = Command::new("loginctl")
+        .args(["show-seat", "seat0", "--property=Sessions", "--value"])
+        .output()
+    else {
+        return false;
+    };
+    String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .filter(|session| *session != ended)
+        .any(|session| {
+            Command::new("loginctl")
+                .args(["show-session", session, "--property=Class", "--value"])
+                .output()
+                .is_ok_and(|out| out.stdout.trim_ascii() == b"user")
+        })
+}
+
+/// While another account stays signed in, SDDM shows no login screen after a
+/// session it ran ended: seat0 keeps the ended session's last frame. Once the
+/// ended session left seat0 and no other became active for two checks in a
+/// row, the display manager is asked for one; with nobody else signed in on
+/// seat0, SDDM starts its own.
+async fn show_greeter_when_seat_idle(ended: String) {
+    let mut was_idle = false;
+    for _ in 0..GREETER_CHECKS {
+        tokio::time::sleep(GREETER_CHECK_INTERVAL).await;
+        match seat0_active_session() {
+            Some(active) if active == ended => was_idle = false,
+            Some(_) => return,
+            None if was_idle => {
+                if seat0_has_other_user_session(&ended) {
+                    request_greeter();
+                }
+                return;
+            }
+            None => was_idle = true,
+        }
+    }
+}
+
+fn request_greeter() {
+    let status = Command::new("busctl")
+        .args([
+            "call",
+            "--system",
+            "--timeout=5",
+            "org.freedesktop.DisplayManager",
+            "/org/freedesktop/DisplayManager/Seat0",
+            "org.freedesktop.DisplayManager.Seat",
+            "SwitchToGreeter",
+        ])
+        .status();
+    match status {
         Ok(status) if status.success() => {}
-        Ok(status) => eprintln!("Failed to terminate session {session_id}: {status}"),
-        Err(e) => eprintln!("Failed to terminate session {session_id}: {e}"),
+        Ok(status) => eprintln!("The display manager did not show the login screen: {status}"),
+        Err(e) => eprintln!("Failed to ask for the login screen: {e}"),
     }
 }
 
@@ -1291,7 +1379,12 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
 /// `now` is the time the tick fired: ticks are a minute apart, so each
 /// whole-minute schedule warning is reached in exactly one tick, however long
 /// the work before and during it takes.
-fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<String>) {
+/// Returns a session it ended on seat0.
+fn enforce_time_limits(
+    now: DateTime<Local>,
+    active_sessions: &mut HashSet<String>,
+) -> Option<String> {
+    let mut ended_on_seat0 = None;
     let today = now.format("%Y-%m-%d").to_string();
     let limits = load_time_limits();
     let (state_date, mut usage) = load_time_state();
@@ -1319,12 +1412,14 @@ fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<Strin
 
         // `total` saturates at u32::MAX, so the limit is judged on the minutes
         // counted before this one. The session's notice warns the child first.
-        if prev >= daily_minutes {
-            terminate_session(
+        if prev >= daily_minutes
+            && terminate_session(
                 username,
                 &session_id,
                 &format!("daily limit {total}/{daily_minutes} min"),
-            );
+            )
+        {
+            ended_on_seat0 = Some(session_id);
         }
     }
 
@@ -1349,7 +1444,9 @@ fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<Strin
         match allowed_hours::schedule_at(&time_conf, &username, now) {
             Schedule::Outside => {
                 if let Some(session_id) = &session {
-                    terminate_session(&username, session_id, "outside allowed schedule");
+                    if terminate_session(&username, session_id, "outside allowed schedule") {
+                        ended_on_seat0 = Some(session_id.clone());
+                    }
                 }
             }
             Schedule::Unrestricted | Schedule::Inside { .. } => {}
@@ -1361,6 +1458,7 @@ fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<Strin
     if changed {
         save_time_state(&today, &usage);
     }
+    ended_on_seat0
 }
 
 // ── Monitor loop ─────────────────────────────────────────────
@@ -1411,7 +1509,10 @@ async fn monitor_loop(state: Arc<Mutex<MonitorState>>) {
             }
         }
 
-        enforce_time_limits(now, &mut active_sessions);
+        // The wait for the seat runs beside the loop, which keeps its minute.
+        if let Some(ended) = enforce_time_limits(now, &mut active_sessions) {
+            tokio::spawn(show_greeter_when_seat_idle(ended));
+        }
 
         // With nothing to do, the daemon leaves after a minute without calls,
         // and the next call starts it again through D-Bus activation.
