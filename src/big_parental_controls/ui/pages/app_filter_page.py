@@ -32,6 +32,25 @@ def _system_launcher(app_info: Gio.AppInfo) -> Gio.AppInfo | None:
     return None
 
 
+def _program(app_info: Gio.AppInfo) -> str:
+    """The program a launcher runs: in `env VAR=value program`, the program,
+    so that blocking it never blocks env for every script."""
+    exe = app_info.get_executable()
+    if os.path.basename(exe) != "env":
+        return exe
+    try:
+        _parsed, argv = GLib.shell_parse_argv(app_info.get_commandline() or "")
+    except GLib.Error:
+        return exe
+    words = iter(argv[1:])
+    for word in words:
+        if word in ("-u", "--unset", "-C", "--chdir"):
+            next(words, None)
+        elif not word.startswith("-") and "=" not in word:
+            return word
+    return exe
+
+
 class AppFilterPage(Gtk.Box):
     """Page for managing per-user app access control."""
 
@@ -42,7 +61,7 @@ class AppFilterPage(Gtk.Box):
         self._selected_uid: int | None = None
         self._selected_username: str | None = None
         self._pending_changes: dict[str, bool] = {}
-        self._app_rows: dict[str, Adw.SwitchRow] = {}
+        self._rows_by_path: dict[str, list[Adw.SwitchRow]] = {}
         self._filter_text: str = ""
         self._load_serial = 0
         self._build_ui()
@@ -148,19 +167,10 @@ class AppFilterPage(Gtk.Box):
 
     def _load_apps(self) -> None:
         """Load installed apps and their blocked status."""
-        # Clear rows
-        while True:
-            child = self._apps_group.get_first_child()
-            if child is None:
-                break
-            if not isinstance(child, Adw.SwitchRow):
-                child = child.get_next_sibling()
-                if child is None:
-                    break
-                continue
-            self._apps_group.remove(child)
-
-        self._app_rows.clear()
+        for rows in self._rows_by_path.values():
+            for row in rows:
+                self._apps_group.remove(row)
+        self._rows_by_path.clear()
 
         # The filter is read through pkexec, which can wait for the password;
         # only the answer for the latest selection fills the list.
@@ -184,11 +194,9 @@ class AppFilterPage(Gtk.Box):
         try:
             with open(ACL_STATE_FILE) as _f:
                 _state = json.load(_f)
-            acl_blocked = set(_state.get(self._selected_username or "", []))
+            acl_blocked = {os.path.realpath(p) for p in _state.get(self._selected_username or "", [])}
         except (OSError, json.JSONDecodeError):
             pass
-
-        shown_paths: set[str] = set()
 
         apps = [
             app_info
@@ -198,16 +206,14 @@ class AppFilterPage(Gtk.Box):
         apps.sort(key=lambda app_info: GLib.utf8_collate_key(app_info.get_display_name(), -1))
 
         for app_info in apps:
-            exe = app_info.get_executable()
-
+            exe = _program(app_info)
             # Resolve to absolute path so acl-batch can find the file
             abs_exe = exe if exe.startswith("/") else (shutil.which(exe) or exe)
-
+            path = os.path.realpath(abs_exe)
             name = app_info.get_display_name()
-            app_id = app_info.get_id() or abs_exe
 
             # ACL state takes priority over malcontent OARS
-            if abs_exe in acl_blocked:
+            if path in acl_blocked:
                 allowed = False
             elif store_filter is not None:
                 allowed = store_filter.is_appinfo_allowed(app_info)
@@ -218,7 +224,7 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(abs_exe)
             row.set_active(allowed)
-            row.connect("notify::active", self._on_app_toggled, app_id, abs_exe)
+            row.connect("notify::active", self._on_app_toggled, abs_exe, path)
 
             icon = app_info.get_icon()
             if icon:
@@ -228,25 +234,23 @@ class AppFilterPage(Gtk.Box):
 
             row.set_visible(self._row_matches_filter(name, abs_exe))
             self._apps_group.add(row)
-            self._app_rows[app_id] = row
-            shown_paths.add(abs_exe)
+            self._rows_by_path.setdefault(path, []).append(row)
 
         # Show ACL-blocked apps that have no visible .desktop entry
         # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide)
-        for blocked_path in sorted(acl_blocked - shown_paths):
-            name = shutil.which(blocked_path) and blocked_path.split("/")[-1] or blocked_path
-            app_id = blocked_path
+        for blocked_path in sorted(acl_blocked - self._rows_by_path.keys()):
+            name = os.path.basename(blocked_path)
             row = Adw.SwitchRow()
             row.set_title(name)
             row.set_subtitle(blocked_path)
             row.set_active(False)
-            row.connect("notify::active", self._on_app_toggled, app_id, blocked_path)
+            row.connect("notify::active", self._on_app_toggled, blocked_path, blocked_path)
             img = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
             img.set_pixel_size(32)
             row.add_prefix(img)
             row.set_visible(self._row_matches_filter(name, blocked_path))
             self._apps_group.add(row)
-            self._app_rows[app_id] = row
+            self._rows_by_path[blocked_path] = [row]
 
     def _row_matches_filter(self, name: str, path: str) -> bool:
         if not self._filter_text:
@@ -256,15 +260,18 @@ class AppFilterPage(Gtk.Box):
 
     def _on_search_changed(self, entry: Gtk.SearchEntry) -> None:
         self._filter_text = entry.get_text().strip()
-        for row in self._app_rows.values():
-            title = row.get_title()
-            subtitle = row.get_subtitle() or ""
-            row.set_visible(self._row_matches_filter(title, subtitle))
+        for rows in self._rows_by_path.values():
+            for row in rows:
+                title = row.get_title()
+                subtitle = row.get_subtitle() or ""
+                row.set_visible(self._row_matches_filter(title, subtitle))
 
-    def _on_app_toggled(
-        self, row: Adw.SwitchRow, _pspec: object, app_id: str, exe: str
-    ) -> None:
-        self._pending_changes[exe] = row.get_active()
+    def _on_app_toggled(self, row: Adw.SwitchRow, _pspec: object, exe: str, path: str) -> None:
+        active = row.get_active()
+        self._pending_changes[exe] = active
+        # The block is on the program: every app that starts it follows.
+        for sibling in self._rows_by_path[path]:
+            sibling.set_active(active)
         self._apply_btn.set_sensitive(True)
 
     def _on_apply(self, _button: Gtk.Button) -> None:

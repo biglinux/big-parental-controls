@@ -187,6 +187,41 @@ except OSError as error:
 PYEOF
 }
 
+# launchers_of PATH: the system menu entries whose program has PATH's file name.
+launchers_of() {
+    # An overlay whiteout, a device node, can stand in place of a launcher.
+    local launchers=() desktop
+    for desktop in /usr/share/applications/*.desktop; do
+        [[ -f $desktop ]] && launchers+=("$desktop")
+    done
+    (( ${#launchers[@]} )) || return 0
+    awk -v name="${1##*/}" '
+        FNR == 1 { entry = 0 }
+        /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
+        entry && /^Exec[ \t]*=/ {
+            line = $0
+            sub(/^Exec[ \t]*=[ \t]*/, "", line)
+            gsub(/"/, "", line)
+            n = split(line, words, /[ \t]+/)
+            i = 1
+            # env VAR=value program: the launcher runs program
+            if (words[1] ~ /(^|\/)env$/) {
+                for (i = 2; i <= n; i++) {
+                    if (words[i] ~ /^(-u|--unset|-C|--chdir)$/) i++
+                    else if (words[i] !~ /^-/ && words[i] !~ /=/) break
+                }
+            }
+            program = words[i]
+            sub(/^.*\//, "", program)
+            if (program == name) {
+                file = FILENAME
+                sub(/^.*\//, "", file)
+                print file
+            }
+            nextfile
+        }' "${launchers[@]}"
+}
+
 # hide_launcher USER APPS_DIR DESKTOP_ID
 # The override is renamed over the launcher name, so a FIFO left there is
 # replaced, not opened.
@@ -470,71 +505,8 @@ case "$1" in
         useradd -m -c "$FULLNAME" -s /bin/bash "$USERNAME" || exit 1
         printf '%s:%s' "$USERNAME" "$PASSWORD" | chpasswd || exit 1
 
-        # Add to supervised group
-        with_supervision_lock supervise "$USERNAME" || exit 1
-
-        # Apply default ACL blocks
-        DEFAULT_BLOCKS=(
-            /usr/bin/pacman
-            /usr/bin/pamac-manager
-            /usr/bin/pamac-installer
-            /usr/bin/pamac-daemon
-            /usr/bin/yay
-            /usr/bin/paru
-            /usr/bin/flatpak
-            /usr/bin/snap
-            /usr/bin/ssh
-            /usr/bin/rustdesk
-        )
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] && setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-        done
-
-        # Save ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT=$(cat "$ACL_STATE")
-        else
-            CURRENT="{}"
-        fi
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
-import json, os
-state = json.loads(os.environ["BPC_STATE"])
-blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
-state[os.environ["BPC_USER"]] = blocks
-print(json.dumps(state, indent=2))
-' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
-
-        HOME_DIR=$(get_home "$USERNAME")
-
-        # Enable noexec on /tmp and /dev/shm
-        mkdir -p /etc/systemd/system/tmp.mount.d
-        cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << TEOF
-[Mount]
-Options=mode=1777,strictatime,noexec,nosuid,nodev
-TEOF
-        mkdir -p /etc/systemd/system/dev-shm.mount.d
-        cat > /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf << SEOF
-[Mount]
-Options=nosuid,noexec,nodev
-SEOF
-        systemctl daemon-reload
-        mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
-
-        # Hide blocked apps from desktop menu
-        APPS_DIR="$HOME_DIR/.local/share/applications"
-        for path in "${DEFAULT_BLOCKS[@]}"; do
-            [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            # Find .desktop files that reference this binary
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
-                        echo "Warning: could not hide $desktop for $USERNAME" >&2
-                fi
-            done
-        done
+        # Supervised like an existing account made supervised
+        exec "$0" enforce-defaults "$USERNAME"
         ;;
     enforce-defaults)
         # Usage: enforce-defaults USERNAME
@@ -599,14 +571,10 @@ SEOF
         APPS_DIR="$HOME_DIR/.local/share/applications"
         for path in "${DEFAULT_BLOCKS[@]}"; do
             [[ -e "$path" ]] || continue
-            BINARY=$(basename "$path")
-            for desktop in /usr/share/applications/*.desktop; do
-                [[ -f "$desktop" ]] || continue
-                if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                    hide_launcher "$USERNAME" "$APPS_DIR" "$(basename "$desktop")" ||
-                        echo "Warning: could not hide $desktop for $USERNAME" >&2
-                fi
-            done
+            while IFS= read -r name; do
+                hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                    echo "Warning: could not hide $name for $USERNAME" >&2
+            done < <(launchers_of "$path")
         done
         ;;
     acl-apply)
@@ -941,9 +909,12 @@ if block_csv:
     for p in block_csv.split(","):
         if os.path.exists(p):
             current.add(p)
+# Paths stay as given, so a link whose target an upgrade moves is still
+# blocked; any spelling of the same file unblocks it.
 if unblock_csv:
     for p in unblock_csv.split(","):
-        current.discard(p)
+        target = os.path.realpath(p)
+        current = {q for q in current if os.path.realpath(q) != target}
 state[username] = sorted(current)
 print(json.dumps(state, indent=2))
 '
@@ -954,13 +925,7 @@ print(json.dumps(state, indent=2))
             for path in "${BLOCK_PATHS[@]}"; do
                 [[ -e "$path" ]] || continue
                 setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                BINARY=$(basename "$path")
-                for desktop in /usr/share/applications/*.desktop; do
-                    [[ -f "$desktop" ]] || continue
-                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        HIDE_LAUNCHERS+=("$(basename "$desktop")")
-                    fi
-                done
+                mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
             done
         fi
 
@@ -969,13 +934,7 @@ print(json.dumps(state, indent=2))
             IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
             for path in "${UNBLOCK_PATHS[@]}"; do
                 setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                BINARY=$(basename "$path")
-                for desktop in /usr/share/applications/*.desktop; do
-                    [[ -f "$desktop" ]] || continue
-                    if grep -q "Exec=.*${BINARY}" "$desktop" 2>/dev/null; then
-                        UNHIDE_LAUNCHERS+=("$(basename "$desktop")")
-                    fi
-                done
+                mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
             done
         fi
 
