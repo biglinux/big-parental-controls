@@ -15,6 +15,7 @@ from big_parental_controls.supervision import (
     allowed_until,
     format_clock,
     format_minutes,
+    minutes_before_the_end,
     minutes_left_today,
     request_status,
     rules_seen,
@@ -30,6 +31,9 @@ ICON = "big-parental-controls"
 REFRESH_SECONDS = 60
 # Without a tray to show the icon, the session still has to show the notice.
 NO_TRAY_GRACE_SECONDS = 15
+# Minutes before the session ends when a desktop notification warns the child.
+ENDING_WARNINGS = (5, 1)
+NOTIFICATIONS = "org.freedesktop.Notifications"
 
 ITEM_XML = """<node><interface name="org.kde.StatusNotifierItem">
 <property name="Category" type="s" access="read"/>
@@ -55,9 +59,9 @@ ITEM_XML = """<node><interface name="org.kde.StatusNotifierItem">
 def tooltip_lines(status: dict | None, now: datetime) -> list[str]:
     lines = []
     if status:
-        left = minutes_left_today(status)
-        if left is not None:
-            lines.append(_("%s left today") % format_minutes(left))
+        # The allowed hours can end the day before the daily limit does.
+        if minutes_left_today(status) is not None:
+            lines.append(_("%s left today") % format_minutes(minutes_before_the_end(status)))
         until = allowed_until(status, now)
         if until is not None:
             lines.append(_("Allowed until %s") % format_clock(until))
@@ -75,6 +79,9 @@ class Indicator:
         self._registered = False
         self._tooltip = tooltip_lines(None, datetime.now())
         self._activation_token = ""
+        # The last end-of-time warning sent, and its notification to replace.
+        self._warned_at: int | None = None
+        self._notification_id = 0
         # One notice per session: the autostart entry and the daemon may both start one.
         Gio.bus_own_name_on_connection(
             self._bus, NOTICE_NAME, Gio.BusNameOwnerFlags.DO_NOT_QUEUE, self._start, self._stop
@@ -157,11 +164,56 @@ class Indicator:
         if tooltip != self._tooltip:
             self._tooltip = tooltip
             self._bus.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewToolTip", None)
+        self._warn_of_ending(minutes_before_the_end(status) if status else None)
         rules_id = (status or {}).get("rules_id", "")
         unseen = rules_id and rules_id != rules_seen() and rules_id != self._opened_for
         # A window that failed to start is tried again at the next status.
         if unseen and open_window(self._take_token()):
             self._opened_for = rules_id
+
+    def _warn_of_ending(self, ending: int | None) -> None:
+        """Notify once when the session's end comes within each of
+        ENDING_WARNINGS minutes; time given back meanwhile arms them again."""
+        due = [mark for mark in ENDING_WARNINGS if ending is not None and ending <= mark]
+        if self._warned_at is not None and (ending is None or ending > self._warned_at):
+            self._warned_at = None
+        if not due or self._warned_at == due[-1]:
+            return
+        self._warned_at = due[-1]
+        hints = {
+            "urgency": GLib.Variant("y", 2),
+            "desktop-entry": GLib.Variant("s", "big-parental-controls"),
+        }
+        self._bus.call(
+            NOTIFICATIONS,
+            "/org/freedesktop/Notifications",
+            NOTIFICATIONS,
+            "Notify",
+            GLib.Variant(
+                "(susssasa{sv}i)",
+                (
+                    _("Parental Controls"),
+                    self._notification_id,
+                    ICON,
+                    _("Your time today ends in %s") % format_minutes(ending),
+                    _("Save what you are doing. After that, the computer leaves your account."),
+                    [],
+                    hints,
+                    -1,
+                ),
+            ),
+            GLib.VariantType("(u)"),
+            Gio.DBusCallFlags.NONE,
+            -1,
+            None,
+            self._on_notified,
+        )
+
+    def _on_notified(self, bus: Gio.DBusConnection, result: Gio.AsyncResult) -> None:
+        try:
+            (self._notification_id,) = bus.call_finish(result).unpack()
+        except GLib.Error as error:
+            print(f"End-of-time notification failed: {error.message}", file=sys.stderr)
 
     def _take_token(self) -> str:
         token, self._activation_token = self._activation_token, ""

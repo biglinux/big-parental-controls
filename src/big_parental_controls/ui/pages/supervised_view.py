@@ -375,8 +375,9 @@ class SupervisedView(Adw.Bin):
         return group
 
     def _update_time(self, status: dict) -> None:
-        left = minutes_left_today(status)
-        if self._time_left_label is not None and left is not None:
+        if self._time_left_label is not None and minutes_left_today(status) is not None:
+            # The allowed hours can end the day before the daily limit does.
+            left = minutes_before_the_end(status)
             text = _("%s left today") % format_minutes(left)
             self._time_left_label.set_label(text)
             limit = _("Limit of %s per day") % format_minutes(status["daily_limit"])

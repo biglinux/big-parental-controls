@@ -1240,21 +1240,6 @@ fn terminate_session(username: &str, session_id: &str, reason: &str) {
     }
 }
 
-// The unit's bounding set lacks CAP_SETUID; the user's own service manager
-// runs the command, on their session bus.
-fn notify_user(username: &str, summary: &str, body: &str) {
-    let machine = format!("{username}@.host");
-    let result = Command::new("systemd-run")
-        .args(["--machine", &machine, "--user", "--quiet", "--collect"])
-        .args(["notify-send", "--urgency=critical", summary, body])
-        .status();
-    match result {
-        Ok(status) if status.success() => {}
-        Ok(status) => eprintln!("Failed to notify {username}: {status}"),
-        Err(e) => eprintln!("Failed to notify {username}: {e}"),
-    }
-}
-
 fn load_time_limits() -> HashMap<String, serde_json::Value> {
     let Ok(data) = fs::read_to_string(TIME_LIMITS_FILE) else {
         return HashMap::new();
@@ -1332,36 +1317,18 @@ fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<Strin
         usage.insert(username.clone(), total);
         changed = true;
 
-        if total >= daily_minutes {
-            notify_user(
+        // `total` saturates at u32::MAX, so the limit is judged on the minutes
+        // counted before this one. The session's notice warns the child first.
+        if prev >= daily_minutes {
+            terminate_session(
                 username,
-                "Tempo diário esgotado",
-                &format!("Seu tempo de uso diário de {daily_minutes} min foi atingido."),
+                &session_id,
+                &format!("daily limit {total}/{daily_minutes} min"),
             );
-            // `total` saturates at u32::MAX, so the limit is judged on the
-            // minutes counted before this one.
-            if prev >= daily_minutes {
-                terminate_session(
-                    username,
-                    &session_id,
-                    &format!("daily limit {total}/{daily_minutes} min"),
-                );
-            }
-        } else {
-            let remaining = daily_minutes.saturating_sub(total);
-            if remaining == 5 || remaining == 1 {
-                notify_user(
-                    username,
-                    &format!("Aviso — {remaining} min restante(s)"),
-                    &format!("Seu tempo diário acaba em {remaining} minuto(s)."),
-                );
-            }
         }
     }
 
-    // Schedule enforcement. A notice at the end could not reach the user:
-    // outside the allowed hours pam_time refuses the session bridge that
-    // notify_user opens, so the warnings come before the end.
+    // Schedule enforcement; the session's notice warns the child before the end.
     let mut seen_sessions = HashSet::new();
     for username in get_supervised_users() {
         let session = get_active_graphical_session(&username);
@@ -1380,17 +1347,6 @@ fn enforce_time_limits(now: DateTime<Local>, active_sessions: &mut HashSet<Strin
         // lookup, so hours widened meanwhile already count.
         let time_conf = fs::read(TIME_CONF_FILE).unwrap_or_default();
         match allowed_hours::schedule_at(&time_conf, &username, now) {
-            Schedule::Inside {
-                ends_within: Some(minutes_left @ (5 | 1)),
-            } => {
-                if session.is_some() {
-                    notify_user(
-                        &username,
-                        &format!("Aviso — horário termina em {minutes_left} min"),
-                        &format!("O período de uso permitido termina em {minutes_left} minuto(s)."),
-                    );
-                }
-            }
             Schedule::Outside => {
                 if let Some(session_id) = &session {
                     terminate_session(&username, session_id, "outside allowed schedule");

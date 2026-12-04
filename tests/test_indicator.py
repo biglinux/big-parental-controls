@@ -16,6 +16,8 @@ def _indicator() -> indicator.Indicator:
     item._opened_for = ""
     item._tooltip = None
     item._activation_token = ""
+    item._warned_at = None
+    item._notification_id = 0
     return item
 
 
@@ -41,3 +43,28 @@ def test_seen_rules_not_opened() -> None:
     ):
         item._on_status(STATUS)
     open_window.assert_not_called()
+
+
+def test_end_warned_once_per_mark() -> None:
+    """Guards: regression: the child gets one notification as the session's end
+    comes within 5 minutes and one within 1, and again after time was given back."""
+    item = _indicator()
+    warned = []
+    for ending in (30, 6, 5, 4, 2, 1, 0, 20, 3, 1, 4, 1):
+        item._bus.call.reset_mock()
+        item._warn_of_ending(ending)
+        if item._bus.call.called:
+            warned.append(ending)
+    assert warned == [5, 1, 3, 1, 4, 1]
+
+
+def test_end_warning_text() -> None:
+    item = _indicator()
+    item._notification_id = 7
+    item._warn_of_ending(4)
+    method, params = item._bus.call.call_args.args[3:5]
+    app, replaces, _icon, summary, body = params.unpack()[:5]
+    assert method == "Notify"
+    assert replaces == 7
+    assert "4" in summary
+    assert app and body
