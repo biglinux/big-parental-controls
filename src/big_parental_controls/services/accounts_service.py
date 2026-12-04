@@ -176,11 +176,13 @@ class AccountsServiceWrapper:
                 check=True,
                 timeout=60,
             )
-        except Exception:
+        except subprocess.SubprocessError as error:
+            raise RuntimeError(_("Failed to create user.")) from error
+        finally:
+            # The helper deletes it once read; a failure before that leaves it.
             with contextlib.suppress(OSError):
                 os.unlink(pwfile)
-            raise
-        # Helper deletes pwfile itself; wait for AccountsService to detect new user
+        # Wait for AccountsService to detect the new user
         deadline = time.monotonic() + 5.0
         while True:
             GLib.MainContext.default().iteration(False)
@@ -239,11 +241,14 @@ class AccountsServiceWrapper:
 
     def add_supervised_status(self, user: AccountsService.User) -> None:
         """Add a user to the supervised group."""
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "add", user.get_user_name()],
-            check=True,
-            timeout=30,
-        )
+        try:
+            subprocess.run(
+                ["pkexec", GROUP_HELPER, "add", user.get_user_name()],
+                check=True,
+                timeout=30,
+            )
+        except subprocess.SubprocessError as error:
+            raise RuntimeError(_("Supervision could not be added.")) from error
 
     def delete_user(self, uid: int, remove_files: bool = False) -> bool:
         """Delete a user account via group-helper (includes parental controls cleanup)."""
