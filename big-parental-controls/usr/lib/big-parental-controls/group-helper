@@ -724,6 +724,7 @@ EOF
         validate_username "$2"
         USERNAME="$2"
         HOME_DIR=$(get_home "$USERNAME")
+        USER_UID=$(id -u "$USERNAME")
         # A cleanup step that fails is reported and the others still run; the
         # exit status says whether all of them did their part.
         failed=0
@@ -752,8 +753,10 @@ print(json.dumps(state, indent=2))
 ' || incomplete "the blocked apps"
         fi
 
-        # 2. Remove time schedule
+        # 2. Remove time schedule, and the copy of the hours malcontent keeps
         replace_time_rule "$USERNAME" || incomplete "the time rule"
+        python3 -I -B -m big_parental_controls.services.malcontent_service schedule-clear "$USER_UID" ||
+            incomplete "the hours malcontent keeps"
 
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
@@ -771,7 +774,6 @@ print(json.dumps(data, indent=2))
 
         # 4. Web filter and age group: an account no longer supervised keeps
         # neither the redirected DNS nor a child's age range.
-        USER_UID=$(id -u "$USERNAME")
         "$0" dns-remove "$USER_UID" || incomplete "the web filter"
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
         if [[ -s "$PROFILES_FILE" ]]; then
