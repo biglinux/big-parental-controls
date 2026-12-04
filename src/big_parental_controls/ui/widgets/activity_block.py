@@ -208,7 +208,8 @@ class ActivityBlock(Gtk.Box):
 
     def _update_total(self, total_minutes: int, date_str: str) -> None:
         self._total_label.set_label(_format_duration(total_minutes))
-        self._total_sub.set_label(date_str)
+        year, month, day = map(int, date_str.split("-"))
+        self._total_sub.set_label(GLib.DateTime.new_local(year, month, day, 0, 0, 0).format("%x"))
 
     def _check_excess(self, total_minutes: int) -> None:
         limit = 240
