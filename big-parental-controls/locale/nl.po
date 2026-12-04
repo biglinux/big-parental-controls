@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: nl\n"
@@ -55,6 +55,36 @@ msgstr "Klik om de regels te zien"
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 73
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Ouderlijk toezicht"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Je tijd voor vandaag is over %s op"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr ""
+"Sla op waar je mee bezig bent. Daarna meldt de computer je af van je account."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Ouderlijk toezicht staat aan"
 
@@ -72,6 +102,13 @@ msgstr ""
 msgid "Supervision removed from %s."
 msgstr "Toezicht op %s opgeheven."
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Kan gebruiker niet aanmaken."
+
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
@@ -87,6 +124,10 @@ msgstr "De leeftijdsgroep kon niet worden opgeslagen."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "De app-winkels hebben de leeftijdsgroep niet ontvangen."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Het toezicht kon niet worden toegevoegd."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -325,6 +366,13 @@ msgstr "Geïnstalleerde apps"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Wijzigingen toepassen"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "De toegang tot apps kon niet worden bijgewerkt."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -687,23 +735,6 @@ msgstr "Geen"
 msgid "The rules of this account changed."
 msgstr "De regels van dit account zijn veranderd."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Ouderlijk toezicht"
-
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Opnieuw proberen"
@@ -726,11 +757,6 @@ msgstr "Dit account heeft ouderlijk toezicht"
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
 "Je ouders of verzorgers hebben deze regels gekozen. Hier zie je ze allemaal."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr ""
-"Sla op waar je mee bezig bent. Daarna meldt de computer je af van je account."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -858,11 +884,6 @@ msgid ""
 msgstr ""
 "Praat met een volwassene die je vertrouwt, uit je familie of van school. "
 "Deze gesprekken komen niet voor in wat je ouders of verzorgers zien."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "Je tijd voor vandaag is over %s op"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1472,6 +1493,11 @@ msgstr "Wachtwoord bevestigen"
 msgid "Create"
 msgstr "Aanmaken"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "De gebruikersnaam %s is al in gebruik"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1484,12 +1510,6 @@ msgstr "Gebruikersnaam en wachtwoord zijn vereist."
 #, python-format
 msgid "Creating user %s…"
 msgstr "Gebruiker %s wordt aangemaakt…"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Kan gebruiker niet aanmaken."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format

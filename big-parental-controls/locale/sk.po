@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: sk\n"
@@ -54,6 +54,35 @@ msgstr "Klikni a uvidíš pravidlá"
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 73
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Rodičovská kontrola"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Tvoj čas na dnes sa končí o %s"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Ulož, na čom pracuješ. Potom ťa počítač odhlási z účtu."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Rodičovská kontrola je zapnutá"
 
@@ -71,6 +100,13 @@ msgstr ""
 msgid "Supervision removed from %s."
 msgstr "Dohľad nad používateľom %s bol odobratý."
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Používateľa sa nepodarilo vytvoriť."
+
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
@@ -86,6 +122,10 @@ msgstr "Vekovú skupinu sa nepodarilo uložiť."
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Obchody s aplikáciami nedostali vekovú skupinu."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Dohľad sa nepodarilo pridať."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -323,6 +363,13 @@ msgstr "Nainštalované aplikácie"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Použiť zmeny"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "Prístup k aplikáciám sa nepodarilo aktualizovať."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -685,23 +732,6 @@ msgstr "Žiadne"
 msgid "The rules of this account changed."
 msgstr "Pravidlá tohto účtu sa zmenili."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Rodičovská kontrola"
-
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Skúsiť znova"
@@ -724,10 +754,6 @@ msgstr "Tento účet je pod rodičovskou kontrolou"
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
 "Tieto pravidlá vybral dospelý, ktorý sa o teba stará. Tu ich vidíš všetky."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr "Ulož, na čom pracuješ. Potom ťa počítač odhlási z účtu."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -855,11 +881,6 @@ msgid ""
 msgstr ""
 "Porozprávaj sa s dospelým, ktorému veríš, z rodiny alebo zo školy. Tieto "
 "rozhovory sa neukážu v tom, čo vidí dospelý, ktorý sa o teba stará."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "Tvoj čas na dnes sa končí o %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1470,6 +1491,11 @@ msgstr "Potvrdenie hesla"
 msgid "Create"
 msgstr "Vytvoriť"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "Používateľské meno %s sa už používa"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1482,12 +1508,6 @@ msgstr "Používateľské meno a heslo sú povinné."
 #, python-format
 msgid "Creating user %s…"
 msgstr "Vytvára sa používateľ %s…"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Používateľa sa nepodarilo vytvoriť."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format

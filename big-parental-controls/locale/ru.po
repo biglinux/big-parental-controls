@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ru\n"
@@ -54,6 +54,37 @@ msgstr "Нажми, чтобы увидеть правила"
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 73
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Родительский контроль"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Твоё время на сегодня закончится через %s"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr ""
+"Сохрани то, что делаешь. После этого компьютер выйдет из твоей учётной "
+"записи."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Родительский контроль включён"
 
@@ -71,6 +102,13 @@ msgstr ""
 msgid "Supervision removed from %s."
 msgstr "Контроль с пользователя %s снят."
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Не удалось создать пользователя."
+
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
@@ -86,6 +124,10 @@ msgstr "Не удалось сохранить возрастную группу
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Магазины приложений не получили возрастную группу."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Не удалось установить контроль."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -327,6 +369,13 @@ msgstr "Установленные приложения"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Применить изменения"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "Не удалось обновить доступ к приложениям."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -691,23 +740,6 @@ msgstr "Нет"
 msgid "The rules of this account changed."
 msgstr "Правила этой учётной записи изменились."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Родительский контроль"
-
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Повторить"
@@ -731,12 +763,6 @@ msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
 "Эти правила выбрал взрослый, который о тебе заботится. Здесь ты можешь "
 "увидеть их все."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr ""
-"Сохрани то, что делаешь. После этого компьютер выйдет из твоей учётной "
-"записи."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -865,11 +891,6 @@ msgid ""
 msgstr ""
 "Поговори со взрослым, которому доверяешь, из семьи или из школы. Эти "
 "разговоры не появляются в том, что видит взрослый, который о тебе заботится."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "Твоё время на сегодня закончится через %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1485,6 +1506,11 @@ msgstr "Подтверждение пароля"
 msgid "Create"
 msgstr "Создать"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "Имя пользователя %s уже занято"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1497,12 +1523,6 @@ msgstr "Необходимо указать имя пользователя и �
 #, python-format
 msgid "Creating user %s…"
 msgstr "Создание пользователя %s…"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Не удалось создать пользователя."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format

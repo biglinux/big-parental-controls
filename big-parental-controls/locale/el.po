@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-03 20:48-0300\n"
+"POT-Creation-Date: 2026-12-04 02:52-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -55,6 +55,35 @@ msgstr "Κάνε κλικ για να δεις τους κανόνες"
 # controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
 # 73
 #: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Γονικός έλεγχος"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#, python-format
+msgid "Your time today ends in %s"
+msgstr "Ο χρόνος σου σήμερα τελειώνει σε %s"
+
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Save what you are doing. After that, the computer leaves your account."
+msgstr "Αποθήκευσε ό,τι κάνεις. Μετά, ο υπολογιστής θα σε αποσυνδέσει."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/indicator.py
 msgid "Parental controls are on"
 msgstr "Ο γονικός έλεγχος είναι ενεργός"
 
@@ -72,6 +101,13 @@ msgstr ""
 msgid "Supervision removed from %s."
 msgstr "Η εποπτεία καταργήθηκε για τον χρήστη %s."
 
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
+#: src/big_parental_controls/services/accounts_service.py
+#: src/big_parental_controls/ui/pages/users_page.py
+msgid "Failed to create user."
+msgstr "Αποτυχία δημιουργίας χρήστη."
+
 #: src/big_parental_controls/services/accounts_service.py
 #, python-format
 msgid ""
@@ -87,6 +123,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση της ηλικια
 #: src/big_parental_controls/services/accounts_service.py
 msgid "App stores did not receive the age group."
 msgstr "Τα καταστήματα εφαρμογών δεν έλαβαν την ηλικιακή ομάδα."
+
+#: src/big_parental_controls/services/accounts_service.py
+msgid "Supervision could not be added."
+msgstr "Δεν ήταν δυνατή η προσθήκη της εποπτείας."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
@@ -331,6 +371,13 @@ msgstr "Εγκατεστημένες εφαρμογές"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Εφαρμογή αλλαγών"
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
+# line: 232
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+msgid "App access could not be updated."
+msgstr "Δεν ήταν δυνατή η ενημέρωση της πρόσβασης σε εφαρμογές."
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -701,23 +748,6 @@ msgstr "Καμία"
 msgid "The rules of this account changed."
 msgstr "Οι κανόνες αυτού του λογαριασμού άλλαξαν."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Γονικός έλεγχος"
-
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Try again"
 msgstr "Δοκίμασε ξανά"
@@ -740,10 +770,6 @@ msgstr "Αυτός ο λογαριασμός έχει γονικό έλεγχο"
 msgid "Your guardian chose these rules. Here you can see all of them."
 msgstr ""
 "Ο κηδεμόνας σου διάλεξε αυτούς τους κανόνες. Εδώ μπορείς να τους δεις όλους."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-msgid "Save what you are doing. After that, the computer leaves your account."
-msgstr "Αποθήκευσε ό,τι κάνεις. Μετά, ο υπολογιστής θα σε αποσυνδέσει."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Time"
@@ -872,11 +898,6 @@ msgid ""
 msgstr ""
 "Μίλα με έναν ενήλικα που εμπιστεύεσαι, από την οικογένειά σου ή το σχολείο. "
 "Αυτές οι συζητήσεις δεν εμφανίζονται σε όσα βλέπει ο κηδεμόνας σου."
-
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#, python-format
-msgid "Your time today ends in %s"
-msgstr "Ο χρόνος σου σήμερα τελειώνει σε %s"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Your use"
@@ -1493,6 +1514,11 @@ msgstr "Επιβεβαίωση κωδικού πρόσβασης"
 msgid "Create"
 msgstr "Δημιουργία"
 
+#: src/big_parental_controls/ui/pages/users_page.py
+#, python-format
+msgid "The username %s is already in use"
+msgstr "Το όνομα χρήστη %s χρησιμοποιείται ήδη"
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 285
 #: src/big_parental_controls/ui/pages/users_page.py
@@ -1505,12 +1531,6 @@ msgstr "Απαιτούνται όνομα χρήστη και κωδικός π�
 #, python-format
 msgid "Creating user %s…"
 msgstr "Δημιουργία του χρήστη %s…"
-
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 369
-#: src/big_parental_controls/ui/pages/users_page.py
-msgid "Failed to create user."
-msgstr "Αποτυχία δημιουργίας χρήστη."
 
 #: src/big_parental_controls/ui/pages/users_page.py
 #, python-format
