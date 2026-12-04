@@ -214,6 +214,8 @@ class Indicator:
             (self._notification_id,) = bus.call_finish(result).unpack()
         except GLib.Error as error:
             print(f"End-of-time notification failed: {error.message}", file=sys.stderr)
+            # The next status tries again.
+            self._warned_at = None
 
     def _take_token(self) -> str:
         token, self._activation_token = self._activation_token, ""

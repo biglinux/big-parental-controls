@@ -68,3 +68,14 @@ def test_end_warning_text() -> None:
     assert replaces == 7
     assert "4" in summary
     assert app and body
+
+
+def test_failed_warning_retried() -> None:
+    item = _indicator()
+    item._warn_of_ending(1)
+    bus = MagicMock()
+    bus.call_finish.side_effect = indicator.GLib.Error("no notification service")
+    item._on_notified(bus, MagicMock())
+    item._bus.call.reset_mock()
+    item._warn_of_ending(1)
+    assert item._bus.call.called
