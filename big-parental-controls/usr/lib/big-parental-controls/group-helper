@@ -868,14 +868,11 @@ PYEOF
             fi
         fi
 
-        # 6. Remove desktop NoDisplay overrides and refresh the menu cache;
-        # these run as the user (see as_user)
+        # 6. Remove desktop NoDisplay overrides, as the user (see as_user);
+        # the session's menu notices the change by itself
         if [[ -d "$HOME_DIR" ]]; then
             remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
                 incomplete "the menu overrides"
-            if command -v kbuildsycoca6 &>/dev/null; then
-                as_user "$USERNAME" kbuildsycoca6 --noincremental 2>/dev/null || true
-            fi
         fi
 
         # 7. Delete the recorded activity and leave the supervised group only
