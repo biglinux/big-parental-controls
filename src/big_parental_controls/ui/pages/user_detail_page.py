@@ -15,6 +15,7 @@ from big_parental_controls.services.accounts_service import (
     AccountsServiceWrapper,
     AppStoreFilterError,
     AppStoreRatingError,
+    hold_authorization,
     supervision_removed_notice,
 )
 from big_parental_controls.services.dns_service import DnsService
@@ -45,7 +46,7 @@ class UserDetailPage(Gtk.Box):
         self._accounts = AccountsServiceWrapper()
         self._daemon = DaemonClient()
         # Whether the activity shown has program detail; None before it loads.
-        self._monitored: bool | None = None
+        self._detailed_activity: bool | None = None
 
         session_user = self._accounts.get_user_by_uid(os.getuid())
         self._session_is_admin: bool = (
@@ -92,7 +93,6 @@ class UserDetailPage(Gtk.Box):
         self._overlay = Gtk.Overlay()
         self._overlay.set_child(toolbar)
         self.append(self._overlay)
-        self._load_activity()
 
     def _show_loading_overlay(self) -> None:
         backdrop = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -145,6 +145,8 @@ class UserDetailPage(Gtk.Box):
         )
         age_row.set_model(age_model)
 
+        # Empty until the daemon answers: a range nobody read is never shown.
+        age_row.set_selected(Gtk.INVALID_LIST_POSITION)
         age_row.set_sensitive(False)
 
         saved = 0
@@ -227,9 +229,16 @@ class UserDetailPage(Gtk.Box):
 
             run_async(save, on_saved, on_failed)
 
+        def read_age() -> str | None:
+            # The daemon answers an administrator polkit still remembers; past
+            # those few minutes, the password is asked here, once for the page.
+            if not hold_authorization():
+                raise PermissionError("the administrator password was not given")
+            return self._daemon.get_age_group(self._uid)
+
         def show_age(current: str | None) -> None:
+            self._load_activity()
             if current not in AGE_GROUPS:
-                # Showing a range nobody read would invite saving the wrong one.
                 age_row.set_subtitle(_("The parental controls service did not answer."))
                 return
             nonlocal saved
@@ -240,9 +249,11 @@ class UserDetailPage(Gtk.Box):
             age_row.connect("notify::selected", _on_age_changed)
 
         def show_refused(_error: Exception) -> None:
+            # The program detail would ask for the password just refused.
+            self._load_activity(detailed=False)
             age_row.set_subtitle(_("Administrator authentication is required to change settings."))
 
-        run_async(lambda: self._daemon.get_age_group(self._uid), show_age, show_refused)
+        run_async(read_age, show_age, show_refused)
         group.add(age_row)
 
         # This child's settings become the recommendation for its age group.
@@ -362,8 +373,9 @@ class UserDetailPage(Gtk.Box):
             lambda _error: show((None, _("The parental controls service did not answer."))),
         )
 
-    def _load_activity(self) -> None:
-        """Show the activity in the detail monitoring allows."""
+    def _load_activity(self, detailed: bool = True) -> None:
+        """Show the activity in the detail monitoring allows; only the daily
+        totals when not *detailed*."""
 
         def fetch() -> bool | None:
             monitored = self._daemon.get_monitored_users()
@@ -373,11 +385,11 @@ class UserDetailPage(Gtk.Box):
             if monitored is None:
                 # Unread: shown activity stays; a first load shows the totals,
                 # which do not come from the daemon.
-                if self._monitored is not None:
+                if self._detailed_activity is not None:
                     return
                 monitored = False
-            self._monitored = monitored
-            self._activity_block.load_user(self._username, detailed=monitored)
+            self._detailed_activity = monitored and detailed
+            self._activity_block.load_user(self._username, detailed=self._detailed_activity)
 
         run_async(fetch, show)
 

@@ -17,6 +17,7 @@ from gi.repository import AccountsService, GLib
 from big_parental_controls.core.constants import (
     GROUP_HELPER,
     MIN_HUMAN_UID,
+    PKEXEC_TIMEOUT,
     SUPERVISED_GROUP,
 )
 from big_parental_controls.daemon_client.client import DaemonClient
@@ -92,6 +93,30 @@ def supervision_removed_notice(username: str) -> str:
             "user": username
         }
     return _("Supervision removed from %s.") % username
+
+
+# group-helper's action: pkexec checks it for its parent process, so the answer
+# polkit keeps for this process covers the helper too.
+POLKIT_ACTION = "br.com.biglinux.parental-controls.manage-groups"
+
+
+def hold_authorization() -> bool:
+    """Whether polkit authorizes this process as an administrator, asking for
+    the password once its kept answer expired. Blocks while the prompt is open."""
+    try:
+        subprocess.run(
+            [
+                "pkcheck",
+                "--action-id", POLKIT_ACTION,
+                "--process", str(os.getpid()),
+                "--allow-user-interaction",
+            ],
+            check=True,
+            timeout=PKEXEC_TIMEOUT,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return False
+    return True
 
 
 class AccountsServiceWrapper:

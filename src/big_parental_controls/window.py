@@ -1,25 +1,19 @@
 """Main application window — AdwNavigationView based push/pop navigation."""
 
-import os
-import subprocess
-
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
-from big_parental_controls.core.constants import PKEXEC_TIMEOUT
-from big_parental_controls.services.accounts_service import AccountsServiceWrapper
+from big_parental_controls.services.accounts_service import (
+    AccountsServiceWrapper,
+    hold_authorization,
+)
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
-
-# group-helper's action: pkexec checks it for its parent process, so the answer
-# polkit keeps for this process covers the helper too.
-POLKIT_ACTION = "br.com.biglinux.parental-controls.manage-groups"
-
 
 class MainWindow(Adw.ApplicationWindow):
     """Primary window with push/pop navigation."""
@@ -105,23 +99,6 @@ class MainWindow(Adw.ApplicationWindow):
         self._auth_spinner.start()
         self._auth_status.set_visible(False)
 
-        def authenticate() -> bool:
-            pid = os.getpid()
-            try:
-                subprocess.run(
-                    [
-                        "pkcheck",
-                        "--action-id", POLKIT_ACTION,
-                        "--process", str(pid),
-                        "--allow-user-interaction",
-                    ],
-                    check=True,
-                    timeout=PKEXEC_TIMEOUT,
-                )
-                return True
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                return False
-
         def on_done(success: bool) -> None:
             self._auth_spinner.stop()
             self._auth_spinner.set_visible(False)
@@ -134,7 +111,7 @@ class MainWindow(Adw.ApplicationWindow):
                 )
                 self._auth_status.set_visible(True)
 
-        run_async(authenticate, on_done)
+        run_async(hold_authorization, on_done)
 
     def _setup_supervised_navigation(self) -> None:
         """Supervised user: read-only view with own usage data only."""
