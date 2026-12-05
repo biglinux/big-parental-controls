@@ -65,12 +65,42 @@ def test_bus_allows_only_named_methods() -> None:
         ("br.com.biglinux.parental-controls.manage-groups", False, None),
         ("org.freedesktop.udisks2.filesystem-mount", True, "AUTH_ADMIN"),
         ("org.freedesktop.udisks2.filesystem-mount", False, None),
+        ("org.freedesktop.Flatpak.modify-repo", True, "AUTH_ADMIN"),
+        ("org.freedesktop.sysupdate1.update", True, "AUTH_ADMIN"),
+        ("org.freedesktop.login1.set-reboot-to-firmware-setup", True, "AUTH_ADMIN"),
+        ("org.freedesktop.login1.set-self-linger", True, "AUTH_ADMIN"),
+        ("io.systemd.mount-file-system.mount-image", True, "AUTH_ADMIN"),
+        ("io.systemd.namespace-resource.allocate-user-namespace", True, "AUTH_ADMIN"),
+        ("org.freedesktop.login1.set-self-linger", False, None),
+        ("org.freedesktop.machine1.host-login", True, "AUTH_ADMIN"),
+        ("io.calamares.calamares.pkexec.run", True, "AUTH_ADMIN"),
+        ("io.calamares.calamares.pkexec.run", False, None),
+        ("org.freedesktop.fwupd.update-internal-trusted", True, "AUTH_ADMIN"),
+        ("org.communitybig.biglace.autologin", True, "AUTH_ADMIN"),
+        ("org.freedesktop.Flatpak.appstream-update", True, "NOT_HANDLED"),
+        ("org.freedesktop.sysupdate1.check", True, "NOT_HANDLED"),
+        ("org.sched_ext.scxcli.start", True, "AUTH_ADMIN"),
+        ("org.freedesktop.Flatpak.app-install", True, "AUTH_ADMIN"),
+        ("org.freedesktop.sysupdate1.cancel-check", True, "NOT_HANDLED"),
+        # What a child's session keeps: power, sleep, screen, colour, smart
+        # cards, braille, fingerprint, power profiles and choosing a network
+        ("org.freedesktop.login1.power-off", True, None),
+        ("org.freedesktop.login1.suspend", True, None),
+        ("org.kde.powerdevil.backlighthelper.setbrightness", True, None),
+        ("org.freedesktop.color-manager.modify-device", True, None),
+        ("org.debian.pcsc-lite.access_card", True, None),
+        ("org.a11y.brlapi.write-display", True, None),
+        ("net.reactivated.fprint.device.verify", True, None),
+        ("org.freedesktop.UPower.PowerProfiles.switch-profile", True, None),
+        ("org.freedesktop.NetworkManager.network-control", True, None),
+        ("org.freedesktop.fwupd.refresh-remote", True, None),
+        ("org.freedesktop.login1.set-wall-message", True, None),
     ],
 )
 def test_rule_in_a_supervised_session(action_id: str, supervised: bool, result: str | None) -> None:
     """Runs the shipped rule with node, as polkit runs it."""
     script = f"""
-    const results = {{NO: "NO", AUTH_ADMIN: "AUTH_ADMIN"}};
+    const results = {{NO: "NO", AUTH_ADMIN: "AUTH_ADMIN", NOT_HANDLED: "NOT_HANDLED"}};
     let rule;
     new Function("polkit", require("fs").readFileSync({json.dumps(str(RULES))}, "utf8"))(
         {{addRule: f => {{ rule = f; }}, Result: results}});

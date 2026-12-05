@@ -12,10 +12,7 @@ polkit.addRule(function(action, subject) {
         var pkg_actions = [
             "org.manjaro.pamac.commit",
             "org.freedesktop.packagekit.package-install",
-            "org.freedesktop.packagekit.package-remove",
-            "org.freedesktop.Flatpak.app-install",
-            "org.freedesktop.Flatpak.runtime-install",
-            "org.freedesktop.Flatpak.app-uninstall"
+            "org.freedesktop.packagekit.package-remove"
         ];
         for (var i = 0; i < pkg_actions.length; i++) {
             if (action.id == pkg_actions[i]) {
@@ -29,6 +26,36 @@ polkit.addRule(function(action, subject) {
         // Block disk/USB mounting
         if (action.id.indexOf("org.freedesktop.udisks2") === 0) {
             return polkit.Result.AUTH_ADMIN;
+        }
+        // Allowed to an active session without a password, yet they change
+        // the system or get around a block: Flatpak apps and their sources,
+        // system and firmware updates, what the next boot starts and who it
+        // signs in, services left running after sign-out, logins into the
+        // host or containers, the installer, the CPU scheduler, and mounts or
+        // namespaces from systemd's helpers. Refreshing the catalog and
+        // checking for updates change nothing and stay as they are.
+        var admin_prefixes = [
+            "org.freedesktop.Flatpak.",
+            "org.freedesktop.sysupdate1.",
+            "org.freedesktop.login1.set-reboot-",
+            "org.freedesktop.login1.set-self-linger",
+            "org.freedesktop.machine1.",
+            "io.systemd.mount-file-system.",
+            "io.systemd.namespace-resource.",
+            "io.calamares.",
+            "org.freedesktop.fwupd.update-",
+            "org.communitybig.biglace.autologin",
+            "org.sched_ext.scxcli."
+        ];
+        if (action.id === "org.freedesktop.Flatpak.appstream-update" ||
+            action.id === "org.freedesktop.sysupdate1.check" ||
+            action.id === "org.freedesktop.sysupdate1.cancel-check") {
+            return polkit.Result.NOT_HANDLED;
+        }
+        for (var j = 0; j < admin_prefixes.length; j++) {
+            if (action.id.indexOf(admin_prefixes[j]) === 0) {
+                return polkit.Result.AUTH_ADMIN;
+            }
         }
         // Block network configuration changes (allow read-only/status actions)
         if (action.id.indexOf("org.freedesktop.NetworkManager") === 0 &&
