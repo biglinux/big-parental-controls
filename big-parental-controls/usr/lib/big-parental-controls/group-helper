@@ -360,14 +360,14 @@ lock_dns() {
     flock 9
 }
 
-# with_supervision_lock CMD...: run CMD holding the supervision lock, so the
-# group and namespace block changes of two helper runs never interleave. The
-# lock is released when CMD returns: later steps run programs as the
-# supervised user, which must not inherit it.
-with_supervision_lock() {
+# with_lock NAME CMD...: run CMD holding the lock NAME. The lock is released
+# when CMD returns: later steps run programs as the supervised user, which
+# must not inherit it.
+with_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
-    exec {fd}>>"$LOCK_DIR/supervision.lock" || return 1
+    exec {fd}>>"$LOCK_DIR/$1.lock" || return 1
+    shift
     if flock "$fd"; then
         "$@" || status=$?
     else
@@ -375,6 +375,12 @@ with_supervision_lock() {
     fi
     exec {fd}>&-
     return "$status"
+}
+
+# with_supervision_lock CMD...: the group and namespace block changes of two
+# helper runs never interleave.
+with_supervision_lock() {
+    with_lock supervision "$@"
 }
 
 # tagged_rule_deletes FAMILY TABLE CHAIN TAG: the nft commands that delete the
@@ -536,6 +542,181 @@ block_members() {
     return "$status"
 }
 
+# Supervised accounts whose downloaded programs run, one name per line; the
+# others' do not.
+DOWNLOADS_ALLOWED="$STATE_DIR/downloads-allowed"
+# The homes the helper mounted without execution in this boot
+DOWNLOADS_MOUNTS="$LOCK_DIR/downloads"
+
+# downloads_blocked USER: whether the supervised USER's downloaded programs are
+# blocked, the default.
+downloads_blocked() {
+    [[ ! -f $DOWNLOADS_ALLOWED ]] || ! grep -qFx -- "$1" "$DOWNLOADS_ALLOWED"
+}
+
+# allowed_with USER on|off: the list of DOWNLOADS_ALLOWED with USER's
+# downloads blocked (on) or allowed (off).
+allowed_with() {
+    if [[ -f $DOWNLOADS_ALLOWED ]]; then
+        grep -vFx -- "$1" "$DOWNLOADS_ALLOWED" || (($? == 1)) || return 1
+    fi
+    if [[ $2 == off ]]; then
+        printf '%s\n' "$1"
+    fi
+}
+
+# noexec_mount PATH: whether the topmost mount at PATH runs no program.
+noexec_mount() {
+    local options
+    options=$(findmnt -rn -o OPTIONS --mountpoint "$1" | tail -n 1) || return 1
+    [[ ,$options, == *,noexec,* ]]
+}
+
+# mount_ids PATH: the unique ids of the mounts at PATH, the topmost last.
+mount_ids() {
+    findmnt --kernel=listmount -rn -o UNIQ-ID --mountpoint "$1"
+}
+
+# block_downloads USER: programs in USER's home and session folder do not run
+# for USER; a script still runs through its interpreter. The home is mounted
+# onto itself without execution, filesystems mounted inside it included, so a
+# program loaded through ld.so fails too; a home mounted at sign-in over that
+# copy gets one of its own then. Folders every account can write to on an
+# executable filesystem (/var/tmp, /var/spool/mail) stay open: the user
+# manager creates the private /tmp of a sandboxed service in /var/tmp.
+block_downloads() {
+    local home uid id status=0
+    home=$(get_home "$1")
+    uid=$(id -u "$1") || return 1
+    if [[ -d $home ]] && ! noexec_mount "$home"; then
+        install -d -m 0700 "$DOWNLOADS_MOUNTS" || return 1
+        if mount -o rbind,noexec=recursive,nosuid=recursive,nodev=recursive "$home" "$home"; then
+            # A slave copy: unmounting it leaves the home's own mounts in
+            # place. Recorded, or undone: a later run must not miss it.
+            id=$(mount_ids "$home" | tail -n 1)
+            if [[ -z $id ]] || ! mount --make-rslave "$home" ||
+                ! printf '%s\n' "$id" >>"$DOWNLOADS_MOUNTS/$1"; then
+                umount -l "$home" || true
+                status=1
+            fi
+        else
+            status=1
+        fi
+    fi
+    # The session folder of a child signed in now; the next ones at sign-in
+    if mountpoint -q "/run/user/$uid"; then
+        mount -o remount,noexec "/run/user/$uid" || status=1
+    fi
+    return "$status"
+}
+
+# allow_downloads USER: undo block_downloads for USER. Only the copies it
+# mounted are unmounted; one a sign-in mount still covers stays recorded and
+# makes the call fail.
+allow_downloads() {
+    local home uid id status=0
+    local -a mine=() left=()
+    home=$(get_home "$1")
+    if [[ -e $DOWNLOADS_MOUNTS/$1 ]]; then
+        mapfile -t mine <"$DOWNLOADS_MOUNTS/$1"
+        while id=$(mount_ids "$home" | tail -n 1) && [[ -n $id && " ${mine[*]} " == *" $id "* ]]; do
+            umount -l "$home" || { status=1; break; }
+        done
+        for id in $(mount_ids "$home"); do
+            [[ " ${mine[*]} " == *" $id "* ]] && left+=("$id")
+        done
+        if ((${#left[@]})); then
+            printf '%s\n' "${left[@]}" >"$DOWNLOADS_MOUNTS/$1"
+            status=1
+        else
+            rm -f -- "$DOWNLOADS_MOUNTS/$1"
+        fi
+    fi
+    uid=$(id -u "$1" 2>/dev/null) || true
+    if [[ -n $uid ]] && mountpoint -q "/run/user/$uid"; then
+        mount -o remount,exec "/run/user/$uid" || status=1
+    fi
+    return "$status"
+}
+
+# shared_downloads_block: /dev/shm, which every account can write, runs no
+# program while a supervised child's downloads are blocked. Execution comes
+# back only where this helper took it away.
+shared_downloads_block() {
+    local user
+    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+        if downloads_blocked "$user"; then
+            if ! noexec_mount /dev/shm; then
+                install -d -m 0700 "$DOWNLOADS_MOUNTS" &&
+                    mount -o remount,noexec /dev/shm && : >"$DOWNLOADS_MOUNTS/.dev-shm"
+            fi
+            return
+        fi
+    done
+    release_shared_block
+}
+
+# release_shared_block: /dev/shm runs programs again, if this helper took
+# that away.
+release_shared_block() {
+    if [[ -e $DOWNLOADS_MOUNTS/.dev-shm ]]; then
+        mount -o remount,exec /dev/shm && rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+    fi
+}
+
+# set_downloads USER on|off: save USER's choice, then apply it.
+set_downloads() {
+    local before=on status=0
+    downloads_blocked "$1" || before=off
+    write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$2" || return 1
+    if ! apply_downloads "$1" "$2"; then
+        # Back to the choice before, so the saved one is what is in force
+        write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$before" || true
+        apply_downloads "$1" "$before" || true
+        status=1
+    fi
+    shared_downloads_block || status=1
+    return "$status"
+}
+
+# apply_downloads USER on|off: block or allow USER's downloads.
+apply_downloads() {
+    if [[ $2 == on ]]; then
+        block_downloads "$1"
+    else
+        allow_downloads "$1"
+    fi
+}
+
+# forget_downloads USER: allow USER's downloads and drop the saved choice.
+# /dev/shm follows once USER has left the supervised group.
+forget_downloads() {
+    allow_downloads "$1" && write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" on
+}
+
+# restore_downloads: apply the saved choices of every supervised account, as
+# at boot.
+restore_downloads() {
+    local user status=0
+    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+        if downloads_blocked "$user"; then
+            block_downloads "$user" || status=1
+        fi
+    done
+    shared_downloads_block || status=1
+    return "$status"
+}
+
+# release_downloads: allow the downloads of every supervised account.
+release_downloads() {
+    local user status=0
+    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+        allow_downloads "$user" || status=1
+    done
+    release_shared_block || status=1
+    return "$status"
+}
+
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
@@ -610,20 +791,16 @@ print(json.dumps(state, indent=2))
 
         HOME_DIR=$(get_home "$USERNAME")
 
-        # Enable noexec on /tmp and /dev/shm
+        # Enable noexec on /tmp
         mkdir -p /etc/systemd/system/tmp.mount.d
         cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << TEOF
 [Mount]
 Options=mode=1777,strictatime,noexec,nosuid,nodev
 TEOF
-        mkdir -p /etc/systemd/system/dev-shm.mount.d
-        cat > /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf << SEOF
-[Mount]
-Options=nosuid,noexec,nodev
-SEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+        with_lock downloads set_downloads "$USERNAME" on ||
+            echo "Warning: could not block the downloaded programs of $USERNAME" >&2
 
         # Hide blocked apps from desktop menu
         APPS_DIR="$HOME_DIR/.local/share/applications"
@@ -682,67 +859,33 @@ print(f"Re-applied {count} ACL(s)")
 ' || status=1
         exit "$status"
         ;;
-    noexec-enable)
-        # Usage: noexec-enable USERNAME
-        [[ -z "$2" ]] && exit 1
+    downloads-set)
+        # Usage: downloads-set USERNAME on|off
+        # Blocks (on) or allows (off) the programs a supervised child downloads
+        [[ -n "$2" && ( "$3" == on || "$3" == off ) ]] || exit 1
         validate_username "$2"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 1
-        # Escape path for systemd unit name: replace / with -
-        UNIT_NAME="home-${2}.mount"
-        cat > "/etc/systemd/system/$UNIT_NAME" << EOF
-[Unit]
-Description=Noexec mount for supervised user $2
-After=local-fs.target
-
-[Mount]
-What=$HOME_DIR
-Where=$HOME_DIR
-Type=none
-Options=bind,noexec,nosuid,nodev
-
-[Install]
-WantedBy=multi-user.target
-EOF
-        systemctl daemon-reload
-        systemctl enable --now "$UNIT_NAME"
+        in_supervised "$2" || { echo "$2 is not supervised" >&2; exit 1; }
+        with_lock downloads set_downloads "$2" "$3"
         ;;
-    noexec-disable)
-        # Usage: noexec-disable USERNAME
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        UNIT_NAME="home-${2}.mount"
-        systemctl disable --now "$UNIT_NAME" 2>/dev/null || true
-        rm -f "/etc/systemd/system/$UNIT_NAME"
-        systemctl daemon-reload
+    downloads-restore)
+        # Re-applies the saved choices, at boot and after an upgrade
+        with_lock downloads restore_downloads
         ;;
-    noexec-tmp-enable)
-        # Enable noexec on /tmp and /dev/shm via systemd drop-in + immediate remount
-        mkdir -p /etc/systemd/system/tmp.mount.d
-        cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << EOF
-[Mount]
-Options=mode=1777,strictatime,noexec,nosuid,nodev
-EOF
-        mkdir -p /etc/systemd/system/dev-shm.mount.d
-        cat > /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf << EOF
-[Mount]
-Options=nosuid,noexec,nodev
-EOF
-        systemctl daemon-reload
-        # Immediate remount for current session
-        mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+    downloads-session)
+        # Usage: downloads-session UID
+        # The session folder systemd created at sign-in, and a home mounted
+        # then, run no program when the account's downloads are blocked
+        [[ -n "$2" ]] || exit 1
+        validate_uid "$2"
+        USERNAME=$(id -nu "$2" 2>/dev/null) || exit 0
+        in_supervised "$USERNAME" || exit 0
+        if downloads_blocked "$USERNAME"; then
+            with_lock downloads block_downloads "$USERNAME"
+        fi
         ;;
-    noexec-tmp-disable)
-        # Remove noexec drop-ins for /tmp and /dev/shm + immediate remount
-        rm -f /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
-        rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
-        rmdir /etc/systemd/system/tmp.mount.d 2>/dev/null || true
-        rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
-        systemctl daemon-reload
-        # Immediate remount to restore exec permissions
-        mount -o remount,exec /tmp 2>/dev/null || true
-        mount -o remount,exec /dev/shm 2>/dev/null || true
+    downloads-release)
+        # Allows every supervised child's downloads, as the package goes
+        with_lock downloads release_downloads
         ;;
     time-schedule-set)
         # Usage: time-schedule-set USERNAME TIMESPEC
@@ -846,33 +989,32 @@ PYEOF
                 incomplete "the age group"
         fi
 
-        # 5. Disable noexec on user home
-        UNIT_NAME="home-${USERNAME}.mount"
-        if [[ -f /etc/systemd/system/$UNIT_NAME ]]; then
-            if systemctl disable --now "$UNIT_NAME"; then
-                rm -f "/etc/systemd/system/$UNIT_NAME"
-            else
-                incomplete "the noexec home mount"
-            fi
-        fi
 
-        # 6. Remove desktop NoDisplay overrides, as the user (see as_user);
+        # 5. Remove desktop NoDisplay overrides, as the user (see as_user);
         # the session's menu notices the change by itself
         if [[ -d "$HOME_DIR" ]]; then
             remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
                 incomplete "the menu overrides"
         fi
 
-        # 7. Delete the recorded activity and leave the supervised group only
+        # 6. Delete the recorded activity and leave the supervised group only
         # once everything else is gone: after a failed step the account still
         # shows as supervised, so removing supervision again reaches it. The
         # parental daemon deletes a minute it records in between.
+        # Downloaded programs run again and the choice goes with supervision:
+        # supervised again, the account starts blocked.
+        if ((failed == 0)); then
+            with_lock downloads forget_downloads "$USERNAME" ||
+                incomplete "the downloaded programs block"
+        fi
         if ((failed == 0)); then
             with_supervision_lock end_supervision "$USERNAME" ||
                 incomplete "the recorded activity or the supervised group"
         fi
+        with_lock downloads shared_downloads_block ||
+            incomplete "the /dev/shm block"
 
-        # 8. Check if any supervised users remain
+        # 7. Check if any supervised users remain
         if getent group "$GROUP" &>/dev/null; then
             MEMBERS=$(getent group "$GROUP" | cut -d: -f4)
         else
@@ -881,11 +1023,8 @@ PYEOF
         if [[ -z "$MEMBERS" ]]; then
             # No more supervised users — clean up system-wide protections
             rm -f /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
-            rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
             rmdir /etc/systemd/system/tmp.mount.d 2>/dev/null || true
-            rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
             mount -o remount,exec /tmp 2>/dev/null || true
-            mount -o remount,exec /dev/shm 2>/dev/null || true
             systemctl disable --now big-parental-time-check.timer 2>/dev/null || true
             rm -f /etc/systemd/system/big-parental-time-check.timer
             rm -f /etc/systemd/system/big-parental-time-check.service

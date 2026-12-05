@@ -1,0 +1,31 @@
+[Unit]
+Description=Block the programs supervised children download
+# Homes are mounted, and no child's session has started yet.
+After=local-fs.target remote-fs.target
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/big-parental-controls/group-helper downloads-restore
+# The lock, and the record of the homes it mounted in this boot
+RuntimeDirectory=big-parental-controls
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+# Its mounts must reach every session, so it runs in the system's mount
+# namespace: no ProtectSystem=, PrivateTmp= or other setting that makes one.
+# It mounts and reads the account databases.
+CapabilityBoundingSet=CAP_SYS_ADMIN
+NoNewPrivileges=yes
+UMask=0077
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @mount
+
+[Install]
+WantedBy=multi-user.target

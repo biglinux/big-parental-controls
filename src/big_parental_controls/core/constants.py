@@ -34,6 +34,8 @@ DATA_DIR = "/var/lib/big-parental-controls"
 ACTIVITY_DIR = f"{DATA_DIR}/activity"
 TIME_LIMITS_FILE = f"{DATA_DIR}/time-limits.json"
 ACL_STATE_FILE = f"{DATA_DIR}/acl-blocks.json"
+# Supervised accounts whose downloaded programs run, one name per line
+DOWNLOADS_ALLOWED_FILE = f"{DATA_DIR}/downloads-allowed"
 DNS_CONFIG_DIR = "/etc/big-parental-controls/dns"
 
 # UI — resolve to local data/ dir during development, installed path otherwise

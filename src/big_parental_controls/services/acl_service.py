@@ -6,7 +6,9 @@ import subprocess
 
 from big_parental_controls.core.constants import (
     ACL_STATE_FILE,
+    DOWNLOADS_ALLOWED_FILE,
     GROUP_HELPER,
+    PKEXEC_TIMEOUT,
 )
 
 log = logging.getLogger(__name__)
@@ -80,3 +82,22 @@ def unblock_all(username: str) -> bool:
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         log.error("Failed to unblock all for %s", username)
         return False
+
+
+def downloads_blocked(username: str) -> bool:
+    """Whether the programs *username* downloads are blocked, the default."""
+    try:
+        with open(DOWNLOADS_ALLOWED_FILE, encoding="utf-8") as allowed:
+            return username not in allowed.read().splitlines()
+    except FileNotFoundError:
+        return True
+
+
+def set_downloads_blocked(username: str, blocked: bool) -> None:
+    """Block or allow the programs *username* downloads; raises
+    CalledProcessError when the helper fails or the password is not given."""
+    subprocess.run(
+        ["pkexec", GROUP_HELPER, "downloads-set", username, "on" if blocked else "off"],
+        check=True,
+        timeout=PKEXEC_TIMEOUT,
+    )
