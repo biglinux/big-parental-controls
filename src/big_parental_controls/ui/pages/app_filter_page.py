@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 
 import gi
 
@@ -11,17 +10,13 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GioUnix, GLib, Gtk
 
 from big_parental_controls.core.constants import ACL_STATE_FILE, GROUP_HELPER
+from big_parental_controls.program_files import PROGRAM_DIR, WRAPPER_DIR, program_files
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.services.malcontent_service import read_store_filter
 from big_parental_controls.utils.async_runner import run_async
 from big_parental_controls.utils.i18n import setup_i18n
 
 _ = setup_i18n()
-
-# The distribution's programs; BigLinux's same-name wrappers in /usr/local/bin
-# come first on the search path and hand over to the program here.
-PROGRAM_DIR = "/usr/bin"
-WRAPPER_DIR = "/usr/local/bin"
 
 
 def _system_launcher(app_info: Gio.AppInfo) -> Gio.AppInfo | None:
@@ -54,22 +49,6 @@ def _program(app_info: Gio.AppInfo) -> str:
         elif not word.startswith("-") and "=" not in word:
             return word
     return exe
-
-
-def _program_files(program: str) -> list[str]:
-    """The files to block for a launcher's *program*, the one its row shows
-    first: the file the search path finds and, when that is another file than
-    the program of the same name in PROGRAM_DIR, that program too. A link to a
-    wrapper is then left out: BigLinux links several browser names to one."""
-    found = None if program.startswith("/") else shutil.which(program)
-    if found is None:
-        return [program]
-    twin = os.path.join(PROGRAM_DIR, program)
-    if not os.path.exists(twin) or os.path.samefile(found, twin):
-        return [found]
-    if os.path.islink(found) and os.path.dirname(os.path.realpath(found)) == WRAPPER_DIR:
-        return [twin]
-    return [twin, found]
 
 
 class AppFilterPage(Gtk.Box):
@@ -200,40 +179,53 @@ class AppFilterPage(Gtk.Box):
         uid = self._selected_uid
         if uid is None:
             return
-
-        def show(store_filter: object) -> None:
-            if serial == self._load_serial:
-                self._fill_apps(store_filter)
-
-        run_async(lambda: read_store_filter(uid), show)
-
-    def _fill_apps(self, store_filter: object) -> None:
-        """Add a row per installed app, allowed unless blocked by ACL or by
-        *store_filter*, the user's app-store filter (None: unknown)."""
-        # Read ACL state so filesystem-blocked apps show correctly
-        acl_blocked: set[str] = set()
-        try:
-            with open(ACL_STATE_FILE) as _f:
-                _state = json.load(_f)
-            acl_blocked = {
-                os.path.realpath(p) for p in _state.get(self._selected_username or "", [])
-            }
-        except (OSError, json.JSONDecodeError):
-            pass
-
+        username = self._selected_username or ""
         apps = [
             app_info
             for app_info in map(_system_launcher, Gio.AppInfo.get_all())
             if app_info is not None and app_info.should_show() and app_info.get_executable()
         ]
         apps.sort(key=lambda app_info: GLib.utf8_collate_key(app_info.get_display_name(), -1))
+        programs = {_program(app_info) for app_info in apps}
 
-        # Every blocked file a row stands for; the rest get rows of their own
+        def gather() -> tuple[object, list[str], dict[str, list[str]]]:
+            # Finding a program's files reads scripts and scans folders
+            saved: list[str] = []
+            try:
+                with open(ACL_STATE_FILE) as state:
+                    saved = json.load(state).get(username, [])
+            except (OSError, json.JSONDecodeError):
+                pass
+            files_of = {program: program_files(program) for program in programs | set(saved)}
+            return read_store_filter(uid), saved, files_of
+
+        def show(result: tuple[object, list[str], dict[str, list[str]]]) -> None:
+            if serial == self._load_serial:
+                self._fill_apps(apps, *result)
+
+        def show_error(error: Exception) -> None:
+            if serial == self._load_serial:
+                self._show_error(str(error))
+
+        run_async(gather, show, show_error)
+
+    def _fill_apps(
+        self,
+        apps: list[Gio.AppInfo],
+        store_filter: object,
+        saved: list[str],
+        files_of: dict[str, list[str]],
+    ) -> None:
+        """Add a row per app of *apps*, allowed unless *saved* blocks a file of
+        its program (*files_of*) or *store_filter*, the user's app-store filter
+        (None: unknown), does."""
+        acl_blocked = set(map(os.path.realpath, saved))
+        # The files the rows stand for; blocked files outside them get rows of their own
         covered: set[str] = set()
         for app_info in apps:
-            files = _program_files(_program(app_info))
-            abs_exe = files[0]
-            path = os.path.realpath(abs_exe)
+            files = files_of[_program(app_info)]
+            command = files[0]
+            path = os.path.realpath(command)
             name = app_info.get_display_name()
             targets = set(map(os.path.realpath, files))
             covered |= targets
@@ -248,7 +240,7 @@ class AppFilterPage(Gtk.Box):
 
             row = Adw.SwitchRow()
             row.set_title(name)
-            row.set_subtitle(abs_exe)
+            row.set_subtitle(command)
             row.set_active(allowed)
             row.connect("notify::active", self._on_app_toggled, files, path)
 
@@ -258,19 +250,26 @@ class AppFilterPage(Gtk.Box):
                 img.set_pixel_size(32)
                 row.add_prefix(img)
 
-            row.set_visible(self._row_matches_filter(name, abs_exe))
+            row.set_visible(self._row_matches_filter(name, command))
             self._apps_group.add(row)
             self._rows_by_path.setdefault(path, []).append(row)
 
         # Show ACL-blocked apps that have no visible .desktop entry
-        # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide)
-        for blocked_path in sorted(acl_blocked - covered):
-            if blocked_path in covered:
+        # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide),
+        # commands first, so the files of their program join their row
+        commands = {os.path.realpath(PROGRAM_DIR), os.path.realpath(WRAPPER_DIR)}
+
+        def command_first(path: str) -> tuple[bool, str]:
+            return os.path.realpath(os.path.dirname(path)) not in commands, path
+
+        for blocked_path in sorted(saved, key=command_first):
+            # A file an uninstall removed blocks nothing until the app returns
+            if os.path.realpath(blocked_path) in covered or not os.path.exists(blocked_path):
                 continue
-            # A wrapper and its program are one row, as they are for a launcher
-            files = _program_files(os.path.basename(blocked_path))
-            if blocked_path not in map(os.path.realpath, files):
-                files = [blocked_path]
+            files = list(files_of[blocked_path])
+            # A link to a shared wrapper, saved before blocks left it out
+            if blocked_path not in files:
+                files.append(blocked_path)
             covered.update(map(os.path.realpath, files))
             program = files[0]
             name = os.path.basename(program)
@@ -278,13 +277,14 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(program)
             row.set_active(False)
-            row.connect("notify::active", self._on_app_toggled, files, program)
+            path = os.path.realpath(program)
+            row.connect("notify::active", self._on_app_toggled, files, path)
             img = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
             img.set_pixel_size(32)
             row.add_prefix(img)
             row.set_visible(self._row_matches_filter(name, program))
             self._apps_group.add(row)
-            self._rows_by_path[program] = [row]
+            self._rows_by_path.setdefault(path, []).append(row)
 
     def _row_matches_filter(self, name: str, path: str) -> bool:
         if not self._filter_text:

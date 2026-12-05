@@ -360,14 +360,14 @@ lock_dns() {
     flock 9
 }
 
-# with_supervision_lock CMD...: run CMD holding the supervision lock, so the
-# group and namespace block changes of two helper runs never interleave. The
-# lock is released when CMD returns: later steps run programs as the
-# supervised user, which must not inherit it.
-with_supervision_lock() {
+# with_lock NAME CMD...: run CMD holding the lock NAME. The lock is released
+# when CMD returns: later steps run programs as the supervised user, which
+# must not inherit it.
+with_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
-    exec {fd}>>"$LOCK_DIR/supervision.lock" || return 1
+    exec {fd}>>"$LOCK_DIR/$1.lock" || return 1
+    shift
     if flock "$fd"; then
         "$@" || status=$?
     else
@@ -375,6 +375,18 @@ with_supervision_lock() {
     fi
     exec {fd}>&-
     return "$status"
+}
+
+# with_supervision_lock CMD...: the group and namespace block changes of two
+# helper runs never interleave.
+with_supervision_lock() {
+    with_lock supervision "$@"
+}
+
+# with_acl_state_lock CMD...: the saved blocks are read and replaced by one
+# helper run at a time, the pacman hook's included.
+with_acl_state_lock() {
+    with_lock acl-state "$@"
 }
 
 # tagged_rule_deletes FAMILY TABLE CHAIN TAG: the nft commands that delete the
@@ -536,38 +548,6 @@ block_members() {
     return "$status"
 }
 
-# BigLinux's same-name wrappers, first on the search path, and the
-# distribution's programs they hand over to
-WRAPPER_DIR=/usr/local/bin
-PROGRAM_DIR=/usr/bin
-
-# migrate_wrapper_blocks: blocks saved while an app's block held only the
-# wrapper also hold the program the wrapper hands over to; one on a link to a
-# wrapper, which several browsers share, moves to that program.
-migrate_wrapper_blocks() {
-    write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" \
-        BPC_WRAPPERS="$WRAPPER_DIR" BPC_PROGRAMS="$PROGRAM_DIR" python3 -I -c '
-import json, os, subprocess
-
-with open(os.environ["BPC_ACL_FILE"]) as f:
-    state = json.load(f)
-for user, paths in state.items():
-    kept = set(paths)
-    for path in paths:
-        twin = os.path.join(os.environ["BPC_PROGRAMS"], os.path.basename(path))
-        if os.path.dirname(path) != os.environ["BPC_WRAPPERS"] or not os.path.exists(twin):
-            continue
-        if os.path.exists(path) and os.path.samefile(path, twin):
-            continue
-        kept.add(twin)
-        if os.path.islink(path) and os.path.dirname(os.path.realpath(path)) == os.environ["BPC_WRAPPERS"]:
-            kept.discard(path)
-            subprocess.run(["setfacl", "-x", f"u:{user}", path], check=False)
-    state[user] = sorted(kept)
-print(json.dumps(state, indent=2))
-'
-}
-
 case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
@@ -627,14 +607,13 @@ case "$1" in
         done
 
         # Save ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT=$(cat "$ACL_STATE")
-        else
-            CURRENT="{}"
-        fi
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, os
-state = json.loads(os.environ["BPC_STATE"])
+acl_file = os.environ["BPC_ACL_FILE"]
+state = {}
+if os.path.exists(acl_file) and os.path.getsize(acl_file):
+    with open(acl_file) as f:
+        state = json.load(f)
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
@@ -686,7 +665,7 @@ SEOF
         [[ -z "$2" ]] && exit 1
         # Validate it's valid JSON before writing
         echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        write_state 644 "$ACL_STATE" printf '%s\n' "$2"
+        with_acl_state_lock write_state 644 "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
         # Re-apply all ACLs from state file (used by pacman hook), where the
@@ -695,8 +674,24 @@ SEOF
         status=0
         with_supervision_lock block_members || status=1
         [[ -s "$ACL_STATE" ]] || exit "$status"
-        migrate_wrapper_blocks || status=1
-        BPC_ACL_FILE="$ACL_STATE" python3 -c '
+        # Every block holds all files of its program: one saved by a version
+        # that held fewer, and a program an upgrade adds to an app's folder.
+        # The app's changes wait, so none is undone by a stale read.
+        reapply_blocks() {
+            local failed=0
+            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" python3 -I -B -c '
+import json, os, subprocess
+from big_parental_controls.program_files import expand_blocks
+
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    state = json.load(f)
+for user, paths in state.items():
+    state[user], dropped = expand_blocks(paths)
+    for path in dropped:
+        subprocess.run(["setfacl", "-x", f"u:{user}", "--", path], stdout=subprocess.DEVNULL, check=False)
+print(json.dumps(state, indent=2))
+' || failed=1
+            BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
 
 with open(os.environ["BPC_ACL_FILE"]) as f:
@@ -712,7 +707,10 @@ for user, paths in state.items():
             except subprocess.CalledProcessError:
                 print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
 print(f"Re-applied {count} ACL(s)")
-' || status=1
+' || failed=1
+            return "$failed"
+        }
+        with_acl_state_lock reapply_blocks || status=1
         exit "$status"
         ;;
     noexec-enable)
@@ -826,7 +824,7 @@ EOF
 
         # 1. Remove all ACLs from state
         if [[ -s "$ACL_STATE" ]]; then
-            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+            with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
@@ -979,21 +977,23 @@ PYEOF
         UNBLOCK_CSV="$4"
         HOME_DIR=$(get_home "$USERNAME")
         APPS_DIR="$HOME_DIR/.local/share/applications"
-        HIDE_LAUNCHERS=()
-        UNHIDE_LAUNCHERS=()
+        BLOCK_PATHS=() UNBLOCK_PATHS=()
+        [[ -z "$BLOCK_CSV" ]] || IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
+        [[ -z "$UNBLOCK_CSV" ]] || IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
 
-        # Load current ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT_STATE=$(cat "$ACL_STATE")
-        else
-            CURRENT_STATE="{}"
-        fi
         # Saved before any permission changes: a state that cannot be read or
-        # saved stops the command, and the app reports the failure.
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
+        # saved stops the command, and the app reports the failure. The
+        # pacman hook's reapply waits until both are done.
+        save_and_apply_blocks() {
+            local path
+            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" \
             BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
 import json, os
-state = json.loads(os.environ["BPC_STATE"])
+acl_file = os.environ["BPC_ACL_FILE"]
+state = {}
+if os.path.exists(acl_file) and os.path.getsize(acl_file):
+    with open(acl_file) as f:
+        state = json.load(f)
 username = os.environ["BPC_USER"]
 current = set(state.get(username, []))
 block_csv = os.environ.get("BPC_BLOCK", "")
@@ -1010,33 +1010,41 @@ if unblock_csv:
         current = {q for q in current if os.path.realpath(q) != target}
 state[username] = sorted(current)
 print(json.dumps(state, indent=2))
-'
-
-        # Process blocks
-        if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
+' || return 1
             for path in "${BLOCK_PATHS[@]}"; do
                 [[ -e "$path" ]] || continue
                 setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
             done
-        fi
-
-        # Process unblocks
-        if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
             for path in "${UNBLOCK_PATHS[@]}"; do
                 setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
             done
-        fi
+        }
+        with_acl_state_lock save_and_apply_blocks
+
+        # Launcher ids as keys: a program's files share them, and each file
+        # name is searched once per direction
+        declare -A HIDE_LAUNCHERS=() UNHIDE_LAUNCHERS=() SEARCHED=()
+        for path in "${BLOCK_PATHS[@]}"; do
+            [[ -e "$path" && ! -v SEARCHED[+${path##*/}] ]] || continue
+            SEARCHED[+${path##*/}]=1
+            while IFS= read -r name; do
+                HIDE_LAUNCHERS[$name]=1
+            done < <(launchers_of "$path")
+        done
+        for path in "${UNBLOCK_PATHS[@]}"; do
+            [[ ! -v SEARCHED[-${path##*/}] ]] || continue
+            SEARCHED[-${path##*/}]=1
+            while IFS= read -r name; do
+                UNHIDE_LAUNCHERS[$name]=1
+            done < <(launchers_of "$path")
+        done
 
         # Menu entries of blocked and unblocked binaries
-        for name in "${HIDE_LAUNCHERS[@]}"; do
+        for name in "${!HIDE_LAUNCHERS[@]}"; do
             hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
                 echo "Warning: could not hide $name for $USERNAME" >&2
         done
-        for name in "${UNHIDE_LAUNCHERS[@]}"; do
+        for name in "${!UNHIDE_LAUNCHERS[@]}"; do
             unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
                 echo "Warning: could not unhide $name for $USERNAME" >&2
         done
