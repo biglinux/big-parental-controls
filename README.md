@@ -230,7 +230,8 @@ The project targets systemd distributions (BigLinux, Manjaro, Arch). Without sys
 | Activity (program use, sign-in times) | `big-parental-daemon.service`; sign-in times from `wtmp` |
 | Web filter | nftables; restored at boot by `big-parental-dns-restore.service` |
 | App blocking (ACL) | no systemd dependency |
-| Creating or supervising users | systemd: the helper adds mount drop-ins that keep `/tmp` and `/dev/shm` noexec, then reloads systemd |
+| Creating or supervising users | systemd: the helper adds a mount drop-in that keeps `/tmp` noexec, then reloads systemd |
+| Blocking downloaded programs | `big-parental-downloads-restore.service` mounts each child's home without execution at boot; a `user-runtime-dir@.service` drop-in does the same for the child's session folder; `/dev/shm` runs no program while a child is blocked |
 
 Non-systemd init systems (OpenRC, runit, s6…) are not supported or tested.
 

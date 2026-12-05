@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-04 02:52-0300\n"
+"POT-Creation-Date: 2026-12-05 01:42-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: bg\n"
@@ -844,6 +844,18 @@ msgid "Blocked apps"
 msgstr "Блокирани програми"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Изтеглени програми"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Програмите и игрите, които изтегляш, не се отварят в профила ти, Steam също "
+"не се отваря"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Сайтове за възрастни и други неподходящи не се отварят"
 
@@ -1223,6 +1235,24 @@ msgstr "Управление на разрешените програми"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose which applications this user can run"
 msgstr "Изберете кои програми може да стартира този потребител"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Блокиране на изтеглени програми"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Програмите, записани в личните папки на този профил, не се отварят, "
+"включително Steam и игрите му"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Промяната на блокирането на изтеглени програми не можа да бъде завършена. "
+"Опитайте отново."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #

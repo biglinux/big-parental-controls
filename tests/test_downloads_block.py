@@ -1,0 +1,162 @@
+"""The block on the programs a supervised child downloads.
+
+Guards: persisted data: the helper's list keeps every other account's choice,
+holds each name once, and reads as blocked for an account it does not name,
+which the app reads the same way. Security refusal: the home and the
+filesystems mounted in it run no program while blocked, and allowing again
+unmounts only the copies the helper mounted, never the home's own mounts."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from big_parental_controls.services import acl_service
+
+HELPER = (
+    Path(__file__).resolve().parents[1]
+    / "big-parental-controls/usr/lib/big-parental-controls/group-helper"
+)
+
+
+def _functions(*names: str) -> str:
+    pattern = ";".join(f"/^{name}()/,/^}}/p" for name in names)
+    return f'eval "$(sed -n \'{pattern}\' "$1")"; '
+
+
+def _set(allowed: Path, user: str, choice: str) -> None:
+    """Save *user*'s choice the way the helper does."""
+    script = _functions("write_state", "allowed_with") + (
+        'DOWNLOADS_ALLOWED="$2"; write_state 644 "$2" allowed_with "$3" "$4"'
+    )
+    subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER), str(allowed), user, choice],
+        check=True,
+        timeout=30,
+    )
+
+
+def test_choices_saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    allowed = tmp_path / "downloads-allowed"
+    monkeypatch.setattr(acl_service, "DOWNLOADS_ALLOWED_FILE", str(allowed))
+    assert acl_service.downloads_blocked("kid") is True
+    _set(allowed, "kid", "on")
+    assert allowed.read_text() == ""
+    _set(allowed, "kid", "off")
+    _set(allowed, "kid", "off")
+    _set(allowed, "teen", "off")
+    _set(allowed, "kid.2", "on")
+    assert allowed.read_text() == "kid\nteen\n"
+    assert acl_service.downloads_blocked("kid") is False
+    assert acl_service.downloads_blocked("ki") is True
+    _set(allowed, "kid", "on")
+    assert allowed.read_text() == "teen\n"
+    assert acl_service.downloads_blocked("kid") is True
+    assert acl_service.downloads_blocked("teen") is False
+
+
+def _in_namespace(tmp_path: Path, script: str) -> str:
+    """Run *script* with the helper's block functions as root of a new user
+    and mount namespace, for an account $ME whose home is tmp_path/home."""
+    home = tmp_path / "home"
+    (home / "my games").mkdir(parents=True)
+    prelude = _functions("noexec_mount", "mount_ids", "block_downloads", "allow_downloads") + (
+        f'DOWNLOADS_MOUNTS="{tmp_path}/marks"; HOME_DIR="{home}"; '
+        # An account id resolves
+        'ME=$(id -un); get_home() { echo "$HOME_DIR"; }; set -u; '
+        # Mounts propagate as on a systemd host; a disk inside the home, as for games
+        'mount --make-rshared /; '
+        'mount -t tmpfs games "$HOME_DIR/my games"; '
+        'flags() { findmnt -rn -o OPTIONS --mountpoint "$1" | tail -n 1 | '
+        "tr , '\\n' | grep -cx noexec || true; }; "
+    )
+    result = subprocess.run(
+        [
+            "unshare",
+            "--user",
+            "--map-root-user",
+            "--mount",
+            "bash",
+            "-c",
+            prelude + script,
+            "bash",
+            str(HELPER),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    return result.stdout
+
+
+def _can_mount() -> bool:
+    if not (shutil.which("unshare") and shutil.which("findmnt")):
+        return False
+    probe = subprocess.run(
+        [
+            "unshare",
+            "--user",
+            "--map-root-user",
+            "--mount",
+            "findmnt",
+            "--kernel=listmount",
+            "-rn",
+            "-o",
+            "UNIQ-ID",
+            "/",
+        ],
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    return probe.returncode == 0 and probe.stdout.strip() != b""
+
+
+needs_namespace = pytest.mark.skipif(
+    not _can_mount(), reason="needs unshare, findmnt with listmount and user namespaces"
+)
+
+
+@needs_namespace
+def test_home_blocked_and_allowed(tmp_path: Path) -> None:
+    out = _in_namespace(
+        tmp_path,
+        'block_downloads "$ME"; echo "blocked $(flags "$HOME_DIR") $(flags "$HOME_DIR/my games")"; '
+        'block_downloads "$ME"; echo "copies $(mount_ids "$HOME_DIR" | wc -l)"; '
+        'allow_downloads "$ME"; echo "allowed $(flags "$HOME_DIR") $(flags "$HOME_DIR/my games")"; '
+        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR/my games"; '
+        'ls "$DOWNLOADS_MOUNTS"',
+    )
+    assert out.split("\n")[:4] == ["blocked 1 1", "copies 1", "allowed 0 0", "games"]
+    assert out.split("\n")[4:] == [""]
+
+
+@needs_namespace
+def test_mount_over_copy_kept(tmp_path: Path) -> None:
+    """A home mounted over the blocked copy, as at sign-in, is blocked again
+    and never unmounted by allowing; the covered copy stays recorded."""
+    out = _in_namespace(
+        tmp_path,
+        'block_downloads "$ME"; mount -t tmpfs signin "$HOME_DIR"; '
+        'echo "covered $(flags "$HOME_DIR")"; '
+        'block_downloads "$ME"; echo "blocked $(flags "$HOME_DIR")"; '
+        'allow_downloads "$ME" && echo allowed || echo "kept $(flags "$HOME_DIR")"; '
+        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR" | tail -n 1; '
+        'wc -l < "$DOWNLOADS_MOUNTS/$ME"',
+    )
+    assert out.split() == ["covered", "0", "blocked", "1", "kept", "0", "signin", "1"]
+
+
+@needs_namespace
+def test_noexec_home_left_alone(tmp_path: Path) -> None:
+    """A home that is already its own mount without execution gets no copy."""
+    out = _in_namespace(
+        tmp_path,
+        'mount -t tmpfs -o noexec own "$HOME_DIR"; block_downloads "$ME"; '
+        'echo "copies $(mount_ids "$HOME_DIR" | wc -l)"; allow_downloads "$ME"; '
+        'echo "still $(flags "$HOME_DIR")"',
+    )
+    assert out.split() == ["copies", "1", "still", "1"]

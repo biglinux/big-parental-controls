@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-04 02:52-0300\n"
+"POT-Creation-Date: 2026-12-05 01:42-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pt_BR\n"
@@ -817,6 +817,17 @@ msgid "Blocked apps"
 msgstr "Apps bloqueados"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Programas baixados"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Programas e jogos que você baixa não abrem na sua conta, e a Steam também não"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Sites de conteúdo adulto e outros impróprios não abrem"
 
@@ -1191,6 +1202,24 @@ msgstr "Gerenciar aplicativos permitidos"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose which applications this user can run"
 msgstr "Escolher quais aplicativos este usuário pode executar"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Bloquear programas baixados"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Programas salvos nas pastas pessoais desta conta não abrem, inclusive a "
+"Steam e seus jogos"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Não foi possível concluir a mudança do bloqueio de programas baixados. Tente "
+"novamente."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #

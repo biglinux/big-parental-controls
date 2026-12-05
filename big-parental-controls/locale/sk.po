@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-04 02:52-0300\n"
+"POT-Creation-Date: 2026-12-05 01:42-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: sk\n"
@@ -840,6 +840,17 @@ msgid "Blocked apps"
 msgstr "Blokované aplikácie"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Stiahnuté programy"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Programy a hry, ktoré si stiahneš, sa v tvojom účte neotvoria, a ani Steam"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Weby pre dospelých a iné nevhodné sa neotvoria"
 
@@ -1218,6 +1229,24 @@ msgstr "Spravovať povolené aplikácie"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose which applications this user can run"
 msgstr "Vyberte, ktoré aplikácie môže tento používateľ spúšťať"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Blokovať stiahnuté programy"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Programy uložené v osobných priečinkoch tohto účtu sa neotvoria, vrátane "
+"Steamu a jeho hier"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Zmenu blokovania stiahnutých programov sa nepodarilo dokončiť. Skúste to "
+"znova."
 
 # #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
 #
