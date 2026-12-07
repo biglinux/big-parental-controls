@@ -1383,6 +1383,18 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
     atomic_write(Path::new(TIME_USAGE_FILE), json.as_bytes());
 }
 
+/// The minutes used after one more minute of a session under a limit of
+/// `limit` minutes, and whether the limit is reached: the minute that makes
+/// `limit` ends the session, and minutes past it are not counted.
+fn count_minute(prev: u32, limit: u32) -> (u32, bool) {
+    let total = if prev < limit {
+        prev.strict_add(1)
+    } else {
+        prev
+    };
+    (total, total >= limit)
+}
+
 /// `now` is the time the tick fired: ticks are a minute apart, so each
 /// whole-minute schedule warning is reached in exactly one tick, however long
 /// the work before and during it takes.
@@ -1413,13 +1425,14 @@ fn enforce_time_limits(
             continue;
         };
         let prev = usage.get(username).copied().unwrap_or(0);
-        let total = prev.saturating_add(1);
-        usage.insert(username.clone(), total);
-        changed = true;
+        let (total, reached) = count_minute(prev, daily_minutes);
+        if total != prev {
+            usage.insert(username.clone(), total);
+            changed = true;
+        }
 
-        // `total` saturates at u32::MAX, so the limit is judged on the minutes
-        // counted before this one. The session's notice warns the child first.
-        if prev >= daily_minutes
+        // The session's notice warns the child first.
+        if reached
             && terminate_session(
                 username,
                 &session_id,
@@ -1584,6 +1597,27 @@ async fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Guards: regression: a 15-minute limit ended the session at 16.
+    #[test]
+    fn limit_ends_at_its_last_minute() {
+        // (minutes used before the tick, limit, used after it, session ends)
+        let cases = [
+            (0, 15, 1, false),
+            (13, 15, 14, false),
+            (14, 15, 15, true),
+            (15, 15, 15, true),
+            (40, 15, 40, true),
+            (0, 1, 1, true),
+        ];
+        for (prev, limit, total, reached) in cases {
+            assert_eq!(
+                count_minute(prev, limit),
+                (total, reached),
+                "{prev} of {limit}"
+            );
+        }
+    }
 
     /// Guards: regression: a recursive delete reaches only one account's
     /// folder, never the activity folder or a path outside it.
