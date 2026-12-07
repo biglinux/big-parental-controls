@@ -21,6 +21,11 @@ OURS_WITH_ACTIONS = (
     "[Desktop Action SoftwareRender]\nName=Software Render\nExec=SoftwareRender \n"
 )
 OURS_WITH_COMMENT = "# hidden by parental controls\n[Desktop Entry]\nNoDisplay=true\n"
+OURS_BLOCKED = (
+    "[Desktop Entry]\nType=Application\nName=Game\nIcon=game\nNoDisplay=true\n"
+    "X-Big-Parental-Blocked=true\n"
+    "Exec=python3 -I -m big_parental_controls.blocked_notice game.desktop\n"
+)
 OWN_HIDDEN = "[Desktop Entry]\nType=Application\nName=Game\nExec=game\nNoDisplay=true\n"
 OWN_SHOWN = "[Desktop Entry]\nType=Application\nName=Notes\nExec=notes\n"
 
@@ -29,7 +34,7 @@ def _remove_overrides(apps: Path) -> int:
     # as_user and own_apps_dir switch to the account's user; the test runs as one already.
     script = (
         "as_user() { \"${@:2}\"; }; own_apps_dir() { :; }; "
-        "eval \"$(sed -n '/^remove_launcher_overrides()/,/^}/p' \"$1\")\"; "
+        "eval \"$(sed -n '/^BLOCKED_KEY=/p;/^remove_launcher_overrides()/,/^}/p' \"$1\")\"; "
         'remove_launcher_overrides nobody "$2"'
     )
     return subprocess.run(
@@ -43,6 +48,7 @@ def _remove_overrides(apps: Path) -> int:
         (OURS, True),
         (OURS_WITH_ACTIONS, True),
         (OURS_WITH_COMMENT, True),
+        (OURS_BLOCKED, True),
         (OWN_HIDDEN, False),
         (OWN_SHOWN, False),
     ],
@@ -75,7 +81,7 @@ def _launchers_of(apps: Path | list[Path], program: str) -> list[str]:
         check=True,
         timeout=30,
     )
-    return sorted(out.stdout.split())
+    return sorted(line.split("\t")[0] for line in out.stdout.splitlines())
 
 
 def test_launchers_of_program(tmp_path: Path) -> None:
@@ -131,3 +137,49 @@ def test_first_folder_launcher_decides(tmp_path: Path) -> None:
     (second / "cards.desktop").write_text("[Desktop Entry]\nExec=other-game\n")
     (second / "kpat.desktop").write_text("[Desktop Entry]\nExec=kpat\n")
     assert _launchers_of([first, second], "/usr/bin/kpat") == ["cards.desktop", "kpat.desktop"]
+
+
+def _blocked_launcher(desktop_id: str, launcher: Path) -> str:
+    script = (
+        "eval \"$(sed -n '/^BLOCKED_KEY=/p;/^blocked_launcher()/,/^}/p' \"$1\")\"; "
+        'blocked_launcher "$2" "$3"'
+    )
+    return subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER), desktop_id, str(launcher)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    ).stdout
+
+
+def test_blocked_launcher_keeps_name_and_icon(tmp_path: Path) -> None:
+    """Guards: regression: a blocked app pinned to the child's panel showed its
+    raw id and opened nothing, since the override was no valid entry."""
+    launcher = tmp_path / "game.desktop"
+    launcher.write_text(
+        "[Desktop Entry]\nType=Application\nName=Game\nName[pt_BR]=Jogo\n"
+        "Icon=game\nExec=game %U\nCategories=Game;\n\n"
+        "[Desktop Action new]\nName=New Game\nExec=game --new\n"
+    )
+    entry = _blocked_launcher("game.desktop", launcher)
+    assert entry.splitlines() == [
+        "[Desktop Entry]",
+        "Type=Application",
+        "Name=Game",
+        "Name[pt_BR]=Jogo",
+        "Icon=game",
+        "NoDisplay=true",
+        "X-Big-Parental-Blocked=true",
+        "Exec=python3 -I -m big_parental_controls.blocked_notice game.desktop",
+    ]
+    (tmp_path / "apps").mkdir()
+    (tmp_path / "apps" / "game.desktop").write_text(entry)
+    assert _remove_overrides(tmp_path / "apps") == 0
+    assert not (tmp_path / "apps" / "game.desktop").exists()
+
+
+def test_odd_id_gets_no_command(tmp_path: Path) -> None:
+    launcher = tmp_path / "x.desktop"
+    launcher.write_text("[Desktop Entry]\nName=X\nExec=x\n")
+    assert "Exec=" not in _blocked_launcher("a b;rm.desktop", launcher)

@@ -6,6 +6,8 @@ set -e
 GROUP="supervised"
 STATE_DIR="/var/lib/big-parental-controls"
 ACL_STATE="$STATE_DIR/acl-blocks.json"
+# Marks the launchers the helper writes over a blocked app's, in the child's folder.
+BLOCKED_KEY="X-Big-Parental-Blocked"
 # A state file with no bytes, left by a truncated write, holds no entries and
 # reads as "{}"; one that does not parse stops the command that reads it.
 
@@ -197,7 +199,7 @@ APPLICATION_DIRS=(
 )
 
 # launchers_of PATH: the ids of the system launchers whose program has PATH's
-# file name.
+# file name, each with its file after a tab.
 launchers_of() {
     local dir file id files
     local -A seen=() matched
@@ -218,7 +220,7 @@ launchers_of() {
             [[ -v seen[$id] ]] && continue
             seen[$id]=1
             if [[ -v matched[$file] ]]; then
-                printf '%s\n' "$id"
+                printf '%s\t%s\n' "$id" "$file"
             fi
         done
     done
@@ -280,19 +282,35 @@ program_launchers() {
         }'
 }
 
-# hide_launcher USER APPS_DIR DESKTOP_ID
+# blocked_launcher DESKTOP_ID FILE: the entry that stands in for a blocked
+# launcher. It keeps the name and icon, so a pinned copy still looks like the
+# app, leaves the menus, and tells the child why the app does not open.
+blocked_launcher() {
+    printf '[Desktop Entry]\nType=Application\n'
+    awk '/^\[/ { entry = ($0 == "[Desktop Entry]"); next }
+        entry && /^(Name(\[[^]]*\])?|Icon)[ \t]*=/' "$2"
+    printf 'NoDisplay=true\n%s=true\n' "$BLOCKED_KEY"
+    # An id other characters would need quoting for in Exec gets no notice.
+    if [[ $1 =~ ^[A-Za-z0-9._-]+$ ]]; then
+        printf 'Exec=python3 -I -m big_parental_controls.blocked_notice %s\n' "$1"
+    fi
+}
+
+# hide_launcher USER APPS_DIR DESKTOP_ID FILE
 # The override is renamed over the launcher name, so a FIFO left there is
 # replaced, not opened.
 hide_launcher() {
+    local entry
+    entry=$(blocked_launcher "$3" "$4") || return 1
     own_apps_dir "$1"
     as_user "$1" sh -c '
         mkdir -p -- "$1" || exit 1
         tmp=$(mktemp "$1/.bpc-override.XXXXXX") || exit 1
-        if printf "[Desktop Entry]\nNoDisplay=true\n" > "$tmp" && mv -fT -- "$tmp" "$1/$2"; then
+        if printf "%s\n" "$3" > "$tmp" && mv -fT -- "$tmp" "$1/$2"; then
             exit 0
         fi
         rm -f -- "$tmp"
-        exit 1' sh "$2" "$3"
+        exit 1' sh "$2" "$3" "$entry"
 }
 
 # unhide_launcher USER APPS_DIR DESKTOP_ID
@@ -301,8 +319,9 @@ unhide_launcher() {
     as_user "$1" rm -f -- "$2/$3"
 }
 
-# remove_launcher_overrides USER APPS_DIR: ours set NoDisplay=true and no
-# other key of the entry; desktop scripts may add actions to them.
+# remove_launcher_overrides USER APPS_DIR: ours carry BLOCKED_KEY, or, as
+# older versions wrote them, set NoDisplay=true and no other key of the entry;
+# desktop scripts may add actions to them.
 remove_launcher_overrides() {
     own_apps_dir "$1"
     as_user "$1" bash -c '
@@ -312,16 +331,17 @@ remove_launcher_overrides() {
             awk '\''
                 /^\[/ { entry = ($0 == "[Desktop Entry]"); next }
                 !entry || /^#/ || !/=/ { next }
+                $0 == key "=true" { ours = 1; exit }
                 $0 == "NoDisplay=true" { hidden = 1; next }
                 !/^Actions=/ { other = 1 }
-                END { exit !(hidden && !other) }'\'' "$f"
+                END { exit !(ours || hidden && !other) }'\'' key="$2" "$f"
             case $? in
                 0) rm -f -- "$f" || status=1 ;;
                 1) ;;
                 *) status=1 ;;
             esac
         done
-        exit "$status"' bash "$2"
+        exit "$status"' bash "$2" "$BLOCKED_KEY"
 }
 
 # Per-user web filter: an nftables nat rule pair per uid that sends its DNS
@@ -629,8 +649,8 @@ SEOF
         APPS_DIR="$HOME_DIR/.local/share/applications"
         for path in "${DEFAULT_BLOCKS[@]}"; do
             [[ -e "$path" ]] || continue
-            while IFS= read -r name; do
-                hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+            while IFS=$'\t' read -r name file; do
+                hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
                     echo "Warning: could not hide $name for $USERNAME" >&2
             done < <(launchers_of "$path")
         done
@@ -680,6 +700,22 @@ for user, paths in state.items():
                 print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
 print(f"Re-applied {count} ACL(s)")
 ' || status=1
+        # Launchers a package added for a blocked program, and those older
+        # versions wrote without the app's name, are written again.
+        while IFS=$'\t' read -r user path; do
+            home=$(get_home "$user")
+            [[ -e $path && -d $home ]] || continue
+            apps_dir="$home/.local/share/applications"
+            while IFS=$'\t' read -r name file; do
+                hide_launcher "$user" "$apps_dir" "$name" "$file" || status=1
+            done < <(launchers_of "$path")
+        done < <(BPC_ACL_FILE="$ACL_STATE" python3 -c '
+import json, os
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    for user, paths in json.load(f).items():
+        for path in paths:
+            print(f"{user}\t{path}")
+')
         exit "$status"
         ;;
     noexec-enable)
@@ -999,11 +1035,13 @@ print(json.dumps(state, indent=2))
         fi
 
         # Menu entries of blocked and unblocked binaries
-        for name in "${HIDE_LAUNCHERS[@]}"; do
-            hide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+        for entry in "${HIDE_LAUNCHERS[@]}"; do
+            IFS=$'\t' read -r name file <<<"$entry"
+            hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
                 echo "Warning: could not hide $name for $USERNAME" >&2
         done
-        for name in "${UNHIDE_LAUNCHERS[@]}"; do
+        for entry in "${UNHIDE_LAUNCHERS[@]}"; do
+            name=${entry%%$'\t'*}
             unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
                 echo "Warning: could not unhide $name for $USERNAME" >&2
         done

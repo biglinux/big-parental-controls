@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls 1.0\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:01-0300\n"
+"POT-Creation-Date: 2026-12-07 19:08-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,6 +21,23 @@ msgstr ""
 msgid ""
 "Keep children safe on this computer.\n"
 "Designed with reference to ECA Digital (Law 15.211/2025), LGPD and GDPR."
+msgstr ""
+
+#: src/big_parental_controls/blocked_notice.py
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr ""
+
+#: src/big_parental_controls/blocked_notice.py
+#, python-format
+msgid "%s is blocked"
+msgstr ""
+
+#: src/big_parental_controls/blocked_notice.py
+msgid "A parent blocked this app. Ask them if you need it."
 msgstr ""
 
 #: src/big_parental_controls/indicator.py
@@ -36,13 +53,6 @@ msgstr ""
 
 #: src/big_parental_controls/indicator.py
 msgid "Click to see the rules"
-msgstr ""
-
-#: src/big_parental_controls/indicator.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
 msgstr ""
 
 #: src/big_parental_controls/indicator.py
