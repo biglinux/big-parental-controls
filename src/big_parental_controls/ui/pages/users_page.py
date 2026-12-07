@@ -178,11 +178,6 @@ class UsersPage(Gtk.Box):
         dialog.set_default_response("create")
         dialog.set_response_enabled("create", False)
 
-        # Mirror state: while True, typing in username mirrors to fullname.
-        # Set False the moment the user manually edits fullname.
-        mirror = [True]
-        fullname_hid: list[int | None] = [None]
-
         def _validate(*_args: object) -> None:
             typed = username_row.get_text().strip()
             uname = to_login(typed)
@@ -207,24 +202,8 @@ class UsersPage(Gtk.Box):
             else:
                 confirm_row.remove_css_class("error")
 
-        def _on_username_changed(row: Adw.EntryRow) -> None:
-            if mirror[0]:
-                hid = fullname_hid[0]
-                if hid is not None:
-                    fullname_row.handler_block(hid)
-                fullname_row.set_text(row.get_text())
-                if hid is not None:
-                    fullname_row.handler_unblock(hid)
-            _validate()
-
-        def _on_fullname_changed(row: Adw.EntryRow) -> None:
-            # User manually typed in fullname → stop mirroring.
-            # If they clear it → resume mirroring.
-            mirror[0] = not bool(row.get_text())
-            _validate()
-
-        username_row.connect("changed", _on_username_changed)
-        fullname_hid[0] = fullname_row.connect("changed", _on_fullname_changed)
+        # An empty full name is the username, filled in at creation.
+        username_row.connect("changed", _validate)
         password_row.connect("changed", _validate)
         confirm_row.connect("changed", _validate)
 
