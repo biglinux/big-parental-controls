@@ -1385,13 +1385,10 @@ fn save_time_state(today: &str, usage: &HashMap<String, u32>) {
 
 /// The minutes used after one more minute of a session under a limit of
 /// `limit` minutes, and whether the limit is reached: the minute that makes
-/// `limit` ends the session, and minutes past it are not counted.
+/// `limit` ends the session. A session that outlives it still counts, so the
+/// parent sees the real use.
 fn count_minute(prev: u32, limit: u32) -> (u32, bool) {
-    let total = if prev < limit {
-        prev.strict_add(1)
-    } else {
-        prev
-    };
+    let total = prev.saturating_add(1);
     (total, total >= limit)
 }
 
@@ -1426,10 +1423,8 @@ fn enforce_time_limits(
         };
         let prev = usage.get(username).copied().unwrap_or(0);
         let (total, reached) = count_minute(prev, daily_minutes);
-        if total != prev {
-            usage.insert(username.clone(), total);
-            changed = true;
-        }
+        usage.insert(username.clone(), total);
+        changed = true;
 
         // The session's notice warns the child first.
         if reached
@@ -1606,8 +1601,8 @@ mod tests {
             (0, 15, 1, false),
             (13, 15, 14, false),
             (14, 15, 15, true),
-            (15, 15, 15, true),
-            (40, 15, 40, true),
+            (15, 15, 16, true),
+            (40, 15, 41, true),
             (0, 1, 1, true),
         ];
         for (prev, limit, total, reached) in cases {

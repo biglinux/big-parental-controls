@@ -202,7 +202,7 @@ class UsersPage(Gtk.Box):
             else:
                 confirm_row.remove_css_class("error")
 
-        # An empty full name is the username, filled in at creation.
+        # An empty full name takes the username as typed, at creation.
         username_row.connect("changed", _validate)
         password_row.connect("changed", _validate)
         confirm_row.connect("changed", _validate)

@@ -151,19 +151,18 @@ TIMEEOF
 # controls: every file operation there runs as the user, so a link planted in
 # it cannot turn a root write, chown or delete onto a system file. The user can
 # also stop or block such a process (a FUSE mount that never answers leaves it
-# unkillable), so each one is abandoned after 10 seconds, holds none of the
-# helper's descriptors, and callers run it only after their root-side work.
+# unkillable), so callers run it only after their root-side work.
 
-# detached COMMAND...: COMMAND, killed after 10 seconds, with null stdio and
-# none of the helper's other descriptors: a held lock or pipe would outlive a
-# process the user can stall.
+# detached COMMAND...: COMMAND, abandoned after 10 seconds, with null stdio and
+# none of the helper's other descriptors, so a lock or pipe it held could not
+# outlive the helper.
 detached() {
     (
         local fd
         for fd in /proc/"$BASHPID"/fd/*; do
             fd=${fd##*/}
             if ((fd > 2)); then
-                exec {fd}>&- 2>/dev/null
+                exec {fd}>&-
             fi
         done
         exec timeout --signal=KILL 10 "$@" </dev/null >/dev/null 2>&1
@@ -184,10 +183,7 @@ as_user() {
 # its parents as root, where the user cannot write; give the ones root still
 # owns back to the user. Each one is opened without following links and
 # changed through its fd.
-own_apps_dir() {
-    detached python3 -c "$OWN_APPS_DIR" "$1"
-}
-OWN_APPS_DIR=$(cat << 'PYEOF'
+OWN_APPS_DIR='
 import os, pwd, sys
 user = pwd.getpwnam(sys.argv[1])
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -205,8 +201,11 @@ try:
     os.close(fd)
 except OSError:
     sys.exit(1)
-PYEOF
-)
+'
+own_apps_dir() {
+    detached python3 -c "$OWN_APPS_DIR" "$1" ||
+        echo "Warning: applications folder of $1 left as is" >&2
+}
 
 # Where the menu's system launchers live, highest precedence first, in the
 # order the session's XDG_DATA_DIRS has them
@@ -308,7 +307,8 @@ blocked_launcher() {
     printf '[Desktop Entry]\nType=Application\n'
     awk '/^\[/ { entry = ($0 == "[Desktop Entry]"); next }
         entry && /^(Name(\[[^]]*\])?|Icon)[ \t]*=/' "$2" || return 1
-    printf 'NoDisplay=true\n%s=true\n' "$BLOCKED_KEY"
+    # The notice opens no window, so no launch feedback waits for one.
+    printf 'NoDisplay=true\nStartupNotify=false\n%s=true\n' "$BLOCKED_KEY"
     # An id other characters would need quoting for in Exec gets no notice.
     if [[ $1 =~ ^[A-Za-z0-9._-]+$ ]]; then
         printf 'Exec=python3 -I -m big_parental_controls.blocked_notice %s\n' "$1"
@@ -320,15 +320,17 @@ blocked_launcher() {
 # for the next run after its first failure, so it cannot hold a pacman
 # transaction for long.
 rewrite_blocked_launchers() {
-    local user path home name file status=0
-    local -A launchers=() stalled=()
+    local user path home name file entry status=0
+    local -A launchers=() stalled=() owned=()
     while IFS=$'\t' read -r user path; do
         home=$(get_home "$user")
         [[ -e $path && -d $home && ! -v stalled[$user] ]] || continue
         [[ -v launchers[$path] ]] || launchers[$path]=$(launchers_of "$path")
+        [[ -v owned[$user] ]] || { own_apps_dir "$user"; owned[$user]=1; }
         while IFS=$'\t' read -r name file; do
             [[ -n $name ]] || continue
-            hide_launcher "$user" "$home/.local/share/applications" "$name" "$file" && continue
+            entry=$(blocked_launcher "$name" "$file") || continue
+            write_launcher "$user" "$home/.local/share/applications" "$name" "$entry" && continue
             status=1
             stalled[$user]=1
             echo "Warning: launchers of $user left for the next run" >&2
@@ -345,25 +347,34 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
 }
 
 # hide_launcher USER APPS_DIR DESKTOP_ID FILE
-# The override is renamed over the launcher name, so a FIFO left there is
-# replaced, not opened.
 hide_launcher() {
     local entry
     entry=$(blocked_launcher "$3" "$4") || return 1
-    own_apps_dir "$1" || echo "Warning: applications folder of $1 left as is" >&2
+    own_apps_dir "$1"
+    write_launcher "$1" "$2" "$3" "$entry"
+}
+
+# write_launcher USER APPS_DIR DESKTOP_ID ENTRY: a launcher that already holds
+# ENTRY is left alone, so a session's menu does not reload for nothing. The
+# override is renamed over the launcher name, so a FIFO left there is
+# replaced, not opened.
+write_launcher() {
     as_user "$1" sh -c '
+        if [ -f "$1/$2" ] && [ ! -L "$1/$2" ] && [ "$(cat -- "$1/$2")" = "$3" ]; then
+            exit 0
+        fi
         mkdir -p -- "$1" || exit 1
         tmp=$(mktemp "$1/.bpc-override.XXXXXX") || exit 1
         if printf "%s\n" "$3" > "$tmp" && mv -fT -- "$tmp" "$1/$2"; then
             exit 0
         fi
         rm -f -- "$tmp"
-        exit 1' sh "$2" "$3" "$entry"
+        exit 1' sh "$2" "$3" "$4"
 }
 
 # unhide_launcher USER APPS_DIR DESKTOP_ID
 unhide_launcher() {
-    own_apps_dir "$1" || echo "Warning: applications folder of $1 left as is" >&2
+    own_apps_dir "$1"
     as_user "$1" rm -f -- "$2/$3"
 }
 
@@ -371,7 +382,7 @@ unhide_launcher() {
 # older versions wrote them, set NoDisplay=true and no other key of the entry;
 # desktop scripts may add actions to them.
 remove_launcher_overrides() {
-    own_apps_dir "$1" || echo "Warning: applications folder of $1 left as is" >&2
+    own_apps_dir "$1"
     as_user "$1" bash -c '
         status=0
         for f in "$1"/*.desktop; do
@@ -430,8 +441,8 @@ lock_dns() {
 
 # with_supervision_lock CMD...: run CMD holding the supervision lock, so the
 # group and namespace block changes of two helper runs never interleave. The
-# lock is released when CMD returns: later steps run programs as the
-# supervised user, which must not inherit it.
+# lock is released when CMD returns; what CMD runs as the supervised user goes
+# through detached, which keeps the lock's descriptor out of it.
 with_supervision_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
@@ -862,8 +873,8 @@ EOF
             failed=1
         }
 
-        # 1. Remove all ACLs from state. Under the lock acl-reapply rewrites
-        # launchers in, so none it wrote outlives step 6.
+        # 1. Remove all ACLs from state, under the lock acl-reapply holds while
+        # it rewrites launchers, so none it wrote outlives step 6.
         if [[ -s "$ACL_STATE" ]]; then
             with_supervision_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os

@@ -3,6 +3,7 @@
 Guards: persisted data: the menu overrides the helper wrote go, also after a
 desktop script added actions to them, and a launcher of the account's own stays."""
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -33,8 +34,8 @@ OWN_SHOWN = "[Desktop Entry]\nType=Application\nName=Notes\nExec=notes\n"
 def _remove_overrides(apps: Path) -> int:
     # as_user and own_apps_dir switch to the account's user; the test runs as one already.
     script = (
-        "as_user() { \"${@:2}\"; }; own_apps_dir() { :; }; "
-        "eval \"$(sed -n '/^BLOCKED_KEY=/p;/^remove_launcher_overrides()/,/^}/p' \"$1\")\"; "
+        'as_user() { "${@:2}"; }; own_apps_dir() { :; }; '
+        'eval "$(sed -n \'/^BLOCKED_KEY=/p;/^remove_launcher_overrides()/,/^}/p\' "$1")"; '
         'remove_launcher_overrides nobody "$2"'
     )
     return subprocess.run(
@@ -71,7 +72,7 @@ def test_link_kept(tmp_path: Path) -> None:
 def _launchers_of(apps: Path | list[Path], program: str) -> list[str]:
     folders = apps if isinstance(apps, list) else [apps]
     script = (
-        "eval \"$(sed -n '/^launchers_of()/,/^}/p;/^program_launchers()/,/^}/p' \"$1\")\"; "
+        'eval "$(sed -n \'/^launchers_of()/,/^}/p;/^program_launchers()/,/^}/p\' "$1")"; '
         'APPLICATION_DIRS=("${@:3}"); launchers_of "$2"'
     )
     out = subprocess.run(
@@ -139,18 +140,18 @@ def test_first_folder_launcher_decides(tmp_path: Path) -> None:
     assert _launchers_of([first, second], "/usr/bin/kpat") == ["cards.desktop", "kpat.desktop"]
 
 
-def _blocked_launcher(desktop_id: str, launcher: Path) -> str:
+def _blocked_launcher(desktop_id: str, launcher: Path) -> subprocess.CompletedProcess[str]:
     script = (
-        "eval \"$(sed -n '/^BLOCKED_KEY=/p;/^blocked_launcher()/,/^}/p' \"$1\")\"; "
+        'eval "$(sed -n \'/^BLOCKED_KEY=/p;/^blocked_launcher()/,/^}/p\' "$1")"; '
         'blocked_launcher "$2" "$3"'
     )
     return subprocess.run(
         ["bash", "-c", script, "bash", str(HELPER), desktop_id, str(launcher)],
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
         timeout=30,
-    ).stdout
+    )
 
 
 def test_blocked_launcher_keeps_name_and_icon(tmp_path: Path) -> None:
@@ -162,7 +163,7 @@ def test_blocked_launcher_keeps_name_and_icon(tmp_path: Path) -> None:
         "Icon=game\nExec=game %U\nCategories=Game;\n\n"
         "[Desktop Action new]\nName=New Game\nExec=game --new\n"
     )
-    entry = _blocked_launcher("game.desktop", launcher)
+    entry = _blocked_launcher("game.desktop", launcher).stdout
     assert entry.splitlines() == [
         "[Desktop Entry]",
         "Type=Application",
@@ -170,6 +171,7 @@ def test_blocked_launcher_keeps_name_and_icon(tmp_path: Path) -> None:
         "Name[pt_BR]=Jogo",
         "Icon=game",
         "NoDisplay=true",
+        "StartupNotify=false",
         "X-Big-Parental-Blocked=true",
         "Exec=python3 -I -m big_parental_controls.blocked_notice game.desktop",
     ]
@@ -182,18 +184,63 @@ def test_blocked_launcher_keeps_name_and_icon(tmp_path: Path) -> None:
 def test_odd_id_gets_no_command(tmp_path: Path) -> None:
     launcher = tmp_path / "x.desktop"
     launcher.write_text("[Desktop Entry]\nName=X\nExec=x\n")
-    assert "Exec=" not in _blocked_launcher("a b;rm.desktop", launcher)
+    assert "Exec=" not in _blocked_launcher("a b;rm.desktop", launcher).stdout
 
 
-def test_unreadable_launcher_writes_nothing(tmp_path: Path) -> None:
+def test_unreadable_launcher_fails(tmp_path: Path) -> None:
+    assert _blocked_launcher("x.desktop", tmp_path / "gone.desktop").returncode != 0
+
+
+def test_stalled_account_skipped(tmp_path: Path) -> None:
+    """Guards: regression: a child whose folder stalls each write held a pacman
+    transaction 10 s per launcher; one failure leaves the account for later."""
+    for program in ("a", "b"):
+        (tmp_path / program).touch()
+    state = tmp_path / "acl-blocks.json"
+    state.write_text(
+        json.dumps(
+            {"kid": [str(tmp_path / "a"), str(tmp_path / "b")], "other": [str(tmp_path / "a")]}
+        )
+    )
     script = (
-        "eval \"$(sed -n '/^BLOCKED_KEY=/p;/^blocked_launcher()/,/^}/p' \"$1\")\"; "
-        'blocked_launcher "$2" "$3"'
+        'eval "$(sed -n \'/^rewrite_blocked_launchers()/,/^}/p\' "$1")"; '
+        "ACL_STATE=$2; top=$3; "
+        'get_home() { echo "$top"; }; own_apps_dir() { :; }; '
+        'launchers_of() { printf "%s.desktop\\t%s\\n" "${1##*/}" x "${1##*/}2" x; }; '
+        "blocked_launcher() { echo entry; }; "
+        'write_launcher() { echo "$1 $3"; [[ $1 != kid ]]; }; '
+        "rewrite_blocked_launchers"
     )
     result = subprocess.run(
-        ["bash", "-c", script, "bash", str(HELPER), "x.desktop", str(tmp_path / "gone.desktop")],
+        ["bash", "-c", script, "bash", str(HELPER), str(state), str(tmp_path)],
         capture_output=True,
+        text=True,
         check=False,
         timeout=30,
     )
-    assert result.returncode != 0
+    with_files = [line for line in result.stdout.splitlines() if line]
+    assert result.returncode == 1
+    assert with_files == ["kid a.desktop", "other a.desktop", "other a2.desktop"]
+
+
+def test_same_launcher_left_alone(tmp_path: Path) -> None:
+    """Guards: regression: every package upgrade rewrote each unchanged
+    launcher, reloading the child's menu."""
+    apps = tmp_path / "apps"
+    script = (
+        'eval "$(sed -n \'/^write_launcher()/,/^}/p\' "$1")"; '
+        'as_user() { "${@:2}"; }; write_launcher kid "$2" game.desktop "$3"'
+    )
+
+    def write(entry: str) -> None:
+        subprocess.run(
+            ["bash", "-c", script, "bash", str(HELPER), str(apps), entry], check=True, timeout=30
+        )
+
+    write("[Desktop Entry]\nName=Game")
+    first = (apps / "game.desktop").stat().st_ino
+    write("[Desktop Entry]\nName=Game")
+    assert (apps / "game.desktop").stat().st_ino == first
+    write("[Desktop Entry]\nName=Jogo")
+    assert (apps / "game.desktop").read_text() == "[Desktop Entry]\nName=Jogo\n"
+    assert os.listdir(apps) == ["game.desktop"]
