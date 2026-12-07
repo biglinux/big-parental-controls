@@ -50,7 +50,7 @@ msgstr "%s 已被封鎖"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
-msgstr "家長已封鎖此應用程式。如有需要，請向家長提出。"
+msgstr "家長已封鎖此應用程式。如有需要，請和家長商量。"
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py

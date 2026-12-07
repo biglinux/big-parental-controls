@@ -46,11 +46,11 @@ msgstr "家长控制"
 #: src/big_parental_controls/blocked_notice.py
 #, python-format
 msgid "%s is blocked"
-msgstr "%s 已被阻止"
+msgstr "%s 已被禁用"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
-msgstr "家长已阻止此应用。如有需要，请向家长申请。"
+msgstr "家长已禁用此应用。如有需要，请和家长商量。"
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -363,7 +363,7 @@ msgstr "应用更改"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 #, python-format
 msgid "Also blocks %s"
-msgstr "同时阻止 %s"
+msgstr "同时禁用 %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,

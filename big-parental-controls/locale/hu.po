@@ -52,7 +52,7 @@ msgstr "%s le van tiltva"
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
 msgstr ""
-"Egy szülő letiltotta ezt az alkalmazást. Kérd meg, ha szükséged van rá."
+"Egy szülő letiltotta ezt az alkalmazást. Kérd el tőle, ha szükséged van rá."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -379,7 +379,7 @@ msgstr "Módosítások alkalmazása"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 #, python-format
 msgid "Also blocks %s"
-msgstr "Ezt is letiltja: %s"
+msgstr "Szintén letiltja: %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,

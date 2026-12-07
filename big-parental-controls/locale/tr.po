@@ -377,7 +377,7 @@ msgstr "Değişiklikleri Uygula"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 #, python-format
 msgid "Also blocks %s"
-msgstr "%s uygulamalarını da engeller"
+msgstr "Şunları da engeller: %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,

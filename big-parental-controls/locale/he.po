@@ -46,7 +46,7 @@ msgstr "בקרת הורים"
 #: src/big_parental_controls/blocked_notice.py
 #, python-format
 msgid "%s is blocked"
-msgstr "%s חסום"
+msgstr "היישום %s חסום"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."

@@ -47,11 +47,12 @@ msgstr "Controle parental"
 #: src/big_parental_controls/blocked_notice.py
 #, python-format
 msgid "%s is blocked"
-msgstr "%s está bloqueado"
+msgstr "O aplicativo %s está bloqueado"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
-msgstr "Um responsável bloqueou este aplicativo. Peça a ele se precisar."
+msgstr ""
+"Um responsável bloqueou este aplicativo. Se precisar, peça para ele liberar."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py

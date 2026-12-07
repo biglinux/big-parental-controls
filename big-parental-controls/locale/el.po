@@ -47,7 +47,7 @@ msgstr "Γονικός έλεγχος"
 #: src/big_parental_controls/blocked_notice.py
 #, python-format
 msgid "%s is blocked"
-msgstr "Το %s είναι αποκλεισμένο"
+msgstr "Η εφαρμογή %s είναι αποκλεισμένη"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."

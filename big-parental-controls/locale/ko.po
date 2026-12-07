@@ -50,7 +50,7 @@ msgstr "%s이(가) 차단되었습니다"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
-msgstr "보호자가 이 앱을 차단했습니다. 필요하면 보호자에게 요청하세요."
+msgstr "보호자가 이 앱을 차단했어요. 필요하면 보호자에게 부탁해 보세요."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py

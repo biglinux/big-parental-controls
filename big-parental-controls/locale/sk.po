@@ -46,7 +46,7 @@ msgstr "Rodičovská kontrola"
 #: src/big_parental_controls/blocked_notice.py
 #, python-format
 msgid "%s is blocked"
-msgstr "%s je zablokované"
+msgstr "Aplikácia %s je zablokovaná"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
@@ -377,7 +377,7 @@ msgstr "Použiť zmeny"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 #, python-format
 msgid "Also blocks %s"
-msgstr "Zablokuje aj %s"
+msgstr "Blokuje aj %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,

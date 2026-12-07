@@ -47,11 +47,11 @@ msgstr "Родителски контрол"
 #: src/big_parental_controls/blocked_notice.py
 #, python-format
 msgid "%s is blocked"
-msgstr "%s е блокирано"
+msgstr "Програмата %s е блокирана"
 
 #: src/big_parental_controls/blocked_notice.py
 msgid "A parent blocked this app. Ask them if you need it."
-msgstr "Родител е блокирал това приложение. Помолете го, ако ви трябва."
+msgstr "Родител е блокирал тази програма. Помоли го, ако ти трябва."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
