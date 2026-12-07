@@ -15,9 +15,15 @@ _ = setup_i18n()
 
 
 def main(desktop_id: str) -> int:
-    # The child's own folder holds the blocked launcher, with the app's name.
-    app = Gio.DesktopAppInfo.new(desktop_id)
-    name = app.get_display_name() if app else desktop_id.removesuffix(".desktop")
+    # The helper wrote the blocked launcher, with the app's name, in the
+    # child's own folder.
+    launcher = GLib.KeyFile()
+    path = f"{GLib.get_user_data_dir()}/applications/{desktop_id}"
+    try:
+        launcher.load_from_file(path, GLib.KeyFileFlags.NONE)
+        name = launcher.get_locale_string("Desktop Entry", "Name", None)
+    except GLib.Error:
+        name = desktop_id.removesuffix(".desktop")
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
     bus.call_sync(
         NOTIFICATIONS,
