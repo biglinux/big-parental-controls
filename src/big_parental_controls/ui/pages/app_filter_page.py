@@ -221,6 +221,8 @@ class AppFilterPage(Gtk.Box):
                 allowed = True
 
             row = Adw.SwitchRow()
+            # App names and paths are text, not markup: "&" would blank the row.
+            row.set_use_markup(False)
             row.set_title(name)
             row.set_subtitle(abs_exe)
             row.set_active(allowed)
@@ -251,6 +253,7 @@ class AppFilterPage(Gtk.Box):
         for blocked_path in sorted(acl_blocked - self._rows_by_path.keys()):
             name = os.path.basename(blocked_path)
             row = Adw.SwitchRow()
+            row.set_use_markup(False)
             row.set_title(name)
             row.set_subtitle(blocked_path)
             row.set_active(False)
