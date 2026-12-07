@@ -244,6 +244,7 @@ class AppFilterPage(Gtk.Box):
                 if others:
                     note = _("Also blocks %s") % ", ".join(others)
                     row.set_subtitle(f"{row.get_subtitle()}\n{note}")
+                    row.set_visible(self._row_matches_filter(row.get_title(), row.get_subtitle()))
 
         # Show ACL-blocked apps that have no visible .desktop entry
         # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide)
