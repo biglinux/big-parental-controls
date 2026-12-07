@@ -183,3 +183,17 @@ def test_odd_id_gets_no_command(tmp_path: Path) -> None:
     launcher = tmp_path / "x.desktop"
     launcher.write_text("[Desktop Entry]\nName=X\nExec=x\n")
     assert "Exec=" not in _blocked_launcher("a b;rm.desktop", launcher)
+
+
+def test_unreadable_launcher_writes_nothing(tmp_path: Path) -> None:
+    script = (
+        "eval \"$(sed -n '/^BLOCKED_KEY=/p;/^blocked_launcher()/,/^}/p' \"$1\")\"; "
+        'blocked_launcher "$2" "$3"'
+    )
+    result = subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER), "x.desktop", str(tmp_path / "gone.desktop")],
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode != 0

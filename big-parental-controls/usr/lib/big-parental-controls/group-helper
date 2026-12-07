@@ -150,8 +150,9 @@ TIMEEOF
 # Launcher overrides live in the supervised user's home, which that user
 # controls: every file operation there runs as the user, so a link planted in
 # it cannot turn a root write, chown or delete onto a system file. The user can
-# also stop or block such a process, so each one is killed after 10 seconds,
-# and callers run it only after their root-side work.
+# also stop or block such a process (a FUSE mount that never answers leaves it
+# unkillable), so each one is abandoned after 10 seconds, holds none of the
+# helper's descriptors, and callers run it only after their root-side work.
 
 # as_user USER COMMAND... Without a PAM session: runuser's would start the
 # user's service manager for each call, and outside the allowed hours
@@ -160,7 +161,7 @@ as_user() {
     local uid gid
     uid=$(id -u -- "$1") && gid=$(id -g -- "$1") || return 1
     timeout --signal=KILL 10 setpriv --reuid="$uid" --regid="$gid" --init-groups \
-        --reset-env --no-new-privs -- "${@:2}"
+        --reset-env --no-new-privs -- "${@:2}" </dev/null >/dev/null 2>&1
 }
 
 # own_apps_dir USER: earlier versions created ~/.local/share/applications and
@@ -288,12 +289,41 @@ program_launchers() {
 blocked_launcher() {
     printf '[Desktop Entry]\nType=Application\n'
     awk '/^\[/ { entry = ($0 == "[Desktop Entry]"); next }
-        entry && /^(Name(\[[^]]*\])?|Icon)[ \t]*=/' "$2"
+        entry && /^(Name(\[[^]]*\])?|Icon)[ \t]*=/' "$2" || return 1
     printf 'NoDisplay=true\n%s=true\n' "$BLOCKED_KEY"
     # An id other characters would need quoting for in Exec gets no notice.
     if [[ $1 =~ ^[A-Za-z0-9._-]+$ ]]; then
         printf 'Exec=python3 -I -m big_parental_controls.blocked_notice %s\n' "$1"
     fi
+}
+
+# rewrite_blocked_launchers: write again the launchers of every program the
+# state file blocks. An account whose folder refuses or holds a write is left
+# for the next run after its first failure, so it cannot hold a pacman
+# transaction for long.
+rewrite_blocked_launchers() {
+    local user path home name file status=0
+    local -A launchers=() stalled=()
+    while IFS=$'\t' read -r user path; do
+        home=$(get_home "$user")
+        [[ -e $path && -d $home && ! -v stalled[$user] ]] || continue
+        [[ -v launchers[$path] ]] || launchers[$path]=$(launchers_of "$path")
+        while IFS=$'\t' read -r name file; do
+            [[ -n $name ]] || continue
+            hide_launcher "$user" "$home/.local/share/applications" "$name" "$file" && continue
+            status=1
+            stalled[$user]=1
+            echo "Warning: launchers of $user left for the next run" >&2
+            break
+        done <<<"${launchers[$path]}"
+    done < <(BPC_ACL_FILE="$ACL_STATE" python3 -c '
+import json, os
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    for user, paths in json.load(f).items():
+        for path in paths:
+            print(f"{user}\t{path}")
+')
+    return "$status"
 }
 
 # hide_launcher USER APPS_DIR DESKTOP_ID FILE
@@ -702,20 +732,7 @@ print(f"Re-applied {count} ACL(s)")
 ' || status=1
         # Launchers a package added for a blocked program, and those older
         # versions wrote without the app's name, are written again.
-        while IFS=$'\t' read -r user path; do
-            home=$(get_home "$user")
-            [[ -e $path && -d $home ]] || continue
-            apps_dir="$home/.local/share/applications"
-            while IFS=$'\t' read -r name file; do
-                hide_launcher "$user" "$apps_dir" "$name" "$file" || status=1
-            done < <(launchers_of "$path")
-        done < <(BPC_ACL_FILE="$ACL_STATE" python3 -c '
-import json, os
-with open(os.environ["BPC_ACL_FILE"]) as f:
-    for user, paths in json.load(f).items():
-        for path in paths:
-            print(f"{user}\t{path}")
-')
+        with_supervision_lock rewrite_blocked_launchers || status=1
         exit "$status"
         ;;
     noexec-enable)
@@ -827,9 +844,10 @@ EOF
             failed=1
         }
 
-        # 1. Remove all ACLs from state
+        # 1. Remove all ACLs from state. Under the lock acl-reapply rewrites
+        # launchers in, so none it wrote outlives step 6.
         if [[ -s "$ACL_STATE" ]]; then
-            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+            with_supervision_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
