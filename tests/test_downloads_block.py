@@ -62,8 +62,14 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
     home = tmp_path / "home"
     (home / "my games").mkdir(parents=True)
     prelude = _functions(
-        "noexec_mount", "noexec_tree", "mount_ids", "block_downloads", "allow_downloads"
+        "noexec_mount",
+        "noexec_tree",
+        "mount_ids",
+        "allow_media_modules",
+        "block_downloads",
+        "allow_downloads",
     ) + (
+        'eval "$(grep "^MEDIA_MODULE_DIRS=" "$1")"; '
         f'DOWNLOADS_MOUNTS="{tmp_path}/marks"; HOME_DIR="{home}"; '
         # An account id resolves
         'ME=$(id -un); get_home() { echo "$HOME_DIR"; }; set -u; '
@@ -198,7 +204,7 @@ def test_vanished_home_not_restricted(tmp_path: Path) -> None:
         tmp_path,
         'mount -t tmpfs -o noexec own "$HOME_DIR"; '
         'top=$(command findmnt -rn -o ID --mountpoint "$HOME_DIR" | tail -n 1); '
-        'findmnt() { if [[ $* == "-rn -o ID,PARENT,OPTIONS" ]]; then '
+        'findmnt() { if [[ $* == "-rn -o ID,PARENT,OPTIONS,TARGET" ]]; then '
         'command findmnt "$@" | grep -v "^$top "; else command findmnt "$@"; fi; }; '
         'if noexec_tree "$HOME_DIR"; then echo restricted; else echo open; fi',
     )
@@ -216,3 +222,47 @@ def test_noexec_home_with_executable_mount_blocked(tmp_path: Path) -> None:
         'echo "copies $(mount_ids "$HOME_DIR" | wc -l) games $(flags "$HOME_DIR/games")"',
     )
     assert out.split() == ["copies", "2", "games", "1"]
+
+
+@needs_namespace
+def test_media_modules_run_in_blocked_home(tmp_path: Path) -> None:
+    """A browser's Widevine folder runs its library in a blocked home, the rest
+    of the home does not, and blocking again makes no second copy."""
+    out = _in_namespace(
+        tmp_path,
+        'cdm="$HOME_DIR/.config/chromium/WidevineCdm"; mkdir -p "$cdm"; '
+        'cp /usr/bin/true "$cdm/t"; cp /usr/bin/true "$HOME_DIR/game"; '
+        'block_downloads "$ME"; block_downloads "$ME"; '
+        'if "$cdm/t"; then echo module; fi; if ! "$HOME_DIR/game" 2>/dev/null; then echo game; fi; '
+        'echo "copies $(mount_ids "$HOME_DIR" | wc -l)"; allow_downloads "$ME"; '
+        'echo "left $(findmnt -rn -o TARGET | grep -c WidevineCdm)"',
+    )
+    assert out.split() == ["module", "game", "copies", "1", "left", "0"]
+
+
+@needs_namespace
+def test_linked_module_folder_stays_blocked(tmp_path: Path) -> None:
+    """A media module folder that is a link to another folder of the home gives
+    that folder no way to run programs."""
+    out = _in_namespace(
+        tmp_path,
+        'mkdir -p "$HOME_DIR/.config/chromium" "$HOME_DIR/games"; '
+        'cp /usr/bin/true "$HOME_DIR/games/t"; '
+        'ln -s "$HOME_DIR/games" "$HOME_DIR/.config/chromium/WidevineCdm"; '
+        'block_downloads "$ME"; if ! "$HOME_DIR/games/t" 2>/dev/null; then echo blocked; fi',
+    )
+    assert out.split() == ["blocked"]
+
+
+@needs_namespace
+def test_media_modules_follow_stacked_copy(tmp_path: Path) -> None:
+    """A mount the child opens in a blocked home gets a second blocked copy at
+    the next sign-in, and the media modules keep running in it."""
+    out = _in_namespace(
+        tmp_path,
+        'cdm="$HOME_DIR/.config/mozilla/firefox/p/gmp-widevinecdm"; mkdir -p "$cdm" "$HOME_DIR/vault"; '
+        'cp /usr/bin/true "$cdm/t"; block_downloads "$ME"; '
+        'mount -t tmpfs vault "$HOME_DIR/vault"; block_downloads "$ME"; '
+        'if "$cdm/t"; then echo module; fi; echo "copies $(mount_ids "$HOME_DIR" | wc -l)"',
+    )
+    assert out.split() == ["module", "copies", "2"]
