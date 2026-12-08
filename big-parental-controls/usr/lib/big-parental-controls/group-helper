@@ -876,11 +876,11 @@ apply_downloads() {
 # supervised_downloads USER on|off: set_downloads for an account still
 # supervised, checked under the downloads lock that its removal holds too.
 supervised_downloads() {
-    rm -f -- "$DOWNLOADS_MOUNTS/.released"
     if ! in_supervised "$1"; then
         echo "$1 is not supervised" >&2
         return 1
     fi
+    rm -f -- "$DOWNLOADS_MOUNTS/.released"
     set_downloads "$1" "$2"
 }
 
