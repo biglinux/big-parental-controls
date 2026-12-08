@@ -580,8 +580,9 @@ supervised_accounts() {
 # block_members: apply the namespace block to every member of the supervised
 # group, as after an upgrade replaced the id map tools.
 block_members() {
-    local user status=0
-    for user in $(supervised_accounts); do
+    local user users status=0
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
         if ! set_id_maps_access "$user" blocked; then
             echo "Warning: could not block user namespaces for $user" >&2
             status=1
@@ -825,8 +826,10 @@ allow_downloads() {
 # program while a supervised child's downloads are blocked. Execution comes
 # back only where this helper took it away.
 shared_downloads_block() {
-    local user
-    for user in $(supervised_accounts); do
+    local user users
+    # An account list that cannot be read never lifts the block.
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
         if downloads_blocked "$user"; then
             if ! noexec_mount /dev/shm; then
                 install -d -m 0700 "$DOWNLOADS_MOUNTS" &&
@@ -899,9 +902,10 @@ forget_downloads() {
 # restore_downloads: apply the saved choices of every supervised account, as
 # at boot.
 restore_downloads() {
-    local user status=0
+    local user users status=0
     rm -f -- "$DOWNLOADS_MOUNTS/.released"
-    for user in $(supervised_accounts); do
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
         if downloads_blocked "$user"; then
             block_downloads "$user" || status=1
         fi
@@ -912,10 +916,11 @@ restore_downloads() {
 
 # release_downloads: allow the downloads of every supervised account.
 release_downloads() {
-    local user status=0
+    local user users status=0
     # A sign-in between this and the package's removal blocks nothing.
     install -d -m 0700 "$DOWNLOADS_MOUNTS" && : >"$DOWNLOADS_MOUNTS/.released" || status=1
-    for user in $(supervised_accounts); do
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
         allow_downloads "$user" || status=1
     done
     release_shared_block || status=1

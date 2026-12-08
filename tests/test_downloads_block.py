@@ -353,3 +353,14 @@ def test_media_pattern_matches_walk() -> None:
         "[[ $path =~ $p ]] && echo yes || echo no; done"
     )
     assert _helper(script).stdout.split() == ["yes", "yes", "yes", "no", "no", "no"]
+
+
+def test_unlisted_accounts_keep_shared_block() -> None:
+    """When the supervised accounts cannot be listed, /dev/shm keeps its block
+    and the step fails."""
+    script = (
+        _functions("shared_downloads_block")
+        + "supervised_accounts() { return 1; }; release_shared_block() { echo released; }; "
+        'shared_downloads_block; echo "status $?"'
+    )
+    assert _helper(script).stdout.split() == ["status", "1"]
