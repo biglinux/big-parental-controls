@@ -52,7 +52,12 @@ post_upgrade() {
     rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
     for unit in /etc/systemd/system/home-*.mount; do
         grep -qx 'Description=Noexec mount for supervised user .*' "$unit" 2>/dev/null || continue
-        systemctl disable --now "${unit##*/}" 2>/dev/null || true
+        # A home in use cannot be stopped; its noexec copy goes once the
+        # sessions on it end, so a later choice applies.
+        if ! systemctl disable --now "${unit##*/}" 2>/dev/null &&
+            systemctl is-active -q "${unit##*/}"; then
+            umount -l "$(sed -n 's/^Where=//p' "$unit")" || true
+        fi
         rm -f "$unit"
     done
     post_install
