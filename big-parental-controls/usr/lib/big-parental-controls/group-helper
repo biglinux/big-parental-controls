@@ -1244,12 +1244,17 @@ PYEOF
         # downloads lock, so a downloads-set waiting for it finds the account
         # unsupervised.
         forget_supervision() {
+            local before=on
+            downloads_blocked "$1" || before=off
             if ! forget_downloads "$1"; then
                 incomplete "the downloaded programs block"
                 return
             fi
-            with_supervision_lock end_supervision "$1" ||
+            if ! with_supervision_lock end_supervision "$1"; then
                 incomplete "the recorded activity or the supervised group"
+                # Still supervised: its choice and its block come back.
+                set_downloads "$1" "$before" || incomplete "the downloaded programs block"
+            fi
         }
         if ((failed == 0)); then
             with_lock downloads forget_supervision "$USERNAME" ||
