@@ -1037,7 +1037,7 @@ PYEOF
         # failure. The pacman hook's reapply waits until both are done.
         save_and_apply_blocks() {
             local path real status=0
-            local -a added=()
+            local -a added=() stuck=()
             local -A held=()
             for path in "${BLOCK_PATHS[@]}"; do
                 if [[ ! -e "$path" ]]; then
@@ -1104,9 +1104,24 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
                     status=1
                 fi
             done
+                    stuck+=("$path")
             return "$status"
         }
         BLOCKED_PATHS=() STATE_SAVED=0 acl_status=0
+            # A block that is still set stays saved, so the app shows it and
+            # remove-full lifts it.
+            if ((${#stuck[@]})); then
+                write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" \
+                    BPC_STUCK="$(printf '%s\n' "${stuck[@]}")" python3 -I -B -c '
+import json, os
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    state = json.load(f)
+username = os.environ["BPC_USER"]
+stuck = filter(None, os.environ["BPC_STUCK"].split("\n"))
+state[username] = sorted({*state.get(username, []), *stuck})
+print(json.dumps(state, indent=2))
+' || echo "Error: the blocks still set for $USERNAME could not be saved" >&2
+            fi
         with_acl_state_lock save_and_apply_blocks || acl_status=1
         ((STATE_SAVED)) || exit 1
 
