@@ -61,12 +61,14 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
     and mount namespace, for an account $ME whose home is tmp_path/home."""
     home = tmp_path / "home"
     (home / "my games").mkdir(parents=True)
-    prelude = _functions("noexec_mount", "mount_ids", "block_downloads", "allow_downloads") + (
+    prelude = _functions(
+        "noexec_mount", "noexec_tree", "mount_ids", "block_downloads", "allow_downloads"
+    ) + (
         f'DOWNLOADS_MOUNTS="{tmp_path}/marks"; HOME_DIR="{home}"; '
         # An account id resolves
         'ME=$(id -un); get_home() { echo "$HOME_DIR"; }; set -u; '
         # Mounts propagate as on a systemd host; a disk inside the home, as for games
-        'mount --make-rshared /; '
+        "mount --make-rshared /; "
         'mount -t tmpfs games "$HOME_DIR/my games"; '
         'flags() { findmnt -rn -o OPTIONS --mountpoint "$1" | tail -n 1 | '
         "tr , '\\n' | grep -cx noexec || true; }; "
@@ -160,3 +162,16 @@ def test_noexec_home_left_alone(tmp_path: Path) -> None:
         'echo "still $(flags "$HOME_DIR")"',
     )
     assert out.split() == ["copies", "1", "still", "1"]
+
+
+@needs_namespace
+def test_noexec_home_with_executable_mount_blocked(tmp_path: Path) -> None:
+    """noexec on the home's own mount does not reach a disk mounted inside it,
+    so that home still gets the blocked copy."""
+    out = _in_namespace(
+        tmp_path,
+        'mount -t tmpfs -o noexec own "$HOME_DIR"; mkdir "$HOME_DIR/games"; '
+        'mount -t tmpfs games "$HOME_DIR/games"; block_downloads "$ME"; block_downloads "$ME"; '
+        'echo "copies $(mount_ids "$HOME_DIR" | wc -l) games $(flags "$HOME_DIR/games")"',
+    )
+    assert out.split() == ["copies", "2", "games", "1"]
