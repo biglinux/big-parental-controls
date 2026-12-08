@@ -19,6 +19,8 @@ depends=(
     'polkit'
     'gettext'
     'acl'
+    # findmnt --kernel=listmount, which reads the ids of the mounts the helper makes
+    'util-linux>=2.41'
     'nftables'
 )
 makedepends=(
