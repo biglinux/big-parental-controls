@@ -155,18 +155,30 @@ TIMEEOF
 
 # detached COMMAND...: COMMAND, abandoned after 10 seconds, with null stdio and
 # none of the helper's other descriptors, so a lock or pipe it held could not
-# outlive the helper.
+# outlive the helper. An abandoned COMMAND is killed but never waited for: one
+# stuck in uninterruptible I/O does not exit, and waiting would stall the helper.
 detached() {
+    local job timer finished='' status=0
     (
-        local fd
         for fd in /proc/"$BASHPID"/fd/*; do
             fd=${fd##*/}
             if ((fd > 2)); then
                 exec {fd}>&-
             fi
         done
-        exec timeout --signal=KILL 10 "$@" </dev/null >/dev/null 2>&1
-    )
+        exec "$@" </dev/null >/dev/null 2>&1
+    ) &
+    job=$!
+    sleep 10 &
+    timer=$!
+    wait -n -p finished "$job" "$timer" || status=$?
+    if [[ $finished == "$job" ]]; then
+        kill "$timer" 2>/dev/null || true
+        wait "$timer" || true
+        return "$status"
+    fi
+    kill -KILL "$job" 2>/dev/null || true
+    return 124
 }
 
 # as_user USER COMMAND... Without a PAM session: runuser's would start the

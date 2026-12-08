@@ -248,3 +248,36 @@ def test_same_launcher_left_alone(tmp_path: Path) -> None:
     write("[Desktop Entry]\nName=Jogo")
     assert (apps / "game.desktop").read_text() == "[Desktop Entry]\nName=Jogo\n"
     assert os.listdir(apps) == ["game.desktop"]
+
+
+def _detached(command: str, prelude: str = "") -> subprocess.CompletedProcess[str]:
+    # The 10 s limit is cut to 1 s so a run stays short.
+    script = (
+        "set -e; eval \"$(sed -n '/^detached()/,/^}/p' \"$1\" | sed 's/sleep 10 /sleep 1 /')\"; "
+        f"{prelude} exec 7</dev/null; status=0; detached bash -c {command!r} || status=$?; "
+        "echo $status"
+    )
+    return subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+
+
+@pytest.mark.parametrize(
+    ("command", "status"),
+    [("exit 3", "3"), ("[[ ! -e /proc/$$/fd/7 ]]", "0"), ("sleep 5", "124")],
+)
+def test_detached_runs_alone(command: str, status: str) -> None:
+    """Guards: concurrency: the command keeps no descriptor of the helper,
+    such as its lock, and is given up at the time limit."""
+    assert _detached(command).stdout == f"{status}\n"
+
+
+def test_stuck_command_abandoned() -> None:
+    """Guards: regression: a command stuck in uninterruptible I/O ignores its
+    kill; the helper stopped waiting for it and held pacman's transaction."""
+    result = _detached("sleep 5", prelude="kill() { :; };")
+    assert result.stdout == "124\n"
