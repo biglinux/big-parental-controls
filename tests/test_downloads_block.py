@@ -107,23 +107,26 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
 def _can_mount() -> bool:
     if not (shutil.which("unshare") and shutil.which("findmnt")):
         return False
-    probe = subprocess.run(
-        [
-            "unshare",
-            "--user",
-            "--map-root-user",
-            "--mount",
-            "findmnt",
-            "--kernel=listmount",
-            "-rn",
-            "-o",
-            "UNIQ-ID",
-            "/",
-        ],
-        capture_output=True,
-        check=False,
-        timeout=30,
-    )
+    try:
+        probe = subprocess.run(
+            [
+                "unshare",
+                "--user",
+                "--map-root-user",
+                "--mount",
+                "findmnt",
+                "--kernel=listmount",
+                "-rn",
+                "-o",
+                "UNIQ-ID",
+                "/",
+            ],
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        return False
     return probe.returncode == 0 and probe.stdout.strip() != b""
 
 
@@ -180,10 +183,13 @@ def test_unrecorded_copy_keeps_inner_mounts(tmp_path: Path) -> None:
     disks mounted inside the home, which a shared copy would take along."""
     out = _in_namespace(
         tmp_path,
+        'cp /usr/bin/true "$HOME_DIR/my games/t"; '
         'mount_ids() { :; }; block_downloads "$ME" || echo failed; '
-        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR/my games" | tail -n 1',
+        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR/my games" | tail -n 1; '
+        'echo "copies $(findmnt -rn --mountpoint "$HOME_DIR" | wc -l)"; '
+        'if "$HOME_DIR/my games/t"; then echo runs; fi',
     )
-    assert out.split() == ["failed", "games"]
+    assert out.split() == ["failed", "games", "copies", "0", "runs"]
 
 
 @needs_namespace
