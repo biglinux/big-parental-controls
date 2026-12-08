@@ -6,6 +6,7 @@ desktop script added actions to them, and a launcher of the account's own stays.
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -193,7 +194,8 @@ def test_unreadable_launcher_fails(tmp_path: Path) -> None:
 
 def test_stalled_account_skipped(tmp_path: Path) -> None:
     """Guards: regression: a child whose folder stalls each write held a pacman
-    transaction 10 s per launcher; one failure leaves the account for later."""
+    transaction 10 s per launcher; one failure leaves the account for later,
+    while a folder the ownership repair refuses is still written."""
     for program in ("a", "b"):
         (tmp_path / program).touch()
     state = tmp_path / "acl-blocks.json"
@@ -201,6 +203,7 @@ def test_stalled_account_skipped(tmp_path: Path) -> None:
         json.dumps(
             {
                 "slow": [str(tmp_path / "a")],
+                "linked": [str(tmp_path / "a")],
                 "kid": [str(tmp_path / "a"), str(tmp_path / "b")],
                 "other": [str(tmp_path / "a")],
             }
@@ -209,7 +212,7 @@ def test_stalled_account_skipped(tmp_path: Path) -> None:
     script = (
         'eval "$(sed -n \'/^rewrite_blocked_launchers()/,/^}/p\' "$1")"; '
         "ACL_STATE=$2; top=$3; "
-        'get_home() { echo "$top"; }; own_apps_dir() { [[ $1 != slow ]]; }; '
+        'get_home() { echo "$top"; }; own_apps_dir() { case $1 in slow) return 124 ;; linked) return 1 ;; esac; }; '
         'launchers_of() { printf "%s.desktop\\t%s\\n" "${1##*/}" x "${1##*/}2" x; }; '
         "blocked_launcher() { echo entry; }; "
         'write_launcher() { echo "$1 $3"; [[ $1 != kid ]]; }; '
@@ -224,7 +227,13 @@ def test_stalled_account_skipped(tmp_path: Path) -> None:
     )
     with_files = [line for line in result.stdout.splitlines() if line]
     assert result.returncode == 1
-    assert with_files == ["kid a.desktop", "other a.desktop", "other a2.desktop"]
+    assert with_files == [
+        "linked a.desktop",
+        "linked a2.desktop",
+        "kid a.desktop",
+        "other a.desktop",
+        "other a2.desktop",
+    ]
 
 
 def test_same_launcher_left_alone(tmp_path: Path) -> None:
@@ -281,3 +290,18 @@ def test_stuck_command_abandoned() -> None:
     kill; the helper stopped waiting for it and held pacman's transaction."""
     result = _detached("sleep 5", prelude="kill() { :; };")
     assert result.stdout == "124\n"
+
+
+def test_abandoned_command_ends_whole(tmp_path: Path) -> None:
+    """Guards: concurrency: a process the command started, left running past
+    the lock, could write a launcher after an unblock removed it."""
+    pid_file = tmp_path / "pid"
+    result = _detached(f"sleep 5 & echo $! > {pid_file}; wait")
+    assert result.stdout == "124\n"
+    stat = Path(f"/proc/{pid_file.read_text().strip()}/stat")
+    for _ in range(50):
+        if not stat.exists() or stat.read_text().split(") ")[1][0] == "Z":
+            break
+        time.sleep(0.02)
+    else:
+        pytest.fail("the command's child outlived its time limit")
