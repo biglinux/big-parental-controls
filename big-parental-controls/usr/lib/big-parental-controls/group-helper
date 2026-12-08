@@ -749,6 +749,7 @@ block_downloads() {
                     status=1
                 fi
             else
+                [[ -n $id ]] || echo "Error: the mounts at $home could not be listed" >&2
                 if mount --make-rslave "$home"; then
                     umount -l "$home" || true
                 else
