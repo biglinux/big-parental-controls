@@ -768,10 +768,10 @@ block_downloads() {
     # The session folder of a child signed in now; the next ones at sign-in.
     # The record names that mount, so a later one never takes its undo.
     if mountpoint -q "/run/user/$uid" && ! noexec_mount "/run/user/$uid"; then
-        install -d -m 0700 "$DOWNLOADS_MOUNTS/run" || return 1
+        install -d -m 0700 "$DOWNLOADS_MOUNTS/.run" || return 1
         id=$(mount_ids "/run/user/$uid" | tail -n 1)
-        if [[ -n $id ]] && printf '%s\n' "$id" >"$DOWNLOADS_MOUNTS/run/$1"; then
-            mount -o remount,noexec "/run/user/$uid" || { rm -f -- "$DOWNLOADS_MOUNTS/run/$1"; status=1; }
+        if [[ -n $id ]] && printf '%s\n' "$id" >"$DOWNLOADS_MOUNTS/.run/$1"; then
+            mount -o remount,noexec "/run/user/$uid" || { rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"; status=1; }
         else
             status=1
         fi
@@ -806,16 +806,16 @@ allow_downloads() {
             rm -f -- "$DOWNLOADS_MOUNTS/$1"
         fi
     fi
-    if [[ -e $DOWNLOADS_MOUNTS/run/$1 ]]; then
+    if [[ -e $DOWNLOADS_MOUNTS/.run/$1 ]]; then
         uid=$(id -u "$1" 2>/dev/null) || true
-        if [[ -n $uid && $(mount_ids "/run/user/$uid" 2>/dev/null | tail -n 1) == "$(<"$DOWNLOADS_MOUNTS/run/$1")" ]]; then
+        if [[ -n $uid && $(mount_ids "/run/user/$uid" 2>/dev/null | tail -n 1) == "$(<"$DOWNLOADS_MOUNTS/.run/$1")" ]]; then
             if mount -o remount,exec "/run/user/$uid"; then
-                rm -f -- "$DOWNLOADS_MOUNTS/run/$1"
+                rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"
             else
                 status=1
             fi
         else
-            rm -f -- "$DOWNLOADS_MOUNTS/run/$1"
+            rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"
         fi
     fi
     return "$status"
