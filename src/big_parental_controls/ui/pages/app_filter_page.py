@@ -338,11 +338,11 @@ class AppFilterPage(Gtk.Box):
         def do_apply() -> None:
             import subprocess
 
-            block_csv = ",".join(block_paths) if block_paths else ""
-            unblock_csv = ",".join(unblock_paths) if unblock_paths else ""
+            block_list = "\n".join(block_paths)
+            unblock_list = "\n".join(unblock_paths)
             try:
                 subprocess.run(
-                    ["pkexec", GROUP_HELPER, "acl-batch", username, block_csv, unblock_csv],
+                    ["pkexec", GROUP_HELPER, "acl-batch", username, block_list, unblock_list],
                     check=True,
                     timeout=60,
                 )

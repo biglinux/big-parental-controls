@@ -42,10 +42,10 @@ def unblock_all(username: str) -> bool:
     if not paths:
         return True
 
-    unblock_csv = ",".join(paths)
+    unblock_list = "\n".join(paths)
     try:
         subprocess.run(
-            ["pkexec", GROUP_HELPER, "acl-batch", username, "", unblock_csv],
+            ["pkexec", GROUP_HELPER, "acl-batch", username, "", unblock_list],
             check=True,
             timeout=60,
         )
