@@ -52,11 +52,17 @@ post_upgrade() {
     if [[ -e /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf &&
         ,$(findmnt -rn -o OPTIONS --mountpoint /dev/shm | tail -n 1), == *,noexec,* &&
         ,$(findmnt --fstab -rn -o OPTIONS /dev/shm), != *,noexec,* ]]; then
-        install -d -m 0700 /run/big-parental-controls/downloads &&
-            : >/run/big-parental-controls/downloads/.dev-shm
+        if ! { install -d -m 0700 /run/big-parental-controls/downloads &&
+            : >/run/big-parental-controls/downloads/.dev-shm; }; then
+            # Kept, so the next upgrade can hand it over
+            echo "The old /dev/shm block is kept until the next upgrade." >&2
+            legacy_shm=kept
+        fi
     fi
-    rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
-    rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
+    if [[ ${legacy_shm-} != kept ]]; then
+        rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
+        rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
+    fi
     for unit in /etc/systemd/system/home-*.mount; do
         grep -qx 'Description=Noexec mount for supervised user .*' "$unit" 2>/dev/null || continue
         # A home in use cannot be stopped; its noexec copy goes once the
@@ -142,8 +148,15 @@ except Exception:
 
     systemctl daemon-reload 2>/dev/null || true
 
+    # The accounts are listed once: a listing that fails is reported, never
+    # taken for no supervised account.
+    if ! supervised=$(/usr/lib/big-parental-controls/group-helper supervised-accounts); then
+        echo ">>> The supervised accounts could not be listed: their allowed hours and user namespace blocks stay." >&2
+        supervised=""
+    fi
+
     # Remove the pam_time rules of supervised users
-    for user in $(/usr/lib/big-parental-controls/group-helper supervised-accounts); do
+    for user in $supervised; do
         /usr/lib/big-parental-controls/group-helper time-schedule-remove "$user" ||
             echo ">>> Some allowed hours stay in /etc/security/time.conf."
     done
@@ -155,7 +168,7 @@ except Exception:
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules
 
     # Give user namespaces back to every supervised account.
-    for user in $(/usr/lib/big-parental-controls/group-helper supervised-accounts); do
+    for user in $supervised; do
         setfacl -x "u:$user" /usr/bin/newuidmap /usr/bin/newgidmap 2>/dev/null || true
     done
 
