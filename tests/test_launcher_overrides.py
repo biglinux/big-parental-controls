@@ -213,65 +213,70 @@ def test_same_launcher_left_alone(tmp_path: Path) -> None:
     assert os.listdir(apps) == ["game.desktop"]
 
 
-def _menu_entries(own_status: int, write_status: dict[str, int]) -> list[str]:
-    # acl-batch's last step, with the home's operations recorded instead of run.
+def _home_steps(
+    start: str, setup: str, own_status: int, write_status: dict[str, int]
+) -> tuple[list[str], int]:
+    # A step of the helper from the line START to its command's end, with the
+    # home's operations recorded instead of run.
+    statuses = " ".join(f"{name}) return {status} ;;" for name, status in write_status.items())
     script = (
-        "set -e; eval \"$(sed -n '/# Menu entries, the unblocked ones first/,/^        ;;/p' "
-        '"$1" | sed \'$d\')"; '
-    )
-    prelude = (
         f"own_apps_dir() {{ echo own; return {own_status}; }}; "
-        "status_of() { case $1 in "
-        + " ".join(f"{k}) return {v} ;;" for k, v in write_status.items())
-        + " esac; }; "
+        f"status_of() {{ case $1 in {statuses} esac; }}; "
         'unhide_launcher() { echo "unhide $3"; status_of "$3"; }; '
         'hide_launcher() { echo "hide $3 $4"; status_of "$3"; }; '
         "USERNAME=kid APPS_DIR=/apps; "
-        "UNHIDE_LAUNCHERS=($'a.desktop\\t/a' $'b.desktop\\t/b'); "
-        "HIDE_LAUNCHERS=($'c.desktop\\t/c' $'d.desktop\\t/d'); "
+        f"{setup} "
+        'set -e; eval "$(sed -n "/$2/,/^        ;;/p" "$1" | sed \'$d\')"'
     )
     result = subprocess.run(
-        ["bash", "-c", prelude + script, "bash", str(HELPER)],
+        ["bash", "-c", script, "bash", str(HELPER), start],
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
         timeout=30,
     )
-    return result.stdout.splitlines()
+    return result.stdout.splitlines(), result.returncode
+
+
+BOTH = ["own", "unhide a.desktop", "unhide b.desktop", "hide c.desktop /c", "hide d.desktop /d"]
 
 
 @pytest.mark.parametrize(
-    ("own_status", "write_status", "calls"),
+    ("own_status", "write_status", "calls", "status"),
     [
-        (
-            0,
-            {},
-            [
-                "own",
-                "unhide a.desktop",
-                "unhide b.desktop",
-                "hide c.desktop /c",
-                "hide d.desktop /d",
-            ],
-        ),
-        (137, {}, ["own"]),
-        (0, {"b.desktop": 137}, ["own", "unhide a.desktop", "unhide b.desktop"]),
-        (
-            0,
-            {"a.desktop": 1},
-            [
-                "own",
-                "unhide a.desktop",
-                "unhide b.desktop",
-                "hide c.desktop /c",
-                "hide d.desktop /d",
-            ],
-        ),
+        (0, {}, BOTH, 0),
+        (137, {}, ["own"], 1),
+        (0, {"b.desktop": 137}, ["own", "unhide a.desktop", "unhide b.desktop"], 1),
+        (0, {"a.desktop": 1}, BOTH, 1),
+        (0, {"c.desktop": 137}, BOTH[:4], 0),
     ],
 )
 def test_stalled_folder_left_once(
-    own_status: int, write_status: dict[str, int], calls: list[str]
+    own_status: int, write_status: dict[str, int], calls: list[str], status: int
 ) -> None:
     """Guards: regression: a folder that did not answer cost the time limit
-    once per launcher, past the app's wait, after the change was saved."""
-    assert _menu_entries(own_status, write_status) == calls
+    once per launcher, past the app's wait, after the change was saved; an
+    unblock whose override stayed reported success."""
+    setup = (
+        "UNHIDE_LAUNCHERS=($'a.desktop\\t/a' $'b.desktop\\t/b'); "
+        "HIDE_LAUNCHERS=($'c.desktop\\t/c' $'d.desktop\\t/d');"
+    )
+    steps = _home_steps("# Menu entries, the unblocked ones first", setup, own_status, write_status)
+    assert steps == (calls, status)
+
+
+@pytest.mark.parametrize(
+    ("own_status", "calls"),
+    [(0, ["own", "hide x.desktop /x", "hide y.desktop /y"]), (137, ["own"])],
+)
+def test_new_account_folder_left_once(own_status: int, calls: list[str]) -> None:
+    """Guards: regression: a new account's folder that did not answer cost the
+    time limit once per default launcher, past the app's wait."""
+    setup = (
+        "HOME_DIR=/home/kid; DEFAULT_BLOCKS=(/usr); "
+        "launchers_of() { printf 'x.desktop\\t/x\\ny.desktop\\t/y\\n'; };"
+    )
+    steps = _home_steps(
+        "# A folder that does not answer is left at its first", setup, own_status, {}
+    )
+    assert steps == (calls, 0)

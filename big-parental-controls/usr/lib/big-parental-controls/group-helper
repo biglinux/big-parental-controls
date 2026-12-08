@@ -654,13 +654,19 @@ SEOF
         mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
 
         # Hide blocked apps from desktop menu
+        # A folder that does not answer is left at its first time limit
+        # (status 137, timeout's kill), as acl-batch does.
         APPS_DIR="$HOME_DIR/.local/share/applications"
-        own_apps_dir "$USERNAME" || true
+        home_status=0
+        own_apps_dir "$USERNAME" || home_status=$?
         for path in "${DEFAULT_BLOCKS[@]}"; do
             [[ -e "$path" ]] || continue
             while IFS=$'\t' read -r name file; do
-                hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
+                ((home_status != 137)) || break 2
+                hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" || {
+                    home_status=$?
                     echo "Warning: could not hide $name for $USERNAME" >&2
+                }
             done < <(launchers_of "$path")
         done
         ;;
@@ -1042,14 +1048,20 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
         # Menu entries, the unblocked ones first: they are the change asked
         # for. A folder that does not answer is left at its first time limit
         # (status 137, timeout's kill), so it costs one limit, not one per
-        # launcher.
+        # launcher. An unblocked app whose override stays fails the command,
+        # so the app keeps the request to try again.
         home_status=0
+        incomplete=0
         own_apps_dir "$USERNAME" || home_status=$?
         for entry in "${UNHIDE_LAUNCHERS[@]}"; do
-            ((home_status != 137)) || break
+            if ((home_status == 137)); then
+                incomplete=1
+                break
+            fi
             name=${entry%%$'\t'*}
             unhide_launcher "$USERNAME" "$APPS_DIR" "$name" || {
                 home_status=$?
+                incomplete=1
                 echo "Warning: could not unhide $name for $USERNAME" >&2
             }
         done
@@ -1061,6 +1073,7 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
                 echo "Warning: could not hide $name for $USERNAME" >&2
             }
         done
+        ((incomplete == 0)) || exit 1
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
