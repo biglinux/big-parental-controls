@@ -165,6 +165,21 @@ def test_noexec_home_left_alone(tmp_path: Path) -> None:
 
 
 @needs_namespace
+def test_vanished_home_not_restricted(tmp_path: Path) -> None:
+    """A home unmounted between the helper's two mount reads is not taken for
+    one already restricted."""
+    out = _in_namespace(
+        tmp_path,
+        'mount -t tmpfs -o noexec own "$HOME_DIR"; '
+        'top=$(command findmnt -rn -o ID --mountpoint "$HOME_DIR" | tail -n 1); '
+        'findmnt() { if [[ $* == "-rn -o ID,PARENT,OPTIONS" ]]; then '
+        'command findmnt "$@" | grep -v "^$top "; else command findmnt "$@"; fi; }; '
+        'if noexec_tree "$HOME_DIR"; then echo restricted; else echo open; fi',
+    )
+    assert out.split() == ["open"]
+
+
+@needs_namespace
 def test_noexec_home_with_executable_mount_blocked(tmp_path: Path) -> None:
     """noexec on the home's own mount does not reach a disk mounted inside it,
     so that home still gets the blocked copy."""
