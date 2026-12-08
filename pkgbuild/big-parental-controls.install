@@ -22,8 +22,11 @@ post_install() {
     systemctl enable big-parental-downloads-restore.service 2>/dev/null || true
     # Here rather than through the unit, which cannot read a home only its
     # owner can: a child signed in now gets its media module folders too.
-    /usr/lib/big-parental-controls/group-helper downloads-restore ||
-        echo "The programs supervised children download may still run until the next boot." >&2
+    # A chroot has no system running there to mount for.
+    if [[ -d /run/systemd/system ]]; then
+        /usr/lib/big-parental-controls/group-helper downloads-restore ||
+            echo "The programs supervised children download may still run until the next boot." >&2
+    fi
 }
 
 post_upgrade() {
