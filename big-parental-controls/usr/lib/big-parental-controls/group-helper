@@ -563,11 +563,23 @@ end_supervision() {
         leave_supervision "$1"
 }
 
+# supervised_accounts: the accounts in the supervised group, as a
+# supplementary or as their primary group (what in_supervised accepts), one
+# name per line.
+supervised_accounts() {
+    local entry
+    entry=$(getent group "$GROUP") || return 0
+    {
+        tr ',' '\n' <<<"${entry##*:}"
+        getent passwd | awk -F: -v gid="$(cut -d: -f3 <<<"$entry")" '$4 == gid { print $1 }'
+    } | awk 'NF && !seen[$0]++'
+}
+
 # block_members: apply the namespace block to every member of the supervised
 # group, as after an upgrade replaced the id map tools.
 block_members() {
     local user status=0
-    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+    for user in $(supervised_accounts); do
         if ! set_id_maps_access "$user" blocked; then
             echo "Warning: could not block user namespaces for $user" >&2
             status=1
@@ -811,7 +823,7 @@ allow_downloads() {
 # back only where this helper took it away.
 shared_downloads_block() {
     local user
-    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+    for user in $(supervised_accounts); do
         if downloads_blocked "$user"; then
             if ! noexec_mount /dev/shm; then
                 install -d -m 0700 "$DOWNLOADS_MOUNTS" &&
@@ -883,7 +895,7 @@ forget_downloads() {
 # at boot.
 restore_downloads() {
     local user status=0
-    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+    for user in $(supervised_accounts); do
         if downloads_blocked "$user"; then
             block_downloads "$user" || status=1
         fi
@@ -895,7 +907,7 @@ restore_downloads() {
 # release_downloads: allow the downloads of every supervised account.
 release_downloads() {
     local user status=0
-    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+    for user in $(supervised_accounts); do
         allow_downloads "$user" || status=1
     done
     release_shared_block || status=1
