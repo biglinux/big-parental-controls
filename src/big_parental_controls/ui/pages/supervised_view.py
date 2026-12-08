@@ -327,6 +327,16 @@ class SupervisedView(Adw.Bin):
         )
         apps.add_prefix(Gtk.Image(icon_name="action-unavailable-symbolic"))
         group.add(apps)
+        if status.get("downloads_blocked"):
+            downloads = Adw.ActionRow(
+                title=_("Downloaded programs"),
+                subtitle=_(
+                    "Programs and games you download do not open on your account, "
+                    "and neither does Steam"
+                ),
+            )
+            downloads.add_prefix(Gtk.Image(icon_name="folder-download-symbolic"))
+            group.add(downloads)
         provider = status.get("web_filter")
         if provider == "custom":
             # A server the guardian typed in: what it blocks is theirs to say.

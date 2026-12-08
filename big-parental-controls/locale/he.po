@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: he\n"
@@ -24,10 +24,6 @@ msgstr ""
 "שמירה על בטיחות הילדים במחשב זה.\n"
 "תוכנן בהתייחס ל־ECA Digital (חוק 15.211/2025), ל־LGPD ול־GDPR."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -81,10 +77,6 @@ msgstr "הזמן שלכם להיום מסתיים בעוד %s"
 msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr "שמרו את מה שאתם עושים. אחר כך המחשב יוציא אתכם מהחשבון."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -148,8 +140,6 @@ msgstr "מגבלה יומית: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "שעות מותרות: %(start)s עד %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -288,8 +278,6 @@ msgstr ""
 "\n"
 "לא ניתן לבטל פעולה זו."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -327,8 +315,6 @@ msgstr "הנתונים יוצאו אל %s"
 msgid "Activity data could not be exported."
 msgstr "לא ניתן היה לייצא את נתוני הפעילות."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -350,8 +336,6 @@ msgstr "נא לבחור משתמש בפיקוח כדי לנהל את הגישה 
 msgid "Filter apps…"
 msgstr "סינון יישומים…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -499,10 +483,6 @@ msgstr "DNS ראשי"
 msgid "Secondary DNS (optional)"
 msgstr "DNS משני (רשות)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -587,10 +567,6 @@ msgstr "הוספת משתמש בפיקוח"
 msgid "Help and Support"
 msgstr "עזרה ותמיכה"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -704,8 +680,6 @@ msgstr "גיל 13 עד 15"
 msgid "16 to 17 years"
 msgstr "גיל 16 עד 17"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -730,6 +704,7 @@ msgid "The rules of this account changed."
 msgstr "הכללים של החשבון הזה השתנו."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "לנסות שוב"
 
@@ -834,6 +809,16 @@ msgid "Blocked apps"
 msgstr "אפליקציות חסומות"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "תוכנות שהורדו"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr "תוכנות ומשחקים שאתם מורידים לא נפתחים בחשבון שלכם, וגם Steam לא"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "אתרים למבוגרים ואתרים לא הולמים אחרים לא נפתחים"
 
@@ -841,8 +826,6 @@ msgstr "אתרים למבוגרים ואתרים לא הולמים אחרים ל
 msgid "Off"
 msgstr "כבוי"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1162,8 +1145,6 @@ msgstr "מעקב אחר השימוש בתוכנות"
 msgid "Program use tracking could not be changed."
 msgstr "לא ניתן היה לשנות את המעקב אחר השימוש בתוכנות."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1192,8 +1173,6 @@ msgstr "הגדרת שעות מותרות ומשך שימוש יומי"
 msgid "App Access"
 msgstr "גישה ליישומים"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1207,8 +1186,22 @@ msgstr "ניהול יישומים מותרים"
 msgid "Choose which applications this user can run"
 msgstr "בחירת היישומים שהמשתמש הזה רשאי להפעיל"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "חסימת תוכנות שהורדו"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"תוכנות ששמורות בתיקיות האישיות של החשבון הזה לא נפתחות, כולל Steam והמשחקים "
+"שלו"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr "לא ניתן היה להשלים את שינוי החסימה של תוכנות שהורדו. נא לנסות שוב."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1220,8 +1213,6 @@ msgstr "בחירת היישומים שהמשתמש הזה רשאי להפעיל"
 msgid "Web Filter"
 msgstr "סינון אתרים"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1278,8 +1269,6 @@ msgstr "מגבלה יומית"
 msgid "allowed hours"
 msgstr "שעות מותרות"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1409,8 +1398,6 @@ msgstr "יצירת משתמש בפיקוח"
 msgid "Create supervised user"
 msgstr "יצירת משתמש בפיקוח"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1537,12 +1524,6 @@ msgstr "הגנה על ילדים ברשת – ניהול יישומים, זמן 
 msgid "Features"
 msgstr "תכונות"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1557,8 +1538,6 @@ msgstr "תכונות"
 msgid "Supervised Accounts"
 msgstr "חשבונות בפיקוח"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1724,8 +1703,6 @@ msgstr "אימות"
 msgid "Authentication failed. Try again."
 msgstr "האימות נכשל. נא לנסות שוב."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

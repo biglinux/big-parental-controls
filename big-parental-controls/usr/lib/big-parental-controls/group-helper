@@ -390,7 +390,7 @@ lock_dns() {
 
 # with_lock NAME CMD...: run CMD holding the lock NAME. The lock is released
 # when CMD returns: later steps run programs as the supervised user, which
-# must not inherit it.
+# must not inherit it. The downloads lock is taken before the supervision one.
 with_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
@@ -563,16 +563,390 @@ end_supervision() {
         leave_supervision "$1"
 }
 
+# supervised_accounts: the accounts in the supervised group, as a
+# supplementary or as their primary group (what in_supervised accepts), one
+# name per line.
+supervised_accounts() {
+    local entry gid passwd
+    entry=$(getent group "$GROUP") || { (($? == 2)) && return 0; return 1; }
+    gid=${entry#*:*:}
+    passwd=$(getent passwd) || return 1
+    {
+        tr ',' '\n' <<<"${entry##*:}"
+        awk -F: -v gid="${gid%%:*}" '$4 == gid { print $1 }' <<<"$passwd"
+    } | awk 'NF && !seen[$0]++'
+}
+
 # block_members: apply the namespace block to every member of the supervised
 # group, as after an upgrade replaced the id map tools.
 block_members() {
-    local user status=0
-    for user in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do
+    local user users status=0
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
         if ! set_id_maps_access "$user" blocked; then
             echo "Warning: could not block user namespaces for $user" >&2
             status=1
         fi
     done
+    return "$status"
+}
+
+# Supervised accounts whose downloaded programs run, one name per line; the
+# others' do not.
+DOWNLOADS_ALLOWED="$STATE_DIR/downloads-allowed"
+# The homes the helper mounted without execution in this boot
+DOWNLOADS_MOUNTS="$LOCK_DIR/downloads"
+
+# downloads_blocked USER: whether the supervised USER's downloaded programs are
+# blocked, the default.
+downloads_blocked() {
+    [[ ! -f $DOWNLOADS_ALLOWED ]] || ! grep -qFx -- "$1" "$DOWNLOADS_ALLOWED"
+}
+
+# allowed_with USER on|off: the list of DOWNLOADS_ALLOWED with USER's
+# downloads blocked (on) or allowed (off).
+allowed_with() {
+    if [[ -f $DOWNLOADS_ALLOWED ]]; then
+        grep -vFx -- "$1" "$DOWNLOADS_ALLOWED" || (($? == 1)) || return 1
+    fi
+    if [[ $2 == off ]]; then
+        printf '%s\n' "$1"
+    fi
+}
+
+# noexec_mount PATH: whether the topmost mount at PATH runs no program.
+noexec_mount() {
+    local options
+    options=$(findmnt -rn -o OPTIONS --mountpoint "$1" | tail -n 1) || return 1
+    [[ ,$options, == *,noexec,* ]]
+}
+
+# The folders where browsers keep the media modules they download and load:
+# Widevine, which streaming with DRM needs, and OpenH264 for video calls.
+# They run programs in a blocked home, so the child can run one from there too,
+# or from a filesystem it mounts at one of them.
+MEDIA_MODULE_DIRS=(WidevineCdm gmp-widevinecdm gmp-gmpopenh264)
+# The folders of a home they are kept in, by browser profile layout
+MEDIA_MODULE_PARENTS=(
+    '.mozilla/firefox/*' '.config/mozilla/firefox/*' '.librewolf/*' '.zen/*'
+    '.waterfox/*' '.floorp/*' '.config/*' '.config/*/*'
+    '.var/app/*/.mozilla/firefox/*' '.var/app/*/config/mozilla/firefox/*'
+    '.var/app/*/config/*' '.var/app/*/config/*/*'
+)
+
+# media_module_pattern: an extended regular expression for the path of a
+# media module folder below a home.
+media_module_pattern() {
+    local parent parents=""
+    for parent in "${MEDIA_MODULE_PARENTS[@]}"; do
+        parent=${parent//./[.]}
+        parents+="${parents:+|}${parent//\*/[^/.][^/]*}"
+    done
+    local IFS='|'
+    printf '^(%s)/(%s)$' "$parents" "${MEDIA_MODULE_DIRS[*]}"
+}
+
+# noexec_tree PATH: whether PATH is a mount point and its topmost mount and
+# every mount inside that one run no program, but for a media module folder of
+# a home at PATH; noexec holds for one mount, not those inside it, and a mount
+# covered by the topmost one is out of reach.
+noexec_tree() {
+    local top mounts
+    top=$(findmnt -rn -o ID --mountpoint "$1" | tail -n 1)
+    [[ -n $top ]] || return 1
+    mounts=$(findmnt -rn -o ID,PARENT,OPTIONS,TARGET) || return 1
+    # A home unmounted since the first read is not restricted.
+    MEDIA_PATTERN=$(media_module_pattern) awk -v top="$top" '
+        {
+            parent[$1] = $2
+            options[$1] = $3
+            target[$1] = $4
+        }
+        END {
+            if (!(top in parent))
+                exit 1
+            prefix = target[top] "/"
+            for (id in target) {
+                if (index(target[id], prefix) == 1)
+                    module[id] = substr(target[id], length(prefix) + 1) ~ ENVIRON["MEDIA_PATTERN"]
+            }
+            for (id in parent) {
+                up = id
+                while (up != top && up in parent && parent[up] != up)
+                    up = parent[up]
+                if (up == top && !module[id] && ("," options[id] ",") !~ /,noexec,/)
+                    exit 1
+            }
+        }' <<<"$mounts"
+}
+
+# mount_ids PATH: the unique ids of the mounts at PATH, the topmost last.
+mount_ids() {
+    findmnt --kernel=listmount -rn -o UNIQ-ID --mountpoint "$1"
+}
+
+# allow_media_modules HOME COPY: the media module folders of HOME run
+# programs again, each mounted on itself. COPY is the mount id of the blocked
+# copy of HOME. The checks read the directory the walk entered, which the mount
+# then uses, so a link the child swaps in leads nowhere else: a folder is left
+# when found through a link, already mounted with execution, or on a mount that
+# is neither the copy nor a blocked one inside it, as a stacked copy makes. A
+# folder that cannot be mounted only warns: the child must not be able to make
+# the block itself fail.
+allow_media_modules() {
+    local home parent name dir mounts
+    local -a found=()
+    home=$(realpath -e -- "$1") || return 0
+    for parent in "${MEDIA_MODULE_PARENTS[@]}"; do
+        for name in "${MEDIA_MODULE_DIRS[@]}"; do
+            # The parent's pattern expands here.
+            for dir in "$home"/$parent/"$name"; do
+                [[ -d $dir ]] && found+=("$dir")
+            done
+        done
+    done
+    ((${#found[@]})) || return 0
+    mounts=$(findmnt -rn -o ID,PARENT,OPTIONS) || return 0
+    for dir in "${found[@]}"; do
+        (
+            cd -P -- "$dir" && exec {entered}<. || exit 0
+            id=$(awk '$1 == "mnt_id:" { print $2 }' "/proc/$BASHPID/fdinfo/$entered")
+            if [[ $id != "$2" ]]; then
+                awk -v id="$id" -v copy="$2" \
+                    '$1 == id && $2 == copy && ("," $3 ",") ~ /,noexec,/ { found = 1 } END { exit !found }' \
+                    <<<"$mounts" || exit 0
+            fi
+            [[ $(readlink /proc/self/cwd) == "$dir" ]] || exit 0
+            mount -c --bind -o exec,nosuid,nodev /proc/self/cwd/. /proc/self/cwd/.
+        ) || echo "Warning: the media modules in $dir stay blocked" >&2
+    done
+    return 0
+}
+
+# block_downloads USER: programs in USER's home and session folder do not run
+# for USER; a script still runs through its interpreter. The home is mounted
+# onto itself without execution, filesystems mounted inside it included, so a
+# program loaded through ld.so fails too; a home mounted at sign-in over that
+# copy gets one of its own then. Folders every account can write to on an
+# executable filesystem (/var/tmp, /var/spool/mail) stay open: the user
+# manager creates the private /tmp of a sandboxed service in /var/tmp. So do
+# removable media, and a mount made inside the home or the session folder
+# after the block (a FUSE share, a disk image) until the next sign-in.
+block_downloads() {
+    local home uid copy id status=0
+    home=$(get_home "$1")
+    uid=$(id -u "$1") || return 1
+    if [[ -d $home ]] && ! noexec_tree "$home"; then
+        install -d -m 0700 "$DOWNLOADS_MOUNTS" || return 1
+        if mount -o rbind,noexec=recursive,nosuid=recursive,nodev=recursive "$home" "$home"; then
+            # Recorded, or undone: a later run must not miss it. Only a slave
+            # copy is unmounted: that leaves the home's own mounts in place,
+            # which unmounting a shared one would take along.
+            id=$(mount_ids "$home" | tail -n 1)
+            if [[ -n $id ]] && printf '%s\n' "$id" >>"$DOWNLOADS_MOUNTS/$1"; then
+                if ! mount --make-rslave "$home"; then
+                    echo "Error: the blocked copy of $home could not be separated from it" >&2
+                    status=1
+                fi
+            else
+                [[ -n $id ]] || echo "Error: the mounts at $home could not be listed" >&2
+                if mount --make-rslave "$home"; then
+                    umount -l "$home" || true
+                else
+                    echo "Error: $home is left without execution and unrecorded" >&2
+                fi
+                status=1
+            fi
+        else
+            status=1
+        fi
+    fi
+    # Only inside a copy this helper made, which takes them along as it goes.
+    # A folder a browser makes after this runs programs from the next sign-in.
+    read -r copy id < <(findmnt --kernel=listmount -rn -o ID,UNIQ-ID --mountpoint "$home" | tail -n 1) || true
+    if [[ -n ${id-} && -f $DOWNLOADS_MOUNTS/$1 ]] && grep -qFx -- "$id" "$DOWNLOADS_MOUNTS/$1"; then
+        allow_media_modules "$home" "$copy"
+    fi
+    # The session folder of a child signed in now; the next ones at sign-in.
+    # The record names that mount, so a later one never takes its undo.
+    if mountpoint -q "/run/user/$uid" && ! noexec_mount "/run/user/$uid"; then
+        install -d -m 0700 "$DOWNLOADS_MOUNTS/.run" || return 1
+        id=$(mount_ids "/run/user/$uid" | tail -n 1)
+        if [[ -n $id ]] && printf '%s\n' "$id" >"$DOWNLOADS_MOUNTS/.run/$1"; then
+            mount -o remount,noexec "/run/user/$uid" || { rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"; status=1; }
+        else
+            status=1
+        fi
+    fi
+    return "$status"
+}
+
+# allow_downloads USER: undo block_downloads for USER. Only the copies it
+# mounted are unmounted; one a sign-in mount still covers stays recorded and
+# makes the call fail.
+allow_downloads() {
+    local home uid id ids status=0
+    local -a mine=() left=()
+    home=$(get_home "$1")
+    if [[ -e $DOWNLOADS_MOUNTS/$1 ]]; then
+        mapfile -t mine <"$DOWNLOADS_MOUNTS/$1"
+        while id=$(mount_ids "$home" | tail -n 1) && [[ -n $id && " ${mine[*]} " == *" $id "* ]]; do
+            { mount --make-rslave "$home" && umount -l "$home"; } || { status=1; break; }
+        done
+        if ids=$(mount_ids "$home"); then
+            for id in $ids; do
+                [[ " ${mine[*]} " == *" $id "* ]] && left+=("$id")
+            done
+        elif mountpoint -q -- "$home"; then
+            # The mounts at the home could not be read: the record stays.
+            left=("${mine[@]}")
+        fi
+        if ((${#left[@]})); then
+            printf '%s\n' "${left[@]}" >"$DOWNLOADS_MOUNTS/$1"
+            status=1
+        else
+            rm -f -- "$DOWNLOADS_MOUNTS/$1"
+        fi
+    fi
+    if [[ -e $DOWNLOADS_MOUNTS/.run/$1 ]]; then
+        uid=$(id -u "$1" 2>/dev/null) || true
+        if [[ -n $uid ]] && ! ids=$(mount_ids "/run/user/$uid") && mountpoint -q "/run/user/$uid"; then
+            # The mounts could not be read: the record stays for a retry.
+            status=1
+        elif [[ -n $uid && ${ids##*$'\n'} == "$(<"$DOWNLOADS_MOUNTS/.run/$1")" ]]; then
+            if mount -o remount,exec "/run/user/$uid"; then
+                rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"
+            else
+                status=1
+            fi
+        else
+            rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"
+        fi
+    fi
+    return "$status"
+}
+
+# shared_downloads_block: /dev/shm, which every account can write, runs no
+# program while a supervised child's downloads are blocked. Execution comes
+# back only where this helper took it away.
+shared_downloads_block() {
+    local user users ids id
+    # An account list that cannot be read never lifts the block.
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
+        if downloads_blocked "$user"; then
+            noexec_mount /dev/shm && return 0
+            # Recorded first, so a remount that took is never left unrecorded
+            ids=$(mount_ids /dev/shm) || return 1
+            id=${ids##*$'\n'}
+            [[ -n $id ]] || return 1
+            install -d -m 0700 "$DOWNLOADS_MOUNTS" && printf '%s\n' "$id" >"$DOWNLOADS_MOUNTS/.dev-shm" || return 1
+            if ! mount -o remount,noexec /dev/shm; then
+                noexec_mount /dev/shm || rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+                return 1
+            fi
+            return 0
+        fi
+    done
+    release_shared_block
+}
+
+# release_shared_block: /dev/shm runs programs again, if this helper took
+# that away.
+release_shared_block() {
+    local saved ids current
+    [[ -e $DOWNLOADS_MOUNTS/.dev-shm ]] || return 0
+    saved=$(<"$DOWNLOADS_MOUNTS/.dev-shm")
+    if ! ids=$(mount_ids /dev/shm); then
+        # The mounts could not be read: the record stays for a retry. With
+        # nothing mounted there, the block went with the mount.
+        mountpoint -q /dev/shm && return 1
+        rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+        return 0
+    fi
+    current=${ids##*$'\n'}
+    # An empty record is an older version's, from before it named the mount.
+    if [[ -z $saved || $saved == "$current" ]]; then
+        mount -o remount,exec /dev/shm || return 1
+    fi
+    rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+}
+
+# set_downloads USER on|off: save USER's choice, then apply it.
+set_downloads() {
+    local before=on
+    downloads_blocked "$1" || before=off
+    write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$2" || return 1
+    if apply_downloads "$1" "$2" && shared_downloads_block; then
+        return 0
+    fi
+    # Back to the choice before, so the saved one is what is in force
+    write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$before" || true
+    apply_downloads "$1" "$before" || true
+    shared_downloads_block || true
+    return 1
+}
+
+# apply_downloads USER on|off: block or allow USER's downloads.
+apply_downloads() {
+    if [[ $2 == on ]]; then
+        block_downloads "$1"
+    else
+        allow_downloads "$1"
+    fi
+}
+
+# supervised_downloads USER on|off: set_downloads for an account still
+# supervised, checked under the downloads lock that its removal holds too.
+supervised_downloads() {
+    if ! in_supervised "$1"; then
+        echo "$1 is not supervised" >&2
+        return 1
+    fi
+    rm -f -- "$DOWNLOADS_MOUNTS/.released"
+    set_downloads "$1" "$2"
+}
+
+# session_downloads USER: the sign-in of a supervised USER whose downloads are
+# blocked, checked under the downloads lock as downloads-set saves the choice.
+session_downloads() {
+    [[ ! -e $DOWNLOADS_MOUNTS/.released ]] || return 0
+    if in_supervised "$1" && downloads_blocked "$1"; then
+        block_downloads "$1"
+    fi
+}
+
+# forget_downloads USER: allow USER's downloads and drop the saved choice.
+# /dev/shm follows once USER has left the supervised group.
+forget_downloads() {
+    allow_downloads "$1" && write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" on
+}
+
+# restore_downloads: apply the saved choices of every supervised account, as
+# at boot.
+restore_downloads() {
+    local user users status=0
+    rm -f -- "$DOWNLOADS_MOUNTS/.released"
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
+        if downloads_blocked "$user"; then
+            block_downloads "$user" || status=1
+        fi
+    done
+    shared_downloads_block || status=1
+    return "$status"
+}
+
+# release_downloads: allow the downloads of every supervised account.
+release_downloads() {
+    local user users status=0
+    # A sign-in between this and the package's removal blocks nothing.
+    install -d -m 0700 "$DOWNLOADS_MOUNTS" && : >"$DOWNLOADS_MOUNTS/.released" || status=1
+    users=$(supervised_accounts) || return 1
+    for user in $users; do
+        allow_downloads "$user" || status=1
+    done
+    release_shared_block || status=1
     return "$status"
 }
 
@@ -649,20 +1023,16 @@ print(json.dumps(state, indent=2))
 
         HOME_DIR=$(get_home "$USERNAME")
 
-        # Enable noexec on /tmp and /dev/shm
+        # Enable noexec on /tmp
         mkdir -p /etc/systemd/system/tmp.mount.d
         cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << TEOF
 [Mount]
 Options=mode=1777,strictatime,noexec,nosuid,nodev
 TEOF
-        mkdir -p /etc/systemd/system/dev-shm.mount.d
-        cat > /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf << SEOF
-[Mount]
-Options=nosuid,noexec,nodev
-SEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+        with_lock downloads supervised_downloads "$USERNAME" on ||
+            echo "Warning: could not block the downloaded programs of $USERNAME" >&2
 
         # Hide blocked apps from desktop menu
         # A folder that does not answer is left at its first time limit
@@ -762,67 +1132,31 @@ print(f"Re-applied {count} ACL(s)", file=sys.stderr)
         with_acl_state_lock reapply_blocks || status=1
         exit "$status"
         ;;
-    noexec-enable)
-        # Usage: noexec-enable USERNAME
-        [[ -z "$2" ]] && exit 1
+    downloads-set)
+        # Usage: downloads-set USERNAME on|off
+        # Blocks (on) or allows (off) the programs a supervised child downloads
+        [[ -n "$2" && ( "$3" == on || "$3" == off ) ]] || exit 1
         validate_username "$2"
-        HOME_DIR=$(get_home "$2")
-        [[ -d "$HOME_DIR" ]] || exit 1
-        # Escape path for systemd unit name: replace / with -
-        UNIT_NAME="home-${2}.mount"
-        cat > "/etc/systemd/system/$UNIT_NAME" << EOF
-[Unit]
-Description=Noexec mount for supervised user $2
-After=local-fs.target
-
-[Mount]
-What=$HOME_DIR
-Where=$HOME_DIR
-Type=none
-Options=bind,noexec,nosuid,nodev
-
-[Install]
-WantedBy=multi-user.target
-EOF
-        systemctl daemon-reload
-        systemctl enable --now "$UNIT_NAME"
+        with_lock downloads supervised_downloads "$2" "$3"
         ;;
-    noexec-disable)
-        # Usage: noexec-disable USERNAME
-        [[ -z "$2" ]] && exit 1
-        validate_username "$2"
-        UNIT_NAME="home-${2}.mount"
-        systemctl disable --now "$UNIT_NAME" 2>/dev/null || true
-        rm -f "/etc/systemd/system/$UNIT_NAME"
-        systemctl daemon-reload
+    downloads-restore)
+        # Re-applies the saved choices, at boot and after an upgrade
+        with_lock downloads restore_downloads
         ;;
-    noexec-tmp-enable)
-        # Enable noexec on /tmp and /dev/shm via systemd drop-in + immediate remount
-        mkdir -p /etc/systemd/system/tmp.mount.d
-        cat > /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf << EOF
-[Mount]
-Options=mode=1777,strictatime,noexec,nosuid,nodev
-EOF
-        mkdir -p /etc/systemd/system/dev-shm.mount.d
-        cat > /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf << EOF
-[Mount]
-Options=nosuid,noexec,nodev
-EOF
-        systemctl daemon-reload
-        # Immediate remount for current session
-        mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        mount -o remount,noexec,nosuid,nodev /dev/shm 2>/dev/null || true
+    downloads-session)
+        # Usage: downloads-session UID
+        # The session folder systemd created at sign-in, and a home mounted
+        # then, run no program when the account's downloads are blocked
+        [[ -n "$2" ]] || exit 1
+        validate_uid "$2"
+        USERNAME=$(id -nu "$2" 2>/dev/null) || exit 0
+        # Every sign-in runs this; one outside the group never waits for the lock.
+        in_supervised "$USERNAME" || exit 0
+        with_lock downloads session_downloads "$USERNAME"
         ;;
-    noexec-tmp-disable)
-        # Remove noexec drop-ins for /tmp and /dev/shm + immediate remount
-        rm -f /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
-        rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
-        rmdir /etc/systemd/system/tmp.mount.d 2>/dev/null || true
-        rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
-        systemctl daemon-reload
-        # Immediate remount to restore exec permissions
-        mount -o remount,exec /tmp 2>/dev/null || true
-        mount -o remount,exec /dev/shm 2>/dev/null || true
+    downloads-release)
+        # Allows every supervised child's downloads, as the package goes
+        with_lock downloads release_downloads
         ;;
     time-schedule-set)
         # Usage: time-schedule-set USERNAME TIMESPEC
@@ -926,46 +1260,50 @@ PYEOF
                 incomplete "the age group"
         fi
 
-        # 5. Disable noexec on user home
-        UNIT_NAME="home-${USERNAME}.mount"
-        if [[ -f /etc/systemd/system/$UNIT_NAME ]]; then
-            if systemctl disable --now "$UNIT_NAME"; then
-                rm -f "/etc/systemd/system/$UNIT_NAME"
-            else
-                incomplete "the noexec home mount"
-            fi
-        fi
-
-        # 6. Remove desktop NoDisplay overrides, as the user (see as_user);
+        # 5. Remove desktop NoDisplay overrides, as the user (see as_user);
         # the session's menu notices the change by itself
         if [[ -d "$HOME_DIR" ]]; then
             remove_launcher_overrides "$USERNAME" "$HOME_DIR/.local/share/applications" ||
                 incomplete "the menu overrides"
         fi
 
-        # 7. Delete the recorded activity and leave the supervised group only
+        # 6. Delete the recorded activity and leave the supervised group only
         # once everything else is gone: after a failed step the account still
         # shows as supervised, so removing supervision again reaches it. The
         # parental daemon deletes a minute it records in between.
-        if ((failed == 0)); then
-            with_supervision_lock end_supervision "$USERNAME" ||
+        # Downloaded programs run again and the choice goes with supervision:
+        # supervised again, the account starts blocked. Both under the
+        # downloads lock, so a downloads-set waiting for it finds the account
+        # unsupervised.
+        forget_supervision() {
+            local before=on
+            downloads_blocked "$1" || before=off
+            if ! forget_downloads "$1"; then
+                incomplete "the downloaded programs block"
+                apply_downloads "$1" "$before" || true
+                return
+            fi
+            if ! with_supervision_lock end_supervision "$1"; then
                 incomplete "the recorded activity or the supervised group"
+                # Still supervised: its choice and its block come back.
+                set_downloads "$1" "$before" || incomplete "the downloaded programs block"
+            fi
+        }
+        if ((failed == 0)); then
+            with_lock downloads forget_supervision "$USERNAME" ||
+                incomplete "the downloaded programs block or the supervised group"
         fi
+        with_lock downloads shared_downloads_block ||
+            incomplete "the /dev/shm block"
 
-        # 8. Check if any supervised users remain
-        if getent group "$GROUP" &>/dev/null; then
-            MEMBERS=$(getent group "$GROUP" | cut -d: -f4)
-        else
-            MEMBERS=""
-        fi
+        # 7. Check if any supervised users remain
+        # One that cannot be listed counts as remaining.
+        MEMBERS=$(supervised_accounts) || MEMBERS=unknown
         if [[ -z "$MEMBERS" ]]; then
             # No more supervised users — clean up system-wide protections
             rm -f /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
-            rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
             rmdir /etc/systemd/system/tmp.mount.d 2>/dev/null || true
-            rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
             mount -o remount,exec /tmp 2>/dev/null || true
-            mount -o remount,exec /dev/shm 2>/dev/null || true
             systemctl disable --now big-parental-time-check.timer 2>/dev/null || true
             rm -f /etc/systemd/system/big-parental-time-check.timer
             rm -f /etc/systemd/system/big-parental-time-check.service
@@ -992,13 +1330,25 @@ PYEOF
         fi
 
         # 1. Run the full parental-controls cleanup (same as remove-full); the
-        # account goes even when a step of it fails, which the exit status says.
+        # account goes even when a step of it fails, which the exit status
+        # says, but for the downloads block below.
         cleanup=0
         "$0" remove-full "$USERNAME" || cleanup=$?
 
         # 2. Kill any remaining processes for this user
         pkill -KILL -u "$USERNAME" 2>/dev/null || true
-        sleep 0.5
+        # Up to five seconds for the session, and its sign-in mounts, to go
+        for _ in {1..50}; do
+            pgrep -u "$USERNAME" >/dev/null || break
+            sleep 0.1
+        done
+
+        # The blocked copy of the home would keep userdel from removing it,
+        # and the account would be gone with the copy still recorded.
+        if ! with_lock downloads forget_downloads "$USERNAME"; then
+            echo "The downloaded programs block of $USERNAME could not be lifted; the account is kept, signed out, and can be deleted again" >&2
+            exit 1
+        fi
 
         # 3. Delete the account and home directory
         userdel -r -f "$USERNAME" 2>/dev/null
@@ -1013,6 +1363,8 @@ PYEOF
         # The recorded activity goes with the account, also after a failed
         # cleanup step left it in place.
         rm -rf -- "$STATE_DIR/activity/$USERNAME" || cleanup=1
+        # The account may have been the last one keeping /dev/shm blocked.
+        with_lock downloads shared_downloads_block || cleanup=1
         exit "$cleanup"
         ;;
     acl-batch)
@@ -1274,14 +1626,17 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
         chmod 700 "$ACTIVITY_DIR"
         chown root:root "$ACTIVITY_DIR"
         ;;
+    supervised-accounts)
+        # The supervised accounts, one per line, as the package's removal
+        # needs them
+        supervised_accounts
+        ;;
     supervision-pending)
         # Succeeds while the parental daemon has work at boot: the supervised
         # group lists members, a daily limit is set, or recorded activity waits
         # to expire. A lookup that fails counts as work.
-        status=0
-        members=$(getent group "$GROUP") || status=$?
-        if ((status == 0)) && [[ -n ${members##*:} ]]; then exit 0; fi
-        if ((status != 0 && status != 2)); then exit 0; fi
+        members=$(supervised_accounts) || exit 0
+        [[ -z $members ]] || exit 0
         if [[ -e $STATE_DIR/time-limits.json ]]; then
             [[ -r $STATE_DIR/time-limits.json ]] || exit 0
             if grep -Eq '"daily_minutes": *[1-9]' "$STATE_DIR/time-limits.json"; then exit 0; fi

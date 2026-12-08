@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: et\n"
@@ -25,10 +25,6 @@ msgstr ""
 "Loomisel on arvestatud järgmiste õigusaktidega: ECA Digital (seadus "
 "15.211/2025), LGPD ja GDPR."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -82,10 +78,6 @@ msgstr "Su tänane aeg lõpeb %s pärast"
 msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr "Salvesta, millega parasjagu tegeled. Seejärel logib arvuti sind välja."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -151,8 +143,6 @@ msgstr "Päevane piirang: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Lubatud ajad: %(start)s kuni %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -298,8 +288,6 @@ msgstr ""
 "\n"
 "Seda ei saa tagasi võtta."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -337,8 +325,6 @@ msgstr "Andmed eksporditi asukohta %s"
 msgid "Activity data could not be exported."
 msgstr "Tegevusandmeid ei õnnestunud eksportida."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -360,8 +346,6 @@ msgstr "Rakenduste juurdepääsu haldamiseks valige järelevalvega kasutaja."
 msgid "Filter apps…"
 msgstr "Filtreeri rakendusi…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -511,10 +495,6 @@ msgstr "Esmane DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Teisene DNS (valikuline)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -600,10 +580,6 @@ msgstr "Lisa järelevalvega kasutaja"
 msgid "Help and Support"
 msgstr "Abi ja tugi"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -720,8 +696,6 @@ msgstr "13–15 aastat"
 msgid "16 to 17 years"
 msgstr "16–17 aastat"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -746,6 +720,7 @@ msgid "The rules of this account changed."
 msgstr "Selle konto reeglid muutusid."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Proovi uuesti"
 
@@ -853,6 +828,17 @@ msgid "Blocked apps"
 msgstr "Blokeeritud rakendused"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Allalaaditud programmid"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Programmid ja mängud, mille alla laadid, sinu kontol ei avane, Steam ka mitte"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Täiskasvanutele mõeldud ja muud sobimatud veebisaidid ei avane"
 
@@ -860,8 +846,6 @@ msgstr "Täiskasvanutele mõeldud ja muud sobimatud veebisaidid ei avane"
 msgid "Off"
 msgstr "Väljas"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1185,8 +1169,6 @@ msgstr "Jälgi programmide kasutust"
 msgid "Program use tracking could not be changed."
 msgstr "Programmide kasutuse jälgimist ei õnnestunud muuta."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1215,8 +1197,6 @@ msgstr "Määrake lubatud kellaajad ja päevane kestus"
 msgid "App Access"
 msgstr "Rakenduste juurdepääs"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1230,8 +1210,24 @@ msgstr "Halda lubatud rakendusi"
 msgid "Choose which applications this user can run"
 msgstr "Valige, milliseid rakendusi see kasutaja tohib käivitada"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Blokeeri allalaaditud programmid"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Selle konto isiklikesse kaustadesse salvestatud programmid ei avane, ka "
+"Steam ja selle mängud mitte"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Allalaaditud programmide blokeeringu muutmist ei õnnestunud lõpetada. "
+"Proovige uuesti."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1243,8 +1239,6 @@ msgstr "Valige, milliseid rakendusi see kasutaja tohib käivitada"
 msgid "Web Filter"
 msgstr "Veebifilter"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1301,8 +1295,6 @@ msgstr "päevane piirang"
 msgid "allowed hours"
 msgstr "lubatud ajad"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1435,8 +1427,6 @@ msgstr "Loo järelevalvega kasutaja"
 msgid "Create supervised user"
 msgstr "Loo järelevalvega kasutaja"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1565,12 +1555,6 @@ msgstr ""
 msgid "Features"
 msgstr "Funktsioonid"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1585,8 +1569,6 @@ msgstr "Funktsioonid"
 msgid "Supervised Accounts"
 msgstr "Järelevalvega kontod"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1755,8 +1737,6 @@ msgstr "Autendi"
 msgid "Authentication failed. Try again."
 msgstr "Autentimine nurjus. Proovige uuesti."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

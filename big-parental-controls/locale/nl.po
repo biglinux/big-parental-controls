@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: nl\n"
@@ -25,10 +25,6 @@ msgstr ""
 "Bij het ontwerp is uitgegaan van ECA Digital (wet 15.211/2025), de LGPD en "
 "de AVG."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -83,10 +79,6 @@ msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr ""
 "Sla op waar je mee bezig bent. Daarna meldt de computer je af van je account."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -152,8 +144,6 @@ msgstr "Daglimiet: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Toegestane uren: %(start)s tot %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -300,8 +290,6 @@ msgstr ""
 "\n"
 "Dit kan niet ongedaan worden gemaakt."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -339,8 +327,6 @@ msgstr "Gegevens geëxporteerd naar %s"
 msgid "Activity data could not be exported."
 msgstr "De activiteitsgegevens konden niet worden geëxporteerd."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -362,8 +348,6 @@ msgstr "Kies een gebruiker onder toezicht om de toegang tot apps te beheren."
 msgid "Filter apps…"
 msgstr "Apps filteren…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -515,10 +499,6 @@ msgstr "Primaire DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Secundaire DNS (optioneel)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -603,10 +583,6 @@ msgstr "Gebruiker onder toezicht toevoegen"
 msgid "Help and Support"
 msgstr "Hulp en ondersteuning"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -725,8 +701,6 @@ msgstr "13 tot 15 jaar"
 msgid "16 to 17 years"
 msgstr "16 tot 17 jaar"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -751,6 +725,7 @@ msgid "The rules of this account changed."
 msgstr "De regels van dit account zijn veranderd."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Opnieuw proberen"
 
@@ -858,6 +833,18 @@ msgid "Blocked apps"
 msgstr "Geblokkeerde apps"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Gedownloade programma's"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Programma's en games die je downloadt, gaan niet open op je account, en "
+"Steam ook niet"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Websites voor volwassenen en andere ongepaste websites gaan niet open"
 
@@ -865,8 +852,6 @@ msgstr "Websites voor volwassenen en andere ongepaste websites gaan niet open"
 msgid "Off"
 msgstr "Uit"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1189,8 +1174,6 @@ msgstr "Programmagebruik bijhouden"
 msgid "Program use tracking could not be changed."
 msgstr "Het bijhouden van programmagebruik kon niet worden gewijzigd."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1219,8 +1202,6 @@ msgstr "Toegestane tijden en dagelijkse duur instellen"
 msgid "App Access"
 msgstr "Toegang tot apps"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1234,8 +1215,24 @@ msgstr "Toegestane apps beheren"
 msgid "Choose which applications this user can run"
 msgstr "Kies welke toepassingen deze gebruiker mag uitvoeren"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Gedownloade programma's blokkeren"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Programma's in de persoonlijke mappen van dit account gaan niet open, ook "
+"Steam en de games daarvan niet"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"De blokkering van gedownloade programma's kon niet helemaal worden "
+"gewijzigd. Probeer het opnieuw."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1247,8 +1244,6 @@ msgstr "Kies welke toepassingen deze gebruiker mag uitvoeren"
 msgid "Web Filter"
 msgstr "Webfilter"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1305,8 +1300,6 @@ msgstr "daglimiet"
 msgid "allowed hours"
 msgstr "toegestane uren"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1442,8 +1435,6 @@ msgstr "Gebruiker onder toezicht aanmaken"
 msgid "Create supervised user"
 msgstr "Gebruiker onder toezicht aanmaken"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1570,12 +1561,6 @@ msgstr "Bescherm kinderen online – beheer apps, schermtijd en webfiltering."
 msgid "Features"
 msgstr "Functies"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1590,8 +1575,6 @@ msgstr "Functies"
 msgid "Supervised Accounts"
 msgstr "Accounts onder toezicht"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1759,8 +1742,6 @@ msgstr "Authenticeren"
 msgid "Authentication failed. Try again."
 msgstr "Authenticatie mislukt. Probeer het opnieuw."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

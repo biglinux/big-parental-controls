@@ -46,6 +46,8 @@ const TIME_LIMITS_FILE: &str = "/var/lib/big-parental-controls/time-limits.json"
 const TIME_USAGE_FILE: &str = "/var/lib/big-parental-controls/time-state.json";
 const TIME_CONF_FILE: &str = "/etc/security/time.conf";
 const ACL_STATE_FILE: &str = "/var/lib/big-parental-controls/acl-blocks.json";
+/// Supervised accounts whose downloaded programs run, one name per line.
+const DOWNLOADS_ALLOWED_FILE: &str = "/var/lib/big-parental-controls/downloads-allowed";
 const DNS_CONFIG_DIR: &str = "/etc/big-parental-controls/dns";
 /// The polkit action of group-helper, which the app's window authenticates
 /// for before it shows the settings of other accounts: one password then
@@ -1081,6 +1083,10 @@ fn supervision_status(
     let dns_config = read_rules(&Path::new(DNS_CONFIG_DIR).join(format!("{uid}.json")))?;
     let web_filter = web_filter_provider(&dns_config)?;
     let age_range = effective_age_range(uid, username);
+    let downloads_allowed = read_rules(Path::new(DOWNLOADS_ALLOWED_FILE))?;
+    let downloads_blocked = !downloads_allowed
+        .split(|&byte| byte == b'\n')
+        .any(|name| name == username.as_bytes());
 
     let shown = serde_json::json!({
         "age_range": age_range,
@@ -1088,6 +1094,7 @@ fn supervision_status(
         "schedule": allowed_hours::user_time_fields(&time_conf, username),
         "blocked_apps": blocked_apps,
         "web_filter": web_filter.as_deref().map(|provider| provider == "custom"),
+        "downloads_blocked": downloads_blocked,
         "monitored": monitored,
     });
     Ok(serde_json::json!({
@@ -1099,6 +1106,7 @@ fn supervision_status(
         "allowed_ends_in": allowed_ends_in,
         "blocked_apps": blocked_apps,
         "web_filter": web_filter,
+        "downloads_blocked": downloads_blocked,
         "monitored": monitored,
         "rules_id": format!("{:016x}", fnv1a(shown.to_string().as_bytes())),
     }))

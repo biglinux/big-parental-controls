@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: pt\n"
@@ -622,6 +622,7 @@ msgid "The rules of this account changed."
 msgstr "As regras desta conta mudaram."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Tentar novamente"
 
@@ -718,6 +719,18 @@ msgstr ""
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Blocked apps"
 msgstr "Aplicações bloqueadas"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Programas transferidos"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Os programas e jogos que transferes não abrem na tua conta, e o Steam também "
+"não"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
@@ -993,6 +1006,24 @@ msgstr "Gerir aplicações permitidas"
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Choose which applications this user can run"
 msgstr "Escolher que aplicações este utilizador pode executar"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Bloquear programas transferidos"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Os programas guardados nas pastas pessoais desta conta não abrem, incluindo "
+"o Steam e os respetivos jogos"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Não foi possível concluir a alteração do bloqueio de programas transferidos. "
+"Tente novamente."
 
 #: src/big_parental_controls/ui/pages/user_detail_page.py
 #: src/big_parental_controls/ui/pages/welcome_page.py

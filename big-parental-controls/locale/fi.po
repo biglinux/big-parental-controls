@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: fi\n"
@@ -25,10 +25,6 @@ msgstr ""
 "Suunnittelussa on otettu huomioon ECA Digital (laki 15.211/2025), LGPD ja "
 "GDPR."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -83,10 +79,6 @@ msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr ""
 "Tallenna, mitä olet tekemässä. Sen jälkeen tietokone kirjaa sinut ulos."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -152,8 +144,6 @@ msgstr "Päivittäinen käyttöraja: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Sallitut ajat: %(start)s–%(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -301,8 +291,6 @@ msgstr ""
 "\n"
 "Tätä ei voi perua."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -340,8 +328,6 @@ msgstr "Tiedot viety kohteeseen %s"
 msgid "Activity data could not be exported."
 msgstr "Toimintatietoja ei voitu viedä."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -363,8 +349,6 @@ msgstr "Valitse valvottu käyttäjä hallitaksesi sovellusten käyttöoikeuksia.
 msgid "Filter apps…"
 msgstr "Suodata sovelluksia…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -514,10 +498,6 @@ msgstr "Ensisijainen DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Toissijainen DNS (valinnainen)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -603,10 +583,6 @@ msgstr "Lisää valvottu käyttäjä"
 msgid "Help and Support"
 msgstr "Ohje ja tuki"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -724,8 +700,6 @@ msgstr "13–15 vuotta"
 msgid "16 to 17 years"
 msgstr "16–17 vuotta"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -750,6 +724,7 @@ msgid "The rules of this account changed."
 msgstr "Tämän tilin säännöt muuttuivat."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Yritä uudelleen"
 
@@ -856,6 +831,16 @@ msgid "Blocked apps"
 msgstr "Estetyt sovellukset"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Ladatut ohjelmat"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr "Lataamasi ohjelmat ja pelit eivät aukea tililläsi, eikä myöskään Steam"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Aikuisille tarkoitetut ja muut sopimattomat verkkosivut eivät aukea"
 
@@ -863,8 +848,6 @@ msgstr "Aikuisille tarkoitetut ja muut sopimattomat verkkosivut eivät aukea"
 msgid "Off"
 msgstr "Pois päältä"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1187,8 +1170,6 @@ msgstr "Seuraa ohjelmien käyttöä"
 msgid "Program use tracking could not be changed."
 msgstr "Ohjelmien käytön seurantaa ei voitu muuttaa."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1217,8 +1198,6 @@ msgstr "Aseta sallitut kellonajat ja päivittäinen kesto"
 msgid "App Access"
 msgstr "Sovellusten käyttöoikeudet"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1232,8 +1211,23 @@ msgstr "Hallitse sallittuja sovelluksia"
 msgid "Choose which applications this user can run"
 msgstr "Valitse, mitä sovelluksia tämä käyttäjä voi käynnistää"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Estä ladatut ohjelmat"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Tämän tilin henkilökohtaisiin kansioihin tallennetut ohjelmat eivät aukea, "
+"eivät myöskään Steam ja sen pelit"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Ladattujen ohjelmien eston muuttamista ei saatu loppuun. Yritä uudelleen."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1245,8 +1239,6 @@ msgstr "Valitse, mitä sovelluksia tämä käyttäjä voi käynnistää"
 msgid "Web Filter"
 msgstr "Verkkosuodatin"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1303,8 +1295,6 @@ msgstr "päivittäinen käyttöraja"
 msgid "allowed hours"
 msgstr "sallitut ajat"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1439,8 +1429,6 @@ msgstr "Luo valvottu käyttäjä"
 msgid "Create supervised user"
 msgstr "Luo valvottu käyttäjä"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1569,12 +1557,6 @@ msgstr ""
 msgid "Features"
 msgstr "Ominaisuudet"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1589,8 +1571,6 @@ msgstr "Ominaisuudet"
 msgid "Supervised Accounts"
 msgstr "Valvotut tilit"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1756,8 +1736,6 @@ msgstr "Tunnistaudu"
 msgid "Authentication failed. Try again."
 msgstr "Tunnistautuminen epäonnistui. Yritä uudelleen."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
