@@ -27,6 +27,16 @@ def test_program_behind_env(executable: str, command_line: str, program: str) ->
     assert _program(app_info) == program
 
 
+def _switch_rows(widget, row_type):
+    child = widget.get_first_child()
+    while child is not None:
+        if isinstance(child, row_type):
+            yield child
+        else:
+            yield from _switch_rows(child, row_type)
+        child = child.get_next_sibling()
+
+
 def test_rows_sharing_a_file_switch_together(tmp_path) -> None:
     """Two launchers whose programs share a file (a wrapper and the program it
     hands over to) are one block, so their rows switch together."""
@@ -56,16 +66,7 @@ def test_rows_sharing_a_file_switch_together(tmp_path) -> None:
         page = AppFilterPage()
     page._fill_apps(apps, None, [], files_of)
 
-    def switch_rows(widget):
-        child = widget.get_first_child()
-        while child is not None:
-            if isinstance(child, Adw.SwitchRow):
-                yield child
-            else:
-                yield from switch_rows(child)
-            child = child.get_next_sibling()
-
-    with_wrapper, program_only = switch_rows(page)
+    with_wrapper, program_only = _switch_rows(page, Adw.SwitchRow)
 
     with_wrapper.set_active(False)
     assert not program_only.get_active()
@@ -74,9 +75,11 @@ def test_rows_sharing_a_file_switch_together(tmp_path) -> None:
     assert page._pending_changes == {str(wrapper): True, str(program): True}
 
 
-def test_saved_wrapper_link_joins_its_program_row(tmp_path) -> None:
+@pytest.mark.parametrize("launcher", [True, False])
+def test_saved_wrapper_link_joins_its_program_row(tmp_path, launcher: bool) -> None:
     """A block saved on a link to a shared wrapper, before blocks left such
-    links out, shows on its program's row and is lifted with it."""
+    links out, shows on its program's row and is lifted with it, also on the
+    row of a blocked program no launcher shows, listed before the link."""
     gi = pytest.importorskip("gi")
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
@@ -88,7 +91,7 @@ def test_saved_wrapper_link_joins_its_program_row(tmp_path) -> None:
 
     from big_parental_controls.ui.pages.app_filter_page import AppFilterPage
 
-    program = tmp_path / "usr" / "brave"
+    program = tmp_path / "bin" / "brave"
     base = tmp_path / "local" / "chromium-base"
     for path in (program, base):
         path.parent.mkdir(exist_ok=True)
@@ -100,18 +103,10 @@ def test_saved_wrapper_link_joins_its_program_row(tmp_path) -> None:
     files_of = {str(program): [str(program)], str(link): [str(program)]}
     with patch("big_parental_controls.ui.pages.app_filter_page.AccountsServiceWrapper"):
         page = AppFilterPage()
-    page._fill_apps([app], None, [str(link)], files_of)
+    saved = [str(link)] if launcher else [str(program), str(link)]
+    page._fill_apps([app] if launcher else [], None, saved, files_of)
 
-    def switch_rows(widget):
-        child = widget.get_first_child()
-        while child is not None:
-            if isinstance(child, Adw.SwitchRow):
-                yield child
-            else:
-                yield from switch_rows(child)
-            child = child.get_next_sibling()
-
-    (row,) = switch_rows(page)
+    (row,) = _switch_rows(page, Adw.SwitchRow)
     assert not row.get_active()
     row.set_active(True)
     assert page._pending_changes == {str(program): True, str(link): True}

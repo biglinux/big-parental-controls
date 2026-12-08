@@ -291,8 +291,10 @@ class AppFilterPage(Gtk.Box):
             if held_by[blocked_path] & covered or not os.path.exists(blocked_path):
                 continue
             files = files_of[blocked_path]
-            links = [] if blocked_path in files else [blocked_path]
-            covered.update(map(os.path.realpath, files))
+            targets = set(map(os.path.realpath, files))
+            blocks = [path for path, held in held_by.items() if held & targets]
+            links = [path for path in blocks if path not in files]
+            covered |= targets
             program = files[0]
             name = os.path.basename(program)
             row = Adw.SwitchRow()
@@ -305,7 +307,7 @@ class AppFilterPage(Gtk.Box):
             img.set_pixel_size(32)
             row.add_prefix(img)
             row.set_visible(self._row_matches_filter(name, program))
-            self._add_row(row, set(map(os.path.realpath, files)))
+            self._add_row(row, targets)
 
     def _add_row(self, row: Adw.SwitchRow, targets: set[str]) -> None:
         self._apps_group.add(row)
