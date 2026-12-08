@@ -1030,6 +1030,9 @@ PYEOF
         BLOCK_PATHS=() UNBLOCK_PATHS=()
         [[ -z "$BLOCK_LIST" ]] || mapfile -t BLOCK_PATHS <<< "$BLOCK_LIST"
         [[ -z "$UNBLOCK_LIST" ]] || mapfile -t UNBLOCK_PATHS <<< "$UNBLOCK_LIST"
+        for path in "${BLOCK_PATHS[@]}" "${UNBLOCK_PATHS[@]}"; do
+            [[ $path == /* ]] || { echo "Error: not an absolute path: '$path'" >&2; exit 1; }
+        done
 
         # Each block is set first and saved once it holds, so the saved state
         # never says blocked for a file a child can still run; a state that
@@ -1101,13 +1104,10 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
                 [[ -e "$path" ]] || continue
                 if ! setfacl -x "u:${USERNAME}" -- "$path"; then
                     echo "Error: could not unblock $path for $USERNAME" >&2
+                    stuck+=("$path")
                     status=1
                 fi
             done
-                    stuck+=("$path")
-            return "$status"
-        }
-        BLOCKED_PATHS=() STATE_SAVED=0 acl_status=0
             # A block that is still set stays saved, so the app shows it and
             # remove-full lifts it.
             if ((${#stuck[@]})); then
@@ -1122,6 +1122,9 @@ state[username] = sorted({*state.get(username, []), *stuck})
 print(json.dumps(state, indent=2))
 ' || echo "Error: the blocks still set for $USERNAME could not be saved" >&2
             fi
+            return "$status"
+        }
+        BLOCKED_PATHS=() STATE_SAVED=0 acl_status=0
         with_acl_state_lock save_and_apply_blocks || acl_status=1
         ((STATE_SAVED)) || exit 1
 
