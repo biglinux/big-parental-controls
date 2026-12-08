@@ -72,3 +72,49 @@ def test_rows_sharing_a_file_switch_together(tmp_path) -> None:
     program_only.set_active(True)
     assert with_wrapper.get_active()
     assert page._pending_changes == {str(wrapper): True, str(program): True}
+
+
+def test_saved_wrapper_link_joins_its_program_row(tmp_path) -> None:
+    """A block saved on a link to a shared wrapper, before blocks left such
+    links out, shows on its program's row and is lifted with it."""
+    gi = pytest.importorskip("gi")
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gdk, Gio, Gtk
+
+    if not Gtk.init_check() or Gdk.Display.get_default() is None:
+        pytest.skip("needs a display")
+    from unittest.mock import patch
+
+    from big_parental_controls.ui.pages.app_filter_page import AppFilterPage
+
+    program = tmp_path / "usr" / "brave"
+    base = tmp_path / "local" / "chromium-base"
+    for path in (program, base):
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("#!/bin/sh\n")
+        path.chmod(0o755)
+    link = tmp_path / "local" / "brave"
+    link.symlink_to(base)
+    app = Gio.AppInfo.create_from_commandline(str(program), "Brave", Gio.AppInfoCreateFlags.NONE)
+    files_of = {str(program): [str(program)], str(link): [str(program)]}
+    with patch("big_parental_controls.ui.pages.app_filter_page.AccountsServiceWrapper"):
+        page = AppFilterPage()
+    page._fill_apps([app], None, [str(link)], files_of)
+
+    def switch_rows(widget):
+        child = widget.get_first_child()
+        while child is not None:
+            if isinstance(child, Adw.SwitchRow):
+                yield child
+            else:
+                yield from switch_rows(child)
+            child = child.get_next_sibling()
+
+    (row,) = switch_rows(page)
+    assert not row.get_active()
+    row.set_active(True)
+    assert page._pending_changes == {str(program): True, str(link): True}
+    # Blocked again, the link stays lifted: blocking it would block its wrapper.
+    row.set_active(False)
+    assert page._pending_changes == {str(program): False}

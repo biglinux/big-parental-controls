@@ -221,7 +221,11 @@ class AppFilterPage(Gtk.Box):
         """Add a row per app of *apps*, allowed unless *saved* blocks a file of
         its program (*files_of*) or *store_filter*, the user's app-store filter
         (None: unknown), does."""
-        acl_blocked = set(map(os.path.realpath, saved))
+        # What each saved block holds: a saved link to a shared wrapper holds
+        # its program, and goes with that program's row.
+        held_by = {
+            path: {os.path.realpath(path), *map(os.path.realpath, files_of[path])} for path in saved
+        }
         # The files the rows stand for; blocked files outside them get rows of their own
         covered: set[str] = set()
         for app_info in apps:
@@ -229,10 +233,14 @@ class AppFilterPage(Gtk.Box):
             command = files[0]
             name = app_info.get_display_name()
             targets = set(map(os.path.realpath, files))
+            blocks = [path for path, held in held_by.items() if held & targets]
+            # Saved paths outside the program's files, lifted with the row but
+            # never set again: a shared wrapper link would block every browser.
+            links = [path for path in blocks if path not in files]
             covered |= targets
 
             # ACL state takes priority over malcontent OARS
-            if targets & acl_blocked:
+            if blocks:
                 allowed = False
             elif store_filter is not None:
                 allowed = store_filter.is_appinfo_allowed(app_info)
@@ -243,7 +251,7 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(command)
             row.set_active(allowed)
-            row.connect("notify::active", self._on_app_toggled, files)
+            row.connect("notify::active", self._on_app_toggled, files, links)
 
             icon = app_info.get_icon()
             if icon:
@@ -264,12 +272,10 @@ class AppFilterPage(Gtk.Box):
 
         for blocked_path in sorted(saved, key=command_first):
             # A file an uninstall removed blocks nothing until the app returns
-            if os.path.realpath(blocked_path) in covered or not os.path.exists(blocked_path):
+            if held_by[blocked_path] & covered or not os.path.exists(blocked_path):
                 continue
-            files = list(files_of[blocked_path])
-            # A link to a shared wrapper, saved before blocks left it out
-            if blocked_path not in files:
-                files.append(blocked_path)
+            files = files_of[blocked_path]
+            links = [] if blocked_path in files else [blocked_path]
             covered.update(map(os.path.realpath, files))
             program = files[0]
             name = os.path.basename(program)
@@ -277,7 +283,7 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(program)
             row.set_active(False)
-            row.connect("notify::active", self._on_app_toggled, files)
+            row.connect("notify::active", self._on_app_toggled, files, links)
             img = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
             img.set_pixel_size(32)
             row.add_prefix(img)
@@ -303,10 +309,17 @@ class AppFilterPage(Gtk.Box):
             subtitle = row.get_subtitle() or ""
             row.set_visible(self._row_matches_filter(title, subtitle))
 
-    def _on_app_toggled(self, row: Adw.SwitchRow, _pspec: object, files: list[str]) -> None:
+    def _on_app_toggled(
+        self, row: Adw.SwitchRow, _pspec: object, files: list[str], links: list[str]
+    ) -> None:
         active = row.get_active()
         for file in files:
             self._pending_changes[file] = active
+        for link in links:
+            if active:
+                self._pending_changes[link] = True
+            else:
+                self._pending_changes.pop(link, None)
         # The block is on the program's files: every app that starts one follows.
         for file in files:
             for sibling in self._rows_by_file.get(os.path.realpath(file), []):
