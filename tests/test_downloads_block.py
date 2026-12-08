@@ -283,3 +283,29 @@ def test_module_name_elsewhere_not_exempt(tmp_path: Path) -> None:
         'if noexec_tree "$HOME_DIR"; then echo restricted; else echo open; fi',
     )
     assert out.split() == ["open"]
+
+
+def _helper(script: str, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run *script* in bash with the helper's path as $1 and *args* after it."""
+    return subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+
+
+def test_media_pattern_matches_walk() -> None:
+    """The pattern noexec_tree uses accepts the folders allow_media_modules
+    walks, and not a hidden folder the walk's globs skip."""
+    script = (
+        'eval "$(sed -n \'/^MEDIA_MODULE_DIRS=/p; /^MEDIA_MODULE_PARENTS=(/,/^)/p\' "$1")"; '
+        + _functions("media_module_pattern")
+        + "p=$(media_module_pattern); for path in "
+        ".mozilla/firefox/x.default/gmp-widevinecdm .config/BraveSoftware/Brave-Browser/WidevineCdm "
+        ".var/app/org.mozilla.firefox/config/mozilla/firefox/p/gmp-gmpopenh264 "
+        ".config/.hid/WidevineCdm Documents/WidevineCdm .config/a/b/c/WidevineCdm; do "
+        "[[ $path =~ $p ]] && echo yes || echo no; done"
+    )
+    assert _helper(script).stdout.split() == ["yes", "yes", "yes", "no", "no", "no"]

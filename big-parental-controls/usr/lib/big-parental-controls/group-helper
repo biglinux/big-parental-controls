@@ -621,6 +621,7 @@ noexec_mount() {
 # The folders where browsers keep the media modules they download and load:
 # Widevine, which streaming with DRM needs, and OpenH264 for video calls.
 # They run programs in a blocked home, so the child can run one from there too,
+# or from a filesystem it mounts at one of them.
 MEDIA_MODULE_DIRS=(WidevineCdm gmp-widevinecdm gmp-gmpopenh264)
 # The folders of a home they are kept in, by browser profile layout
 MEDIA_MODULE_PARENTS=(
@@ -636,7 +637,7 @@ media_module_pattern() {
     local parent parents=""
     for parent in "${MEDIA_MODULE_PARENTS[@]}"; do
         parent=${parent//./[.]}
-        parents+="${parents:+|}${parent//\*/[^/]+}"
+        parents+="${parents:+|}${parent//\*/[^/.][^/]*}"
     done
     local IFS='|'
     printf '^(%s)/(%s)$' "$parents" "${MEDIA_MODULE_DIRS[*]}"
@@ -661,8 +662,8 @@ noexec_tree() {
         END {
             if (!(top in parent))
                 exit 1
+            prefix = target[top] "/"
             for (id in target) {
-                prefix = target[top] "/"
                 if (index(target[id], prefix) == 1)
                     module[id] = substr(target[id], length(prefix) + 1) ~ ENVIRON["MEDIA_PATTERN"]
             }
