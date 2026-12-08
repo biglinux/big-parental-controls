@@ -467,10 +467,12 @@ class UserDetailPage(Gtk.Box):
             with self._downloads_switch.handler_block(self._downloads_handler):
                 self._downloads_switch.set_active(blocked)
             self._downloads_switch.set_sensitive(True)
+            self._downloads_switch.set_visible(True)
 
         def unreadable(error: Exception) -> None:
-            # The switch stays insensitive until a read succeeds, and so would
-            # a button inside it; the group's header holds the one that reads again.
+            # A switch would show a choice nobody knows, so it hides until a
+            # read succeeds; the group's header holds the button that reads again.
+            self._downloads_switch.set_visible(False)
             self._window.show_error(str(error))
             retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
 
