@@ -3,6 +3,10 @@ Type = Path
 Operation = Install
 Operation = Upgrade
 Target = usr/bin/*
+# Where BigLinux wrappers and the programs of an app's own folder live
+Target = usr/local/bin/*
+Target = usr/lib/*
+Target = opt/*
 
 [Action]
 Description = Re-applying parental control restrictions...

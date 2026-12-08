@@ -94,7 +94,7 @@ valid_time_field() {
 # every other line is kept byte for byte. Any failure leaves the file as it
 # was and returns non-zero.
 replace_time_rule() {
-    python3 -I - "$STATE_DIR/time-conf.lock" "$1" "${2-}" << 'TIMEEOF'
+    python3 -I -B - "$STATE_DIR/time-conf.lock" "$1" "${2-}" << 'TIMEEOF'
 import fcntl, os, sys, tempfile
 
 lock_path, user, spec = sys.argv[1:]
@@ -168,7 +168,7 @@ as_user() {
 # owns back to the user. Each one is opened without following links and
 # changed through its fd. Callers run it once before the launchers they write.
 own_apps_dir() {
-    timeout --signal=KILL 10 python3 - "$1" << 'PYEOF'
+    timeout --signal=KILL 10 python3 -I -B - "$1" << 'PYEOF'
 import os, pwd, sys
 user = pwd.getpwnam(sys.argv[1])
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -365,7 +365,7 @@ DOH_SERVERS="/usr/share/big-parental-controls/doh-servers.txt"
 
 # The dns1 of a DNS config on stdin, in the form the redirect takes.
 dns_address() {
-    python3 -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
+    python3 -I -B -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
 }
 
 # The lock files are in a directory only root can enter, so no other account
@@ -388,14 +388,14 @@ lock_dns() {
     flock 9
 }
 
-# with_supervision_lock CMD...: run CMD holding the supervision lock, so the
-# group and namespace block changes of two helper runs never interleave. The
-# lock is released when CMD returns: later steps run programs as the
-# supervised user, which must not inherit it.
-with_supervision_lock() {
+# with_lock NAME CMD...: run CMD holding the lock NAME. The lock is released
+# when CMD returns: later steps run programs as the supervised user, which
+# must not inherit it.
+with_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
-    exec {fd}>>"$LOCK_DIR/supervision.lock" || return 1
+    exec {fd}>>"$LOCK_DIR/$1.lock" || return 1
+    shift
     if flock "$fd"; then
         "$@" || status=$?
     else
@@ -403,6 +403,18 @@ with_supervision_lock() {
     fi
     exec {fd}>&-
     return "$status"
+}
+
+# with_supervision_lock CMD...: the group and namespace block changes of two
+# helper runs never interleave.
+with_supervision_lock() {
+    with_lock supervision "$@"
+}
+
+# with_acl_state_lock CMD...: the saved blocks are read and replaced by one
+# helper run at a time, the pacman hook's included.
+with_acl_state_lock() {
+    with_lock acl-state "$@"
 }
 
 # tagged_rule_deletes FAMILY TABLE CHAIN TAG: the nft commands that delete the
@@ -623,14 +635,13 @@ case "$1" in
         done
 
         # Save ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT=$(cat "$ACL_STATE")
-        else
-            CURRENT="{}"
-        fi
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT" BPC_USER="$USERNAME" python3 -c '
+        with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, os
-state = json.loads(os.environ["BPC_STATE"])
+acl_file = os.environ["BPC_ACL_FILE"]
+state = {}
+if os.path.exists(acl_file) and os.path.getsize(acl_file):
+    with open(acl_file) as f:
+        state = json.load(f)
 blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
@@ -688,8 +699,8 @@ SEOF
         # Usage: acl-save-state JSON_DATA
         [[ -z "$2" ]] && exit 1
         # Validate it's valid JSON before writing
-        echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
-        write_state 644 "$ACL_STATE" printf '%s\n' "$2"
+        echo "$2" | python3 -I -B -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
+        with_acl_state_lock write_state 644 "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
         # Re-apply all ACLs from state file (used by pacman hook), where the
@@ -697,24 +708,58 @@ SEOF
         setfacl -m u:root:r-x /usr/bin/true 2>/dev/null || exit 0
         status=0
         with_supervision_lock block_members || status=1
-        [[ -s "$ACL_STATE" ]] || exit "$status"
-        BPC_ACL_FILE="$ACL_STATE" python3 -c '
-import json, subprocess, os, sys
+        # Every block holds all files of its program: one saved by a version
+        # that held fewer, and a program an upgrade adds to an app's folder.
+        # The app's changes wait, so none is undone by a stale read.
+        reapply_blocks() {
+            [[ -s "$ACL_STATE" ]] || return 0
+            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" python3 -I -B -c '
+import json, os, subprocess, sys
+
+try:
+    from big_parental_controls.program_files import expand_blocks
+except ImportError as error:
+    # Python upgraded before this package was rebuilt: the saved blocks still hold.
+    print(f"Warning: blocks reapplied as saved: {error}", file=sys.stderr)
+
+    def expand_blocks(paths):
+        return sorted(paths), []
+
+
+def setfacl(*args):
+    return subprocess.run(["setfacl", *args], capture_output=True).returncode == 0
+
 
 with open(os.environ["BPC_ACL_FILE"]) as f:
     state = json.load(f)
 count = 0
 for user, paths in state.items():
-    for path in paths:
-        if os.path.exists(path):
-            try:
-                subprocess.run(["setfacl", "-m", f"u:{user}:---", path],
-                               capture_output=True, check=True)
-                count += 1
-            except subprocess.CalledProcessError:
-                print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
-print(f"Re-applied {count} ACL(s)")
-' || status=1
+    try:
+        kept, dropped = expand_blocks(paths)
+    except Exception as error:
+        # A damaged list for one user never stops the blocks of the others.
+        print(f"Warning: blocks of {user} reapplied as saved: {error}", file=sys.stderr)
+        saved = paths if isinstance(paths, list) else []
+        kept, dropped = sorted(path for path in saved if isinstance(path, str)), []
+    # The current blocks of a program take hold before the ones it no longer
+    # holds are lifted, and one that cannot be lifted stays saved, so the
+    # next run tries again.
+    held = True
+    for path in kept:
+        if not os.path.exists(path):
+            continue
+        if setfacl("-m", f"u:{user}:---", "--", path):
+            count += 1
+        else:
+            held = False
+            print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
+    lifted = {path for path in dropped if held and setfacl("-x", f"u:{user}", "--", path)}
+    state[user] = sorted({*kept, *dropped} - lifted)
+print(json.dumps(state, indent=2))
+print(f"Re-applied {count} ACL(s)", file=sys.stderr)
+'
+        }
+        with_acl_state_lock reapply_blocks || status=1
         exit "$status"
         ;;
     noexec-enable)
@@ -799,7 +844,7 @@ EOF
     time-limit-save)
         # Usage: time-limit-save JSON_DATA
         [[ -z "$2" ]] && exit 1
-        echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
+        echo "$2" | python3 -I -B -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
         write_state 644 "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
         ;;
     time-timer-enable)
@@ -828,7 +873,7 @@ EOF
 
         # 1. Remove all ACLs from state
         if [[ -s "$ACL_STATE" ]]; then
-            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+            with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
@@ -854,7 +899,7 @@ print(json.dumps(state, indent=2))
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
         if [[ -s "$LIMITS_FILE" ]]; then
-            write_state 644 "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
+            write_state 644 "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, os
 limits_file = os.environ["BPC_LIMITS_FILE"]
 username = os.environ["BPC_USER"]
@@ -870,7 +915,7 @@ print(json.dumps(data, indent=2))
         "$0" dns-remove "$USER_UID" || incomplete "the web filter"
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
         if [[ -s "$PROFILES_FILE" ]]; then
-            write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
+            write_state 600 "$PROFILES_FILE" python3 -I -B - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
 import json, sys
 profiles_file, username = sys.argv[1:3]
 with open(profiles_file) as f:
@@ -971,74 +1016,129 @@ PYEOF
         exit "$cleanup"
         ;;
     acl-batch)
-        # Usage: acl-batch USERNAME BLOCK_CSV UNBLOCK_CSV
-        # BLOCK_CSV / UNBLOCK_CSV are comma-separated absolute paths (or empty string "")
+        # Usage: acl-batch USERNAME BLOCK_LIST UNBLOCK_LIST
+        # Each list holds absolute paths one per line (or is empty): a file
+        # name in an app's folder can hold a comma.
         # Applies setfacl + desktop NoDisplay in one shot
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
         USERNAME="$2"
-        BLOCK_CSV="$3"
-        UNBLOCK_CSV="$4"
+        BLOCK_LIST="$3"
+        UNBLOCK_LIST="$4"
         HOME_DIR=$(get_home "$USERNAME")
         APPS_DIR="$HOME_DIR/.local/share/applications"
-        HIDE_LAUNCHERS=()
-        UNHIDE_LAUNCHERS=()
+        BLOCK_PATHS=() UNBLOCK_PATHS=()
+        [[ -z "$BLOCK_LIST" ]] || mapfile -t BLOCK_PATHS <<< "$BLOCK_LIST"
+        [[ -z "$UNBLOCK_LIST" ]] || mapfile -t UNBLOCK_PATHS <<< "$UNBLOCK_LIST"
+        for path in "${BLOCK_PATHS[@]}" "${UNBLOCK_PATHS[@]}"; do
+            [[ $path == /* ]] || { echo "Error: not an absolute path: '$path'" >&2; exit 1; }
+        done
 
-        # Load current ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT_STATE=$(cat "$ACL_STATE")
-        else
-            CURRENT_STATE="{}"
-        fi
-        # Saved before any permission changes: a state that cannot be read or
-        # saved stops the command, and the app reports the failure.
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
-            BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
+        # Each block is set first and saved once it holds, so the saved state
+        # never says blocked for a file a child can still run; a state that
+        # cannot be saved undoes the new blocks, and the app reports the
+        # failure. The pacman hook's reapply waits until both are done.
+        save_and_apply_blocks() {
+            local path real status=0
+            local -a added=() stuck=()
+            local -A held=()
+            for path in "${BLOCK_PATHS[@]}"; do
+                if [[ ! -e "$path" ]]; then
+                    echo "Error: $path does not exist, nothing blocked for it" >&2
+                    status=1
+                    continue
+                fi
+                # Undone on a failed save only when this run set it
+                if [[ $(getfacl -cp -- "$path" 2>/dev/null) != *$'\n'"user:${USERNAME}:---"* ]]; then
+                    added+=("$path")
+                fi
+                if setfacl -m "u:${USERNAME}:---" -- "$path"; then
+                    BLOCKED_PATHS+=("$path")
+                else
+                    echo "Error: could not block $path for $USERNAME" >&2
+                    status=1
+                fi
+            done
+            if ! write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" \
+                BPC_BLOCK="$(printf '%s\n' "${BLOCKED_PATHS[@]}")" BPC_UNBLOCK="$UNBLOCK_LIST" python3 -I -B -c '
 import json, os
-state = json.loads(os.environ["BPC_STATE"])
+acl_file = os.environ["BPC_ACL_FILE"]
+state = {}
+if os.path.exists(acl_file) and os.path.getsize(acl_file):
+    with open(acl_file) as f:
+        state = json.load(f)
 username = os.environ["BPC_USER"]
 current = set(state.get(username, []))
-block_csv = os.environ.get("BPC_BLOCK", "")
-unblock_csv = os.environ.get("BPC_UNBLOCK", "")
-if block_csv:
-    for p in block_csv.split(","):
-        if os.path.exists(p):
-            current.add(p)
+for p in filter(None, os.environ["BPC_BLOCK"].split("\n")):
+    current.add(p)
 # Paths stay as given, so a link whose target an upgrade moves is still
-# blocked; any spelling of the same file unblocks it.
-if unblock_csv:
-    for p in unblock_csv.split(","):
-        target = os.path.realpath(p)
+# blocked; any spelling of the same file unblocks it, but for a link to the
+# wrapper several browsers share, which unblocks itself alone.
+for p in filter(None, os.environ["BPC_UNBLOCK"].split("\n")):
+    target = os.path.realpath(p)
+    if os.path.islink(p) and os.path.dirname(target) == "/usr/local/bin":
+        current.discard(p)
+    else:
         current = {q for q in current if os.path.realpath(q) != target}
 state[username] = sorted(current)
 print(json.dumps(state, indent=2))
-'
-
-        # Process blocks
-        if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
-            for path in "${BLOCK_PATHS[@]}"; do
-                [[ -e "$path" ]] || continue
-                setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-            done
-        fi
-
-        # Process unblocks
-        if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
+'; then
+                for path in "${added[@]}"; do
+                    setfacl -x "u:${USERNAME}" -- "$path" || true
+                done
+                return 1
+            fi
+            STATE_SAVED=1
+            # A file another saved block still reaches keeps its ACL.
+            while IFS= read -r real; do
+                held[$real]=1
+            done < <(BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
+import json, os
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    for path in json.load(f).get(os.environ["BPC_USER"], []):
+        print(os.path.realpath(path))
+')
             for path in "${UNBLOCK_PATHS[@]}"; do
-                setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
+                real=$(realpath -m -- "$path")
+                [[ -v held[$real] ]] && continue
+                [[ -e "$path" ]] || continue
+                if ! setfacl -x "u:${USERNAME}" -- "$path"; then
+                    echo "Error: could not unblock $path for $USERNAME" >&2
+                    stuck+=("$path")
+                    status=1
+                fi
             done
-        fi
+            # A block that is still set stays saved, so the app shows it and
+            # remove-full lifts it.
+            if ((${#stuck[@]})); then
+                write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" \
+                    BPC_STUCK="$(printf '%s\n' "${stuck[@]}")" python3 -I -B -c '
+import json, os
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    state = json.load(f)
+username = os.environ["BPC_USER"]
+stuck = filter(None, os.environ["BPC_STUCK"].split("\n"))
+state[username] = sorted({*state.get(username, []), *stuck})
+print(json.dumps(state, indent=2))
+' || echo "Error: the blocks still set for $USERNAME could not be saved" >&2
+            fi
+            return "$status"
+        }
+        BLOCKED_PATHS=() STATE_SAVED=0 acl_status=0
+        with_acl_state_lock save_and_apply_blocks || acl_status=1
+        ((STATE_SAVED)) || exit 1
 
         # The launchers of every program the account has blocked, so one a
         # package added since, or an older version wrote without the app's
         # name, is brought up to date by each change.
+        HIDE_LAUNCHERS=() UNHIDE_LAUNCHERS=()
+        for path in "${UNBLOCK_PATHS[@]}"; do
+            mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
+        done
         while IFS= read -r -d '' path; do
             [[ -e "$path" ]] || continue
             mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
-        done < <(BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+        done < <(BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, os
 with open(os.environ["BPC_ACL_FILE"]) as f:
     for path in json.load(f).get(os.environ["BPC_USER"], []):
@@ -1073,7 +1173,7 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
                 echo "Warning: could not hide $name for $USERNAME" >&2
             }
         done
-        ((incomplete == 0)) || exit 1
+        ((incomplete == 0 && acl_status == 0)) || exit 1
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
@@ -1214,7 +1314,7 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
         # Only root reads the ranges; apps ask the daemon, which answers each
         # account about itself.
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
-        write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
+        write_state 600 "$PROFILES_FILE" python3 -I -B - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
 import json, sys
 profiles_file, username, age_range = sys.argv[1:4]
 try:
