@@ -19,7 +19,11 @@ post_install() {
     # Mounts do not survive a reboot either; this blocks the programs each
     # supervised child downloads again, and for a child supervised before this
     # version, for the first time.
-    systemctl enable --now big-parental-downloads-restore.service 2>/dev/null || true
+    systemctl enable big-parental-downloads-restore.service 2>/dev/null || true
+    # Here rather than through the unit, which cannot read a home only its
+    # owner can: a child signed in now gets its media module folders too.
+    /usr/lib/big-parental-controls/group-helper downloads-restore ||
+        echo "The programs supervised children download may still run until the next boot." >&2
 }
 
 post_upgrade() {
@@ -53,10 +57,13 @@ post_upgrade() {
     for unit in /etc/systemd/system/home-*.mount; do
         grep -qx 'Description=Noexec mount for supervised user .*' "$unit" 2>/dev/null || continue
         # A home in use cannot be stopped; its noexec copy goes once the
-        # sessions on it end, so a later choice applies.
+        # sessions on it end, so a later choice applies. A unit whose mount
+        # stays is kept, so the next upgrade tries again.
         if ! systemctl disable --now "${unit##*/}" 2>/dev/null &&
-            systemctl is-active -q "${unit##*/}"; then
-            umount -l "$(sed -n 's/^Where=//p' "$unit")" || true
+            systemctl is-active -q "${unit##*/}" &&
+            ! umount -l "$(sed -n 's/^Where=//p' "$unit")"; then
+            echo "$unit still holds a home without execution; it is kept until the next upgrade" >&2
+            continue
         fi
         rm -f "$unit"
     done
