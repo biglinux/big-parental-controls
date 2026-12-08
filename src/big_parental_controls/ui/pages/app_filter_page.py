@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 
 import gi
 
@@ -11,6 +10,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GioUnix, GLib, Gtk
 
 from big_parental_controls.core.constants import ACL_STATE_FILE, GROUP_HELPER
+from big_parental_controls.program_files import PROGRAM_DIR, WRAPPER_DIR, program_files
 from big_parental_controls.services.accounts_service import AccountsServiceWrapper
 from big_parental_controls.services.malcontent_service import read_store_filter
 from big_parental_controls.utils.async_runner import run_async
@@ -61,7 +61,9 @@ class AppFilterPage(Gtk.Box):
         self._selected_uid: int | None = None
         self._selected_username: str | None = None
         self._pending_changes: dict[str, bool] = {}
-        self._rows_by_path: dict[str, list[Adw.SwitchRow]] = {}
+        self._rows: list[Adw.SwitchRow] = []
+        # Every row whose program holds a file, by the file's real path
+        self._rows_by_file: dict[str, list[Adw.SwitchRow]] = {}
         self._filter_text: str = ""
         self._load_serial = 0
         self._build_ui()
@@ -167,10 +169,10 @@ class AppFilterPage(Gtk.Box):
 
     def _load_apps(self) -> None:
         """Load installed apps and their blocked status."""
-        for rows in self._rows_by_path.values():
-            for row in rows:
-                self._apps_group.remove(row)
-        self._rows_by_path.clear()
+        for row in self._rows:
+            self._apps_group.remove(row)
+        self._rows.clear()
+        self._rows_by_file.clear()
 
         # The filter is read through pkexec, which can wait for the password;
         # only the answer for the latest selection fills the list.
@@ -179,41 +181,69 @@ class AppFilterPage(Gtk.Box):
         uid = self._selected_uid
         if uid is None:
             return
-
-        def show(store_filter: object) -> None:
-            if serial == self._load_serial:
-                self._fill_apps(store_filter)
-
-        run_async(lambda: read_store_filter(uid), show)
-
-    def _fill_apps(self, store_filter: object) -> None:
-        """Add a row per installed app, allowed unless blocked by ACL or by
-        *store_filter*, the user's app-store filter (None: unknown)."""
-        # Read ACL state so filesystem-blocked apps show correctly
-        acl_blocked: set[str] = set()
-        try:
-            with open(ACL_STATE_FILE) as _f:
-                _state = json.load(_f)
-            acl_blocked = {os.path.realpath(p) for p in _state.get(self._selected_username or "", [])}
-        except (OSError, json.JSONDecodeError):
-            pass
-
+        username = self._selected_username or ""
         apps = [
             app_info
             for app_info in map(_system_launcher, Gio.AppInfo.get_all())
             if app_info is not None and app_info.should_show() and app_info.get_executable()
         ]
         apps.sort(key=lambda app_info: GLib.utf8_collate_key(app_info.get_display_name(), -1))
+        programs = {_program(app_info) for app_info in apps}
 
+        def gather() -> tuple[object, list[str], dict[str, list[str]]]:
+            # Finding a program's files reads scripts and scans folders
+            saved: list[str] = []
+            try:
+                with open(ACL_STATE_FILE) as state:
+                    saved = json.load(state).get(username, [])
+            except (OSError, json.JSONDecodeError):
+                pass
+            files_of = {program: program_files(program) for program in programs | set(saved)}
+            return read_store_filter(uid), saved, files_of
+
+        def show(result: tuple[object, list[str], dict[str, list[str]]]) -> None:
+            if serial == self._load_serial:
+                self._fill_apps(apps, *result)
+
+        def show_error(error: Exception) -> None:
+            if serial == self._load_serial:
+                self._show_error(str(error))
+
+        run_async(gather, show, show_error)
+
+    def _fill_apps(
+        self,
+        apps: list[Gio.AppInfo],
+        store_filter: object,
+        saved: list[str],
+        files_of: dict[str, list[str]],
+    ) -> None:
+        """Add a row per app of *apps*, allowed unless *saved* blocks a file of
+        its program (*files_of*) or *store_filter*, the user's app-store filter
+        (None: unknown), does."""
+        # What each saved block holds: a saved link to a shared wrapper holds
+        # its program, and goes with that program's row.
+        held_by = {
+            path: {os.path.realpath(path), *map(os.path.realpath, files_of[path])} for path in saved
+        }
+        # The files the rows stand for; blocked files outside them get rows of their own
+        covered: set[str] = set()
         for app_info in apps:
-            exe = _program(app_info)
-            # Resolve to absolute path so acl-batch can find the file
-            abs_exe = exe if exe.startswith("/") else (shutil.which(exe) or exe)
-            path = os.path.realpath(abs_exe)
+            files = files_of[_program(app_info)]
+            command = files[0]
+            # A program that is not installed runs nothing to block.
+            if not os.path.isabs(command):
+                continue
             name = app_info.get_display_name()
+            targets = set(map(os.path.realpath, files))
+            blocks = [path for path, held in held_by.items() if held & targets]
+            # Saved paths outside the program's files, lifted with the row but
+            # never set again: a shared wrapper link would block every browser.
+            links = [path for path in blocks if path not in files]
+            covered |= targets
 
             # ACL state takes priority over malcontent OARS
-            if path in acl_blocked:
+            if blocks:
                 allowed = False
             elif store_filter is not None:
                 allowed = store_filter.is_appinfo_allowed(app_info)
@@ -224,9 +254,9 @@ class AppFilterPage(Gtk.Box):
             # App names and paths are text, not markup: "&" would blank the row.
             row.set_use_markup(False)
             row.set_title(name)
-            row.set_subtitle(abs_exe)
+            row.set_subtitle(command)
             row.set_active(allowed)
-            row.connect("notify::active", self._on_app_toggled, abs_exe, path)
+            row.connect("notify::active", self._on_app_toggled, files, links)
 
             icon = app_info.get_icon()
             if icon:
@@ -234,36 +264,59 @@ class AppFilterPage(Gtk.Box):
                 img.set_pixel_size(32)
                 row.add_prefix(img)
 
-            row.set_visible(self._row_matches_filter(name, abs_exe))
-            self._apps_group.add(row)
-            self._rows_by_path.setdefault(path, []).append(row)
+            row.set_visible(self._row_matches_filter(name, command))
+            self._add_row(row, targets)
 
         # The block is on the program, so an app sharing it with others (a
         # multicall program such as big-host) names what goes with it.
-        for rows in self._rows_by_path.values():
+        siblings: dict[Adw.SwitchRow, list[Adw.SwitchRow]] = {row: [] for row in self._rows}
+        for rows in self._rows_by_file.values():
             for row in rows:
-                others = [other.get_title() for other in rows if other is not row]
-                if others:
-                    note = _("Also blocks %s") % ", ".join(others)
-                    row.set_subtitle(f"{row.get_subtitle()}\n{note}")
-                    row.set_visible(self._row_matches_filter(row.get_title(), row.get_subtitle()))
+                siblings[row] += [
+                    other for other in rows if other is not row and other not in siblings[row]
+                ]
+        for row, others in siblings.items():
+            if others:
+                note = _("Also blocks %s") % ", ".join(other.get_title() for other in others)
+                row.set_subtitle(f"{row.get_subtitle()}\n{note}")
+                row.set_visible(self._row_matches_filter(row.get_title(), row.get_subtitle()))
 
         # Show ACL-blocked apps that have no visible .desktop entry
-        # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide)
-        for blocked_path in sorted(acl_blocked - self._rows_by_path.keys()):
-            name = os.path.basename(blocked_path)
+        # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide),
+        # commands first, so the files of their program join their row
+        commands = {os.path.realpath(PROGRAM_DIR), os.path.realpath(WRAPPER_DIR)}
+
+        def command_first(path: str) -> tuple[bool, str]:
+            return os.path.realpath(os.path.dirname(path)) not in commands, path
+
+        for blocked_path in sorted(saved, key=command_first):
+            # A file an uninstall removed blocks nothing until the app returns
+            if held_by[blocked_path] & covered or not os.path.exists(blocked_path):
+                continue
+            files = files_of[blocked_path]
+            targets = set(map(os.path.realpath, files))
+            blocks = [path for path, held in held_by.items() if held & targets]
+            links = [path for path in blocks if path not in files]
+            covered |= targets
+            program = files[0]
+            name = os.path.basename(program)
             row = Adw.SwitchRow()
             row.set_use_markup(False)
             row.set_title(name)
-            row.set_subtitle(blocked_path)
+            row.set_subtitle(program)
             row.set_active(False)
-            row.connect("notify::active", self._on_app_toggled, blocked_path, blocked_path)
+            row.connect("notify::active", self._on_app_toggled, files, links)
             img = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
             img.set_pixel_size(32)
             row.add_prefix(img)
-            row.set_visible(self._row_matches_filter(name, blocked_path))
-            self._apps_group.add(row)
-            self._rows_by_path[blocked_path] = [row]
+            row.set_visible(self._row_matches_filter(name, program))
+            self._add_row(row, targets)
+
+    def _add_row(self, row: Adw.SwitchRow, targets: set[str]) -> None:
+        self._apps_group.add(row)
+        self._rows.append(row)
+        for target in targets:
+            self._rows_by_file.setdefault(target, []).append(row)
 
     def _row_matches_filter(self, name: str, path: str) -> bool:
         if not self._filter_text:
@@ -273,18 +326,26 @@ class AppFilterPage(Gtk.Box):
 
     def _on_search_changed(self, entry: Gtk.SearchEntry) -> None:
         self._filter_text = entry.get_text().strip()
-        for rows in self._rows_by_path.values():
-            for row in rows:
-                title = row.get_title()
-                subtitle = row.get_subtitle() or ""
-                row.set_visible(self._row_matches_filter(title, subtitle))
+        for row in self._rows:
+            title = row.get_title()
+            subtitle = row.get_subtitle() or ""
+            row.set_visible(self._row_matches_filter(title, subtitle))
 
-    def _on_app_toggled(self, row: Adw.SwitchRow, _pspec: object, exe: str, path: str) -> None:
+    def _on_app_toggled(
+        self, row: Adw.SwitchRow, _pspec: object, files: list[str], links: list[str]
+    ) -> None:
         active = row.get_active()
-        self._pending_changes[exe] = active
-        # The block is on the program: every app that starts it follows.
-        for sibling in self._rows_by_path[path]:
-            sibling.set_active(active)
+        for file in files:
+            self._pending_changes[file] = active
+        for link in links:
+            if active:
+                self._pending_changes[link] = True
+            else:
+                self._pending_changes.pop(link, None)
+        # The block is on the program's files: every app that starts one follows.
+        for file in files:
+            for sibling in self._rows_by_file.get(os.path.realpath(file), []):
+                sibling.set_active(active)
         self._apply_btn.set_sensitive(True)
 
     def _on_apply(self, _button: Gtk.Button) -> None:
@@ -299,23 +360,29 @@ class AppFilterPage(Gtk.Box):
         def do_apply() -> None:
             import subprocess
 
-            block_csv = ",".join(block_paths) if block_paths else ""
-            unblock_csv = ",".join(unblock_paths) if unblock_paths else ""
+            block_list = "\n".join(block_paths)
+            unblock_list = "\n".join(unblock_paths)
             try:
                 subprocess.run(
-                    ["pkexec", GROUP_HELPER, "acl-batch", username, block_csv, unblock_csv],
+                    ["pkexec", GROUP_HELPER, "acl-batch", username, block_list, unblock_list],
                     check=True,
                     timeout=60,
                 )
             except subprocess.SubprocessError as error:
                 raise RuntimeError(_("App access could not be updated.")) from error
 
+        # The rows show the saved blocks again either way: after a failure
+        # some of the changes may have been made.
         def on_done(_result: object) -> None:
             self._pending_changes.clear()
             self._apply_btn.set_sensitive(False)
+            self._load_apps()
             self._show_success(_("App access updated."))
 
         def on_error(exc: Exception) -> None:
+            self._pending_changes.clear()
+            self._apply_btn.set_sensitive(False)
+            self._load_apps()
             self._show_error(str(exc))
 
         run_async(do_apply, on_done, on_error)

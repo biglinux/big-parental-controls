@@ -37,33 +37,6 @@ def apply_default_blocks(username: str) -> bool:
         return False
 
 
-def sync_oars_enforcement(username: str, blocked_apps: list) -> None:
-    """Synchronize OARS-blocked apps to filesystem ACLs."""
-    import shutil
-
-    paths_to_block: list[str] = []
-    for app_info in blocked_apps:
-        exe = app_info.get_executable()
-        if not exe:
-            continue
-        full_path = exe if exe.startswith("/") else (shutil.which(exe) or exe)
-        if full_path and full_path.startswith("/"):
-            paths_to_block.append(full_path)
-
-    if not paths_to_block:
-        return
-
-    block_csv = ",".join(paths_to_block)
-    try:
-        subprocess.run(
-            ["pkexec", GROUP_HELPER, "acl-batch", username, block_csv, ""],
-            check=True,
-            timeout=60,
-        )
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        log.error("Failed to sync OARS enforcement for %s", username)
-
-
 def unblock_all(username: str) -> bool:
     """Remove all ACL blocks for a user."""
     state = _load_state()
@@ -71,10 +44,10 @@ def unblock_all(username: str) -> bool:
     if not paths:
         return True
 
-    unblock_csv = ",".join(paths)
+    unblock_list = "\n".join(paths)
     try:
         subprocess.run(
-            ["pkexec", GROUP_HELPER, "acl-batch", username, "", unblock_csv],
+            ["pkexec", GROUP_HELPER, "acl-batch", username, "", unblock_list],
             check=True,
             timeout=60,
         )
