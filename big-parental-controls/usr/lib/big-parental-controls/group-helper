@@ -869,7 +869,7 @@ Options=mode=1777,strictatime,noexec,nosuid,nodev
 TEOF
         systemctl daemon-reload
         mount -o remount,noexec,nosuid,nodev /tmp 2>/dev/null || true
-        with_lock downloads set_downloads "$USERNAME" on ||
+        with_lock downloads supervised_downloads "$USERNAME" on ||
             echo "Warning: could not block the downloaded programs of $USERNAME" >&2
 
         # Hide blocked apps from desktop menu
