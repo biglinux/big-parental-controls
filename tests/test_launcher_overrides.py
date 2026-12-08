@@ -211,3 +211,67 @@ def test_same_launcher_left_alone(tmp_path: Path) -> None:
     write("[Desktop Entry]\nName=Jogo")
     assert (apps / "game.desktop").read_text() == "[Desktop Entry]\nName=Jogo\n"
     assert os.listdir(apps) == ["game.desktop"]
+
+
+def _menu_entries(own_status: int, write_status: dict[str, int]) -> list[str]:
+    # acl-batch's last step, with the home's operations recorded instead of run.
+    script = (
+        "set -e; eval \"$(sed -n '/# Menu entries, the unblocked ones first/,/^        ;;/p' "
+        '"$1" | sed \'$d\')"; '
+    )
+    prelude = (
+        f"own_apps_dir() {{ echo own; return {own_status}; }}; "
+        "status_of() { case $1 in "
+        + " ".join(f"{k}) return {v} ;;" for k, v in write_status.items())
+        + " esac; }; "
+        'unhide_launcher() { echo "unhide $3"; status_of "$3"; }; '
+        'hide_launcher() { echo "hide $3 $4"; status_of "$3"; }; '
+        "USERNAME=kid APPS_DIR=/apps; "
+        "UNHIDE_LAUNCHERS=($'a.desktop\\t/a' $'b.desktop\\t/b'); "
+        "HIDE_LAUNCHERS=($'c.desktop\\t/c' $'d.desktop\\t/d'); "
+    )
+    result = subprocess.run(
+        ["bash", "-c", prelude + script, "bash", str(HELPER)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    return result.stdout.splitlines()
+
+
+@pytest.mark.parametrize(
+    ("own_status", "write_status", "calls"),
+    [
+        (
+            0,
+            {},
+            [
+                "own",
+                "unhide a.desktop",
+                "unhide b.desktop",
+                "hide c.desktop /c",
+                "hide d.desktop /d",
+            ],
+        ),
+        (137, {}, ["own"]),
+        (0, {"b.desktop": 137}, ["own", "unhide a.desktop", "unhide b.desktop"]),
+        (
+            0,
+            {"a.desktop": 1},
+            [
+                "own",
+                "unhide a.desktop",
+                "unhide b.desktop",
+                "hide c.desktop /c",
+                "hide d.desktop /d",
+            ],
+        ),
+    ],
+)
+def test_stalled_folder_left_once(
+    own_status: int, write_status: dict[str, int], calls: list[str]
+) -> None:
+    """Guards: regression: a folder that did not answer cost the time limit
+    once per launcher, past the app's wait, after the change was saved."""
+    assert _menu_entries(own_status, write_status) == calls
