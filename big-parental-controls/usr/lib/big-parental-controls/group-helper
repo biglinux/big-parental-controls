@@ -606,17 +606,34 @@ noexec_mount() {
     [[ ,$options, == *,noexec,* ]]
 }
 
+# The folders where browsers keep the media modules they download and load:
+# Widevine, which streaming with DRM needs, and OpenH264 for video calls.
+# They run programs in a blocked home, so the child can run one from there too,
+# or from a filesystem the child mounts at a folder of one of these names.
+MEDIA_MODULE_DIRS=(WidevineCdm gmp-widevinecdm gmp-gmpopenh264)
+
 # noexec_tree PATH: whether PATH is a mount point and its topmost mount and
-# every mount inside that one run no program; noexec holds for one mount, not
-# those inside it, and a mount covered by the topmost one is out of reach.
+# every mount inside that one run no program, but for the media module
+# folders; noexec holds for one mount, not those inside it, and a mount
+# covered by the topmost one is out of reach.
 noexec_tree() {
     local top mounts
     top=$(findmnt -rn -o ID --mountpoint "$1" | tail -n 1)
     [[ -n $top ]] || return 1
-    mounts=$(findmnt -rn -o ID,PARENT,OPTIONS) || return 1
+    mounts=$(findmnt -rn -o ID,PARENT,OPTIONS,TARGET) || return 1
     # A home unmounted since the first read is not restricted.
-    awk -v top="$top" '
-        { parent[$1] = $2; options[$1] = $3 }
+    awk -v top="$top" -v media="${MEDIA_MODULE_DIRS[*]}" '
+        BEGIN {
+            split(media, names, " ")
+            for (i in names)
+                module_dir[names[i]] = 1
+        }
+        {
+            parent[$1] = $2
+            options[$1] = $3
+            last = split($4, path, "/")
+            module[$1] = path[last] in module_dir
+        }
         END {
             if (!(top in parent))
                 exit 1
@@ -624,7 +641,7 @@ noexec_tree() {
                 up = id
                 while (up != top && up in parent && parent[up] != up)
                     up = parent[up]
-                if (up == top && ("," options[id] ",") !~ /,noexec,/)
+                if (up == top && !module[id] && ("," options[id] ",") !~ /,noexec,/)
                     exit 1
             }
         }' <<<"$mounts"
@@ -633,6 +650,46 @@ noexec_tree() {
 # mount_ids PATH: the unique ids of the mounts at PATH, the topmost last.
 mount_ids() {
     findmnt --kernel=listmount -rn -o UNIQ-ID --mountpoint "$1"
+}
+
+# allow_media_modules HOME COPY: the media module folders of HOME run
+# programs again, each mounted on itself. COPY is the mount id of the blocked
+# copy of HOME. The checks read the directory the walk entered, which the mount
+# then uses, so a link the child swaps in leads nowhere else: a folder is left
+# when found through a link, already mounted with execution, or on a mount that
+# is neither the copy nor a blocked one inside it, as a stacked copy makes. A
+# folder that cannot be mounted only warns: the child must not be able to make
+# the block itself fail.
+allow_media_modules() {
+    local home name dir mounts
+    local -a found=()
+    home=$(realpath -e -- "$1") || return 0
+    for name in "${MEDIA_MODULE_DIRS[@]}"; do
+        for dir in "$home"/.mozilla/firefox/*/"$name" "$home"/.config/mozilla/firefox/*/"$name" \
+            "$home"/.librewolf/*/"$name" "$home"/.zen/*/"$name" "$home"/.waterfox/*/"$name" \
+            "$home"/.floorp/*/"$name" "$home"/.config/*/"$name" "$home"/.config/*/*/"$name" \
+            "$home"/.var/app/*/.mozilla/firefox/*/"$name" \
+            "$home"/.var/app/*/config/mozilla/firefox/*/"$name" \
+            "$home"/.var/app/*/config/*/"$name" "$home"/.var/app/*/config/*/*/"$name"; do
+            [[ -d $dir ]] && found+=("$dir")
+        done
+    done
+    ((${#found[@]})) || return 0
+    mounts=$(findmnt -rn -o ID,PARENT,OPTIONS) || return 0
+    for dir in "${found[@]}"; do
+        (
+            cd -P -- "$dir" && exec {entered}<. || exit 0
+            id=$(awk '$1 == "mnt_id:" { print $2 }' "/proc/$BASHPID/fdinfo/$entered")
+            if [[ $id != "$2" ]]; then
+                awk -v id="$id" -v copy="$2" \
+                    '$1 == id && $2 == copy && ("," $3 ",") ~ /,noexec,/ { found = 1 } END { exit !found }' \
+                    <<<"$mounts" || exit 0
+            fi
+            [[ $(readlink /proc/self/cwd) == "$dir" ]] || exit 0
+            mount -c --bind -o exec,nosuid,nodev /proc/self/cwd/. /proc/self/cwd/.
+        ) || echo "Warning: the media modules in $dir stay blocked" >&2
+    done
+    return 0
 }
 
 # block_downloads USER: programs in USER's home and session folder do not run
@@ -645,7 +702,7 @@ mount_ids() {
 # removable media, and a mount made inside the home or the session folder
 # after the block (a FUSE share, a disk image) until the next sign-in.
 block_downloads() {
-    local home uid id status=0
+    local home uid copy id status=0
     home=$(get_home "$1")
     uid=$(id -u "$1") || return 1
     if [[ -d $home ]] && ! noexec_tree "$home"; then
@@ -667,6 +724,12 @@ block_downloads() {
         else
             status=1
         fi
+    fi
+    # Only inside a copy this helper made, which takes them along as it goes.
+    # A folder a browser makes after this runs programs from the next sign-in.
+    read -r copy id < <(findmnt --kernel=listmount -rn -o ID,UNIQ-ID --mountpoint "$home" | tail -n 1) || true
+    if [[ -n ${id-} && -f $DOWNLOADS_MOUNTS/$1 ]] && grep -qFx -- "$id" "$DOWNLOADS_MOUNTS/$1"; then
+        allow_media_modules "$home" "$copy"
     fi
     # The session folder of a child signed in now; the next ones at sign-in
     if mountpoint -q "/run/user/$uid"; then
