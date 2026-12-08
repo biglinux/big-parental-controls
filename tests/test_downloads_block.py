@@ -311,6 +311,20 @@ def test_supervised_accounts_primary_and_listed() -> None:
     assert failed.returncode != 0
 
 
+def test_released_homes_not_blocked_at_sign_in(tmp_path: Path) -> None:
+    """After the package's release, a sign-in blocks nothing; a new choice
+    lifts that again."""
+    script = (
+        _functions("session_downloads", "supervised_downloads")
+        + 'DOWNLOADS_MOUNTS="$2"; : >"$2/.released"; '
+        "in_supervised() { :; }; downloads_blocked() { :; }; "
+        'block_downloads() { echo blocked; }; set_downloads() { echo "set $2"; }; '
+        "session_downloads kid; supervised_downloads kid on; session_downloads kid"
+    )
+    out = _helper(script, str(tmp_path)).stdout.split()
+    assert out == ["set", "on", "blocked"]
+
+
 def test_media_pattern_matches_walk() -> None:
     """The pattern noexec_tree uses accepts the folders allow_media_modules
     walks, and not a hidden folder the walk's globs skip."""
