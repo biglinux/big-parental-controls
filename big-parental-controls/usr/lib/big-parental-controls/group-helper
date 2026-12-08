@@ -644,12 +644,17 @@ block_downloads() {
         install -d -m 0700 "$DOWNLOADS_MOUNTS" || return 1
         if mount -o rbind,noexec=recursive,nosuid=recursive,nodev=recursive "$home" "$home"; then
             # A slave copy: unmounting it leaves the home's own mounts in
-            # place. Recorded, or undone: a later run must not miss it.
-            id=$(mount_ids "$home" | tail -n 1)
-            if [[ -z $id ]] || ! mount --make-rslave "$home" ||
-                ! printf '%s\n' "$id" >>"$DOWNLOADS_MOUNTS/$1"; then
-                umount -l "$home" || true
+            # place, which unmounting a shared one would take along.
+            if ! mount --make-rslave "$home"; then
+                echo "Error: $home is left without execution and unrecorded" >&2
                 status=1
+            else
+                # Recorded, or undone: a later run must not miss it.
+                id=$(mount_ids "$home" | tail -n 1)
+                if [[ -z $id ]] || ! printf '%s\n' "$id" >>"$DOWNLOADS_MOUNTS/$1"; then
+                    umount -l "$home" || true
+                    status=1
+                fi
             fi
         else
             status=1

@@ -165,6 +165,18 @@ def test_noexec_home_left_alone(tmp_path: Path) -> None:
 
 
 @needs_namespace
+def test_unrecorded_copy_keeps_inner_mounts(tmp_path: Path) -> None:
+    """A blocked copy that cannot be recorded is undone without unmounting the
+    disks mounted inside the home, which a shared copy would take along."""
+    out = _in_namespace(
+        tmp_path,
+        'mount_ids() { :; }; block_downloads "$ME" || echo failed; '
+        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR/my games" | tail -n 1',
+    )
+    assert out.split() == ["failed", "games"]
+
+
+@needs_namespace
 def test_vanished_home_not_restricted(tmp_path: Path) -> None:
     """A home unmounted between the helper's two mount reads is not taken for
     one already restricted."""
