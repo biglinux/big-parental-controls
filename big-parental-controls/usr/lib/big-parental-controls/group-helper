@@ -673,42 +673,56 @@ SEOF
         setfacl -m u:root:r-x /usr/bin/true 2>/dev/null || exit 0
         status=0
         with_supervision_lock block_members || status=1
-        [[ -s "$ACL_STATE" ]] || exit "$status"
         # Every block holds all files of its program: one saved by a version
         # that held fewer, and a program an upgrade adds to an app's folder.
         # The app's changes wait, so none is undone by a stale read.
         reapply_blocks() {
-            local failed=0
+            [[ -s "$ACL_STATE" ]] || return 0
             write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" python3 -I -B -c '
-import json, os, subprocess
-from big_parental_controls.program_files import expand_blocks
+import json, os, subprocess, sys
 
-with open(os.environ["BPC_ACL_FILE"]) as f:
-    state = json.load(f)
-for user, paths in state.items():
-    state[user], dropped = expand_blocks(paths)
-    for path in dropped:
-        subprocess.run(["setfacl", "-x", f"u:{user}", "--", path], stdout=subprocess.DEVNULL, check=False)
-print(json.dumps(state, indent=2))
-' || failed=1
-            BPC_ACL_FILE="$ACL_STATE" python3 -c '
-import json, subprocess, os, sys
+try:
+    from big_parental_controls.program_files import expand_blocks
+except ImportError as error:
+    # Python upgraded before this package was rebuilt: the saved blocks still hold.
+    print(f"Warning: blocks reapplied as saved: {error}", file=sys.stderr)
+
+    def expand_blocks(paths):
+        return sorted(paths), []
+
+
+def setfacl(*args):
+    return subprocess.run(["setfacl", *args], capture_output=True).returncode == 0
+
 
 with open(os.environ["BPC_ACL_FILE"]) as f:
     state = json.load(f)
 count = 0
 for user, paths in state.items():
-    for path in paths:
-        if os.path.exists(path):
-            try:
-                subprocess.run(["setfacl", "-m", f"u:{user}:---", path],
-                               capture_output=True, check=True)
-                count += 1
-            except subprocess.CalledProcessError:
-                print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
-print(f"Re-applied {count} ACL(s)")
-' || failed=1
-            return "$failed"
+    try:
+        kept, dropped = expand_blocks(paths)
+    except Exception as error:
+        # A damaged list for one user never stops the blocks of the others.
+        print(f"Warning: blocks of {user} reapplied as saved: {error}", file=sys.stderr)
+        saved = paths if isinstance(paths, list) else []
+        kept, dropped = sorted(path for path in saved if isinstance(path, str)), []
+    # The current blocks of a program take hold before the ones it no longer
+    # holds are lifted, and one that cannot be lifted stays saved, so the
+    # next run tries again.
+    held = True
+    for path in kept:
+        if not os.path.exists(path):
+            continue
+        if setfacl("-m", f"u:{user}:---", "--", path):
+            count += 1
+        else:
+            held = False
+            print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
+    lifted = {path for path in dropped if held and setfacl("-x", f"u:{user}", "--", path)}
+    state[user] = sorted({*kept, *dropped} - lifted)
+print(json.dumps(state, indent=2))
+print(f"Re-applied {count} ACL(s)", file=sys.stderr)
+'
         }
         with_acl_state_lock reapply_blocks || status=1
         exit "$status"
