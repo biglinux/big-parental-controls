@@ -59,23 +59,26 @@ def test_choices_saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def _in_namespace(tmp_path: Path, script: str) -> str:
     """Run *script* with the helper's block functions as root of a new user
     and mount namespace, for an account $ME whose home is tmp_path/home."""
-    home = tmp_path / "home"
-    (home / "my games").mkdir(parents=True)
     prelude = _functions(
         "noexec_mount",
         "noexec_tree",
         "mount_ids",
+        "media_module_pattern",
         "allow_media_modules",
         "block_downloads",
         "allow_downloads",
     ) + (
-        'eval "$(grep "^MEDIA_MODULE_DIRS=" "$1")"; '
-        f'DOWNLOADS_MOUNTS="{tmp_path}/marks"; HOME_DIR="{home}"; '
+        'eval "$(sed -n \'/^MEDIA_MODULE_DIRS=/p; /^MEDIA_MODULE_PARENTS=(/,/^)/p\' "$1")"; '
+        'DOWNLOADS_MOUNTS="$2/marks"; HOME_DIR="$2/home"; '
         # An account id resolves
         'ME=$(id -un); get_home() { echo "$HOME_DIR"; }; set -u; '
-        # Mounts propagate as on a systemd host; a disk inside the home, as for games
+        # Mounts propagate as on a systemd host
         "mount --make-rshared /; "
-        'mount -t tmpfs games "$HOME_DIR/my games"; '
+        # The fixture runs programs even where the host's /tmp does not
+        'mount -t tmpfs fixture "$2"; cp /usr/bin/true "$2/control"; '
+        '"$2/control" || { echo "the fixture runs no program" >&2; exit 1; }; '
+        # A disk inside the home, as for games
+        'mkdir -p "$HOME_DIR/my games"; mount -t tmpfs games "$HOME_DIR/my games"; '
         'flags() { findmnt -rn -o OPTIONS --mountpoint "$1" | tail -n 1 | '
         "tr , '\\n' | grep -cx noexec || true; }; "
     )
@@ -90,6 +93,7 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
             prelude + script,
             "bash",
             str(HELPER),
+            str(tmp_path),
         ],
         capture_output=True,
         text=True,
@@ -103,23 +107,26 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
 def _can_mount() -> bool:
     if not (shutil.which("unshare") and shutil.which("findmnt")):
         return False
-    probe = subprocess.run(
-        [
-            "unshare",
-            "--user",
-            "--map-root-user",
-            "--mount",
-            "findmnt",
-            "--kernel=listmount",
-            "-rn",
-            "-o",
-            "UNIQ-ID",
-            "/",
-        ],
-        capture_output=True,
-        check=False,
-        timeout=30,
-    )
+    try:
+        probe = subprocess.run(
+            [
+                "unshare",
+                "--user",
+                "--map-root-user",
+                "--mount",
+                "findmnt",
+                "--kernel=listmount",
+                "-rn",
+                "-o",
+                "UNIQ-ID",
+                "/",
+            ],
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        return False
     return probe.returncode == 0 and probe.stdout.strip() != b""
 
 
@@ -176,10 +183,13 @@ def test_unrecorded_copy_keeps_inner_mounts(tmp_path: Path) -> None:
     disks mounted inside the home, which a shared copy would take along."""
     out = _in_namespace(
         tmp_path,
+        'cp /usr/bin/true "$HOME_DIR/my games/t"; '
         'mount_ids() { :; }; block_downloads "$ME" || echo failed; '
-        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR/my games" | tail -n 1',
+        'findmnt -rn -o SOURCE --mountpoint "$HOME_DIR/my games" | tail -n 1; '
+        'echo "copies $(findmnt -rn --mountpoint "$HOME_DIR" | wc -l)"; '
+        'if "$HOME_DIR/my games/t"; then echo runs; fi',
     )
-    assert out.split() == ["failed", "games"]
+    assert out.split() == ["failed", "games", "copies", "0", "runs"]
 
 
 @needs_namespace
@@ -266,3 +276,154 @@ def test_media_modules_follow_stacked_copy(tmp_path: Path) -> None:
         'if "$cdm/t"; then echo module; fi; echo "copies $(mount_ids "$HOME_DIR" | wc -l)"',
     )
     assert out.split() == ["module", "copies", "2"]
+
+
+@needs_namespace
+def test_module_name_elsewhere_not_exempt(tmp_path: Path) -> None:
+    """A mount that only shares a media module folder's name, outside the
+    browser layouts, still makes the blocked home count as unrestricted."""
+    out = _in_namespace(
+        tmp_path,
+        'block_downloads "$ME"; mkdir -p "$HOME_DIR/Documents/WidevineCdm"; '
+        'mount -t tmpfs dl "$HOME_DIR/Documents/WidevineCdm"; '
+        'if noexec_tree "$HOME_DIR"; then echo restricted; else echo open; fi',
+    )
+    assert out.split() == ["open"]
+
+
+def _helper(script: str, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run *script* in bash with the helper's path as $1 and *args* after it."""
+    return subprocess.run(
+        ["bash", "-c", script, "bash", str(HELPER), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+
+
+def test_supervised_accounts_primary_and_listed() -> None:
+    """A child in the group by its primary group counts as one listed in the
+    group; a failed account listing is reported, never an empty one."""
+    stub = (
+        'GROUP=supervised; getent() { case "$1" in '
+        "group) echo 'supervised:x:964:anna,bob' ;; "
+        "passwd) [[ ${FAIL-} ]] && return 2; printf '%s\\n' "
+        "'bob:x:1001:1001::/home/bob:/bin/bash' 'carl:x:1002:964::/home/carl:/bin/bash' ;; esac; }; "
+    )
+    listed = _helper(_functions("supervised_accounts") + stub + "supervised_accounts")
+    assert listed.stdout.split() == ["anna", "bob", "carl"]
+    failed = _helper(_functions("supervised_accounts") + stub + "FAIL=1 supervised_accounts")
+    assert failed.returncode != 0
+
+
+def test_failed_shared_step_rolls_choice_back(tmp_path: Path) -> None:
+    """A choice whose /dev/shm step fails goes back to the one before, which is
+    applied again, and the change reports failure."""
+    allowed = tmp_path / "allowed"
+    script = (
+        _functions("write_state", "allowed_with", "downloads_blocked", "set_downloads")
+        + 'DOWNLOADS_ALLOWED="$2"; '
+        'apply_downloads() { echo "apply $2"; }; shared_downloads_block() { return 1; }; '
+        'set_downloads kid off; echo "status $?"; '
+        "downloads_blocked kid && echo blocked"
+    )
+    out = _helper(script, str(allowed)).stdout.split("\n")
+    assert out[:4] == ["apply off", "apply on", "status 1", "blocked"]
+
+
+def test_released_homes_not_blocked_at_sign_in(tmp_path: Path) -> None:
+    """After the package's release, a sign-in blocks nothing; a new choice
+    lifts that again."""
+    script = (
+        _functions("session_downloads", "supervised_downloads")
+        + 'DOWNLOADS_MOUNTS="$2"; : >"$2/.released"; '
+        "in_supervised() { :; }; downloads_blocked() { :; }; "
+        'block_downloads() { echo blocked; }; set_downloads() { echo "set $2"; }; '
+        "session_downloads kid; supervised_downloads kid on; session_downloads kid"
+    )
+    out = _helper(script, str(tmp_path)).stdout.split()
+    assert out == ["set", "on", "blocked"]
+
+
+def test_media_pattern_matches_walk() -> None:
+    """The pattern noexec_tree uses accepts the folders allow_media_modules
+    walks, and not a hidden folder the walk's globs skip."""
+    script = (
+        'eval "$(sed -n \'/^MEDIA_MODULE_DIRS=/p; /^MEDIA_MODULE_PARENTS=(/,/^)/p\' "$1")"; '
+        + _functions("media_module_pattern")
+        + "p=$(media_module_pattern); for path in "
+        ".mozilla/firefox/x.default/gmp-widevinecdm .config/BraveSoftware/Brave-Browser/WidevineCdm "
+        ".var/app/org.mozilla.firefox/config/mozilla/firefox/p/gmp-gmpopenh264 "
+        ".config/.hid/WidevineCdm Documents/WidevineCdm .config/a/b/c/WidevineCdm; do "
+        "[[ $path =~ $p ]] && echo yes || echo no; done"
+    )
+    assert _helper(script).stdout.split() == ["yes", "yes", "yes", "no", "no", "no"]
+
+
+def test_unlisted_accounts_keep_shared_block() -> None:
+    """When the supervised accounts cannot be listed, /dev/shm keeps its block
+    and the step fails."""
+    script = (
+        _functions("shared_downloads_block")
+        + "supervised_accounts() { return 1; }; release_shared_block() { echo released; }; "
+        'shared_downloads_block; echo "status $?"'
+    )
+    assert _helper(script).stdout.split() == ["status", "1"]
+
+
+@pytest.mark.parametrize(
+    ("saved", "current", "remounted"),
+    [("7", "7", True), ("", "7", True), ("7", "9", False)],
+)
+def test_shared_block_undone_only_on_its_mount(
+    tmp_path: Path, saved: str, current: str, remounted: bool
+) -> None:
+    """/dev/shm gets execution back only on the mount the helper changed, or
+    from an older version's record that names none."""
+    (tmp_path / ".dev-shm").write_text(saved + "\n" if saved else "", encoding="utf-8")
+    script = (
+        _functions("release_shared_block")
+        + 'DOWNLOADS_MOUNTS="$2"; CURRENT="$3"; mount_ids() { echo "$CURRENT"; }; mount() { echo remount; }; '
+        'release_shared_block; echo "status $?"; [[ -e $2/.dev-shm ]] || echo dropped'
+    )
+    out = _helper(script, str(tmp_path), current).stdout.split()
+    assert out == (["remount"] if remounted else []) + ["status", "0", "dropped"]
+
+
+def test_shared_record_kept_when_mounts_unread(tmp_path: Path) -> None:
+    """A /dev/shm whose mounts cannot be read keeps its record for a retry."""
+    (tmp_path / ".dev-shm").write_text("7\n", encoding="utf-8")
+    script = (
+        _functions("release_shared_block")
+        + 'DOWNLOADS_MOUNTS="$2"; mount_ids() { return 1; }; mountpoint() { :; }; '
+        "mount() { echo remount; }; "
+        'release_shared_block; echo "status $?"; [[ -e $2/.dev-shm ]] && echo kept'
+    )
+    assert _helper(script, str(tmp_path)).stdout.split() == ["status", "1", "kept"]
+
+
+@pytest.mark.parametrize(
+    ("ids", "remount", "out"),
+    [
+        ("3\n7", 0, ["record", "7", "status", "0"]),
+        ("", 0, ["status", "1"]),
+        ("7", 1, ["record", "7", "status", "1"]),
+    ],
+)
+def test_shared_block_recorded_before_remount(
+    tmp_path: Path, ids: str, remount: int, out: list
+) -> None:
+    """The /dev/shm block is recorded with its mount before the remount, never
+    with an empty id, and the record goes when the remount fails."""
+    script = (
+        _functions("shared_downloads_block")
+        + 'DOWNLOADS_MOUNTS="$2"; IDS="$3"; REMOUNT="$4"; supervised_accounts() { echo kid; }; '
+        "downloads_blocked() { :; }; noexec_mount() { return 1; }; "
+        'mount_ids() { [[ -n $IDS ]] && printf "%b\\n" "$IDS"; }; '
+        'mount() { [[ -e $DOWNLOADS_MOUNTS/.dev-shm ]] && echo "record $(<"$DOWNLOADS_MOUNTS/.dev-shm")"; '
+        'return "$REMOUNT"; }; '
+        "shared_downloads_block; status=$?; [[ -e $2/.dev-shm && $status != 0 ]] && echo leftover; "
+        'echo "status $status"'
+    )
+    assert _helper(script, str(tmp_path), ids, str(remount)).stdout.split() == out

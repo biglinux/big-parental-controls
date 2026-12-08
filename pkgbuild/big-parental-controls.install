@@ -19,7 +19,14 @@ post_install() {
     # Mounts do not survive a reboot either; this blocks the programs each
     # supervised child downloads again, and for a child supervised before this
     # version, for the first time.
-    systemctl enable --now big-parental-downloads-restore.service 2>/dev/null || true
+    systemctl enable big-parental-downloads-restore.service 2>/dev/null || true
+    # Here rather than through the unit, which cannot read a home only its
+    # owner can: a child signed in now gets its media module folders too.
+    # A chroot has no system running there to mount for.
+    if [[ -d /run/systemd/system ]]; then
+        /usr/lib/big-parental-controls/group-helper downloads-restore ||
+            echo "The programs supervised children download may still run until the next boot." >&2
+    fi
 }
 
 post_upgrade() {
@@ -45,18 +52,27 @@ post_upgrade() {
     if [[ -e /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf &&
         ,$(findmnt -rn -o OPTIONS --mountpoint /dev/shm | tail -n 1), == *,noexec,* &&
         ,$(findmnt --fstab -rn -o OPTIONS /dev/shm), != *,noexec,* ]]; then
-        install -d -m 0700 /run/big-parental-controls/downloads &&
-            : >/run/big-parental-controls/downloads/.dev-shm
+        if ! { install -d -m 0700 /run/big-parental-controls/downloads &&
+            : >/run/big-parental-controls/downloads/.dev-shm; }; then
+            # Kept, so the next upgrade can hand it over
+            echo "The old /dev/shm block is kept until the next upgrade." >&2
+            legacy_shm=kept
+        fi
     fi
-    rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
-    rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
+    if [[ ${legacy_shm-} != kept ]]; then
+        rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
+        rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
+    fi
     for unit in /etc/systemd/system/home-*.mount; do
         grep -qx 'Description=Noexec mount for supervised user .*' "$unit" 2>/dev/null || continue
         # A home in use cannot be stopped; its noexec copy goes once the
-        # sessions on it end, so a later choice applies.
+        # sessions on it end, so a later choice applies. A unit whose mount
+        # stays is kept, so the next upgrade tries again.
         if ! systemctl disable --now "${unit##*/}" 2>/dev/null &&
-            systemctl is-active -q "${unit##*/}"; then
-            umount -l "$(sed -n 's/^Where=//p' "$unit")" || true
+            systemctl is-active -q "${unit##*/}" &&
+            ! umount -l "$(sed -n 's/^Where=//p' "$unit")"; then
+            echo "$unit still holds a home without execution; it is kept until the next upgrade" >&2
+            continue
         fi
         rm -f "$unit"
     done
@@ -132,8 +148,15 @@ except Exception:
 
     systemctl daemon-reload 2>/dev/null || true
 
+    # The accounts are listed once: a listing that fails is reported, never
+    # taken for no supervised account.
+    if ! supervised=$(/usr/lib/big-parental-controls/group-helper supervised-accounts); then
+        echo ">>> The supervised accounts could not be listed: their allowed hours and user namespace blocks stay." >&2
+        supervised=""
+    fi
+
     # Remove the pam_time rules of supervised users
-    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+    for user in $supervised; do
         /usr/lib/big-parental-controls/group-helper time-schedule-remove "$user" ||
             echo ">>> Some allowed hours stay in /etc/security/time.conf."
     done
@@ -145,7 +168,7 @@ except Exception:
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules
 
     # Give user namespaces back to every supervised account.
-    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+    for user in $supervised; do
         setfacl -x "u:$user" /usr/bin/newuidmap /usr/bin/newgidmap 2>/dev/null || true
     done
 
