@@ -117,7 +117,10 @@ def minutes_before_the_end(status: dict) -> int | None:
     candidates = []
     left = minutes_left_today(status)
     if left is not None:
-        candidates.append(left)
+        # The daemon counts a minute at each tick and ends the session at the
+        # tick that reaches the limit, which can come any second: the end is
+        # a minute nearer than the minutes left.
+        candidates.append(max(left - 1, 0))
     ends_in = status.get("allowed_ends_in")
     if ends_in is not None:
         candidates.append(ends_in)
