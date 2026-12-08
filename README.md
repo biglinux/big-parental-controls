@@ -231,7 +231,7 @@ The project targets systemd distributions (BigLinux, Manjaro, Arch). Without sys
 | Web filter | nftables; restored at boot by `big-parental-dns-restore.service` |
 | App blocking (ACL) | no systemd dependency |
 | Creating or supervising users | systemd: the helper adds a mount drop-in that keeps `/tmp` noexec, then reloads systemd |
-| Blocking downloaded programs | `big-parental-downloads-restore.service` mounts each child's home without execution at boot; a `user-runtime-dir@.service` drop-in does the same for the child's session folder; `/dev/shm` runs no program while a child is blocked |
+| Blocking downloaded programs | `big-parental-downloads-restore.service` mounts each child's home without execution at boot; a `user-runtime-dir@.service` drop-in does the same for the child's session folder; `/dev/shm` runs no program while a child is blocked. Scripts still run through their interpreter, and the folders where browsers keep Widevine and OpenH264 run programs, so streaming with DRM and video calls keep working. It needs Linux 6.8 or later, which lists the mounts it makes |
 
 Non-systemd init systems (OpenRC, runit, s6…) are not supported or tested.
 
