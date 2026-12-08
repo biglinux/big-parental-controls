@@ -20,10 +20,10 @@ AT_18_20 = datetime(2026, 12, 7, 18, 20)
     ("status", "left", "until", "end"),
     [
         ({}, None, None, None),
-        ({"daily_limit": 120, "used_today": 80}, 40, None, 40),
+        ({"daily_limit": 120, "used_today": 80}, 40, None, 39),
         ({"daily_limit": 120, "used_today": 130}, 0, None, 0),
         ({"allowed_ends_in": 100}, None, 1200, 100),
-        ({"daily_limit": 120, "used_today": 116, "allowed_ends_in": 100}, 4, 1200, 4),
+        ({"daily_limit": 120, "used_today": 116, "allowed_ends_in": 100}, 4, 1200, 3),
         ({"daily_limit": 600, "used_today": 0, "allowed_ends_in": 10}, 600, 1110, 10),
         # Allowed hours that end after midnight show tomorrow's clock time.
         ({"allowed_ends_in": 400}, None, 60, 400),

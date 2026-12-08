@@ -1032,16 +1032,19 @@ PYEOF
         HIDE_LAUNCHERS=()
         UNHIDE_LAUNCHERS=()
 
-        # Load current ACL state
-        if [[ -s "$ACL_STATE" ]]; then
-            CURRENT_STATE=$(cat "$ACL_STATE")
-        else
-            CURRENT_STATE="{}"
-        fi
-        # Saved before any permission changes: a state that cannot be read or
-        # saved stops the command, and the app reports the failure.
-        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
-            BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
+        # Under the lock acl-reapply rewrites launchers in, so an unblock
+        # cannot remove a launcher that a rewrite then writes back.
+        acl_batch_locked() {
+            # Load current ACL state
+            if [[ -s "$ACL_STATE" ]]; then
+                CURRENT_STATE=$(cat "$ACL_STATE")
+            else
+                CURRENT_STATE="{}"
+            fi
+            # Saved before any permission changes: a state that cannot be read or
+            # saved stops the command, and the app reports the failure.
+            write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
+                BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 username = os.environ["BPC_USER"]
@@ -1062,36 +1065,38 @@ state[username] = sorted(current)
 print(json.dumps(state, indent=2))
 '
 
-        # Process blocks
-        if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
-            for path in "${BLOCK_PATHS[@]}"; do
-                [[ -e "$path" ]] || continue
-                setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
-            done
-        fi
+            # Process blocks
+            if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
+                IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
+                for path in "${BLOCK_PATHS[@]}"; do
+                    [[ -e "$path" ]] || continue
+                    setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
+                    mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
+                done
+            fi
 
-        # Process unblocks
-        if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
-            IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
-            for path in "${UNBLOCK_PATHS[@]}"; do
-                setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
-            done
-        fi
+            # Process unblocks
+            if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
+                IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
+                for path in "${UNBLOCK_PATHS[@]}"; do
+                    setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
+                    mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
+                done
+            fi
 
-        # Menu entries of blocked and unblocked binaries
-        for entry in "${HIDE_LAUNCHERS[@]}"; do
-            IFS=$'\t' read -r name file <<<"$entry"
-            hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
-                echo "Warning: could not hide $name for $USERNAME" >&2
-        done
-        for entry in "${UNHIDE_LAUNCHERS[@]}"; do
-            name=${entry%%$'\t'*}
-            unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
-                echo "Warning: could not unhide $name for $USERNAME" >&2
-        done
+            # Menu entries of blocked and unblocked binaries
+            for entry in "${HIDE_LAUNCHERS[@]}"; do
+                IFS=$'\t' read -r name file <<<"$entry"
+                hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
+                    echo "Warning: could not hide $name for $USERNAME" >&2
+            done
+            for entry in "${UNHIDE_LAUNCHERS[@]}"; do
+                name=${entry%%$'\t'*}
+                unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                    echo "Warning: could not unhide $name for $USERNAME" >&2
+            done
+        }
+        with_supervision_lock acl_batch_locked
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
