@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-05 01:42-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: is\n"
@@ -23,6 +23,30 @@ msgid ""
 msgstr ""
 "Haltu börnum öruggum á þessari tölvu.\n"
 "Hannað með hliðsjón af ECA Digital (lögum 15.211/2025), LGPD og GDPR."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/blocked_notice.py
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Foreldraeftirlit"
+
+#: src/big_parental_controls/blocked_notice.py
+#, python-format
+msgid "%s is blocked"
+msgstr "Lokað er á %s"
+
+#: src/big_parental_controls/blocked_notice.py
+msgid "A parent blocked this app. Ask them if you need it."
+msgstr "Foreldri lokaði á þetta forrit. Spurðu ef þú þarft á því að halda."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -42,24 +66,6 @@ msgstr "Leyft til %s"
 msgid "Click to see the rules"
 msgstr "Smelltu til að sjá reglurnar"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/indicator.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Foreldraeftirlit"
-
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
@@ -73,10 +79,6 @@ msgstr ""
 "Vistaðu það sem þú ert að gera. Eftir það skráir tölvan þig út af "
 "reikningnum þínum."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -142,8 +144,6 @@ msgstr "Dagleg mörk: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Leyfður tími: %(start)s til %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -289,8 +289,6 @@ msgstr ""
 "\n"
 "Ekki er hægt að afturkalla þetta."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -328,8 +326,6 @@ msgstr "Gögn flutt út í %s"
 msgid "Activity data could not be exported."
 msgstr "Ekki tókst að flytja út virknigögn."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -351,8 +347,6 @@ msgstr "Veldu notanda undir eftirliti til að stjórna aðgangi að forritum."
 msgid "Filter apps…"
 msgstr "Sía forrit…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -365,6 +359,11 @@ msgstr "Uppsett forrit"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Beita breytingum"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+#, python-format
+msgid "Also blocks %s"
+msgstr "Lokar einnig á %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -498,10 +497,6 @@ msgstr "Aðal-DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Vara-DNS (valfrjálst)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -587,10 +582,6 @@ msgstr "Bæta við notanda undir eftirliti"
 msgid "Help and Support"
 msgstr "Hjálp og aðstoð"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -707,8 +698,6 @@ msgstr "13 til 15 ára"
 msgid "16 to 17 years"
 msgstr "16 til 17 ára"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -733,6 +722,7 @@ msgid "The rules of this account changed."
 msgstr "Reglum þessa reiknings var breytt."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Reyna aftur"
 
@@ -857,8 +847,6 @@ msgstr "Vefsíður fyrir fullorðna og aðrar óviðeigandi síður opnast ekki"
 msgid "Off"
 msgstr "Slökkt"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1183,8 +1171,6 @@ msgstr "Fylgjast með notkun forrita"
 msgid "Program use tracking could not be changed."
 msgstr "Ekki tókst að breyta því hvort fylgst er með notkun forrita."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1213,8 +1199,6 @@ msgstr "Stilla leyfða tíma og daglega tímalengd"
 msgid "App Access"
 msgstr "Aðgangur að forritum"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1245,8 +1229,6 @@ msgid "Could not finish changing the downloaded programs block. Try again."
 msgstr ""
 "Ekki tókst að ljúka við að breyta lokun á niðurhöluð forrit. Reyndu aftur."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1258,8 +1240,6 @@ msgstr ""
 msgid "Web Filter"
 msgstr "Vefsía"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1316,8 +1296,6 @@ msgstr "dagleg mörk"
 msgid "allowed hours"
 msgstr "leyfður tími"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1451,8 +1429,6 @@ msgstr "Búa til notanda undir eftirliti"
 msgid "Create supervised user"
 msgstr "Búa til notanda undir eftirliti"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1579,12 +1555,6 @@ msgstr "Verndaðu börn á netinu – stjórnaðu forritum, skjátíma og vefsí
 msgid "Features"
 msgstr "Eiginleikar"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1599,8 +1569,6 @@ msgstr "Eiginleikar"
 msgid "Supervised Accounts"
 msgstr "Aðgangar undir eftirliti"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1767,8 +1735,6 @@ msgstr "Auðkenna"
 msgid "Authentication failed. Try again."
 msgstr "Auðkenning mistókst. Reyndu aftur."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-05 01:42-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: sv\n"
@@ -23,6 +23,30 @@ msgid ""
 msgstr ""
 "Håll barn säkra på den här datorn.\n"
 "Utvecklad med utgångspunkt i ECA Digital (lag 15.211/2025), LGPD och GDPR."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/blocked_notice.py
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Föräldrakontroll"
+
+#: src/big_parental_controls/blocked_notice.py
+#, python-format
+msgid "%s is blocked"
+msgstr "%s är blockerad"
+
+#: src/big_parental_controls/blocked_notice.py
+msgid "A parent blocked this app. Ask them if you need it."
+msgstr "En förälder har blockerat appen. Fråga om du behöver den."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -42,24 +66,6 @@ msgstr "Tillåtet till %s"
 msgid "Click to see the rules"
 msgstr "Klicka för att se reglerna"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/indicator.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Föräldrakontroll"
-
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
@@ -72,10 +78,6 @@ msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr ""
 "Spara det du håller på med. Efter det loggar datorn ut dig från kontot."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -141,8 +143,6 @@ msgstr "Daglig gräns: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Tillåtna tider: %(start)s till %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -288,8 +288,6 @@ msgstr ""
 "\n"
 "Detta kan inte ångras."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -327,8 +325,6 @@ msgstr "Data har exporterats till %s"
 msgid "Activity data could not be exported."
 msgstr "Aktivitetsdata kunde inte exporteras."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -350,8 +346,6 @@ msgstr "Välj en användare under tillsyn för att hantera programåtkomst."
 msgid "Filter apps…"
 msgstr "Filtrera program…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -364,6 +358,11 @@ msgstr "Installerade program"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Verkställ ändringar"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+#, python-format
+msgid "Also blocks %s"
+msgstr "Blockerar även %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -498,10 +497,6 @@ msgstr "Primär DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Sekundär DNS (valfritt)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -586,10 +581,6 @@ msgstr "Lägg till användare under tillsyn"
 msgid "Help and Support"
 msgstr "Hjälp och stöd"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -707,8 +698,6 @@ msgstr "13 till 15 år"
 msgid "16 to 17 years"
 msgstr "16 till 17 år"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -733,6 +722,7 @@ msgid "The rules of this account changed."
 msgstr "Reglerna för det här kontot har ändrats."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Försök igen"
 
@@ -858,8 +848,6 @@ msgstr "Webbplatser för vuxna och andra olämpliga webbplatser öppnas inte"
 msgid "Off"
 msgstr "Av"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1182,8 +1170,6 @@ msgstr "Spåra programanvändning"
 msgid "Program use tracking could not be changed."
 msgstr "Spårningen av programanvändning kunde inte ändras."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1212,8 +1198,6 @@ msgstr "Ange tillåtna tider och daglig varaktighet"
 msgid "App Access"
 msgstr "Programåtkomst"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1245,8 +1229,6 @@ msgstr ""
 "Ändringen av blockeringen av nedladdade program kunde inte slutföras. Försök "
 "igen."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1258,8 +1240,6 @@ msgstr ""
 msgid "Web Filter"
 msgstr "Webbfilter"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1316,8 +1296,6 @@ msgstr "daglig gräns"
 msgid "allowed hours"
 msgstr "tillåtna tider"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1452,8 +1430,6 @@ msgstr "Skapa användare under tillsyn"
 msgid "Create supervised user"
 msgstr "Skapa användare under tillsyn"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1580,12 +1556,6 @@ msgstr "Skydda barn på nätet – hantera program, skärmtid och webbfiltrering
 msgid "Features"
 msgstr "Funktioner"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1600,8 +1570,6 @@ msgstr "Funktioner"
 msgid "Supervised Accounts"
 msgstr "Konton under tillsyn"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1767,8 +1735,6 @@ msgstr "Autentisera"
 msgid "Authentication failed. Try again."
 msgstr "Autentiseringen misslyckades. Försök igen."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

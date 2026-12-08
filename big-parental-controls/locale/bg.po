@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-05 01:42-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: bg\n"
@@ -24,6 +24,30 @@ msgstr ""
 "Пазете децата в безопасност на този компютър.\n"
 "При разработването са взети предвид ECA Digital (Закон 15.211/2025), LGPD и "
 "ОРЗД."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/blocked_notice.py
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Родителски контрол"
+
+#: src/big_parental_controls/blocked_notice.py
+#, python-format
+msgid "%s is blocked"
+msgstr "Програмата %s е блокирана"
+
+#: src/big_parental_controls/blocked_notice.py
+msgid "A parent blocked this app. Ask them if you need it."
+msgstr "Родител е блокирал тази програма. Помоли го, ако ти трябва."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -43,24 +67,6 @@ msgstr "Разрешено до %s"
 msgid "Click to see the rules"
 msgstr "Натисни, за да видиш правилата"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/indicator.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Родителски контрол"
-
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
@@ -73,10 +79,6 @@ msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr ""
 "Запази това, което правиш. След това компютърът ще излезе от профила ти."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -142,8 +144,6 @@ msgstr "Дневно ограничение: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Разрешени часове: от %(start)s до %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -289,8 +289,6 @@ msgstr ""
 "\n"
 "Това не може да бъде отменено."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -328,8 +326,6 @@ msgstr "Данните са изнесени в %s"
 msgid "Activity data could not be exported."
 msgstr "Данните за активността не можаха да бъдат експортирани."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -351,8 +347,6 @@ msgstr "Изберете потребител под надзор, за да у�
 msgid "Filter apps…"
 msgstr "Филтриране на програми…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -365,6 +359,11 @@ msgstr "Инсталирани програми"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Прилагане на промените"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+#, python-format
+msgid "Also blocks %s"
+msgstr "Блокира също %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -498,10 +497,6 @@ msgstr "Основен DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Вторичен DNS (по избор)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -588,10 +583,6 @@ msgstr "Добавяне на потребител под надзор"
 msgid "Help and Support"
 msgstr "Помощ и поддръжка"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -710,8 +701,6 @@ msgstr "От 13 до 15 години"
 msgid "16 to 17 years"
 msgstr "От 16 до 17 години"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -736,6 +725,7 @@ msgid "The rules of this account changed."
 msgstr "Правилата на този профил се промениха."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Опитай пак"
 
@@ -863,8 +853,6 @@ msgstr "Сайтове за възрастни и други неподходя�
 msgid "Off"
 msgstr "Изключено"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1191,8 +1179,6 @@ msgstr "Следене на използването на програми"
 msgid "Program use tracking could not be changed."
 msgstr "Следенето на използването на програми не можа да бъде променено."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1221,8 +1207,6 @@ msgstr "Задаване на разрешените часове и дневн�
 msgid "App Access"
 msgstr "Достъп до програми"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1254,8 +1238,6 @@ msgstr ""
 "Промяната на блокирането на изтеглени програми не можа да бъде завършена. "
 "Опитайте отново."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1267,8 +1249,6 @@ msgstr ""
 msgid "Web Filter"
 msgstr "Уеб филтър"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1325,8 +1305,6 @@ msgstr "дневно ограничение"
 msgid "allowed hours"
 msgstr "разрешени часове"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1461,8 +1439,6 @@ msgstr "Създаване на потребител под надзор"
 msgid "Create supervised user"
 msgstr "Създаване на потребител под надзор"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1591,12 +1567,6 @@ msgstr ""
 msgid "Features"
 msgstr "Възможности"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1611,8 +1581,6 @@ msgstr "Възможности"
 msgid "Supervised Accounts"
 msgstr "Регистрации под надзор"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1781,8 +1749,6 @@ msgstr "Идентифициране"
 msgid "Authentication failed. Try again."
 msgstr "Неуспешна идентификация. Опитайте отново."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

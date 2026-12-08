@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-05 01:42-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hr\n"
@@ -23,6 +23,30 @@ msgid ""
 msgstr ""
 "Zaštitite djecu na ovom računalu.\n"
 "Osmišljeno uzimajući u obzir ECA Digital (zakon 15.211/2025), LGPD i GDPR."
+
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/blocked_notice.py
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Roditeljski nadzor"
+
+#: src/big_parental_controls/blocked_notice.py
+#, python-format
+msgid "%s is blocked"
+msgstr "Aplikacija %s je blokirana"
+
+#: src/big_parental_controls/blocked_notice.py
+msgid "A parent blocked this app. Ask them if you need it."
+msgstr "Roditelj je blokirao ovu aplikaciju. Pitaj ga ako ti treba."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -42,24 +66,6 @@ msgstr "Dopušteno do %s"
 msgid "Click to see the rules"
 msgstr "Klikni da vidiš pravila"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/indicator.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Roditeljski nadzor"
-
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
 #, python-format
@@ -71,10 +77,6 @@ msgstr "Tvoje vrijeme za danas završava za %s"
 msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr "Spremi što radiš. Nakon toga računalo će te odjaviti s računa."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -140,8 +142,6 @@ msgstr "Dnevno ograničenje: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Dopušteni sati: od %(start)s do %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -284,8 +284,6 @@ msgstr ""
 "\n"
 "Ovo se ne može poništiti."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -323,8 +321,6 @@ msgstr "Podaci su izvezeni u %s"
 msgid "Activity data could not be exported."
 msgstr "Podatke o aktivnosti nije moguće izvesti."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -346,8 +342,6 @@ msgstr "Odaberite nadziranog korisnika za upravljanje pristupom aplikacijama."
 msgid "Filter apps…"
 msgstr "Filtriraj aplikacije…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -360,6 +354,11 @@ msgstr "Instalirane aplikacije"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Primijeni promjene"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+#, python-format
+msgid "Also blocks %s"
+msgstr "Blokira i %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
@@ -494,10 +493,6 @@ msgstr "Primarni DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Sekundarni DNS (neobavezno)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -584,10 +579,6 @@ msgstr "Dodaj nadziranog korisnika"
 msgid "Help and Support"
 msgstr "Pomoć i podrška"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -703,8 +694,6 @@ msgstr "13 do 15 godina"
 msgid "16 to 17 years"
 msgstr "16 do 17 godina"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -729,6 +718,7 @@ msgid "The rules of this account changed."
 msgstr "Pravila ovog računa promijenila su se."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Pokušaj ponovno"
 
@@ -855,8 +845,6 @@ msgstr "Web-stranice za odrasle i druge neprimjerene ne otvaraju se"
 msgid "Off"
 msgstr "Isključeno"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1173,8 +1161,6 @@ msgstr "Prati korištenje programa"
 msgid "Program use tracking could not be changed."
 msgstr "Praćenje korištenja programa nije bilo moguće promijeniti."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1203,8 +1189,6 @@ msgstr "Postavite dopuštene sate i dnevno trajanje"
 msgid "App Access"
 msgstr "Pristup aplikacijama"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1236,8 +1220,6 @@ msgstr ""
 "Promjenu blokade preuzetih programa nije bilo moguće dovršiti. Pokušajte "
 "ponovno."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1249,8 +1231,6 @@ msgstr ""
 msgid "Web Filter"
 msgstr "Web filtar"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1307,8 +1287,6 @@ msgstr "dnevno ograničenje"
 msgid "allowed hours"
 msgstr "dopušteni sati"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1443,8 +1421,6 @@ msgstr "Stvori nadziranog korisnika"
 msgid "Create supervised user"
 msgstr "Stvori nadziranog korisnika"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1573,12 +1549,6 @@ msgstr ""
 msgid "Features"
 msgstr "Značajke"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1593,8 +1563,6 @@ msgstr "Značajke"
 msgid "Supervised Accounts"
 msgstr "Nadzirani računi"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1762,8 +1730,6 @@ msgstr "Ovjeri"
 msgid "Authentication failed. Try again."
 msgstr "Ovjera nije uspjela. Pokušajte ponovno."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

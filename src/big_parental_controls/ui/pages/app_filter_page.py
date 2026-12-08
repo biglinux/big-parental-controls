@@ -221,6 +221,8 @@ class AppFilterPage(Gtk.Box):
                 allowed = True
 
             row = Adw.SwitchRow()
+            # App names and paths are text, not markup: "&" would blank the row.
+            row.set_use_markup(False)
             row.set_title(name)
             row.set_subtitle(abs_exe)
             row.set_active(allowed)
@@ -236,11 +238,22 @@ class AppFilterPage(Gtk.Box):
             self._apps_group.add(row)
             self._rows_by_path.setdefault(path, []).append(row)
 
+        # The block is on the program, so an app sharing it with others (a
+        # multicall program such as big-host) names what goes with it.
+        for rows in self._rows_by_path.values():
+            for row in rows:
+                others = [other.get_title() for other in rows if other is not row]
+                if others:
+                    note = _("Also blocks %s") % ", ".join(others)
+                    row.set_subtitle(f"{row.get_subtitle()}\n{note}")
+                    row.set_visible(self._row_matches_filter(row.get_title(), row.get_subtitle()))
+
         # Show ACL-blocked apps that have no visible .desktop entry
         # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide)
         for blocked_path in sorted(acl_blocked - self._rows_by_path.keys()):
             name = os.path.basename(blocked_path)
             row = Adw.SwitchRow()
+            row.set_use_markup(False)
             row.set_title(name)
             row.set_subtitle(blocked_path)
             row.set_active(False)
