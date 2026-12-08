@@ -75,6 +75,29 @@ def test_rows_sharing_a_file_switch_together(tmp_path) -> None:
     assert page._pending_changes == {str(wrapper): True, str(program): True}
 
 
+def test_missing_program_gets_no_row() -> None:
+    """A launcher whose program is not installed has nothing to block, and a
+    request for its bare name would make the helper refuse the whole batch."""
+    gi = pytest.importorskip("gi")
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gdk, Gio, Gtk
+
+    if not Gtk.init_check() or Gdk.Display.get_default() is None:
+        pytest.skip("needs a display")
+    from unittest.mock import patch
+
+    from big_parental_controls.ui.pages.app_filter_page import AppFilterPage
+
+    app = Gio.AppInfo.create_from_commandline(
+        "env A=1 not-installed-program", "Missing", Gio.AppInfoCreateFlags.NONE
+    )
+    with patch("big_parental_controls.ui.pages.app_filter_page.AccountsServiceWrapper"):
+        page = AppFilterPage()
+    page._fill_apps([app], None, [], {"not-installed-program": ["not-installed-program"]})
+    assert list(_switch_rows(page, Adw.SwitchRow)) == []
+
+
 @pytest.mark.parametrize("launcher", [True, False])
 def test_saved_wrapper_link_joins_its_program_row(tmp_path, launcher: bool) -> None:
     """A block saved on a link to a shared wrapper, before blocks left such

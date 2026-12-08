@@ -231,6 +231,9 @@ class AppFilterPage(Gtk.Box):
         for app_info in apps:
             files = files_of[_program(app_info)]
             command = files[0]
+            # A program that is not installed runs nothing to block.
+            if not os.path.isabs(command):
+                continue
             name = app_info.get_display_name()
             targets = set(map(os.path.realpath, files))
             blocks = [path for path, held in held_by.items() if held & targets]
@@ -368,12 +371,18 @@ class AppFilterPage(Gtk.Box):
             except subprocess.SubprocessError as error:
                 raise RuntimeError(_("App access could not be updated.")) from error
 
+        # The rows show the saved blocks again either way: after a failure
+        # some of the changes may have been made.
         def on_done(_result: object) -> None:
             self._pending_changes.clear()
             self._apply_btn.set_sensitive(False)
+            self._load_apps()
             self._show_success(_("App access updated."))
 
         def on_error(exc: Exception) -> None:
+            self._pending_changes.clear()
+            self._apply_btn.set_sensitive(False)
+            self._load_apps()
             self._show_error(str(exc))
 
         run_async(do_apply, on_done, on_error)
