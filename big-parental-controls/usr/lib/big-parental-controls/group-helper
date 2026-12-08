@@ -567,11 +567,13 @@ end_supervision() {
 # supplementary or as their primary group (what in_supervised accepts), one
 # name per line.
 supervised_accounts() {
-    local entry
-    entry=$(getent group "$GROUP") || return 0
+    local entry gid passwd
+    entry=$(getent group "$GROUP") || { (($? == 2)) && return 0; return 1; }
+    gid=${entry#*:*:}
+    passwd=$(getent passwd) || return 1
     {
         tr ',' '\n' <<<"${entry##*:}"
-        getent passwd | awk -F: -v gid="$(cut -d: -f3 <<<"$entry")" '$4 == gid { print $1 }'
+        awk -F: -v gid="${gid%%:*}" '$4 == gid { print $1 }' <<<"$passwd"
     } | awk 'NF && !seen[$0]++'
 }
 
@@ -1265,11 +1267,8 @@ PYEOF
             incomplete "the /dev/shm block"
 
         # 7. Check if any supervised users remain
-        if getent group "$GROUP" &>/dev/null; then
-            MEMBERS=$(getent group "$GROUP" | cut -d: -f4)
-        else
-            MEMBERS=""
-        fi
+        # One that cannot be listed counts as remaining.
+        MEMBERS=$(supervised_accounts) || MEMBERS=unknown
         if [[ -z "$MEMBERS" ]]; then
             # No more supervised users — clean up system-wide protections
             rm -f /etc/systemd/system/tmp.mount.d/big-parental-noexec.conf
@@ -1591,14 +1590,17 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
         chmod 700 "$ACTIVITY_DIR"
         chown root:root "$ACTIVITY_DIR"
         ;;
+    supervised-accounts)
+        # The supervised accounts, one per line, as the package's removal
+        # needs them
+        supervised_accounts
+        ;;
     supervision-pending)
         # Succeeds while the parental daemon has work at boot: the supervised
         # group lists members, a daily limit is set, or recorded activity waits
         # to expire. A lookup that fails counts as work.
-        status=0
-        members=$(getent group "$GROUP") || status=$?
-        if ((status == 0)) && [[ -n ${members##*:} ]]; then exit 0; fi
-        if ((status != 0 && status != 2)); then exit 0; fi
+        members=$(supervised_accounts) || exit 0
+        [[ -z $members ]] || exit 0
         if [[ -e $STATE_DIR/time-limits.json ]]; then
             [[ -r $STATE_DIR/time-limits.json ]] || exit 0
             if grep -Eq '"daily_minutes": *[1-9]' "$STATE_DIR/time-limits.json"; then exit 0; fi

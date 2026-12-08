@@ -296,6 +296,21 @@ def _helper(script: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def test_supervised_accounts_primary_and_listed() -> None:
+    """A child in the group by its primary group counts as one listed in the
+    group; a failed account listing is reported, never an empty one."""
+    stub = (
+        'GROUP=supervised; getent() { case "$1" in '
+        "group) echo 'supervised:x:964:anna,bob' ;; "
+        "passwd) [[ ${FAIL-} ]] && return 2; printf '%s\\n' "
+        "'bob:x:1001:1001::/home/bob:/bin/bash' 'carl:x:1002:964::/home/carl:/bin/bash' ;; esac; }; "
+    )
+    listed = _helper(_functions("supervised_accounts") + stub + "supervised_accounts")
+    assert listed.stdout.split() == ["anna", "bob", "carl"]
+    failed = _helper(_functions("supervised_accounts") + stub + "FAIL=1 supervised_accounts")
+    assert failed.returncode != 0
+
+
 def test_media_pattern_matches_walk() -> None:
     """The pattern noexec_tree uses accepts the folders allow_media_modules
     walks, and not a hidden folder the walk's globs skip."""

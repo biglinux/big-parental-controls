@@ -140,7 +140,7 @@ except Exception:
     systemctl daemon-reload 2>/dev/null || true
 
     # Remove the pam_time rules of supervised users
-    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+    for user in $(/usr/lib/big-parental-controls/group-helper supervised-accounts); do
         /usr/lib/big-parental-controls/group-helper time-schedule-remove "$user" ||
             echo ">>> Some allowed hours stay in /etc/security/time.conf."
     done
@@ -152,7 +152,7 @@ except Exception:
     rm -f /etc/polkit-1/rules.d/50-big-parental-controls.rules
 
     # Give user namespaces back to every supervised account.
-    for user in $(getent group supervised | cut -d: -f4 | tr ',' ' '); do
+    for user in $(/usr/lib/big-parental-controls/group-helper supervised-accounts); do
         setfacl -x "u:$user" /usr/bin/newuidmap /usr/bin/newgidmap 2>/dev/null || true
     done
 
