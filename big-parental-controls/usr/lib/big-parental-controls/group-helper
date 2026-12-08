@@ -635,7 +635,9 @@ mount_ids() {
 # program loaded through ld.so fails too; a home mounted at sign-in over that
 # copy gets one of its own then. Folders every account can write to on an
 # executable filesystem (/var/tmp, /var/spool/mail) stay open: the user
-# manager creates the private /tmp of a sandboxed service in /var/tmp.
+# manager creates the private /tmp of a sandboxed service in /var/tmp. So do
+# removable media, and a mount made inside the home or the session folder
+# after the block (a FUSE share, a disk image) until the next sign-in.
 block_downloads() {
     local home uid id status=0
     home=$(get_home "$1")
