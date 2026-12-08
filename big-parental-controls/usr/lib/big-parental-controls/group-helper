@@ -1302,19 +1302,21 @@ PYEOF
         fi
 
         # 1. Run the full parental-controls cleanup (same as remove-full); the
-        # account goes even when a step of it fails, which the exit status says.
+        # account goes even when a step of it fails, which the exit status
+        # says, but for the downloads block below.
         cleanup=0
         "$0" remove-full "$USERNAME" || cleanup=$?
+
+        # 2. Kill any remaining processes for this user
+        pkill -KILL -u "$USERNAME" 2>/dev/null || true
+        sleep 0.5
+
         # The blocked copy of the home would keep userdel from removing it,
         # and the account would be gone with the copy still recorded.
         if ! with_lock downloads forget_downloads "$USERNAME"; then
             echo "The downloaded programs block of $USERNAME could not be lifted; the account is kept" >&2
             exit 1
         fi
-
-        # 2. Kill any remaining processes for this user
-        pkill -KILL -u "$USERNAME" 2>/dev/null || true
-        sleep 0.5
 
         # 3. Delete the account and home directory
         userdel -r -f "$USERNAME" 2>/dev/null
