@@ -61,7 +61,9 @@ class AppFilterPage(Gtk.Box):
         self._selected_uid: int | None = None
         self._selected_username: str | None = None
         self._pending_changes: dict[str, bool] = {}
-        self._rows_by_path: dict[str, list[Adw.SwitchRow]] = {}
+        self._rows: list[Adw.SwitchRow] = []
+        # Every row whose program holds a file, by the file's real path
+        self._rows_by_file: dict[str, list[Adw.SwitchRow]] = {}
         self._filter_text: str = ""
         self._load_serial = 0
         self._build_ui()
@@ -167,10 +169,10 @@ class AppFilterPage(Gtk.Box):
 
     def _load_apps(self) -> None:
         """Load installed apps and their blocked status."""
-        for rows in self._rows_by_path.values():
-            for row in rows:
-                self._apps_group.remove(row)
-        self._rows_by_path.clear()
+        for row in self._rows:
+            self._apps_group.remove(row)
+        self._rows.clear()
+        self._rows_by_file.clear()
 
         # The filter is read through pkexec, which can wait for the password;
         # only the answer for the latest selection fills the list.
@@ -225,7 +227,6 @@ class AppFilterPage(Gtk.Box):
         for app_info in apps:
             files = files_of[_program(app_info)]
             command = files[0]
-            path = os.path.realpath(command)
             name = app_info.get_display_name()
             targets = set(map(os.path.realpath, files))
             covered |= targets
@@ -242,7 +243,7 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(command)
             row.set_active(allowed)
-            row.connect("notify::active", self._on_app_toggled, files, path)
+            row.connect("notify::active", self._on_app_toggled, files)
 
             icon = app_info.get_icon()
             if icon:
@@ -251,8 +252,7 @@ class AppFilterPage(Gtk.Box):
                 row.add_prefix(img)
 
             row.set_visible(self._row_matches_filter(name, command))
-            self._apps_group.add(row)
-            self._rows_by_path.setdefault(path, []).append(row)
+            self._add_row(row, targets)
 
         # Show ACL-blocked apps that have no visible .desktop entry
         # (e.g. /usr/bin/rustdesk installed but NoDisplay=true system-wide),
@@ -277,14 +277,18 @@ class AppFilterPage(Gtk.Box):
             row.set_title(name)
             row.set_subtitle(program)
             row.set_active(False)
-            path = os.path.realpath(program)
-            row.connect("notify::active", self._on_app_toggled, files, path)
+            row.connect("notify::active", self._on_app_toggled, files)
             img = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
             img.set_pixel_size(32)
             row.add_prefix(img)
             row.set_visible(self._row_matches_filter(name, program))
-            self._apps_group.add(row)
-            self._rows_by_path.setdefault(path, []).append(row)
+            self._add_row(row, set(map(os.path.realpath, files)))
+
+    def _add_row(self, row: Adw.SwitchRow, targets: set[str]) -> None:
+        self._apps_group.add(row)
+        self._rows.append(row)
+        for target in targets:
+            self._rows_by_file.setdefault(target, []).append(row)
 
     def _row_matches_filter(self, name: str, path: str) -> bool:
         if not self._filter_text:
@@ -294,21 +298,19 @@ class AppFilterPage(Gtk.Box):
 
     def _on_search_changed(self, entry: Gtk.SearchEntry) -> None:
         self._filter_text = entry.get_text().strip()
-        for rows in self._rows_by_path.values():
-            for row in rows:
-                title = row.get_title()
-                subtitle = row.get_subtitle() or ""
-                row.set_visible(self._row_matches_filter(title, subtitle))
+        for row in self._rows:
+            title = row.get_title()
+            subtitle = row.get_subtitle() or ""
+            row.set_visible(self._row_matches_filter(title, subtitle))
 
-    def _on_app_toggled(
-        self, row: Adw.SwitchRow, _pspec: object, files: list[str], path: str
-    ) -> None:
+    def _on_app_toggled(self, row: Adw.SwitchRow, _pspec: object, files: list[str]) -> None:
         active = row.get_active()
         for file in files:
             self._pending_changes[file] = active
-        # The block is on the program: every app that starts it follows.
-        for sibling in self._rows_by_path[path]:
-            sibling.set_active(active)
+        # The block is on the program's files: every app that starts one follows.
+        for file in files:
+            for sibling in self._rows_by_file.get(os.path.realpath(file), []):
+                sibling.set_active(active)
         self._apply_btn.set_sensitive(True)
 
     def _on_apply(self, _button: Gtk.Button) -> None:
