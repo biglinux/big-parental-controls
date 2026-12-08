@@ -133,6 +133,7 @@ def test_saved_wrapper_link_joins_its_program_row(tmp_path, launcher: bool) -> N
     assert not row.get_active()
     row.set_active(True)
     assert page._pending_changes == {str(program): True, str(link): True}
-    # Blocked again, the link stays lifted: blocking it would block its wrapper.
+    # Blocked again, the link is left as saved and never requested again:
+    # blocking it would block its wrapper.
     row.set_active(False)
     assert page._pending_changes == {str(program): False}
