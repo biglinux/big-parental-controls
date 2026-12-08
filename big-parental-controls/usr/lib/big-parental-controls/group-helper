@@ -809,7 +809,10 @@ allow_downloads() {
     fi
     if [[ -e $DOWNLOADS_MOUNTS/.run/$1 ]]; then
         uid=$(id -u "$1" 2>/dev/null) || true
-        if [[ -n $uid && $(mount_ids "/run/user/$uid" 2>/dev/null | tail -n 1) == "$(<"$DOWNLOADS_MOUNTS/.run/$1")" ]]; then
+        if [[ -n $uid ]] && ! ids=$(mount_ids "/run/user/$uid") && mountpoint -q "/run/user/$uid"; then
+            # The mounts could not be read: the record stays for a retry.
+            status=1
+        elif [[ -n $uid && ${ids##*$'\n'} == "$(<"$DOWNLOADS_MOUNTS/.run/$1")" ]]; then
             if mount -o remount,exec "/run/user/$uid"; then
                 rm -f -- "$DOWNLOADS_MOUNTS/.run/$1"
             else
