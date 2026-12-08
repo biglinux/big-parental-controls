@@ -609,12 +609,30 @@ noexec_mount() {
 # The folders where browsers keep the media modules they download and load:
 # Widevine, which streaming with DRM needs, and OpenH264 for video calls.
 # They run programs in a blocked home, so the child can run one from there too,
-# or from a filesystem the child mounts at a folder of one of these names.
 MEDIA_MODULE_DIRS=(WidevineCdm gmp-widevinecdm gmp-gmpopenh264)
+# The folders of a home they are kept in, by browser profile layout
+MEDIA_MODULE_PARENTS=(
+    '.mozilla/firefox/*' '.config/mozilla/firefox/*' '.librewolf/*' '.zen/*'
+    '.waterfox/*' '.floorp/*' '.config/*' '.config/*/*'
+    '.var/app/*/.mozilla/firefox/*' '.var/app/*/config/mozilla/firefox/*'
+    '.var/app/*/config/*' '.var/app/*/config/*/*'
+)
+
+# media_module_pattern: an extended regular expression for the path of a
+# media module folder below a home.
+media_module_pattern() {
+    local parent parents=""
+    for parent in "${MEDIA_MODULE_PARENTS[@]}"; do
+        parent=${parent//./[.]}
+        parents+="${parents:+|}${parent//\*/[^/]+}"
+    done
+    local IFS='|'
+    printf '^(%s)/(%s)$' "$parents" "${MEDIA_MODULE_DIRS[*]}"
+}
 
 # noexec_tree PATH: whether PATH is a mount point and its topmost mount and
-# every mount inside that one run no program, but for the media module
-# folders; noexec holds for one mount, not those inside it, and a mount
+# every mount inside that one run no program, but for a media module folder of
+# a home at PATH; noexec holds for one mount, not those inside it, and a mount
 # covered by the topmost one is out of reach.
 noexec_tree() {
     local top mounts
@@ -622,21 +640,20 @@ noexec_tree() {
     [[ -n $top ]] || return 1
     mounts=$(findmnt -rn -o ID,PARENT,OPTIONS,TARGET) || return 1
     # A home unmounted since the first read is not restricted.
-    awk -v top="$top" -v media="${MEDIA_MODULE_DIRS[*]}" '
-        BEGIN {
-            split(media, names, " ")
-            for (i in names)
-                module_dir[names[i]] = 1
-        }
+    MEDIA_PATTERN=$(media_module_pattern) awk -v top="$top" '
         {
             parent[$1] = $2
             options[$1] = $3
-            last = split($4, path, "/")
-            module[$1] = path[last] in module_dir
+            target[$1] = $4
         }
         END {
             if (!(top in parent))
                 exit 1
+            for (id in target) {
+                prefix = target[top] "/"
+                if (index(target[id], prefix) == 1)
+                    module[id] = substr(target[id], length(prefix) + 1) ~ ENVIRON["MEDIA_PATTERN"]
+            }
             for (id in parent) {
                 up = id
                 while (up != top && up in parent && parent[up] != up)
@@ -661,17 +678,15 @@ mount_ids() {
 # folder that cannot be mounted only warns: the child must not be able to make
 # the block itself fail.
 allow_media_modules() {
-    local home name dir mounts
+    local home parent name dir mounts
     local -a found=()
     home=$(realpath -e -- "$1") || return 0
-    for name in "${MEDIA_MODULE_DIRS[@]}"; do
-        for dir in "$home"/.mozilla/firefox/*/"$name" "$home"/.config/mozilla/firefox/*/"$name" \
-            "$home"/.librewolf/*/"$name" "$home"/.zen/*/"$name" "$home"/.waterfox/*/"$name" \
-            "$home"/.floorp/*/"$name" "$home"/.config/*/"$name" "$home"/.config/*/*/"$name" \
-            "$home"/.var/app/*/.mozilla/firefox/*/"$name" \
-            "$home"/.var/app/*/config/mozilla/firefox/*/"$name" \
-            "$home"/.var/app/*/config/*/"$name" "$home"/.var/app/*/config/*/*/"$name"; do
-            [[ -d $dir ]] && found+=("$dir")
+    for parent in "${MEDIA_MODULE_PARENTS[@]}"; do
+        for name in "${MEDIA_MODULE_DIRS[@]}"; do
+            # The parent's pattern expands here.
+            for dir in "$home"/$parent/"$name"; do
+                [[ -d $dir ]] && found+=("$dir")
+            done
         done
     done
     ((${#found[@]})) || return 0

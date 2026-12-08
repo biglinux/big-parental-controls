@@ -63,11 +63,12 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
         "noexec_mount",
         "noexec_tree",
         "mount_ids",
+        "media_module_pattern",
         "allow_media_modules",
         "block_downloads",
         "allow_downloads",
     ) + (
-        'eval "$(grep "^MEDIA_MODULE_DIRS=" "$1")"; '
+        'eval "$(sed -n \'/^MEDIA_MODULE_DIRS=/p; /^MEDIA_MODULE_PARENTS=(/,/^)/p\' "$1")"; '
         'DOWNLOADS_MOUNTS="$2/marks"; HOME_DIR="$2/home"; '
         # An account id resolves
         'ME=$(id -un); get_home() { echo "$HOME_DIR"; }; set -u; '
@@ -270,3 +271,15 @@ def test_media_modules_follow_stacked_copy(tmp_path: Path) -> None:
     )
     assert out.split() == ["module", "copies", "2"]
 
+
+@needs_namespace
+def test_module_name_elsewhere_not_exempt(tmp_path: Path) -> None:
+    """A mount that only shares a media module folder's name, outside the
+    browser layouts, still makes the blocked home count as unrestricted."""
+    out = _in_namespace(
+        tmp_path,
+        'block_downloads "$ME"; mkdir -p "$HOME_DIR/Documents/WidevineCdm"; '
+        'mount -t tmpfs dl "$HOME_DIR/Documents/WidevineCdm"; '
+        'if noexec_tree "$HOME_DIR"; then echo restricted; else echo open; fi',
+    )
+    assert out.split() == ["open"]
