@@ -1252,6 +1252,7 @@ PYEOF
             downloads_blocked "$1" || before=off
             if ! forget_downloads "$1"; then
                 incomplete "the downloaded programs block"
+                apply_downloads "$1" "$before" || true
                 return
             fi
             if ! with_supervision_lock end_supervision "$1"; then
