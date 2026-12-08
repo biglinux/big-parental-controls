@@ -1314,12 +1314,16 @@ PYEOF
 
         # 2. Kill any remaining processes for this user
         pkill -KILL -u "$USERNAME" 2>/dev/null || true
-        sleep 0.5
+        # Up to five seconds for the session, and its sign-in mounts, to go
+        for _ in {1..50}; do
+            pgrep -u "$USERNAME" >/dev/null || break
+            sleep 0.1
+        done
 
         # The blocked copy of the home would keep userdel from removing it,
         # and the account would be gone with the copy still recorded.
         if ! with_lock downloads forget_downloads "$USERNAME"; then
-            echo "The downloaded programs block of $USERNAME could not be lifted; the account is kept" >&2
+            echo "The downloaded programs block of $USERNAME could not be lifted; the account is kept, signed out, and can be deleted again" >&2
             exit 1
         fi
 
