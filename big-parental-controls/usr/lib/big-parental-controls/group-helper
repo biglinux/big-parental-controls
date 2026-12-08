@@ -1145,6 +1145,8 @@ PYEOF
         # account goes even when a step of it fails, which the exit status says.
         cleanup=0
         "$0" remove-full "$USERNAME" || cleanup=$?
+        # The blocked copy of the home would keep userdel from removing it.
+        with_lock downloads forget_downloads "$USERNAME" || cleanup=1
 
         # 2. Kill any remaining processes for this user
         pkill -KILL -u "$USERNAME" 2>/dev/null || true
@@ -1163,6 +1165,8 @@ PYEOF
         # The recorded activity goes with the account, also after a failed
         # cleanup step left it in place.
         rm -rf -- "$STATE_DIR/activity/$USERNAME" || cleanup=1
+        # The account may have been the last one keeping /dev/shm blocked.
+        with_lock downloads shared_downloads_block || cleanup=1
         exit "$cleanup"
         ;;
     acl-batch)
