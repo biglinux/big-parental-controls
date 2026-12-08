@@ -203,8 +203,9 @@ except OSError:
     sys.exit(1)
 '
 own_apps_dir() {
-    detached python3 -c "$OWN_APPS_DIR" "$1" ||
-        echo "Warning: applications folder of $1 left as is" >&2
+    detached python3 -c "$OWN_APPS_DIR" "$1" && return 0
+    echo "Warning: applications folder of $1 left as is" >&2
+    return 1
 }
 
 # Where the menu's system launchers live, highest precedence first, in the
@@ -323,10 +324,20 @@ rewrite_blocked_launchers() {
     local user path home name file entry status=0
     local -A launchers=() stalled=() owned=()
     while IFS=$'\t' read -r user path; do
+        # The home is only read by what runs as the user, under a time limit:
+        # it can be a mount that never answers.
+        [[ ! -v stalled[$user] && -e $path ]] || continue
         home=$(get_home "$user")
-        [[ -e $path && -d $home && ! -v stalled[$user] ]] || continue
+        [[ -n $home ]] || continue
         [[ -v launchers[$path] ]] || launchers[$path]=$(launchers_of "$path")
-        [[ -v owned[$user] ]] || { own_apps_dir "$user"; owned[$user]=1; }
+        if [[ ! -v owned[$user] ]]; then
+            owned[$user]=1
+            if ! own_apps_dir "$user"; then
+                status=1
+                stalled[$user]=1
+                continue
+            fi
+        fi
         while IFS=$'\t' read -r name file; do
             [[ -n $name ]] || continue
             entry=$(blocked_launcher "$name" "$file") || continue

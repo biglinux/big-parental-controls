@@ -199,13 +199,17 @@ def test_stalled_account_skipped(tmp_path: Path) -> None:
     state = tmp_path / "acl-blocks.json"
     state.write_text(
         json.dumps(
-            {"kid": [str(tmp_path / "a"), str(tmp_path / "b")], "other": [str(tmp_path / "a")]}
+            {
+                "slow": [str(tmp_path / "a")],
+                "kid": [str(tmp_path / "a"), str(tmp_path / "b")],
+                "other": [str(tmp_path / "a")],
+            }
         )
     )
     script = (
         'eval "$(sed -n \'/^rewrite_blocked_launchers()/,/^}/p\' "$1")"; '
         "ACL_STATE=$2; top=$3; "
-        'get_home() { echo "$top"; }; own_apps_dir() { :; }; '
+        'get_home() { echo "$top"; }; own_apps_dir() { [[ $1 != slow ]]; }; '
         'launchers_of() { printf "%s.desktop\\t%s\\n" "${1##*/}" x "${1##*/}2" x; }; '
         "blocked_launcher() { echo entry; }; "
         'write_launcher() { echo "$1 $3"; [[ $1 != kid ]]; }; '
