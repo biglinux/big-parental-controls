@@ -311,6 +311,21 @@ def test_supervised_accounts_primary_and_listed() -> None:
     assert failed.returncode != 0
 
 
+def test_failed_shared_step_rolls_choice_back(tmp_path: Path) -> None:
+    """A choice whose /dev/shm step fails goes back to the one before, which is
+    applied again, and the change reports failure."""
+    allowed = tmp_path / "allowed"
+    script = (
+        _functions("write_state", "allowed_with", "downloads_blocked", "set_downloads")
+        + 'DOWNLOADS_ALLOWED="$2"; '
+        'apply_downloads() { echo "apply $2"; }; shared_downloads_block() { return 1; }; '
+        'set_downloads kid off; echo "status $?"; '
+        "downloads_blocked kid && echo blocked"
+    )
+    out = _helper(script, str(allowed)).stdout.split("\n")
+    assert out[:4] == ["apply off", "apply on", "status 1", "blocked"]
+
+
 def test_released_homes_not_blocked_at_sign_in(tmp_path: Path) -> None:
     """After the package's release, a sign-in blocks nothing; a new choice
     lifts that again."""
