@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-04 02:52-0300\n"
+"POT-Creation-Date: 2026-12-07 19:08-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: bg\n"
@@ -24,6 +24,34 @@ msgstr ""
 "Пазете децата в безопасност на този компютър.\n"
 "При разработването са взети предвид ECA Digital (Закон 15.211/2025), LGPD и "
 "ОРЗД."
+
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
+#
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/app.py, line: 50
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/window.py, line: 58
+# File: big-parental-controls/big-parental-
+# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
+# 73
+#: src/big_parental_controls/blocked_notice.py
+#: src/big_parental_controls/indicator.py
+#: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/welcome_page.py
+#: src/big_parental_controls/window.py
+msgid "Parental Controls"
+msgstr "Родителски контрол"
+
+#: src/big_parental_controls/blocked_notice.py
+#, python-format
+msgid "%s is blocked"
+msgstr "Програмата %s е блокирана"
+
+#: src/big_parental_controls/blocked_notice.py
+msgid "A parent blocked this app. Ask them if you need it."
+msgstr "Родител е блокирал тази програма. Помоли го, ако ти трябва."
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -42,24 +70,6 @@ msgstr "Разрешено до %s"
 #: src/big_parental_controls/indicator.py
 msgid "Click to see the rules"
 msgstr "Натисни, за да видиш правилата"
-
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/app.py, line: 50
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/window.py, line: 58
-# File: big-parental-controls/big-parental-
-# controls/usr/share/biglinux/parental-controls/pages/welcome_page.py, line:
-# 73
-#: src/big_parental_controls/indicator.py
-#: src/big_parental_controls/ui/pages/supervised_view.py
-#: src/big_parental_controls/ui/pages/welcome_page.py
-#: src/big_parental_controls/window.py
-msgid "Parental Controls"
-msgstr "Родителски контрол"
 
 #: src/big_parental_controls/indicator.py
 #: src/big_parental_controls/ui/pages/supervised_view.py
@@ -365,6 +375,11 @@ msgstr "Инсталирани програми"
 #: src/big_parental_controls/ui/pages/app_filter_page.py
 msgid "Apply Changes"
 msgstr "Прилагане на промените"
+
+#: src/big_parental_controls/ui/pages/app_filter_page.py
+#, python-format
+msgid "Also blocks %s"
+msgstr "Блокира също %s"
 
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
