@@ -177,6 +177,20 @@ def test_unrecorded_copy_keeps_inner_mounts(tmp_path: Path) -> None:
 
 
 @needs_namespace
+def test_unread_mounts_keep_record(tmp_path: Path) -> None:
+    """When the mounts at a blocked home cannot be read, allowing its programs
+    fails and keeps the record of the copy, so a later call unmounts it."""
+    out = _in_namespace(
+        tmp_path,
+        'block_downloads "$ME"; real_ids=$(declare -f mount_ids); '
+        'mount_ids() { return 1; }; allow_downloads "$ME" || echo failed; '
+        'echo "record $(wc -l < "$DOWNLOADS_MOUNTS/$ME")"; '
+        'eval "$real_ids"; allow_downloads "$ME" && echo "copies $(mount_ids "$HOME_DIR" | wc -l)"',
+    )
+    assert out.split() == ["failed", "record", "1", "copies", "0"]
+
+
+@needs_namespace
 def test_vanished_home_not_restricted(tmp_path: Path) -> None:
     """A home unmounted between the helper's two mount reads is not taken for
     one already restricted."""

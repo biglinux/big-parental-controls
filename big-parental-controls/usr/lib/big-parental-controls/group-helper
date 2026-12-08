@@ -671,7 +671,7 @@ block_downloads() {
 # mounted are unmounted; one a sign-in mount still covers stays recorded and
 # makes the call fail.
 allow_downloads() {
-    local home uid id status=0
+    local home uid id ids status=0
     local -a mine=() left=()
     home=$(get_home "$1")
     if [[ -e $DOWNLOADS_MOUNTS/$1 ]]; then
@@ -679,9 +679,14 @@ allow_downloads() {
         while id=$(mount_ids "$home" | tail -n 1) && [[ -n $id && " ${mine[*]} " == *" $id "* ]]; do
             umount -l "$home" || { status=1; break; }
         done
-        for id in $(mount_ids "$home"); do
-            [[ " ${mine[*]} " == *" $id "* ]] && left+=("$id")
-        done
+        if ids=$(mount_ids "$home"); then
+            for id in $ids; do
+                [[ " ${mine[*]} " == *" $id "* ]] && left+=("$id")
+            done
+        elif mountpoint -q -- "$home"; then
+            # The mounts at the home could not be read: the record stays.
+            left=("${mine[@]}")
+        fi
         if ((${#left[@]})); then
             printf '%s\n' "${left[@]}" >"$DOWNLOADS_MOUNTS/$1"
             status=1
