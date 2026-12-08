@@ -92,7 +92,7 @@ valid_time_field() {
 # every other line is kept byte for byte. Any failure leaves the file as it
 # was and returns non-zero.
 replace_time_rule() {
-    python3 -I - "$STATE_DIR/time-conf.lock" "$1" "${2-}" << 'TIMEEOF'
+    python3 -I -B - "$STATE_DIR/time-conf.lock" "$1" "${2-}" << 'TIMEEOF'
 import fcntl, os, sys, tempfile
 
 lock_path, user, spec = sys.argv[1:]
@@ -166,7 +166,7 @@ as_user() {
 # owns back to the user. Each one is opened without following links and
 # changed through its fd.
 own_apps_dir() {
-    python3 - "$1" << 'PYEOF'
+    python3 -I -B - "$1" << 'PYEOF'
 import os, pwd, sys
 user = pwd.getpwnam(sys.argv[1])
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -337,7 +337,7 @@ DOH_SERVERS="/usr/share/big-parental-controls/doh-servers.txt"
 
 # The dns1 of a DNS config on stdin, in the form the redirect takes.
 dns_address() {
-    python3 -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
+    python3 -I -B -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
 }
 
 # The lock files are in a directory only root can enter, so no other account
@@ -607,7 +607,7 @@ case "$1" in
         done
 
         # Save ACL state
-        with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+        with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, os
 acl_file = os.environ["BPC_ACL_FILE"]
 state = {}
@@ -664,7 +664,7 @@ SEOF
         # Usage: acl-save-state JSON_DATA
         [[ -z "$2" ]] && exit 1
         # Validate it's valid JSON before writing
-        echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
+        echo "$2" | python3 -I -B -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
         with_acl_state_lock write_state 644 "$ACL_STATE" printf '%s\n' "$2"
         ;;
     acl-reapply)
@@ -809,7 +809,7 @@ EOF
     time-limit-save)
         # Usage: time-limit-save JSON_DATA
         [[ -z "$2" ]] && exit 1
-        echo "$2" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
+        echo "$2" | python3 -I -B -c "import sys,json; json.load(sys.stdin)" 2>/dev/null || { echo "Invalid JSON" >&2; exit 1; }
         write_state 644 "$STATE_DIR/time-limits.json" printf '%s\n' "$2"
         ;;
     time-timer-enable)
@@ -838,7 +838,7 @@ EOF
 
         # 1. Remove all ACLs from state
         if [[ -s "$ACL_STATE" ]]; then
-            with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+            with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
@@ -864,7 +864,7 @@ print(json.dumps(state, indent=2))
         # 3. Remove time limits from state
         LIMITS_FILE="$STATE_DIR/time-limits.json"
         if [[ -s "$LIMITS_FILE" ]]; then
-            write_state 644 "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -c '
+            write_state 644 "$LIMITS_FILE" env BPC_LIMITS_FILE="$LIMITS_FILE" BPC_USER="$USERNAME" python3 -I -B -c '
 import json, os
 limits_file = os.environ["BPC_LIMITS_FILE"]
 username = os.environ["BPC_USER"]
@@ -880,7 +880,7 @@ print(json.dumps(data, indent=2))
         "$0" dns-remove "$USER_UID" || incomplete "the web filter"
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
         if [[ -s "$PROFILES_FILE" ]]; then
-            write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
+            write_state 600 "$PROFILES_FILE" python3 -I -B - "$PROFILES_FILE" "$USERNAME" << 'PYEOF' ||
 import json, sys
 profiles_file, username = sys.argv[1:3]
 with open(profiles_file) as f:
@@ -1243,7 +1243,7 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
         # Only root reads the ranges; apps ask the daemon, which answers each
         # account about itself.
         PROFILES_FILE="$STATE_DIR/user-profiles.json"
-        write_state 600 "$PROFILES_FILE" python3 - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
+        write_state 600 "$PROFILES_FILE" python3 -I -B - "$PROFILES_FILE" "$USERNAME" "$AGE_RANGE" << 'PYEOF'
 import json, sys
 profiles_file, username, age_range = sys.argv[1:4]
 try:
