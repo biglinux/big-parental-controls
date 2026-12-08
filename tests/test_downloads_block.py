@@ -59,8 +59,6 @@ def test_choices_saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def _in_namespace(tmp_path: Path, script: str) -> str:
     """Run *script* with the helper's block functions as root of a new user
     and mount namespace, for an account $ME whose home is tmp_path/home."""
-    home = tmp_path / "home"
-    (home / "my games").mkdir(parents=True)
     prelude = _functions(
         "noexec_mount",
         "noexec_tree",
@@ -70,12 +68,16 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
         "allow_downloads",
     ) + (
         'eval "$(grep "^MEDIA_MODULE_DIRS=" "$1")"; '
-        f'DOWNLOADS_MOUNTS="{tmp_path}/marks"; HOME_DIR="{home}"; '
+        'DOWNLOADS_MOUNTS="$2/marks"; HOME_DIR="$2/home"; '
         # An account id resolves
         'ME=$(id -un); get_home() { echo "$HOME_DIR"; }; set -u; '
-        # Mounts propagate as on a systemd host; a disk inside the home, as for games
+        # Mounts propagate as on a systemd host
         "mount --make-rshared /; "
-        'mount -t tmpfs games "$HOME_DIR/my games"; '
+        # The fixture runs programs even where the host's /tmp does not
+        'mount -t tmpfs fixture "$2"; cp /usr/bin/true "$2/control"; '
+        '"$2/control" || { echo "the fixture runs no program" >&2; exit 1; }; '
+        # A disk inside the home, as for games
+        'mkdir -p "$HOME_DIR/my games"; mount -t tmpfs games "$HOME_DIR/my games"; '
         'flags() { findmnt -rn -o OPTIONS --mountpoint "$1" | tail -n 1 | '
         "tr , '\\n' | grep -cx noexec || true; }; "
     )
@@ -90,6 +92,7 @@ def _in_namespace(tmp_path: Path, script: str) -> str:
             prelude + script,
             "bash",
             str(HELPER),
+            str(tmp_path),
         ],
         capture_output=True,
         text=True,
@@ -266,3 +269,4 @@ def test_media_modules_follow_stacked_copy(tmp_path: Path) -> None:
         'if "$cdm/t"; then echo module; fi; echo "copies $(mount_ids "$HOME_DIR" | wc -l)"',
     )
     assert out.split() == ["module", "copies", "2"]
+
