@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: el\n"
@@ -25,10 +25,6 @@ msgstr ""
 "Σχεδιάστηκε λαμβάνοντας υπόψη το ECA Digital (νόμος 15.211/2025), τον LGPD "
 "και τον ΓΚΠΔ."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -82,10 +78,6 @@ msgstr "Ο χρόνος σου σήμερα τελειώνει σε %s"
 msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr "Αποθήκευσε ό,τι κάνεις. Μετά, ο υπολογιστής θα σε αποσυνδέσει."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -151,8 +143,6 @@ msgstr "Ημερήσιο όριο: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Επιτρεπόμενες ώρες: %(start)s έως %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -303,8 +293,6 @@ msgstr ""
 "\n"
 "Αυτή η ενέργεια δεν αναιρείται."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -342,8 +330,6 @@ msgstr "Τα δεδομένα εξήχθησαν στο %s"
 msgid "Activity data could not be exported."
 msgstr "Δεν ήταν δυνατή η εξαγωγή των δεδομένων δραστηριότητας."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -367,8 +353,6 @@ msgstr ""
 msgid "Filter apps…"
 msgstr "Φιλτράρισμα εφαρμογών…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -524,10 +508,6 @@ msgstr "Κύριος DNS"
 msgid "Secondary DNS (optional)"
 msgstr "Δευτερεύων DNS (προαιρετικός)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -615,10 +595,6 @@ msgstr "Προσθήκη εποπτευόμενου χρήστη"
 msgid "Help and Support"
 msgstr "Βοήθεια και υποστήριξη"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -738,8 +714,6 @@ msgstr "13 έως 15 ετών"
 msgid "16 to 17 years"
 msgstr "16 έως 17 ετών"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -764,6 +738,7 @@ msgid "The rules of this account changed."
 msgstr "Οι κανόνες αυτού του λογαριασμού άλλαξαν."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Δοκίμασε ξανά"
 
@@ -871,6 +846,18 @@ msgid "Blocked apps"
 msgstr "Αποκλεισμένες εφαρμογές"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Προγράμματα που κατεβάζεις"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Τα προγράμματα και τα παιχνίδια που κατεβάζεις δεν ανοίγουν στον λογαριασμό "
+"σου, ούτε το Steam"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr ""
 "Οι ιστότοποι για ενηλίκους και άλλοι ακατάλληλοι ιστότοποι δεν ανοίγουν"
@@ -879,8 +866,6 @@ msgstr ""
 msgid "Off"
 msgstr "Ανενεργό"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1210,8 +1195,6 @@ msgstr "Παρακολούθηση χρήσης προγραμμάτων"
 msgid "Program use tracking could not be changed."
 msgstr "Δεν ήταν δυνατή η αλλαγή της παρακολούθησης χρήσης προγραμμάτων."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1240,8 +1223,6 @@ msgstr "Ορισμός επιτρεπόμενων ωρών και ημερήσι
 msgid "App Access"
 msgstr "Πρόσβαση σε εφαρμογές"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1255,8 +1236,24 @@ msgstr "Διαχείριση επιτρεπόμενων εφαρμογών"
 msgid "Choose which applications this user can run"
 msgstr "Επιλογή των εφαρμογών που μπορεί να εκτελεί αυτός ο χρήστης"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Αποκλεισμός ληφθέντων προγραμμάτων"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Τα προγράμματα που είναι αποθηκευμένα στους προσωπικούς φακέλους αυτού του "
+"λογαριασμού δεν ανοίγουν, ούτε το Steam και τα παιχνίδια του"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Δεν ήταν δυνατή η ολοκλήρωση της αλλαγής του αποκλεισμού ληφθέντων "
+"προγραμμάτων. Δοκιμάστε ξανά."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1268,8 +1265,6 @@ msgstr "Επιλογή των εφαρμογών που μπορεί να εκτ
 msgid "Web Filter"
 msgstr "Φίλτρο ιστού"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1326,8 +1321,6 @@ msgstr "ημερήσιο όριο"
 msgid "allowed hours"
 msgstr "επιτρεπόμενες ώρες"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1463,8 +1456,6 @@ msgstr "Δημιουργία εποπτευόμενου χρήστη"
 msgid "Create supervised user"
 msgstr "Δημιουργία εποπτευόμενου χρήστη"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1593,12 +1584,6 @@ msgstr ""
 msgid "Features"
 msgstr "Δυνατότητες"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1613,8 +1598,6 @@ msgstr "Δυνατότητες"
 msgid "Supervised Accounts"
 msgstr "Εποπτευόμενοι λογαριασμοί"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1786,8 +1769,6 @@ msgstr "Πιστοποίηση"
 msgid "Authentication failed. Try again."
 msgstr "Η πιστοποίηση απέτυχε. Δοκιμάστε ξανά."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

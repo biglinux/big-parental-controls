@@ -1,6 +1,7 @@
 """User detail page — all settings and activity for a single supervised user."""
 
 import os
+import subprocess
 
 import gi
 
@@ -9,7 +10,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
 from big_parental_controls.daemon_client.client import DaemonClient
-from big_parental_controls.services import age_defaults, dns_providers, time_service
+from big_parental_controls.services import acl_service, age_defaults, dns_providers, time_service
 from big_parental_controls.services.accounts_service import (
     AGE_GROUPS,
     AccountsServiceWrapper,
@@ -442,7 +443,68 @@ class UserDetailPage(Gtk.Box):
             lambda _r: self._window.show_app_filter(self._user),
         )
         group.add(edit_row)
+
+        self._downloads_switch = Adw.SwitchRow(
+            title=_("Block downloaded programs"),
+            subtitle=_(
+                "Programs saved in this account's personal folders do not open, "
+                "Steam and its games included"
+            ),
+            sensitive=False,
+        )
+        self._downloads_handler = self._downloads_switch.connect(
+            "notify::active", self._on_downloads_toggled
+        )
+        group.add(self._downloads_switch)
+        self._downloads_group = group
+        self._load_downloads_blocked()
         return group
+
+    def _load_downloads_blocked(self) -> None:
+        """Show the saved choice; the switch acts once it is shown."""
+
+        def show(blocked: bool) -> None:
+            with self._downloads_switch.handler_block(self._downloads_handler):
+                self._downloads_switch.set_active(blocked)
+            self._downloads_switch.set_sensitive(True)
+
+        def unreadable(error: Exception) -> None:
+            # The switch stays insensitive until a read succeeds, and so would
+            # a button inside it; the group's header holds the one that reads again.
+            self._window.show_error(str(error))
+            retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
+
+            def read_again(_button: Gtk.Button) -> None:
+                self._downloads_group.set_header_suffix(None)
+                self._load_downloads_blocked()
+
+            retry.connect("clicked", read_again)
+            self._downloads_group.set_header_suffix(retry)
+
+        run_async(
+            lambda: acl_service.downloads_blocked(self._username),
+            show,
+            unreadable,
+        )
+
+    def _on_downloads_toggled(self, row: Adw.SwitchRow, _pspec: object) -> None:
+        blocked = row.get_active()
+        # One change at a time; the saved choice shows once it is done.
+        row.set_sensitive(False)
+
+        def failed(error: Exception) -> None:
+            # 126: the password was not given, which needs no message.
+            if not (isinstance(error, subprocess.CalledProcessError) and error.returncode == 126):
+                self._window.show_error(
+                    _("Could not finish changing the downloaded programs block. Try again.")
+                )
+            self._load_downloads_blocked()
+
+        run_async(
+            lambda: acl_service.set_downloads_blocked(self._username, blocked),
+            lambda _result: self._load_downloads_blocked(),
+            failed,
+        )
 
     def _build_dns_block(self) -> Adw.PreferencesGroup:
         """Web filter — link to full editor."""

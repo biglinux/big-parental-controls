@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: tr\n"
@@ -25,10 +25,6 @@ msgstr ""
 "ECA Digital (15.211/2025 Sayılı Kanun), LGPD ve GDPR göz önünde "
 "bulundurularak tasarlanmıştır."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -82,10 +78,6 @@ msgstr "Bugünkü süren %s sonra bitiyor"
 msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr "Yaptığın işi kaydet. Ardından bilgisayar oturumunu kapatacak."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -151,8 +143,6 @@ msgstr "Günlük sınır: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "İzin verilen saatler: %(start)s - %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -297,8 +287,6 @@ msgstr ""
 "\n"
 "Bu işlem geri alınamaz."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -336,8 +324,6 @@ msgstr "Veriler şuraya dışa aktarıldı: %s"
 msgid "Activity data could not be exported."
 msgstr "Etkinlik verileri dışa aktarılamadı."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -359,8 +345,6 @@ msgstr "Uygulama erişimini yönetmek için gözetimli bir kullanıcı seçin."
 msgid "Filter apps…"
 msgstr "Uygulamaları süz…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -511,10 +495,6 @@ msgstr "Birincil DNS"
 msgid "Secondary DNS (optional)"
 msgstr "İkincil DNS (isteğe bağlı)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -601,10 +581,6 @@ msgstr "Gözetimli Kullanıcı Ekle"
 msgid "Help and Support"
 msgstr "Yardım ve Destek"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -723,8 +699,6 @@ msgstr "13 - 15 yaş"
 msgid "16 to 17 years"
 msgstr "16 - 17 yaş"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -749,6 +723,7 @@ msgid "The rules of this account changed."
 msgstr "Bu hesabın kuralları değişti."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Yeniden dene"
 
@@ -855,6 +830,16 @@ msgid "Blocked apps"
 msgstr "Engellenen uygulamalar"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "İndirilen programlar"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr "İndirdiğin programlar ve oyunlar hesabında açılmaz, Steam de açılmaz"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Yetişkinlere özel ve diğer uygunsuz web siteleri açılmaz"
 
@@ -862,8 +847,6 @@ msgstr "Yetişkinlere özel ve diğer uygunsuz web siteleri açılmaz"
 msgid "Off"
 msgstr "Kapalı"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1186,8 +1169,6 @@ msgstr "Program kullanımını izle"
 msgid "Program use tracking could not be changed."
 msgstr "Program kullanımı izleme ayarı değiştirilemedi."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1216,8 +1197,6 @@ msgstr "İzin verilen saatleri ve günlük süreyi ayarla"
 msgid "App Access"
 msgstr "Uygulama Erişimi"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1231,8 +1210,23 @@ msgstr "İzin Verilen Uygulamaları Yönet"
 msgid "Choose which applications this user can run"
 msgstr "Bu kullanıcının hangi uygulamaları çalıştırabileceğini seçin"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "İndirilen programları engelle"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Bu hesabın kişisel klasörlerine kaydedilen programlar açılmaz, Steam ve "
+"oyunları da açılmaz"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"İndirilen programları engelleme değişikliği tamamlanamadı. Yeniden deneyin."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1244,8 +1238,6 @@ msgstr "Bu kullanıcının hangi uygulamaları çalıştırabileceğini seçin"
 msgid "Web Filter"
 msgstr "Web Süzgeci"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1302,8 +1294,6 @@ msgstr "günlük sınır"
 msgid "allowed hours"
 msgstr "izin verilen saatler"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1436,8 +1426,6 @@ msgstr "Gözetimli Kullanıcı Oluştur"
 msgid "Create supervised user"
 msgstr "Gözetimli kullanıcı oluştur"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1566,12 +1554,6 @@ msgstr ""
 msgid "Features"
 msgstr "Özellikler"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1586,8 +1568,6 @@ msgstr "Özellikler"
 msgid "Supervised Accounts"
 msgstr "Gözetimli Hesaplar"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1754,8 +1734,6 @@ msgstr "Kimlik Doğrula"
 msgid "Authentication failed. Try again."
 msgstr "Kimlik doğrulama başarısız oldu. Yeniden deneyin."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-

@@ -2,6 +2,9 @@ post_install() {
     # Create supervised accounts group
     groupadd -r supervised 2>/dev/null || true
 
+    # systemd learns of the package's units and drop-ins before they start.
+    systemctl daemon-reload 2>/dev/null || true
+
     # The daemon (activity monitoring, time limits) starts at boot while an
     # account is supervised, and when a program calls it. A removal in this
     # boot left it masked.
@@ -12,6 +15,11 @@ post_install() {
     # A removal in this boot left it masked.
     systemctl unmask --runtime big-parental-dns-restore.service 2>/dev/null || true
     systemctl enable --now big-parental-dns-restore.service 2>/dev/null || true
+
+    # Mounts do not survive a reboot either; this blocks the programs each
+    # supervised child downloads again, and for a child supervised before this
+    # version, for the first time.
+    systemctl enable --now big-parental-downloads-restore.service 2>/dev/null || true
 }
 
 post_upgrade() {
@@ -32,6 +40,26 @@ post_upgrade() {
 
     # An older version started the daemon at every boot.
     systemctl disable big-parental-daemon.service 2>/dev/null || true
+    # An older version's /dev/shm drop-in and home mount units. Its noexec
+    # /dev/shm passes to this helper, unless fstab asks for it.
+    if [[ -e /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf &&
+        ,$(findmnt -rn -o OPTIONS --mountpoint /dev/shm | tail -n 1), == *,noexec,* &&
+        ,$(findmnt --fstab -rn -o OPTIONS /dev/shm), != *,noexec,* ]]; then
+        install -d -m 0700 /run/big-parental-controls/downloads &&
+            : >/run/big-parental-controls/downloads/.dev-shm
+    fi
+    rm -f /etc/systemd/system/dev-shm.mount.d/big-parental-noexec.conf
+    rmdir /etc/systemd/system/dev-shm.mount.d 2>/dev/null || true
+    for unit in /etc/systemd/system/home-*.mount; do
+        grep -qx 'Description=Noexec mount for supervised user .*' "$unit" 2>/dev/null || continue
+        # A home in use cannot be stopped; its noexec copy goes once the
+        # sessions on it end, so a later choice applies.
+        if ! systemctl disable --now "${unit##*/}" 2>/dev/null &&
+            systemctl is-active -q "${unit##*/}"; then
+            umount -l "$(sed -n 's/^Where=//p' "$unit")" || true
+        fi
+        rm -f "$unit"
+    done
     post_install
 
     # Only root reads the age ranges; apps ask the daemon about their own account.
@@ -46,7 +74,6 @@ post_upgrade() {
     done
 
     # A running daemon keeps the replaced executable until it restarts.
-    systemctl daemon-reload 2>/dev/null || true
     systemctl try-restart big-parental-daemon.service 2>/dev/null || true
 }
 
@@ -70,13 +97,10 @@ except Exception:
 " 2>/dev/null || true
     fi
 
-    # Disable and remove noexec mount units for supervised users
-    for unit in /etc/systemd/system/home-*.mount; do
-        [[ -f "$unit" ]] || continue
-        name=$(basename "$unit")
-        systemctl disable --now "$name" 2>/dev/null || true
-        rm -f "$unit"
-    done
+    # Downloaded programs run again
+    systemctl disable --now big-parental-downloads-restore.service 2>/dev/null || true
+    /usr/lib/big-parental-controls/group-helper downloads-release ||
+        echo "A home stays without execution for downloaded programs until the next boot." >&2
 
     # Disable time check timer (replaced by daemon enforcement)
     systemctl disable --now big-parental-time-check.timer 2>/dev/null || true

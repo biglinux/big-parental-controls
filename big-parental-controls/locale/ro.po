@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-parental-controls\n"
 "Report-Msgid-Bugs-To: biglinux@biglinux.com.br\n"
-"POT-Creation-Date: 2026-12-07 19:08-0300\n"
+"POT-Creation-Date: 2026-12-08 08:34-0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ro\n"
@@ -24,10 +24,6 @@ msgstr ""
 "Protejați copiii pe acest calculator.\n"
 "Conceput având ca referință ECA Digital (Legea 15.211/2025), LGPD și GDPR."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -81,10 +77,6 @@ msgstr "Timpul tău de azi se termină în %s"
 msgid "Save what you are doing. After that, the computer leaves your account."
 msgstr "Salvează ce faci acum. După aceea, calculatorul îți închide sesiunea."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -150,8 +142,6 @@ msgstr "Limită zilnică: %s"
 msgid "Allowed hours: %(start)s to %(end)s"
 msgstr "Ore permise: de la %(start)s la %(end)s"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -299,8 +289,6 @@ msgstr ""
 "\n"
 "Această acțiune nu poate fi anulată."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 255
 # File: big-parental-controls/big-parental-
@@ -338,8 +326,6 @@ msgstr "Datele au fost exportate în %s"
 msgid "Activity data could not be exported."
 msgstr "Datele despre activitate nu au putut fi exportate."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -362,8 +348,6 @@ msgstr ""
 msgid "Filter apps…"
 msgstr "Filtrați aplicațiile…"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -518,10 +502,6 @@ msgstr "DNS principal"
 msgid "Secondary DNS (optional)"
 msgstr "DNS secundar (opțional)"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/app_filter_page.py,
 # line: 80
@@ -608,10 +588,6 @@ msgstr "Adaugă un utilizator supravegheat"
 msgid "Help and Support"
 msgstr "Ajutor și asistență"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/app.py, line: 50
 # File: big-parental-controls/big-parental-
@@ -730,8 +706,6 @@ msgstr "De la 13 la 15 ani"
 msgid "16 to 17 years"
 msgstr "De la 16 la 17 ani"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -756,6 +730,7 @@ msgid "The rules of this account changed."
 msgstr "Regulile acestui cont s-au schimbat."
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+#: src/big_parental_controls/ui/pages/user_detail_page.py
 msgid "Try again"
 msgstr "Încearcă din nou"
 
@@ -864,6 +839,18 @@ msgid "Blocked apps"
 msgstr "Aplicații blocate"
 
 #: src/big_parental_controls/ui/pages/supervised_view.py
+msgid "Downloaded programs"
+msgstr "Programe descărcate"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
+msgid ""
+"Programs and games you download do not open on your account, and neither "
+"does Steam"
+msgstr ""
+"Programele și jocurile pe care le descarci nu se deschid în contul tău, nici "
+"Steam"
+
+#: src/big_parental_controls/ui/pages/supervised_view.py
 msgid "Adult websites and other inappropriate ones do not open"
 msgstr "Site-urile pentru adulți și altele nepotrivite nu se deschid"
 
@@ -871,8 +858,6 @@ msgstr "Site-urile pentru adulți și altele nepotrivite nu se deschid"
 msgid "Off"
 msgstr "Dezactivat"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1198,8 +1183,6 @@ msgstr "Urmărește utilizarea programelor"
 msgid "Program use tracking could not be changed."
 msgstr "Urmărirea utilizării programelor nu a putut fi modificată."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 30
 # File: big-parental-controls/big-parental-
@@ -1228,8 +1211,6 @@ msgstr "Stabiliți orele permise și durata zilnică"
 msgid "App Access"
 msgstr "Acces la aplicații"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 29
 # File: big-parental-controls/big-parental-
@@ -1243,8 +1224,24 @@ msgstr "Gestionează aplicațiile permise"
 msgid "Choose which applications this user can run"
 msgstr "Alegeți ce aplicații poate rula acest utilizator"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Block downloaded programs"
+msgstr "Blochează programele descărcate"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid ""
+"Programs saved in this account's personal folders do not open, Steam and its "
+"games included"
+msgstr ""
+"Programele salvate în dosarele personale ale acestui cont nu se deschid, "
+"inclusiv Steam și jocurile lui"
+
+#: src/big_parental_controls/ui/pages/user_detail_page.py
+msgid "Could not finish changing the downloaded programs block. Try again."
+msgstr ""
+"Modificarea blocării programelor descărcate nu a putut fi finalizată. "
+"Încercați din nou."
+
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1256,8 +1253,6 @@ msgstr "Alegeți ce aplicații poate rula acest utilizator"
 msgid "Web Filter"
 msgstr "Filtru web"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1314,8 +1309,6 @@ msgstr "limita zilnică"
 msgid "allowed hours"
 msgstr "orele permise"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 31
 # File: big-parental-controls/big-parental-
@@ -1450,8 +1443,6 @@ msgstr "Creează un utilizator supravegheat"
 msgid "Create supervised user"
 msgstr "Creează un utilizator supravegheat"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
@@ -1580,12 +1571,6 @@ msgstr ""
 msgid "Features"
 msgstr "Funcționalități"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/users_page.py, line: 84
 # File: big-parental-controls/big-parental-
@@ -1600,8 +1585,6 @@ msgstr "Funcționalități"
 msgid "Supervised Accounts"
 msgstr "Conturi supravegheate"
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/pages/time_limits_page.py,
 # line: 65
@@ -1770,8 +1753,6 @@ msgstr "Autentificare"
 msgid "Authentication failed. Try again."
 msgstr "Autentificarea a eșuat. Încercați din nou."
 
-# #-#-#-#-#  big-parental-controls.pot (big-parental-controls)  #-#-#-#-#
-#
 # File: big-parental-controls/big-parental-
 # controls/usr/share/biglinux/parental-controls/window.py, line: 28
 # File: big-parental-controls/big-parental-
