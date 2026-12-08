@@ -495,7 +495,9 @@ class UserDetailPage(Gtk.Box):
         def failed(error: Exception) -> None:
             # 126: the password was not given, which needs no message.
             if not (isinstance(error, subprocess.CalledProcessError) and error.returncode == 126):
-                self._window.show_error(_("Could not finish changing the downloaded programs block. Try again."))
+                self._window.show_error(
+                    _("Could not finish changing the downloaded programs block. Try again.")
+                )
             self._load_downloads_blocked()
 
         run_async(

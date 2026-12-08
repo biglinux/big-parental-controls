@@ -1076,7 +1076,6 @@ PYEOF
                 incomplete "the age group"
         fi
 
-
         # 5. Remove desktop NoDisplay overrides, as the user (see as_user);
         # the session's menu notices the change by itself
         if [[ -d "$HOME_DIR" ]]; then
