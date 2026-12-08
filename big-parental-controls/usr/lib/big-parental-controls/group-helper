@@ -362,7 +362,7 @@ lock_dns() {
 
 # with_lock NAME CMD...: run CMD holding the lock NAME. The lock is released
 # when CMD returns: later steps run programs as the supervised user, which
-# must not inherit it.
+# must not inherit it. The downloads lock is taken before the supervision one.
 with_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
@@ -708,6 +708,24 @@ apply_downloads() {
     fi
 }
 
+# supervised_downloads USER on|off: set_downloads for an account still
+# supervised, checked under the downloads lock that its removal holds too.
+supervised_downloads() {
+    if ! in_supervised "$1"; then
+        echo "$1 is not supervised" >&2
+        return 1
+    fi
+    set_downloads "$1" "$2"
+}
+
+# session_downloads USER: the sign-in of a supervised USER whose downloads are
+# blocked, checked under the downloads lock as downloads-set saves the choice.
+session_downloads() {
+    if in_supervised "$1" && downloads_blocked "$1"; then
+        block_downloads "$1"
+    fi
+}
+
 # forget_downloads USER: allow USER's downloads and drop the saved choice.
 # /dev/shm follows once USER has left the supervised group.
 forget_downloads() {
@@ -884,8 +902,7 @@ print(f"Re-applied {count} ACL(s)")
         # Blocks (on) or allows (off) the programs a supervised child downloads
         [[ -n "$2" && ( "$3" == on || "$3" == off ) ]] || exit 1
         validate_username "$2"
-        in_supervised "$2" || { echo "$2 is not supervised" >&2; exit 1; }
-        with_lock downloads set_downloads "$2" "$3"
+        with_lock downloads supervised_downloads "$2" "$3"
         ;;
     downloads-restore)
         # Re-applies the saved choices, at boot and after an upgrade
@@ -898,10 +915,9 @@ print(f"Re-applied {count} ACL(s)")
         [[ -n "$2" ]] || exit 1
         validate_uid "$2"
         USERNAME=$(id -nu "$2" 2>/dev/null) || exit 0
+        # Every sign-in runs this; one outside the group never waits for the lock.
         in_supervised "$USERNAME" || exit 0
-        if downloads_blocked "$USERNAME"; then
-            with_lock downloads block_downloads "$USERNAME"
-        fi
+        with_lock downloads session_downloads "$USERNAME"
         ;;
     downloads-release)
         # Allows every supervised child's downloads, as the package goes
@@ -1022,14 +1038,20 @@ PYEOF
         # shows as supervised, so removing supervision again reaches it. The
         # parental daemon deletes a minute it records in between.
         # Downloaded programs run again and the choice goes with supervision:
-        # supervised again, the account starts blocked.
-        if ((failed == 0)); then
-            with_lock downloads forget_downloads "$USERNAME" ||
+        # supervised again, the account starts blocked. Both under the
+        # downloads lock, so a downloads-set waiting for it finds the account
+        # unsupervised.
+        forget_supervision() {
+            if ! forget_downloads "$1"; then
                 incomplete "the downloaded programs block"
-        fi
-        if ((failed == 0)); then
-            with_supervision_lock end_supervision "$USERNAME" ||
+                return
+            fi
+            with_supervision_lock end_supervision "$1" ||
                 incomplete "the recorded activity or the supervised group"
+        }
+        if ((failed == 0)); then
+            with_lock downloads forget_supervision "$USERNAME" ||
+                incomplete "the downloaded programs block or the supervised group"
         fi
         with_lock downloads shared_downloads_block ||
             incomplete "the /dev/shm block"
