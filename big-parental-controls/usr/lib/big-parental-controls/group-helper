@@ -150,37 +150,8 @@ TIMEEOF
 # Launcher overrides live in the supervised user's home, which that user
 # controls: every file operation there runs as the user, so a link planted in
 # it cannot turn a root write, chown or delete onto a system file. The user can
-# also stop or block such a process (a FUSE mount that never answers leaves it
-# unkillable), so callers run it only after their root-side work.
-
-# detached COMMAND...: COMMAND, abandoned after 10 seconds, with null stdio and
-# none of the helper's other descriptors, so a lock or pipe it held could not
-# outlive the helper. An abandoned COMMAND is killed with every process it
-# started, in a process group of its own, but never waited for: one stuck in
-# uninterruptible I/O does not exit, and waiting would stall the helper.
-detached() {
-    local job timer finished='' status=0
-    (
-        for fd in /proc/"$BASHPID"/fd/*; do
-            fd=${fd##*/}
-            if ((fd > 2)); then
-                exec {fd}>&-
-            fi
-        done
-        exec setsid --wait -- "$@" </dev/null >/dev/null 2>&1
-    ) &
-    job=$!
-    sleep 10 &
-    timer=$!
-    wait -n -p finished "$job" "$timer" || status=$?
-    if [[ $finished == "$job" ]]; then
-        kill "$timer" 2>/dev/null || true
-        wait "$timer" || true
-        return "$status"
-    fi
-    kill -KILL -- "-$job" "$job" 2>/dev/null || true
-    return 124
-}
+# also stop or block such a process, so each one is killed after 10 seconds,
+# and callers run it only after their root-side work.
 
 # as_user USER COMMAND... Without a PAM session: runuser's would start the
 # user's service manager for each call, and outside the allowed hours
@@ -188,7 +159,7 @@ detached() {
 as_user() {
     local uid gid
     uid=$(id -u -- "$1") && gid=$(id -g -- "$1") || return 1
-    detached setpriv --reuid="$uid" --regid="$gid" --init-groups \
+    timeout --signal=KILL 10 setpriv --reuid="$uid" --regid="$gid" --init-groups \
         --reset-env --no-new-privs -- "${@:2}"
 }
 
@@ -196,7 +167,8 @@ as_user() {
 # its parents as root, where the user cannot write; give the ones root still
 # owns back to the user. Each one is opened without following links and
 # changed through its fd.
-OWN_APPS_DIR='
+own_apps_dir() {
+    timeout --signal=KILL 10 python3 - "$1" << 'PYEOF'
 import os, pwd, sys
 user = pwd.getpwnam(sys.argv[1])
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -212,16 +184,9 @@ try:
         if os.fstat(fd).st_uid == 0:
             os.fchown(fd, user.pw_uid, user.pw_gid)
     os.close(fd)
-except OSError:
-    sys.exit(1)
-'
-own_apps_dir() {
-    local status=0
-    detached python3 -c "$OWN_APPS_DIR" "$1" || status=$?
-    if ((status != 0)); then
-        echo "Warning: applications folder of $1 left as is" >&2
-    fi
-    return "$status"
+except OSError as error:
+    print(f"Warning: applications directory of {user.pw_name} left as is: {error}", file=sys.stderr)
+PYEOF
 }
 
 # Where the menu's system launchers live, highest precedence first, in the
@@ -332,51 +297,6 @@ blocked_launcher() {
     fi
 }
 
-# rewrite_blocked_launchers: write again the launchers of every program the
-# state file blocks. An account whose folder refuses or holds a write is left
-# for the next run after its first failure, so it cannot hold a pacman
-# transaction for long.
-rewrite_blocked_launchers() {
-    local user path home name file entry owner_status status=0
-    local -A launchers=() stalled=() owned=()
-    while IFS=$'\t' read -r user path; do
-        # The home is only read by what runs as the user, under a time limit:
-        # it can be a mount that never answers.
-        [[ ! -v stalled[$user] && -e $path ]] || continue
-        home=$(get_home "$user")
-        [[ -n $home ]] || continue
-        [[ -v launchers[$path] ]] || launchers[$path]=$(launchers_of "$path")
-        if [[ ! -v owned[$user] ]]; then
-            owned[$user]=1
-            owner_status=0
-            own_apps_dir "$user" || owner_status=$?
-            # A folder the repair refuses, such as a link, is still written
-            # through as the user; one that does not answer is left.
-            if ((owner_status == 124)); then
-                status=1
-                stalled[$user]=1
-                continue
-            fi
-        fi
-        while IFS=$'\t' read -r name file; do
-            [[ -n $name ]] || continue
-            entry=$(blocked_launcher "$name" "$file") || continue
-            write_launcher "$user" "$home/.local/share/applications" "$name" "$entry" && continue
-            status=1
-            stalled[$user]=1
-            echo "Warning: launchers of $user left for the next run" >&2
-            break
-        done <<<"${launchers[$path]}"
-    done < <(BPC_ACL_FILE="$ACL_STATE" python3 -c '
-import json, os
-with open(os.environ["BPC_ACL_FILE"]) as f:
-    for user, paths in json.load(f).items():
-        for path in paths:
-            print(f"{user}\t{path}")
-')
-    return "$status"
-}
-
 # hide_launcher USER APPS_DIR DESKTOP_ID FILE
 hide_launcher() {
     local entry
@@ -470,18 +390,16 @@ lock_dns() {
     flock 9
 }
 
-# with_lock NAME CMD...: run CMD holding the lock NAME, released when CMD
-# returns. "supervision" orders the group and namespace block changes of two
-# helper runs; "launchers" orders the blocked apps' state with the launchers
-# written for it, work that runs as the supervised user and can stall, so it
-# never holds the first. What CMD runs as that user goes through detached,
-# which keeps the lock's descriptor out of it.
-with_lock() {
+# with_supervision_lock CMD...: run CMD holding the supervision lock, so the
+# group and namespace block changes of two helper runs never interleave. The
+# lock is released when CMD returns: later steps run programs as the
+# supervised user, which must not inherit it.
+with_supervision_lock() {
     local fd status=0
     install -d -m 0700 "$LOCK_DIR" || return 1
-    exec {fd}>>"$LOCK_DIR/$1.lock" || return 1
+    exec {fd}>>"$LOCK_DIR/supervision.lock" || return 1
     if flock "$fd"; then
-        "${@:2}" || status=$?
+        "$@" || status=$?
     else
         status=1
     fi
@@ -652,7 +570,7 @@ case "$1" in
     add)
         [[ -z "$2" ]] && exit 1
         validate_username "$2"
-        with_lock supervision supervise "$2" || exit 1
+        with_supervision_lock supervise "$2" || exit 1
         ;;
     create-full)
         # Usage: create-full USERNAME FULLNAME PWFILE
@@ -687,7 +605,7 @@ case "$1" in
         USERNAME="$2"
 
         # Add to supervised group
-        with_lock supervision supervise "$USERNAME" || exit 1
+        with_supervision_lock supervise "$USERNAME" || exit 1
 
         # Apply default ACL blocks
         DEFAULT_BLOCKS=(
@@ -773,7 +691,7 @@ SEOF
         # filesystem holds ACLs; u:root:r-x changes nothing.
         setfacl -m u:root:r-x /usr/bin/true 2>/dev/null || exit 0
         status=0
-        with_lock supervision block_members || status=1
+        with_supervision_lock block_members || status=1
         [[ -s "$ACL_STATE" ]] || exit "$status"
         BPC_ACL_FILE="$ACL_STATE" python3 -c '
 import json, subprocess, os, sys
@@ -792,9 +710,6 @@ for user, paths in state.items():
                 print(f"Warning: failed to reapply ACL on {path} for {user}", file=sys.stderr)
 print(f"Re-applied {count} ACL(s)")
 ' || status=1
-        # Launchers a package added for a blocked program, and those older
-        # versions wrote without the app's name, are written again.
-        with_lock launchers rewrite_blocked_launchers || status=1
         exit "$status"
         ;;
     noexec-enable)
@@ -906,10 +821,9 @@ EOF
             failed=1
         }
 
-        # 1. Remove all ACLs from state, under the lock acl-reapply holds while
-        # it rewrites launchers, so none it wrote outlives step 6.
+        # 1. Remove all ACLs from state
         if [[ -s "$ACL_STATE" ]]; then
-            with_lock launchers write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+            write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
 import json, subprocess, os
 acl_file = os.environ["BPC_ACL_FILE"]
 username = os.environ["BPC_USER"]
@@ -984,7 +898,7 @@ PYEOF
         # shows as supervised, so removing supervision again reaches it. The
         # parental daemon deletes a minute it records in between.
         if ((failed == 0)); then
-            with_lock supervision end_supervision "$USERNAME" ||
+            with_supervision_lock end_supervision "$USERNAME" ||
                 incomplete "the recorded activity or the supervised group"
         fi
 
@@ -1065,21 +979,16 @@ PYEOF
         HIDE_LAUNCHERS=()
         UNHIDE_LAUNCHERS=()
 
-        # Under the lock acl-reapply rewrites launchers in, so an unblock
-        # cannot remove a launcher that a rewrite then writes back. Under it,
-        # a step that fails returns: set -e does not reach a function run in
-        # a condition.
-        acl_batch_locked() {
-            # Load current ACL state
-            if [[ -s "$ACL_STATE" ]]; then
-                CURRENT_STATE=$(cat "$ACL_STATE") || return 1
-            else
-                CURRENT_STATE="{}"
-            fi
-            # Saved before any permission changes: a state that cannot be read or
-            # saved stops the command, and the app reports the failure.
-            write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
-                BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
+        # Load current ACL state
+        if [[ -s "$ACL_STATE" ]]; then
+            CURRENT_STATE=$(cat "$ACL_STATE")
+        else
+            CURRENT_STATE="{}"
+        fi
+        # Saved before any permission changes: a state that cannot be read or
+        # saved stops the command, and the app reports the failure.
+        write_state 644 "$ACL_STATE" env BPC_STATE="$CURRENT_STATE" BPC_USER="$USERNAME" \
+            BPC_BLOCK="$BLOCK_CSV" BPC_UNBLOCK="$UNBLOCK_CSV" python3 -c '
 import json, os
 state = json.loads(os.environ["BPC_STATE"])
 username = os.environ["BPC_USER"]
@@ -1098,40 +1007,50 @@ if unblock_csv:
         current = {q for q in current if os.path.realpath(q) != target}
 state[username] = sorted(current)
 print(json.dumps(state, indent=2))
-' || return 1
+'
 
-            # Process blocks
-            if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
-                IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
-                for path in "${BLOCK_PATHS[@]}"; do
-                    [[ -e "$path" ]] || continue
-                    setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
-                    mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
-                done
-            fi
-
-            # Process unblocks
-            if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
-                IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
-                for path in "${UNBLOCK_PATHS[@]}"; do
-                    setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
-                    mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
-                done
-            fi
-
-            # Menu entries of blocked and unblocked binaries
-            for entry in "${HIDE_LAUNCHERS[@]}"; do
-                IFS=$'\t' read -r name file <<<"$entry"
-                hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
-                    echo "Warning: could not hide $name for $USERNAME" >&2
+        # Process blocks
+        if [[ -n "$BLOCK_CSV" && "$BLOCK_CSV" != "" ]]; then
+            IFS=',' read -ra BLOCK_PATHS <<< "$BLOCK_CSV"
+            for path in "${BLOCK_PATHS[@]}"; do
+                [[ -e "$path" ]] || continue
+                setfacl -m "u:${USERNAME}:---" "$path" 2>/dev/null || true
             done
-            for entry in "${UNHIDE_LAUNCHERS[@]}"; do
-                name=${entry%%$'\t'*}
-                unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
-                    echo "Warning: could not unhide $name for $USERNAME" >&2
+        fi
+
+        # Process unblocks
+        if [[ -n "$UNBLOCK_CSV" && "$UNBLOCK_CSV" != "" ]]; then
+            IFS=',' read -ra UNBLOCK_PATHS <<< "$UNBLOCK_CSV"
+            for path in "${UNBLOCK_PATHS[@]}"; do
+                setfacl -x "u:${USERNAME}" "$path" 2>/dev/null || true
+                mapfile -t -O "${#UNHIDE_LAUNCHERS[@]}" UNHIDE_LAUNCHERS < <(launchers_of "$path")
             done
-        }
-        with_lock launchers acl_batch_locked
+        fi
+
+        # The launchers of every program the account has blocked, so one a
+        # package added since, or an older version wrote without the app's
+        # name, is brought up to date by each change.
+        while IFS= read -r -d '' path; do
+            [[ -e "$path" ]] || continue
+            mapfile -t -O "${#HIDE_LAUNCHERS[@]}" HIDE_LAUNCHERS < <(launchers_of "$path")
+        done < <(BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -c '
+import json, os
+with open(os.environ["BPC_ACL_FILE"]) as f:
+    for path in json.load(f).get(os.environ["BPC_USER"], []):
+        print(path, end="\0")
+')
+
+        # Menu entries of blocked and unblocked binaries
+        for entry in "${HIDE_LAUNCHERS[@]}"; do
+            IFS=$'\t' read -r name file <<<"$entry"
+            hide_launcher "$USERNAME" "$APPS_DIR" "$name" "$file" ||
+                echo "Warning: could not hide $name for $USERNAME" >&2
+        done
+        for entry in "${UNHIDE_LAUNCHERS[@]}"; do
+            name=${entry%%$'\t'*}
+            unhide_launcher "$USERNAME" "$APPS_DIR" "$name" ||
+                echo "Warning: could not unhide $name for $USERNAME" >&2
+        done
         ;;
     dns-set)
         # Usage: dns-set UID JSON_DATA
