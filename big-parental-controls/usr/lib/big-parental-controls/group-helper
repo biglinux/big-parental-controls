@@ -845,17 +845,17 @@ release_shared_block() {
 
 # set_downloads USER on|off: save USER's choice, then apply it.
 set_downloads() {
-    local before=on status=0
+    local before=on
     downloads_blocked "$1" || before=off
     write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$2" || return 1
-    if ! apply_downloads "$1" "$2"; then
-        # Back to the choice before, so the saved one is what is in force
-        write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$before" || true
-        apply_downloads "$1" "$before" || true
-        status=1
+    if apply_downloads "$1" "$2" && shared_downloads_block; then
+        return 0
     fi
-    shared_downloads_block || status=1
-    return "$status"
+    # Back to the choice before, so the saved one is what is in force
+    write_state 644 "$DOWNLOADS_ALLOWED" allowed_with "$1" "$before" || true
+    apply_downloads "$1" "$before" || true
+    shared_downloads_block || true
+    return 1
 }
 
 # apply_downloads USER on|off: block or allow USER's downloads.
