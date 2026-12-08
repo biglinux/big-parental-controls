@@ -723,18 +723,22 @@ block_downloads() {
     if [[ -d $home ]] && ! noexec_tree "$home"; then
         install -d -m 0700 "$DOWNLOADS_MOUNTS" || return 1
         if mount -o rbind,noexec=recursive,nosuid=recursive,nodev=recursive "$home" "$home"; then
-            # A slave copy: unmounting it leaves the home's own mounts in
-            # place, which unmounting a shared one would take along.
-            if ! mount --make-rslave "$home"; then
-                echo "Error: $home is left without execution and unrecorded" >&2
-                status=1
-            else
-                # Recorded, or undone: a later run must not miss it.
-                id=$(mount_ids "$home" | tail -n 1)
-                if [[ -z $id ]] || ! printf '%s\n' "$id" >>"$DOWNLOADS_MOUNTS/$1"; then
-                    umount -l "$home" || true
+            # Recorded, or undone: a later run must not miss it. Only a slave
+            # copy is unmounted: that leaves the home's own mounts in place,
+            # which unmounting a shared one would take along.
+            id=$(mount_ids "$home" | tail -n 1)
+            if [[ -n $id ]] && printf '%s\n' "$id" >>"$DOWNLOADS_MOUNTS/$1"; then
+                if ! mount --make-rslave "$home"; then
+                    echo "Error: the blocked copy of $home could not be separated from it" >&2
                     status=1
                 fi
+            else
+                if mount --make-rslave "$home"; then
+                    umount -l "$home" || true
+                else
+                    echo "Error: $home is left without execution and unrecorded" >&2
+                fi
+                status=1
             fi
         else
             status=1
@@ -763,7 +767,7 @@ allow_downloads() {
     if [[ -e $DOWNLOADS_MOUNTS/$1 ]]; then
         mapfile -t mine <"$DOWNLOADS_MOUNTS/$1"
         while id=$(mount_ids "$home" | tail -n 1) && [[ -n $id && " ${mine[*]} " == *" $id "* ]]; do
-            umount -l "$home" || { status=1; break; }
+            { mount --make-rslave "$home" && umount -l "$home"; } || { status=1; break; }
         done
         if ids=$(mount_ids "$home"); then
             for id in $ids; do
