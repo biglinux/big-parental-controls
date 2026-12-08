@@ -456,6 +456,7 @@ class UserDetailPage(Gtk.Box):
             "notify::active", self._on_downloads_toggled
         )
         group.add(self._downloads_switch)
+        self._downloads_group = group
         self._load_downloads_blocked()
         return group
 
@@ -467,10 +468,23 @@ class UserDetailPage(Gtk.Box):
                 self._downloads_switch.set_active(blocked)
             self._downloads_switch.set_sensitive(True)
 
+        def unreadable(error: Exception) -> None:
+            # The switch stays insensitive until a read succeeds, and so would
+            # a button inside it; the group's header holds the one that reads again.
+            self._window.show_error(str(error))
+            retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
+
+            def read_again(_button: Gtk.Button) -> None:
+                self._downloads_group.set_header_suffix(None)
+                self._load_downloads_blocked()
+
+            retry.connect("clicked", read_again)
+            self._downloads_group.set_header_suffix(retry)
+
         run_async(
             lambda: acl_service.downloads_blocked(self._username),
             show,
-            lambda error: self._window.show_error(str(error)),
+            unreadable,
         )
 
     def _on_downloads_toggled(self, row: Adw.SwitchRow, _pspec: object) -> None:
