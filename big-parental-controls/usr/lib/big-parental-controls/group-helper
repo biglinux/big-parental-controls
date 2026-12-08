@@ -880,6 +880,7 @@ supervised_downloads() {
 # session_downloads USER: the sign-in of a supervised USER whose downloads are
 # blocked, checked under the downloads lock as downloads-set saves the choice.
 session_downloads() {
+    [[ ! -e $DOWNLOADS_MOUNTS/.released ]] || return 0
     if in_supervised "$1" && downloads_blocked "$1"; then
         block_downloads "$1"
     fi
@@ -895,6 +896,7 @@ forget_downloads() {
 # at boot.
 restore_downloads() {
     local user status=0
+    rm -f -- "$DOWNLOADS_MOUNTS/.released"
     for user in $(supervised_accounts); do
         if downloads_blocked "$user"; then
             block_downloads "$user" || status=1
@@ -907,6 +909,8 @@ restore_downloads() {
 # release_downloads: allow the downloads of every supervised account.
 release_downloads() {
     local user status=0
+    # A sign-in between this and the package's removal blocks nothing.
+    install -d -m 0700 "$DOWNLOADS_MOUNTS" && : >"$DOWNLOADS_MOUNTS/.released" || status=1
     for user in $(supervised_accounts); do
         allow_downloads "$user" || status=1
     done
