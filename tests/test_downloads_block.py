@@ -364,3 +364,60 @@ def test_unlisted_accounts_keep_shared_block() -> None:
         'shared_downloads_block; echo "status $?"'
     )
     assert _helper(script).stdout.split() == ["status", "1"]
+
+
+@pytest.mark.parametrize(
+    ("saved", "current", "remounted"),
+    [("7", "7", True), ("", "7", True), ("7", "9", False)],
+)
+def test_shared_block_undone_only_on_its_mount(
+    tmp_path: Path, saved: str, current: str, remounted: bool
+) -> None:
+    """/dev/shm gets execution back only on the mount the helper changed, or
+    from an older version's record that names none."""
+    (tmp_path / ".dev-shm").write_text(saved + "\n" if saved else "", encoding="utf-8")
+    script = (
+        _functions("release_shared_block")
+        + 'DOWNLOADS_MOUNTS="$2"; CURRENT="$3"; mount_ids() { echo "$CURRENT"; }; mount() { echo remount; }; '
+        'release_shared_block; echo "status $?"; [[ -e $2/.dev-shm ]] || echo dropped'
+    )
+    out = _helper(script, str(tmp_path), current).stdout.split()
+    assert out == (["remount"] if remounted else []) + ["status", "0", "dropped"]
+
+
+def test_shared_record_kept_when_mounts_unread(tmp_path: Path) -> None:
+    """A /dev/shm whose mounts cannot be read keeps its record for a retry."""
+    (tmp_path / ".dev-shm").write_text("7\n", encoding="utf-8")
+    script = (
+        _functions("release_shared_block")
+        + 'DOWNLOADS_MOUNTS="$2"; mount_ids() { return 1; }; mountpoint() { :; }; '
+        "mount() { echo remount; }; "
+        'release_shared_block; echo "status $?"; [[ -e $2/.dev-shm ]] && echo kept'
+    )
+    assert _helper(script, str(tmp_path)).stdout.split() == ["status", "1", "kept"]
+
+
+@pytest.mark.parametrize(
+    ("ids", "remount", "out"),
+    [
+        ("3\n7", 0, ["record", "7", "status", "0"]),
+        ("", 0, ["status", "1"]),
+        ("7", 1, ["record", "7", "status", "1"]),
+    ],
+)
+def test_shared_block_recorded_before_remount(
+    tmp_path: Path, ids: str, remount: int, out: list
+) -> None:
+    """The /dev/shm block is recorded with its mount before the remount, never
+    with an empty id, and the record goes when the remount fails."""
+    script = (
+        _functions("shared_downloads_block")
+        + 'DOWNLOADS_MOUNTS="$2"; IDS="$3"; REMOUNT="$4"; supervised_accounts() { echo kid; }; '
+        "downloads_blocked() { :; }; noexec_mount() { return 1; }; "
+        'mount_ids() { [[ -n $IDS ]] && printf "%b\\n" "$IDS"; }; '
+        'mount() { [[ -e $DOWNLOADS_MOUNTS/.dev-shm ]] && echo "record $(<"$DOWNLOADS_MOUNTS/.dev-shm")"; '
+        'return "$REMOUNT"; }; '
+        "shared_downloads_block; status=$?; [[ -e $2/.dev-shm && $status != 0 ]] && echo leftover; "
+        'echo "status $status"'
+    )
+    assert _helper(script, str(tmp_path), ids, str(remount)).stdout.split() == out

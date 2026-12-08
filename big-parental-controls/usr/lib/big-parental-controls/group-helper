@@ -826,16 +826,22 @@ allow_downloads() {
 # program while a supervised child's downloads are blocked. Execution comes
 # back only where this helper took it away.
 shared_downloads_block() {
-    local user users
+    local user users ids id
     # An account list that cannot be read never lifts the block.
     users=$(supervised_accounts) || return 1
     for user in $users; do
         if downloads_blocked "$user"; then
-            if ! noexec_mount /dev/shm; then
-                install -d -m 0700 "$DOWNLOADS_MOUNTS" &&
-                    mount -o remount,noexec /dev/shm && : >"$DOWNLOADS_MOUNTS/.dev-shm"
+            noexec_mount /dev/shm && return 0
+            # Recorded first, so a remount that took is never left unrecorded
+            ids=$(mount_ids /dev/shm) || return 1
+            id=${ids##*$'\n'}
+            [[ -n $id ]] || return 1
+            install -d -m 0700 "$DOWNLOADS_MOUNTS" && printf '%s\n' "$id" >"$DOWNLOADS_MOUNTS/.dev-shm" || return 1
+            if ! mount -o remount,noexec /dev/shm; then
+                noexec_mount /dev/shm || rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+                return 1
             fi
-            return
+            return 0
         fi
     done
     release_shared_block
@@ -844,9 +850,22 @@ shared_downloads_block() {
 # release_shared_block: /dev/shm runs programs again, if this helper took
 # that away.
 release_shared_block() {
-    if [[ -e $DOWNLOADS_MOUNTS/.dev-shm ]]; then
-        mount -o remount,exec /dev/shm && rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+    local saved ids current
+    [[ -e $DOWNLOADS_MOUNTS/.dev-shm ]] || return 0
+    saved=$(<"$DOWNLOADS_MOUNTS/.dev-shm")
+    if ! ids=$(mount_ids /dev/shm); then
+        # The mounts could not be read: the record stays for a retry. With
+        # nothing mounted there, the block went with the mount.
+        mountpoint -q /dev/shm && return 1
+        rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
+        return 0
     fi
+    current=${ids##*$'\n'}
+    # An empty record is an older version's, from before it named the mount.
+    if [[ -z $saved || $saved == "$current" ]]; then
+        mount -o remount,exec /dev/shm || return 1
+    fi
+    rm -f -- "$DOWNLOADS_MOUNTS/.dev-shm"
 }
 
 # set_downloads USER on|off: save USER's choice, then apply it.
