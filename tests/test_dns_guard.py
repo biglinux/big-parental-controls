@@ -3,6 +3,7 @@ refuse the usual ways around it, loaded by the helper's own functions into a
 private network namespace."""
 
 import ipaddress
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -131,3 +132,98 @@ def test_every_doh_entry_loaded() -> None:
     result = nft_in_namespace("guard_setup | nft -f -\nset +e\n" + checks)
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        '{"provider": "cleanbrowsing", "dns1": "185.228.168.168", "dns2": "185.228.169.168"}',
+        '{"dns1":"0.0.0.0"}',
+        '{"dns1": "255.255.255.255", "dns2": "8.8.8.8"}',
+        '{"dns2": "8.8.8.8", "dns1": "1.1.1.1"}',
+        '{"dns1": "256.1.1.1"}',
+        '{"dns1": "01.2.3.4"}',
+        '{"dns1": "1.2.3"}',
+        '{"dns1": "1.2.3.4.5"}',
+        '{"dns2": "8.8.8.8"}',
+        "not json",
+    ],
+)
+def test_restore_reads_the_address_as_python_does(tmp_path: Path, config: str) -> None:
+    """Oracle: ipaddress.IPv4Address, which dns-set validates with."""
+    file = tmp_path / "1001.json"
+    file.write_text(config, encoding="utf-8")
+    prelude = helper_functions()
+    fast = subprocess.run(
+        ["bash", "-c", prelude + f'\nsaved_dns1 "{file}"'],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    reference = subprocess.run(
+        ["bash", "-c", prelude + f'\ndns_address < "{file}"'],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert (fast.returncode == 0) == (reference.returncode == 0)
+    assert fast.stdout == reference.stdout
+
+
+def dns_set(tmp_path: Path, config: str) -> tuple[subprocess.CompletedProcess[str], Path]:
+    """Run the helper's dns-set as root of a new user and network namespace,
+    with its state directories under tmp_path."""
+    helper = tmp_path / "helper"
+    text = HELPER.read_text(encoding="utf-8")
+    for name, value in (
+        ("DNS_DIR", tmp_path / "dns"),
+        ("LOCK_DIR", tmp_path / "lock"),
+        ("DOH_SERVERS", DOH_SERVERS),
+    ):
+        text = re.sub(rf"^{name}=.*$", f'{name}="{value}"', text, count=1, flags=re.M)
+    helper.write_text(text, encoding="utf-8")
+    result = subprocess.run(
+        [
+            "unshare",
+            "--user",
+            "--map-root-user",
+            "--net",
+            "bash",
+            str(helper),
+            "dns-set",
+            "1001",
+            config,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    return result, tmp_path / "dns/1001.json"
+
+
+@needs_namespace
+def test_dns_set_saves_what_the_app_sends(tmp_path: Path) -> None:
+    config = '{"dns1": "9.9.9.9", "dns2": "149.112.112.112"}'
+    result, saved = dns_set(tmp_path, config)
+    assert result.returncode == 0, result.stderr
+    assert saved.read_text(encoding="utf-8").strip() == config
+
+
+@needs_namespace
+@pytest.mark.parametrize(
+    "config",
+    [
+        '{"dns1": 16843009}',
+        '{"x": {"dns1": "9.9.9.9"}, "dns1": "1.1.1.1"}',
+        '{"dns1": "9.9.9.9", "dns1": "1.1.1.1"}',
+    ],
+)
+def test_dns_set_refuses_what_boot_would_read_differently(tmp_path: Path, config: str) -> None:
+    """Guards: persisted format: a config that restore reads as another address is not saved."""
+    result, saved = dns_set(tmp_path, config)
+    assert result.returncode == 1
+    assert "Invalid DNS config" in result.stderr
+    assert not saved.exists()
