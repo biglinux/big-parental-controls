@@ -368,6 +368,24 @@ dns_address() {
     python3 -I -B -c 'import ipaddress, json, sys; print(ipaddress.IPv4Address(json.load(sys.stdin)["dns1"]))' 2>/dev/null
 }
 
+# saved_dns1 FILE: the dns1 of a config this helper saved, read without Python.
+# The restore at boot holds up every login, and starting Python dominates its
+# time on a rotating disk. Only the shape the helper saves is accepted: a dotted
+# quad, no leading zeros, octets up to 255.
+saved_dns1() {
+    local LC_ALL=C json octet
+    local -a octets
+    json=$(<"$1") || return 1
+    [[ $json =~ \"dns1\"[[:space:]]*:[[:space:]]*\"([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)\" ]] || return 1
+    octets=("${BASH_REMATCH[@]:1:4}")
+    for octet in "${octets[@]}"; do
+        if [[ $octet != 0 && ! $octet =~ ^[1-9][0-9]{0,2}$ ]] || ((10#$octet > 255)); then
+            return 1
+        fi
+    done
+    printf '%s.%s.%s.%s\n' "${octets[@]}"
+}
+
 # The lock files are in a directory only root can enter, so no other account
 # can hold them; the restore unit gets that directory as its RuntimeDirectory.
 LOCK_DIR="/run/big-parental-controls"
@@ -1546,6 +1564,13 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
             echo "Could not save the web filter" >&2
             exit 1
         fi
+        # Boot reads the saved file with saved_dns1: refuse what it would read
+        # differently, so the redirect never changes without being restored.
+        if [[ $(saved_dns1 "$staged") != "$DNS1" ]]; then
+            rm -f -- "$staged" || true
+            echo "Invalid DNS config" >&2
+            exit 1
+        fi
         if ! set_dns_redirect "$2" "$DNS1"; then
             rm -f -- "$staged" || true
             echo "Could not apply the web filter" >&2
@@ -1609,7 +1634,7 @@ with open(os.environ["BPC_ACL_FILE"]) as f:
                 fi
                 continue
             fi
-            if ! dns1=$(dns_address <"$cfg") || ! set_dns_redirect "$uid" "$dns1"; then
+            if ! dns1=$(saved_dns1 "$cfg") || ! set_dns_redirect "$uid" "$dns1"; then
                 echo "Warning: could not restore the web filter of uid $uid" >&2
                 status=1
             fi
