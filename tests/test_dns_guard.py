@@ -182,10 +182,20 @@ def dns_set(tmp_path: Path, config: str) -> tuple[subprocess.CompletedProcess[st
         ("LOCK_DIR", tmp_path / "lock"),
         ("DOH_SERVERS", DOH_SERVERS),
     ):
-        text = re.sub(rf'^{name}=.*$', f'{name}="{value}"', text, count=1, flags=re.M)
+        text = re.sub(rf"^{name}=.*$", f'{name}="{value}"', text, count=1, flags=re.M)
     helper.write_text(text, encoding="utf-8")
     result = subprocess.run(
-        ["unshare", "--user", "--map-root-user", "--net", "bash", str(helper), "dns-set", "1001", config],
+        [
+            "unshare",
+            "--user",
+            "--map-root-user",
+            "--net",
+            "bash",
+            str(helper),
+            "dns-set",
+            "1001",
+            config,
+        ],
         capture_output=True,
         text=True,
         check=False,
