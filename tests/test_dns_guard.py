@@ -194,6 +194,7 @@ def dns_set(tmp_path: Path, config: str) -> tuple[subprocess.CompletedProcess[st
     return result, tmp_path / "dns/1001.json"
 
 
+@needs_namespace
 def test_dns_set_saves_what_the_app_sends(tmp_path: Path) -> None:
     config = '{"dns1": "9.9.9.9", "dns2": "149.112.112.112"}'
     result, saved = dns_set(tmp_path, config)
@@ -201,6 +202,7 @@ def test_dns_set_saves_what_the_app_sends(tmp_path: Path) -> None:
     assert saved.read_text(encoding="utf-8").strip() == config
 
 
+@needs_namespace
 @pytest.mark.parametrize(
     "config",
     [
