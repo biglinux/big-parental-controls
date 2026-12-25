@@ -193,7 +193,7 @@ When a parent opens a supervised user, the page shows (in order):
 
 When a supervised account is created, the following binaries are blocked via ACL:
 
-`pacman`, `pamac-manager`, `pamac-installer`, `pamac-daemon`, `yay`, `paru`, `flatpak`, `snap`, `ssh`, `rustdesk`
+`pacman`, `pamac-manager`, `pamac-installer`, `pamac`, `yay`, `paru`, `flatpak`, `snap`, `ssh`, `rustdesk`
 
 The parent can adjust this list from the app's filter page.
 

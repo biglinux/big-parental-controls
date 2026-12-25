@@ -85,7 +85,8 @@ def _app_programs(command: str) -> list[str]:
     """The programs in the app's own folder below PRIVATE_ROOTS, found from
     *command*: the folder it links into (Vivaldi, LibreOffice), the one its
     script execs by full path (Firefox, Brave, Chrome), or a folder of its name
-    holding a program of its name, for a compiled launcher (Chromium)."""
+    holding a program of its name, for a compiled launcher (Chromium). Pamac's
+    window brings the pamac command, which installs the same programs."""
     real = os.path.realpath(command)
     name = os.path.basename(command)
     entries = [real, *map(os.path.realpath, _exec_targets(real))]
@@ -99,6 +100,9 @@ def _app_programs(command: str) -> list[str]:
             # but a child could start it by its path all the same.
             if entry != real and _executable_file(entry):
                 programs.add(entry)
+    pamac = os.path.join(PROGRAM_DIR, "pamac")
+    if real == os.path.join(PROGRAM_DIR, "pamac-manager") and os.path.exists(pamac):
+        programs.add(pamac)
     return sorted(programs)
 
 
