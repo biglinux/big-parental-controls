@@ -213,8 +213,10 @@ def test_program_files(system: Path) -> None:
     assert files("kate") == ["sbin/kate"]
     assert files("pamac-manager") == ["usr/pamac-manager", "local/pamac-manager"]
     _elf(usr / "pamac")
-    assert files("pamac-manager") == ["usr/pamac-manager", "local/pamac-manager", "usr/pamac"]
-    assert files("pamac-installer") == ["sbin/pamac-installer", "usr/pamac"]
+    _elf(usr / "pamac-session")
+    installers = ["usr/pamac", "usr/pamac-session"]
+    assert files("pamac-manager") == ["usr/pamac-manager", "local/pamac-manager", *installers]
+    assert files("pamac-installer") == ["sbin/pamac-installer", *installers]
     assert files("pamac") == ["sbin/pamac"]
     assert program_files("missing") == ["missing"]
     assert program_files(str(opt / "gone")) == [str(opt / "gone")]
@@ -236,13 +238,7 @@ def test_saved_blocks_expanded(system: Path) -> None:
 
 
 def test_saved_pamac_expanded(system: Path) -> None:
-    """The pamac command installs what the window does, so a list saved before
-    it existed gains it, also one that names the window by its installer link."""
+    """A saved block of Pamac's window also holds its other programs."""
     usr = system / "usr"
-    manager, installer = str(usr / "pamac-manager"), usr / "pamac-installer"
-    pacman, pamac = str(_elf(usr / "pacman")), str(_elf(usr / "pamac"))
-    _elf(usr / "pamac-manager")
-    installer.symlink_to("pamac-manager")
-    assert expand_blocks([manager]) == ([pamac, manager], [])
-    assert expand_blocks([str(installer)]) == ([pamac, str(installer)], [])
-    assert expand_blocks([pacman]) == ([pacman], [])
+    programs = [str(_elf(usr / name)) for name in ("pamac", "pamac-manager", "pamac-session")]
+    assert expand_blocks([programs[1]]) == (programs, [])

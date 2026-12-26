@@ -30,6 +30,7 @@ ENDING_MINUTES = 5
 INSTALLERS = {
     "pacman",
     "pamac",
+    "pamac-session",
     "pamac-manager",
     "pamac-installer",
     "pamac-daemon",

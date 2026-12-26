@@ -1015,6 +1015,7 @@ case "$1" in
             /usr/bin/pamac-manager
             /usr/bin/pamac-installer
             /usr/bin/pamac
+            /usr/bin/pamac-session
             /usr/bin/yay
             /usr/bin/paru
             /usr/bin/flatpak
