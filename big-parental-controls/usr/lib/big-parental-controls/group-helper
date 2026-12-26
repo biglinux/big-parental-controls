@@ -1014,7 +1014,8 @@ case "$1" in
             /usr/bin/pacman
             /usr/bin/pamac-manager
             /usr/bin/pamac-installer
-            /usr/bin/pamac-daemon
+            /usr/bin/pamac
+            /usr/bin/pamac-session
             /usr/bin/yay
             /usr/bin/paru
             /usr/bin/flatpak
@@ -1028,16 +1029,16 @@ case "$1" in
 
         # Save ACL state
         with_acl_state_lock write_state 644 "$ACL_STATE" env BPC_ACL_FILE="$ACL_STATE" BPC_USER="$USERNAME" python3 -I -B -c '
-import json, os
+import json, os, sys
 acl_file = os.environ["BPC_ACL_FILE"]
 state = {}
 if os.path.exists(acl_file) and os.path.getsize(acl_file):
     with open(acl_file) as f:
         state = json.load(f)
-blocks = [p for p in ["/usr/bin/pacman","/usr/bin/pamac-manager","/usr/bin/pamac-installer","/usr/bin/pamac-daemon","/usr/bin/yay","/usr/bin/paru","/usr/bin/flatpak","/usr/bin/snap","/usr/bin/ssh","/usr/bin/rustdesk"] if os.path.exists(p)]
+blocks = [p for p in sys.argv[1:] if os.path.exists(p)]
 state[os.environ["BPC_USER"]] = blocks
 print(json.dumps(state, indent=2))
-' || echo "Warning: could not save the blocked apps of $USERNAME" >&2
+' "${DEFAULT_BLOCKS[@]}" || echo "Warning: could not save the blocked apps of $USERNAME" >&2
 
         HOME_DIR=$(get_home "$USERNAME")
 

@@ -164,6 +164,10 @@ def test_program_files(system: Path) -> None:
     _script(local / "game")
     _script(usr / "kate")
 
+    _elf(usr / "pamac-manager")
+    _script(local / "pamac-manager", f'exec {usr / "pamac-manager"} "$@"\n')
+    (usr / "pamac-installer").symlink_to("pamac-manager")
+
     def files(program: str) -> list[str]:
         return [str(Path(file).relative_to(system)) for file in program_files(program)]
 
@@ -207,6 +211,13 @@ def test_program_files(system: Path) -> None:
     assert files("qdbus") == ["usr/qdbus", "local/qdbus"]
     assert files("game") == ["local/game"]
     assert files("kate") == ["sbin/kate"]
+    assert files("pamac-manager") == ["usr/pamac-manager", "local/pamac-manager"]
+    _elf(usr / "pamac")
+    _elf(usr / "pamac-session")
+    installers = ["usr/pamac", "usr/pamac-session"]
+    assert files("pamac-manager") == ["usr/pamac-manager", "local/pamac-manager", *installers]
+    assert files("pamac-installer") == ["sbin/pamac-installer", *installers]
+    assert files("pamac") == ["sbin/pamac"]
     assert program_files("missing") == ["missing"]
     assert program_files(str(opt / "gone")) == [str(opt / "gone")]
 
@@ -224,3 +235,10 @@ def test_saved_blocks_expanded(system: Path) -> None:
     held = ["local/firefox", "usr/firefox", "lib/firefox/firefox", "usr/brave"]
     assert kept == sorted([*(str(system / path) for path in held), gone])
     assert dropped == [str(local / "brave")]
+
+
+def test_saved_pamac_expanded(system: Path) -> None:
+    """A saved block of Pamac's window also holds its other programs."""
+    usr = system / "usr"
+    programs = [str(_elf(usr / name)) for name in ("pamac", "pamac-manager", "pamac-session")]
+    assert expand_blocks([programs[1]]) == (programs, [])
